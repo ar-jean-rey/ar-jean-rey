@@ -770,6 +770,7 @@ function draw() {
       X.fillRect(x + 2, y + 2, 1, 24);
     }
   X.fillStyle = "#3f9bd0";
+  paysageJeu(X, W, H, 0.45);
   X.fillRect(0, RY - 14, W, 28);
   X.fillStyle = "#ffffff40";
   for (let x = 0; x < W; x += 40) {
@@ -1039,14 +1040,14 @@ async function loadProfile(name) {
       const r = await DB.doc("players/" + slug(name)).get();
       if (r.exists) d = JSON.parse(JSON.stringify(r.data()));
     } catch (problem) {
-      MathV7.notice(problem.message || "Action impossible dans ce navigateur.");
+      MathV7.storageError(problem, "read");
     }
   }
   if (!d) {
     try {
       d = JSON.parse(localStorage.getItem("ra_" + slug(name)));
     } catch (problem) {
-      MathV7.notice(problem.message || "Action impossible dans ce navigateur.");
+      MathV7.storageError(problem, "read");
     }
   }
   P = Object.assign(defP(), d || {});
@@ -1055,7 +1056,7 @@ async function loadProfile(name) {
   try {
     localStorage.setItem("ra_pseudo", name);
   } catch (problem) {
-    MathV7.notice(problem.message || "Action impossible dans ce navigateur.");
+    MathV7.storageError(problem, "write");
   }
   showLobby();
 }
@@ -1065,7 +1066,7 @@ async function saveProfile() {
   try {
     localStorage.setItem("ra_" + slug(P.name), JSON.stringify(o));
   } catch (problem) {
-    MathV7.notice(problem.message || "Action impossible dans ce navigateur.");
+    MathV7.storageError(problem, "write");
   }
   if (DB) {
     try {
@@ -1465,7 +1466,7 @@ const iv = setInterval(async () => {
     try {
       sv = localStorage.getItem("ra_pseudo") || "";
     } catch (problem) {
-      MathV7.notice(problem.message || "Action impossible dans ce navigateur.");
+      MathV7.storageError(problem, "read");
     }
     if (sv) loadProfile(sv);
     else show("login");

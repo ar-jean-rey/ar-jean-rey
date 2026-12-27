@@ -23,6 +23,10 @@
     corail: "#ff8079",
     cobalt: "#729bff",
   };
+  for (const id of ordreUnivers) {
+    skins[id] = universJeux[id].skin + " (" + SEASONS[id].name + ")";
+    colors[id] = SEASONS[id].accent;
+  }
   const backupKeys = {
     echecs: ["math.v71.chess"],
     2048: ["2048best", "math.v7.2048"],
@@ -76,6 +80,7 @@
     try {
       skin = localStorage.getItem("math.v7.skin") || "math";
     } catch {
+      notice("Ton skin précédent est inaccessible sur cet appareil.");
       skin = "math";
     }
   }
@@ -84,7 +89,7 @@
     if (!Object.hasOwn(skins, v)) return;
     skin = v;
     document.documentElement.dataset.mathSkin = v;
-    if (conf) safeSet("jeux.skin." + conf.id, v);
+    habillerJeu(v);
   }
   apply(skin);
 
@@ -104,18 +109,22 @@
     if (conf) throw Error("Jeu déjà enregistré");
     conf = c;
     window.gameMenu ??= [];
-    const selected = safeGet("jeux.skin." + c.id, skin);
-    if (Object.hasOwn(skins, selected)) {
-      skin = selected;
-      document.documentElement.dataset.mathSkin = skin;
+    const preference = safeGet("jeux.skin." + c.id, "auto");
+    const autoSkin = terrainJeu ? saisonJeu : skin;
+    const selected = Object.hasOwn(skins, preference) ? preference : "auto";
+    const choices = { auto: "Automatique", ...skins };
+    const keys = Object.keys(choices);
+    function equip(key, persist) {
+      apply(key === "auto" ? autoSkin : key);
+      if (persist) safeSet("jeux.skin." + c.id, key);
     }
-    const keys = Object.keys(skins);
+    equip(selected, false);
     window.gameMenu.unshift({
       label: "Skin de ce jeu",
-      values: Object.values(skins),
-      index: keys.indexOf(skin),
+      values: Object.values(choices),
+      index: keys.indexOf(selected),
       preview: true,
-      run: (index) => apply(keys[index]),
+      run: (index) => equip(keys[index], true),
     });
     measure = m;
     actions = a;
@@ -370,6 +379,21 @@
     option,
     choice,
     notice,
+    storageError(error, operation) {
+      if (error.name === "QuotaExceededError") {
+        notice("Sauvegarde impossible, le stockage de cet appareil est plein.");
+      } else if (error instanceof SyntaxError) {
+        notice(
+          "La sauvegarde locale est illisible. Le jeu utilise les valeurs par défaut.",
+        );
+      } else {
+        notice(
+          operation === "read"
+            ? "Lecture des données du jeu impossible. Vérifie les autorisations de stockage."
+            : "Partie non enregistrée. Vérifie les autorisations de stockage.",
+        );
+      }
+    },
     isTest: () => adminUsed,
     color: (fallback) => colors[skin] || fallback,
   });

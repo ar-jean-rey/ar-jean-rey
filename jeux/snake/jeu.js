@@ -80,6 +80,14 @@ document.querySelectorAll(".colorBtn").forEach((btn) => {
   });
 });
 
+const listeSkins = document.querySelector(".skinBtn").parentElement;
+for (const id of ordreUnivers) {
+  const bouton = document.createElement("button");
+  bouton.className = "skinBtn";
+  bouton.dataset.skin = id;
+  bouton.textContent = universJeux[id].skin;
+  listeSkins.append(bouton);
+}
 document.querySelectorAll(".skinBtn").forEach((btn) => {
   btn.addEventListener("click", () => {
     document
@@ -93,13 +101,96 @@ document.querySelectorAll(".skinBtn").forEach((btn) => {
 const arena = document.getElementById("arena");
 arena.add(new Option("Flocons", "snow"));
 arena.add(new Option("Ailes de chauve-souris", "bat"));
-if (hiverJeu) arena.value = "snow";
-if (halloweenJeu) arena.value = "bat";
+const formes = {
+  winter: [
+    [4, 3],
+    [5, 4],
+    [6, 5],
+    [7, 4],
+    [8, 3],
+    [6, 6],
+  ],
+  spring: [
+    [4, 5],
+    [5, 4],
+    [6, 5],
+    [5, 6],
+    [5, 5],
+    [5, 7],
+    [6, 7],
+  ],
+  summer: [
+    [2, 6],
+    [3, 5],
+    [4, 4],
+    [5, 4],
+    [6, 5],
+    [7, 6],
+    [8, 6],
+    [9, 5],
+  ],
+  autumn: [
+    [4, 7],
+    [5, 6],
+    [6, 5],
+    [7, 4],
+    [8, 3],
+    [7, 5],
+    [6, 6],
+    [5, 7],
+  ],
+  newyear: [
+    [4, 4],
+    [4, 5],
+    [4, 6],
+    [6, 6],
+    [8, 4],
+    [8, 5],
+    [8, 6],
+    [8, 7],
+    [8, 8],
+  ],
+  valentine: [
+    [3, 5],
+    [4, 4],
+    [5, 5],
+    [6, 4],
+    [7, 5],
+    [6, 6],
+    [5, 7],
+    [4, 6],
+    [5, 6],
+    [4, 5],
+    [6, 5],
+  ],
+  easter: [
+    [4, 6],
+    [5, 4],
+    [6, 4],
+    [7, 6],
+    [5, 7],
+    [6, 7],
+    [5, 6],
+    [6, 6],
+    [5, 5],
+    [6, 5],
+  ],
+};
+for (const id of Object.keys(formes))
+  arena.add(new Option(universJeux[id].lieu, id));
+if (terrainJeu)
+  arena.value = { christmas: "snow", halloween: "bat" }[saisonJeu] || saisonJeu;
 const walls = new Set();
 let paused = false;
 const cellId = (x, y) => y * tileCount + x;
 function buildArena() {
   walls.clear();
+  for (const [x, y] of formes[arena.value] || []) {
+    for (const col of [x, 24 - x]) {
+      walls.add(cellId(col, y));
+      walls.add(cellId(col, 24 - y));
+    }
+  }
   if (arena.value === "snow") {
     for (const x of [6, 18]) {
       for (const y of [5, 18]) {
@@ -111,7 +202,17 @@ function buildArena() {
     }
   }
   if (arena.value === "bat") {
-    const wing = [[2, 4], [3, 5], [4, 6], [5, 6], [6, 5], [7, 5], [8, 6], [9, 7], [10, 7]];
+    const wing = [
+      [2, 4],
+      [3, 5],
+      [4, 6],
+      [5, 6],
+      [6, 5],
+      [7, 5],
+      [8, 6],
+      [9, 7],
+      [10, 7],
+    ];
     for (const [x, y] of wing) {
       for (const col of [x, 24 - x]) {
         walls.add(cellId(col, y));
@@ -228,6 +329,10 @@ document.getElementById("restart").addEventListener("click", initGame);
 document.getElementById("backMenuBtn").addEventListener("click", openMenu);
 
 function segmentColor(index, total) {
+  if (universJeux[selectedSkin]) {
+    const theme = SEASONS[selectedSkin];
+    return index % 3 === 0 ? theme.accent : universJeux[selectedSkin].arbre;
+  }
   if (selectedSkin === "bee") return index % 2 ? "#f59e0b" : "#fff2bb";
   if (selectedSkin === "ice")
     return ["#ecfeff", "#22d3ee", "#0891b2"][index % 3];
@@ -246,9 +351,11 @@ function segmentColor(index, total) {
 function draw() {
   const ice = arena.value === "snow";
   const bat = arena.value === "bat";
-  ctx.fillStyle = ice ? "#11304a" : bat ? "#241530" : "#0b0d10";
+  ctx.fillStyle =
+    SEASONS[arena.value]?.bg || (ice ? "#11304a" : bat ? "#241530" : "#0b0d10");
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
+  paysageJeu(ctx, canvas.width, canvas.height, 0.14);
   ctx.strokeStyle = "rgba(148, 163, 184, 0.06)";
   ctx.lineWidth = 1;
   for (let i = 0; i <= tileCount; i++) {
@@ -266,7 +373,9 @@ function draw() {
   for (const id of walls) {
     const x = (id % tileCount) * gridSize,
       y = Math.floor(id / tileCount) * gridSize;
-    ctx.fillStyle = ice ? "#9ccfe7" : bat ? "#a85324" : "#426784";
+    ctx.fillStyle =
+      universJeux[arena.value]?.arbre ||
+      (ice ? "#9ccfe7" : bat ? "#a85324" : "#426784");
     ctx.fillRect(x + 1, y + 1, 18, 18);
     ctx.fillStyle = ice ? "#ffffff" : bat ? "#ffae55" : "#9fcef5";
     ctx.fillRect(x + 2, y + 2, 16, 3);

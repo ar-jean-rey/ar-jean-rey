@@ -47,7 +47,7 @@
   try {
     mathBest = Number(localStorage.getItem("math.v71.tetris.best")) || 0;
   } catch (problem) {
-    MathV7.notice(problem.message || "Action impossible dans ce navigateur.");
+    MathV7.storageError(problem, "read");
   }
   var b,
     p,
@@ -210,13 +210,12 @@
       try {
         localStorage.setItem("math.v71.tetris.best", String(mathBest));
       } catch (problem) {
-        MathV7.notice(
-          problem.message || "Action impossible dans ce navigateur.",
-        );
+        MathV7.storageError(problem, "write");
       }
     }
     x.fillStyle = "#17171b";
     x.fillRect(0, 0, W * S, H * S);
+    paysageJeu(x, W * S, H * S);
     for (var r = 0; r < H; r++)
       for (var c = 0; c < W; c++)
         if (b[r][c]) {

@@ -5,7 +5,7 @@ function applySeason() {
   let key = mode === "auto" ? automaticSeason() : mode,
     t = SEASONS[key],
     active = key !== "classic",
-    decor = true;
+    decor = t.emoji.length > 0;
   document.body.dataset.season = key;
   let root = document.documentElement;
   for (let prop of ["bg", "panel", "line"])
@@ -18,7 +18,7 @@ function applySeason() {
 
   $("adminSeason").value = mode;
 
-  $("seasonBanner").hidden = !active;
+  $("seasonBanner").hidden = !decor;
   $("seasonTitle").textContent = t.title;
   $("seasonSubtitle").textContent = "Retrouve tous tes jeux préférés.";
   $("seasonIcon").textContent = decor ? t.icon : "";
@@ -34,7 +34,7 @@ function applySeason() {
     lastDecor = signature;
     $("seasonDecor").replaceChildren();
     if (active && decor) {
-      for (let i = 0; i < 22; i++) {
+      for (let i = 0; i < 8; i++) {
         let p = el("span", t.emoji[i % t.emoji.length], "season-particle");
         p.style.setProperty("--x", ((i * 37 + 3) % 96) + "%");
         p.style.setProperty("--y", ((i * 23 + 5) % 94) + "%");

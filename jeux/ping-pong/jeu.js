@@ -157,6 +157,7 @@
   function draw() {
     x.fillStyle = "#121725";
     x.fillRect(0, 0, W, H);
+    paysageJeu(x, W, H);
     x.strokeStyle = "#776b9d";
     x.lineWidth = 2;
     x.strokeRect(4, 4, W - 8, H - 8);

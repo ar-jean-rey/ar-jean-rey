@@ -6,14 +6,15 @@
     <title>Candy Crush</title>
     <link rel="stylesheet" href="jeu.css">
   <script src="../commun/calendrier.js"></script>
+  <script src="../commun/univers.js"></script>
+  <script src="../commun/progression.js"></script>
   <script src="../../accueil-jeux.js"></script>
   <script src="../commun/outils.js"></script>
 <link rel="stylesheet" href="../commun/themes.css">
-<script src="../commun/progression.js"></script></head>
+</head>
   <body>
     <div id="welcome">
       <div class="panel">
-        <span class="badge">25 Niveaux</span>
         <h1>Candy Crush</h1>
         <p class="hint">
           Aligne 3 fruits identiques ou plus
@@ -34,10 +35,10 @@
     <div id="game" style="display: none">
       <div id="game-info">
         <span class="chip"
-          ><span class="dot-violet"></span> <span id="player-name"></span
+          > <span id="player-name"></span
         ></span>
         <span class="chip"
-          ><span class="dot-gold"></span> <span id="score">Score: 0</span></span
+          > <span id="score">Score: 0</span></span
         >
         <span class="chip" id="level">Niveau: 1 / 25</span>
         <span class="chip" id="target">Objectif: 100</span>
@@ -46,7 +47,7 @@
       <div id="board"></div>
       <div class="actions">
         <button onclick="showLeaderboard()">Leaderboard</button>
-        
+
         <button onclick="resetGame()">Menu</button>
       </div>
     </div>

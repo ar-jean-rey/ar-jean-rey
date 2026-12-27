@@ -58,7 +58,12 @@ let dockPieces = [];
 let selectedPieceIdx = null;
 let hoverCell = null;
 let score = 0;
-let bestScore = Number(localStorage.getItem("blockBlastVioletBest") || 0);
+let bestScore = 0;
+try {
+  bestScore = Number(localStorage.getItem("blockBlastVioletBest")) || 0;
+} catch (error) {
+  MathV7.storageError(error, "read");
+}
 let isGameOver = false;
 let cellElements = [];
 
@@ -71,9 +76,14 @@ function syncScoresUI() {
   scoreEl.textContent = "Score : " + score;
   if (score > bestScore) {
     bestScore = score;
-    localStorage.setItem("blockBlastVioletBest", String(bestScore));
+    try {
+      if (!MathV7.isTest())
+        localStorage.setItem("blockBlastVioletBest", String(bestScore));
+    } catch (error) {
+      MathV7.storageError(error, "write");
+    }
   }
-  bestScoreEl.textContent = "Best : " + bestScore;
+  bestScoreEl.textContent = "Record : " + bestScore;
 }
 
 function rotateMatrixCW(mat) {
@@ -256,8 +266,7 @@ function placePieceAt(r, c) {
 
   if (!hasAnyValidMove()) {
     isGameOver = true;
-    gameOverMsgEl.textContent =
-      "Plus de coups possibles — Restart pour rejouer.";
+    gameOverMsgEl.textContent = "Aucune pièce ne peut être placée.";
   }
 
   paintGridCells();
@@ -405,6 +414,15 @@ function startNewGame() {
   mathHistory = [];
   mathCombo = 0;
   board = Array.from({ length: SIZE }, () => Array(SIZE).fill(null));
+  if (terrainJeu) {
+    const index = ordreUnivers.indexOf(saisonJeu);
+    const ligne = Math.floor(index / 3);
+    const colonne = index % 3;
+    for (const r of [ligne, SIZE - 1 - ligne]) {
+      for (const c of [colonne, SIZE - 1 - colonne])
+        board[r][c] = SEASONS[saisonJeu].accent;
+    }
+  }
   score = 0;
   isGameOver = false;
   hoverCell = null;

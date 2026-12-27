@@ -57,6 +57,7 @@ const T = {
     ["noel", "Village de Noël", 0, "#dbe9f4", 14],
   ],
 };
+if (terrainJeu) T.maps.push(["saison", terrainJeu.lieu, 0, terrainJeu.sol, 9 + ordreUnivers.indexOf(saisonJeu)]);
 let P = {
   coins: 0,
   best: 0,
@@ -73,13 +74,19 @@ let P = {
 try {
   Object.assign(P, JSON.parse(localStorage.getItem("overdriveProfile")) || {});
 } catch (problem) {
-  MathV7.notice(problem.message || "Action impossible dans ce navigateur.");
+  MathV7.storageError(problem, "read");
+}
+const carteSauvee = P.map === "saison" ? "grid" : P.map;
+if (!terrainJeu) P.map = carteSauvee;
+if (terrainJeu) {
+  if (!P.ownedMaps.includes("saison")) P.ownedMaps.push("saison");
+  P.map = "saison";
 }
 const save = () => {
   try {
-    localStorage.setItem("overdriveProfile", JSON.stringify(P));
+    localStorage.setItem("overdriveProfile", JSON.stringify({...P, map: P.map === "saison" ? carteSauvee : P.map}));
   } catch (problem) {
-    MathV7.notice(problem.message || "Action impossible dans ce navigateur.");
+    MathV7.storageError(problem, "write");
   }
 };
 const get = (k) => T[k + "s"].find((x) => x[0] == P[k]) || T[k + "s"][0],
@@ -92,7 +99,7 @@ const missions = () => [
 ];
 if (!P.ownedMaps.includes("noel")) {
   P.ownedMaps.push("noel");
-  P.map = "noel";
+
 }
 let tab = "skin";
 function menu() {
@@ -183,7 +190,7 @@ function beep(f, d = 0.08) {
     o.start();
     o.stop(ac.currentTime + d);
   } catch (problem) {
-    MathV7.notice(problem.message || "Action impossible dans ce navigateur.");
+    MathV7.notice("Le son est indisponible sur cet appareil.");
   }
 }
 function enemy(boss) {
@@ -955,6 +962,7 @@ function buildMap(id) {
   ground = new THREE.Group();
   sc.add(ground);
   const [base, line, edge, back] = {
+    saison: [terrainJeu?.sol, terrainJeu?.arbre, SEASONS[saisonJeu].accent, SEASONS[saisonJeu].bg],
     noel: ["#e8f1f8", "#ffffff", "#d62839", "#101a38"],
     grid: ["#17172a", "#5b4bb5", "#8b5cf6", "#0c0b16"],
     ruins: ["#4a3f38", "#6b5b4d", "#c9a27a", "#1d1714"],
@@ -970,7 +978,8 @@ function buildMap(id) {
   x.fillStyle = base;
   x.fillRect(0, 0, c.width, c.height);
   x.strokeStyle = x.fillStyle = line;
-  if (id == "grid")
+  if (id === "saison") paysageJeu(x, c.width, c.height, 0.7);
+  else if (id == "grid")
     for (let i = 0; i < c.width; i += 32) {
       x.fillRect(i, 0, 2, c.height);
       x.fillRect(0, i, c.width, 2);

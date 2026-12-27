@@ -22,13 +22,13 @@ let S = { coins: 0, w: 0, s: 0, ow: [0], os: [0], best: 0 };
 try {
   Object.assign(S, JSON.parse(localStorage.getItem("zombie1")));
 } catch (problem) {
-  MathV7.notice(problem.message || "Action impossible dans ce navigateur.");
+  MathV7.storageError(problem, "read");
 }
 const save = () => {
   try {
     localStorage.setItem("zombie1", JSON.stringify(S));
   } catch (problem) {
-    MathV7.notice(problem.message || "Action impossible dans ce navigateur.");
+    MathV7.storageError(problem, "write");
   }
 };
 /* [nom, prix, cadence, dégâts, balles, dispersion, couleur, balle, longueur, son, effets] */
@@ -116,7 +116,17 @@ SKINS.push(
   ["Ange", 500, 0xfef9c3, 0xfacc15, 9],
   ["Héros volant", 700, 0x1d4ed8, 0xef4444, 10],
 );
-/* sons */
+ordreUnivers.forEach((id, i) => {
+  const index = SKINS.length;
+  SKINS.push([
+    universJeux[id].skin,
+    0,
+    SEASONS[id].accent,
+    universJeux[id].arbre,
+    i + 1,
+  ]);
+  if (!S.os.includes(index)) S.os.push(index);
+});
 let ac = null,
   mute = false,
   out,
@@ -237,6 +247,27 @@ function group(x, z) {
 /* décor */
 const floor = P(scene, "y", 0x3f7d45, 0, -1, 0, R + 1, 2, R + 1);
 floor.material = floor.material.clone();
+if (terrainJeu) {
+  floor.material.color.set(terrainJeu.sol);
+  scene.background.set(terrainJeu.ciel);
+  scene.fog.color.set(terrainJeu.ciel);
+  const relief = ordreUnivers.indexOf(saisonJeu) + 3;
+  for (let i = 0; i < 44; i++) {
+    const angle = (i * Math.PI) / 22;
+    const hauteur = 4 + 2 * Math.cos(angle * relief);
+    P(
+      scene,
+      "b",
+      terrainJeu.arbre,
+      32 * Math.sin(angle),
+      hauteur / 2,
+      32 * Math.cos(angle),
+      3,
+      hauteur,
+      3,
+    );
+  }
+}
 P(scene, "y", 0x22432c, 0, -1.2, 0, R + 40, 2, R + 40);
 for (let i = 0; i < 90; i++) {
   const a = (i / 90) * 6.283;
@@ -660,9 +691,10 @@ function clearAll() {
 function newWave() {
   wave++;
   floor.material.color.set(
-    [0x3f7d45, 0x9a7b4f, 0xcbd5e1, 0x5b4b6e, 0x7f3b2f][
-      (((wave - 1) / 5) | 0) % 5
-    ],
+    terrainJeu?.sol ??
+      [0x3f7d45, 0x9a7b4f, 0xcbd5e1, 0x5b4b6e, 0x7f3b2f][
+        (((wave - 1) / 5) | 0) % 5
+      ],
   );
   const n = 6 + wave * 3;
   queue = [];

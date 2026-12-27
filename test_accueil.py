@@ -6,10 +6,11 @@ def verifier(page):
     page.goto(ORIGIN)
     jeux = page.evaluate("GAMES.filter(g => g.dossier).map(g => g.dossier)")
     assert len(jeux) == 31
+    saisons = ['winter','spring','summer','autumn','christmas','halloween','newyear','valentine','easter','classic']
     for index, dossier in enumerate(jeux):
         largeur, hauteur = [(360, 720), (740, 360), (1280, 800)][index % 3]
         page.set_viewport_size(dict(width=largeur, height=hauteur))
-        saison = ['christmas', 'halloween', 'classic'][index % 3]
+        saison = saisons[index % len(saisons)]
         page.evaluate("s => {prefs.season=s;applySeason()}", saison)
         if index == 0:
             page.route(ORIGIN+'jeux/'+dossier+'/index.html',
@@ -22,6 +23,24 @@ def verifier(page):
         assert page.evaluate("document.activeElement.id === 'frame'")
         jeu = page.frame_locator('#frame')
         expect(jeu.locator('html')).to_have_attribute('data-season', saison)
+        if saison != 'classic':
+            expect(jeu.locator('html')).to_have_attribute('data-math-skin', saison)
+        page.click('#customize')
+        choix = jeu.get_by_label('Skin de ce jeu')
+        expect(choix).to_be_visible()
+        assert choix.evaluate('''select => {
+          const root = select.ownerDocument.documentElement;
+          const motifs = new Set();
+          for (let i = select.options.length - 9; i < select.options.length; i++) {
+            select.selectedIndex = i;
+            select.dispatchEvent(new Event('change'));
+            if (!root.hasAttribute('data-costume')) return false;
+            motifs.add(root.style.getPropertyValue('--motif'));
+          }
+          return motifs.size === 9;
+        }''')
+        choix.select_option(label='Automatique')
+        jeu.locator('#done').click()
         jeu.locator('#open').click()
         jeu.locator('#aide summary').click()
         assert jeu.locator('#commandes').inner_text().strip()

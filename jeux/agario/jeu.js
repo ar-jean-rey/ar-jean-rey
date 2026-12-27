@@ -37,7 +37,7 @@ function loadSavedNames() {
       return parsed.map((s) => String(s).trim()).filter(Boolean);
     }
   } catch (problem) {
-    MathV7.notice(problem.message || "Action impossible dans ce navigateur.");
+    MathV7.storageError(problem, "read");
   }
   return DEFAULT_BOT_NAMES.slice();
 }
@@ -533,6 +533,7 @@ function update(dt) {
 function draw() {
   ctx.fillStyle = "#0b0d10";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
+  paysageJeu(ctx, canvas.width, canvas.height);
   if (!playing) return;
 
   ctx.save();

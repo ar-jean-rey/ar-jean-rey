@@ -1,4 +1,44 @@
 const SEASONS = {
+  spring: {
+    name: "Printemps",
+    title: "Printemps",
+    accent: "#92e8bd",
+    bg: "#101f20",
+    panel: "#19302c",
+    line: "#37584e",
+    icon: "",
+    emoji: [],
+  },
+  summer: {
+    name: "Été",
+    title: "Été",
+    accent: "#7be3ed",
+    bg: "#0c1e30",
+    panel: "#152e44",
+    line: "#355975",
+    icon: "",
+    emoji: [],
+  },
+  autumn: {
+    name: "Automne",
+    title: "Automne",
+    accent: "#ffb779",
+    bg: "#251814",
+    panel: "#382520",
+    line: "#634234",
+    icon: "",
+    emoji: [],
+  },
+  winter: {
+    name: "Hiver",
+    title: "Hiver",
+    accent: "#9bdcfa",
+    bg: "#101c30",
+    panel: "#192d45",
+    line: "#375374",
+    icon: "",
+    emoji: [],
+  },
   classic: {
     name: "Classique",
     icon: "",
@@ -90,5 +130,5 @@ function automaticSeason(date = new Date()) {
     7 * 86400000
   )
     return "easter";
-  return "classic";
+  return ["winter", "spring", "summer", "autumn"][Math.floor((m % 12) / 3)];
 }

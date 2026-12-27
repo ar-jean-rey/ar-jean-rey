@@ -122,21 +122,7 @@ button.on {
   font-weight: 700;
 }
 
-.dot-gold {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--gold);
-  box-shadow: 0 0 6px rgba(250, 204, 21, 0.7);
-}
 
-.dot-violet {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 6px rgba(139, 92, 246, 0.8);
-}
 
 #status-msg {
   min-height: 20px;

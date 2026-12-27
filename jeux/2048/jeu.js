@@ -21,7 +21,7 @@
   try {
     best = parseInt(localStorage.getItem("2048best"), 10) || 0;
   } catch (problem) {
-    MathV7.notice(problem.message || "Action impossible dans ce navigateur.");
+    MathV7.storageError(problem, "read");
   }
   var colors = {
     2: "#ddd6fe",
@@ -64,7 +64,7 @@
         JSON.stringify({ grid, score, won, keepGoing, id, over, previous }),
       );
     } catch (problem) {
-      MathV7.notice(problem.message || "Action impossible dans ce navigateur.");
+      MathV7.storageError(problem, "write");
     }
   }
   function restoreGame() {
@@ -92,8 +92,15 @@
     won = false;
     keepGoing = false;
     msg.classList.remove("show");
-    spawn();
-    spawn();
+    if (terrainJeu) {
+      const index = ordreUnivers.indexOf(saisonJeu);
+      const ligne = Math.floor(index / 3), colonne = index % 3;
+      grid[ligne][colonne] = { v: 2, id: ++id, fresh: true };
+      grid[ligne + 1][colonne + 1] = { v: 2, id: ++id, fresh: true };
+    } else {
+      spawn();
+      spawn();
+    }
     draw();
     saveGame();
   }
@@ -128,9 +135,7 @@
       try {
         localStorage.setItem("2048best", best);
       } catch (problem) {
-        MathV7.notice(
-          problem.message || "Action impossible dans ce navigateur.",
-        );
+        MathV7.storageError(problem, "write");
       }
     }
     bestEl.textContent = best;

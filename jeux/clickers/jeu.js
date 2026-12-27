@@ -65,7 +65,7 @@
       });
     }
   } catch (problem) {
-    MathV7.notice(problem.message || "Action impossible dans ce navigateur.");
+    MathV7.storageError(problem, "read");
   }
   var shop = document.getElementById("shop"),
     btns = {};
@@ -135,7 +135,7 @@
     try {
       localStorage.setItem("clickersave", JSON.stringify(s));
     } catch (problem) {
-      MathV7.notice(problem.message || "Action impossible dans ce navigateur.");
+      MathV7.storageError(problem, "write");
     }
   }
   UP.forEach(function (u) {

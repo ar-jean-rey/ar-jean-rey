@@ -175,13 +175,6 @@ button.on {
   font-weight: 700;
 }
 
-.dot-gold {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--gold);
-  box-shadow: 0 0 6px rgba(250, 204, 21, 0.7);
-}
 
 #leaderboard {
   position: fixed;

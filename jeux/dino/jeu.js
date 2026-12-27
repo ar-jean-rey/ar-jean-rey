@@ -22,7 +22,7 @@
   try {
     best = +localStorage.getItem("dinobest") || 0;
   } catch (problem) {
-    MathV7.notice(problem.message || "Action impossible dans ce navigateur.");
+    MathV7.storageError(problem, "read");
   }
   document.getElementById("r").textContent = best;
   const pause = document.getElementById("pause");
@@ -41,7 +41,9 @@
   document.addEventListener("visibilitychange", () => {
     if (document.hidden && state === "play") togglePause();
   });
+  let numeroObstacle = 0;
   function start() {
+    numeroObstacle = 0;
     pause.hidden = false;
     pause.textContent = "Pause";
     mathDouble = true;
@@ -74,9 +76,7 @@
       try {
         localStorage.setItem("dinobest", best);
       } catch (problem) {
-        MathV7.notice(
-          problem.message || "Action impossible dans ce navigateur.",
-        );
+        MathV7.storageError(problem, "write");
       }
     }
     t.textContent = "Perdu ! Score : " + sc;
@@ -93,12 +93,19 @@
       mathDouble = true;
     }
     if (--timer <= 0) {
+      const rythme = 1 + ordreUnivers.indexOf(saisonJeu);
+      const phase = ++numeroObstacle * (0.6 + rythme / 10) + rythme;
       obs.push({
         x: W,
-        w: 14 + Math.random() * 18,
-        h: 26 + Math.random() * 28,
+        w: 23 + 9 * (terrainJeu ? Math.cos(phase) : 2 * Math.random() - 1),
+        h: 40 + 14 * (terrainJeu ? Math.sin(phase) : 2 * Math.random() - 1),
       });
-      timer = Math.max(32, 55 + Math.random() * 60 - speed * 3);
+      timer = Math.max(
+        32,
+        85 +
+          30 * (terrainJeu ? Math.cos(phase / 2) : 2 * Math.random() - 1) -
+          speed * 3,
+      );
     }
     obs.forEach(function (o) {
       o.x -= speed;
@@ -128,6 +135,7 @@
       ground = ["#4c3d65", "#426e68", "#a36272", "#85c8ed", "#d67d43"][biome];
     x.fillStyle = sky;
     x.fillRect(0, 0, W, H);
+    paysageJeu(x, W, H);
     x.fillStyle = "#f4d7a3";
     x.beginPath();
     x.arc(390, 34, 18, 0, Math.PI * 2);
@@ -181,7 +189,7 @@
           : skin === "ocean"
             ? "#6dd9ef"
             : "#87dc9b";
-    x.fillStyle = tint;
+    x.fillStyle = SEASONS[skin]?.accent || tint;
     x.fillRect(9, 11, 15, 16);
     x.fillRect(15, 2, 15, 12);
     x.fillRect(21, 11, 9, 6);
@@ -191,7 +199,7 @@
     x.fillRect(25, 5, 3, 3);
     x.fillStyle = "#d5f3c7";
     x.fillRect(19, 12, 8, 3);
-    x.fillStyle = tint;
+    x.fillStyle = SEASONS[skin]?.accent || tint;
     var stride = state === "play" && Math.floor((frame || 0) / 6) % 2 ? 3 : 0;
     x.fillRect(10, 25, 5, 7 - stride);
     x.fillRect(20, 25, 5, 4 + stride);

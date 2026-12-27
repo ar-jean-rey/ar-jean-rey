@@ -34,20 +34,106 @@
       "B3....3B",
     ],
   );
-  const sapin = ["...BB...", "...11...", "..1111..", "...11...", ".111111.", "..1111..", "11111111", "...22..."];
-  const citrouille = ["....2...", "..1111..", ".111111.", "11.11.11", "11111111", "1.1111.1", ".1....1.", "..1BB1.."];
-  const special = hiverJeu ? sapin : halloweenJeu ? citrouille : null;
+  const sapin = [
+    "...BB...",
+    "...11...",
+    "..1111..",
+    "...11...",
+    ".111111.",
+    "..1111..",
+    "11111111",
+    "...22...",
+  ];
+  const citrouille = [
+    "....2...",
+    "..1111..",
+    ".111111.",
+    "11.11.11",
+    "11111111",
+    "1.1111.1",
+    ".1....1.",
+    "..1BB1..",
+  ];
+  const plans = {
+    christmas: sapin,
+    halloween: citrouille,
+    newyear: [
+      "1..BB..1",
+      ".1.22.1.",
+      "..1111..",
+      "B112211B",
+      "..1111..",
+      ".1.22.1.",
+      "1..BB..1",
+    ],
+    valentine: [
+      ".11..11.",
+      "1BB11BB1",
+      "11111111",
+      ".111111.",
+      "..1221..",
+      "...11...",
+    ],
+    easter: [
+      "...11...",
+      "..1221..",
+      ".111111.",
+      ".B1BB1B.",
+      "11111111",
+      "12211221",
+      ".111111.",
+      "..1111..",
+    ],
+    winter: [
+      "...BB...",
+      "..1221..",
+      ".211112.",
+      "111BB111",
+      ".211112.",
+      "..1221..",
+      "...11...",
+    ],
+    spring: [
+      "..1..1..",
+      ".111111.",
+      "..1BB1..",
+      ".111111.",
+      "..1221..",
+      "11.11.11",
+      ".111111.",
+    ],
+    summer: [
+      "..B...B.",
+      ".111.111",
+      "11.111.1",
+      "........",
+      "1.111.11",
+      "111.111.",
+      ".B...B..",
+    ],
+    autumn: [
+      ".....111",
+      "...11221",
+      "..111B21",
+      ".11B111.",
+      "111111..",
+      "1B11....",
+      "11......",
+    ],
+  };
   const mode = document.getElementById("parcours");
-  if (special) {
-    mode.hidden = false;
-    mode.add(new Option(hiverJeu ? "Sapin enneigé" : "Citrouille", "fete"));
-    mode.add(new Option("Classique", "classic"));
-    mode.onchange = () => { build(); draw(); };
-  }
+  const noms = { christmas: "Sapin enneigé", halloween: "Citrouille" };
+  mode.hidden = false;
+  mode.add(new Option("Classique", "classic"));
+  for (const id of ordreUnivers)
+    mode.add(new Option(noms[id] || universJeux[id].lieu, id));
+  mode.value = saisonJeu;
+  mode.onchange = () => {
+    build();
+    draw();
+  };
   t.textContent = LV.length + " niveaux à terminer";
-  var HP = { 1: "#60a5fa", 2: "#a78bfa", 3: "#f472b6" };
-  if (hiverJeu) HP = { 1: "#99e4dc", 2: "#429bcf", 3: "#db5471" };
-  if (halloweenJeu) HP = { 1: "#ff913e", 2: "#96c354", 3: "#b592ff" };
+  const HP = { 1: "#60a5fa", 2: "#a78bfa", 3: "#f472b6" };
   var PU = {
     E: { c: "#38bdf8", n: "Raquette large !" },
     M: { c: "#4ade80", n: "Multi-balles !" },
@@ -74,7 +160,7 @@
   try {
     best = +localStorage.getItem("briques") || 0;
   } catch (problem) {
-    MathV7.notice(problem.message || "Action impossible dans ce navigateur.");
+    MathV7.storageError(problem, "read");
   }
   document.getElementById("r").textContent = best;
   function clamp(v, a, b) {
@@ -82,7 +168,8 @@
   }
   function build() {
     bricks = [];
-    const plan = level === 1 && mode.value === "fete" ? special : LV[level - 1];
+    const plan =
+      level === 1 && plans[mode.value] ? plans[mode.value] : LV[level - 1];
     plan.forEach(function (row, r) {
       for (var c = 0; c < 8; c++) {
         var ch = row.charAt(c);
@@ -130,9 +217,7 @@
       try {
         localStorage.setItem("briques", best);
       } catch (problem) {
-        MathV7.notice(
-          problem.message || "Action impossible dans ce navigateur.",
-        );
+        MathV7.storageError(problem, "write");
       }
     }
     t.textContent =
@@ -288,11 +373,14 @@
     }
   }
   function draw() {
-    x.fillStyle = hiverJeu ? "#10293d" : halloweenJeu ? "#261635" : "#17171b";
+    x.fillStyle = SEASONS[mode.value].bg || "#17171b";
     x.fillRect(0, 0, W, H);
+    paysageJeu(x, W, H);
     bricks.forEach(function (b) {
       if (b.hp <= 0) return;
-      x.fillStyle = b.bonus ? "#fbbf24" : HP[Math.min(3, b.hp)];
+      x.fillStyle = b.bonus
+        ? "#fbbf24"
+        : (b.hp === 1 && SEASONS[mode.value].accent) || HP[Math.min(3, b.hp)];
       x.beginPath();
       x.roundRect(b.x, b.y, 40, 18, 4);
       x.fill();

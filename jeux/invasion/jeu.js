@@ -15,6 +15,18 @@
     ["22222222", "2G2GG2G2", "22222222", "1G1111G1"],
     "boss",
   ];
+  const formations = {
+    winter: ["...11...", "..1GG1..", ".111111.", "..1111..", "...11..."],
+    spring: [".11..11.", ".1G11G1.", "..1111..", "...11...", ".111111."],
+    summer: ["..11..11", ".1G11G11", "11..11..", "11111111"],
+    autumn: ["....1111", "...111G1", "..11G11.", ".11111..", "11......"],
+    christmas: ["...11...", "..1111..", ".11GG11.", "11111111", "...11..."],
+    halloween: ["1......1", "11.11.11", "1G1111G1", ".11..11.", "...11..."],
+    newyear: ["1..11..1", ".1.GG.1.", "..1111..", ".11..11.", "1..11..1"],
+    valentine: [".11..11.", "1G1111G1", ".111111.", "..1111..", "...11..."],
+    easter: ["...11...", "..1GG1..", ".111111.", ".111111.", "..1111.."],
+  };
+  if (terrainJeu) LV[0] = formations[saisonJeu];
   var PU = {
     T: { c: "#38bdf8", n: "Tir triple !" },
     R: { c: "#fbbf24", n: "Tir rapide !" },
@@ -46,7 +58,7 @@
   try {
     best = +localStorage.getItem("invbest") || 0;
   } catch (problem) {
-    MathV7.notice(problem.message || "Action impossible dans ce navigateur.");
+    MathV7.storageError(problem, "read");
   }
   document.getElementById("r").textContent = best;
   function clamp(v, a, b) {
@@ -102,9 +114,7 @@
       try {
         localStorage.setItem("invbest", best);
       } catch (problem) {
-        MathV7.notice(
-          problem.message || "Action impossible dans ce navigateur.",
-        );
+        MathV7.storageError(problem, "write");
       }
     }
     t.textContent =
@@ -317,6 +327,7 @@
   function draw() {
     x.fillStyle = flash > 0 ? "#3b2a5c" : "#111321";
     x.fillRect(0, 0, W, H);
+    paysageJeu(x, W, H);
     for (let i = 0; i < 60; i++) {
       x.fillStyle = i % 5 ? "#a78bfa55" : "#ffffff99";
       x.fillRect(

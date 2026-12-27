@@ -153,6 +153,37 @@ const MAPS = [
 ];
 
 /* tours : nom, prix, portée, cadence, dégâts, couleur, effets */
+const parcoursSaison = {
+  winter: [2, 6, 4, 8],
+  spring: [6, 1, 8, 3],
+  summer: [3, 8, 2, 6],
+  autumn: [8, 4, 1, 7],
+  christmas: [1, 8, 3, 6],
+  halloween: [7, 2, 8, 1],
+  newyear: [4, 1, 7, 4],
+  valentine: [2, 7, 2, 5],
+  easter: [5, 8, 1, 4],
+};
+const premiereCarteSaison = MAPS.length;
+for (const id of ordreUnivers) {
+  const [a, b, c, d] = parcoursSaison[id];
+  const theme = universJeux[id];
+  MAPS.push({
+    n: theme.lieu,
+    g: [theme.sol, new T.Color(theme.sol).multiplyScalar(0.82).getHex()],
+    p: SEASONS[id].bg,
+    path: [
+      [0, a],
+      [3, a],
+      [3, b],
+      [7, b],
+      [7, c],
+      [12, c],
+      [12, d],
+      [15, d],
+    ],
+  });
+}
 const TOWERS = [
   ["Archer", 60, 3, 0.5, 14, 0x92400e, {}],
   ["Canon", 110, 2.8, 1.2, 32, 0x374151, { splash: 1.2 }],
@@ -190,13 +221,13 @@ let S = { best: [], gems: 0, perk: {} };
 try {
   Object.assign(S, JSON.parse(localStorage.getItem("forteresse_violet")));
 } catch (problem) {
-  MathV7.notice(problem.message || "Action impossible dans ce navigateur.");
+  MathV7.storageError(problem, "read");
 }
 const save = () => {
   try {
     localStorage.setItem("forteresse_violet", JSON.stringify(S));
   } catch (problem) {
-    MathV7.notice(problem.message || "Action impossible dans ce navigateur.");
+    MathV7.storageError(problem, "write");
   }
 };
 
@@ -286,7 +317,7 @@ const wx = (c) => c - (W - 1) / 2,
   wz = (r) => r - (H - 1) / 2;
 
 let world,
-  map = 0,
+  map = terrainJeu ? premiereCarteSaison + ordreUnivers.indexOf(saisonJeu) : 0,
   cells,
   route,
   routes,
@@ -457,7 +488,8 @@ function load() {
     P(
       world,
       "c",
-      map == 1 ? 0x4d7c0f : map == 2 ? 0x0f766e : 0x6d28d9,
+      universJeux[ordreUnivers[map - premiereCarteSaison]]?.arbre ??
+        (map == 1 ? 0x4d7c0f : map == 2 ? 0x0f766e : 0x6d28d9),
       x,
       h,
       z,
@@ -1225,7 +1257,7 @@ function menu() {
             <p class="sub">Place des tours, améliore-les et repousse les vagues sur 8 cartes. </p>
             <div class="chip" style="margin-bottom:14px"><span class="gem"></span> ${
               S.gems || 0
-            } Gemmes • Meilleure vague (${MAPS[map].n}) : ${bestMap}</div>
+            } Gemmes, Meilleure vague (${MAPS[map].n}) : ${bestMap}</div>
             <h3>Choisir une carte</h3>
             <div class="grid-btns" style="margin-bottom:16px">
               ${MAPS.map(
@@ -1293,7 +1325,7 @@ function ui() {
     const [tName] = TOWERS[sel.k];
     const cost = upCost(sel);
     $("sel").innerHTML = `
-            <span class="chip">${tName} • Niv.${sel.lv}/3</span>
+            <span class="chip">${tName}, Niv.${sel.lv}/3</span>
             <button data-a="up" class="${
               sel.lv >= 3 || (!admin && gold < cost) ? "no" : "on"
             }">${sel.lv >= 3 ? "Max" : "Améliorer (" + cost + ")"}</button>

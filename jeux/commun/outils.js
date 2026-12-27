@@ -1,12 +1,3 @@
-const saisonJeu = window.frameElement?.dataset.season || automaticSeason();
-const hiverJeu = saisonJeu === "christmas" || saisonJeu === "newyear";
-const halloweenJeu = saisonJeu === "halloween";
-document.documentElement.dataset.season = saisonJeu;
-if (saisonJeu !== "classic") {
-  for (const prop of ["bg", "panel", "accent", "line"]) {
-    document.documentElement.style.setProperty("--fete-" + prop, SEASONS[saisonJeu][prop]);
-  }
-}
 window.gameMenu ??= [];
 window.addEventListener(
   "game:notice",
@@ -65,7 +56,8 @@ button:hover,select:hover,button:focus-visible,select:focus-visible{border-color
 #open[hidden]{display:none}#open:not([hidden]){display:flex;align-items:center;gap:8px;margin-left:auto;background:var(--fete-bg,#151925);border-color:#646a81}
 #launchers{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
 #launchers[hidden],button[hidden]{display:none}
-#open svg{stroke:var(--accent);stroke-width:2;fill:none}
+#open::before{content:"";width:20px;height:20px;background:var(--motif) center/contain no-repeat;display:var(--insigne,none)}
+#open svg{display:var(--reglages,block);stroke:var(--accent);stroke-width:2;fill:none}
 section{box-sizing:border-box;display:grid;gap:7px;width:min(302px,90vw);max-height:80dvh;overflow:auto;overscroll-behavior:contain;background:var(--fete-bg,#151925);color:#f5f7ff;padding:13px;border:1px solid #454b62;border-radius:14px}
 section[hidden]{display:none}
 summary{cursor:pointer;padding:11px 12px;border:1px solid var(--fete-line,#414657);border-radius:9px;font-weight:600;background:var(--fete-panel,#262a39)}
@@ -113,7 +105,8 @@ output{border-radius:8px;margin-bottom:6px}
         event.source === parent &&
         event.origin === location.origin &&
         event.data?.type === "jeux:personaliser"
-      ) toggleSettings();
+      )
+        toggleSettings();
     });
     q("#personalize").onclick = toggleSettings;
     q("#open").onclick = () => showPanel(options);
@@ -150,7 +143,6 @@ output{border-radius:8px;margin-bottom:6px}
       event.stopPropagation();
       if (event.key === "Escape") {
         showPanel(null);
-
       }
     });
     for (const item of window.gameMenu) {

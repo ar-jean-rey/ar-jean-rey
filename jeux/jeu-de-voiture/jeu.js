@@ -125,14 +125,32 @@ const CIRCUITS = [
   ],
   [
     "Col des sapins",
-    0x739ab9, 0xe3f4ff, 0x115452, "snow",
+    0x739ab9,
+    0xe3f4ff,
+    0x115452,
+    "snow",
     [148, 127, 85, 122, 156, 100, 91, 150, 114, 94],
   ],
   [
     "Vallée des citrouilles",
-    0x382344, 0x442d49, 0x251936, "pumpkin",
+    0x382344,
+    0x442d49,
+    0x251936,
+    "pumpkin",
     [96, 142, 113, 78, 140, 148, 96, 112, 160, 122],
   ],
+  ...Object.entries({
+    winter: [110, 135, 150, 84, 116, 132, 90, 90, 140, 109],
+    spring: [125, 102, 88, 109, 155, 122, 142, 124, 80, 85],
+    summer: [153, 90, 88, 136, 140, 102, 133, 81, 106, 144],
+    autumn: [90, 120, 139, 112, 83, 147, 130, 116, 154, 127],
+    newyear: [132, 100, 145, 92, 139, 108, 151, 87, 135, 106],
+    valentine: [148, 124, 119, 155, 136, 100, 118, 140, 107, 82],
+    easter: [111, 148, 136, 110, 84, 118, 153, 108, 98, 137],
+  }).map(([id, rayons]) => {
+    const { lieu, ciel, sol, arbre } = universJeux[id];
+    return [lieu, ciel, sol, arbre, id, rayons];
+  }),
 ].forEach(([n, sky, g, t, d, r]) =>
   CIRCUITS.push({
     n,
@@ -189,6 +207,17 @@ const SKINS = [
     ["Fantôme", 900, 0xe5e7eb, 0x2dd4bf, 5],
   ],
 ].forEach((l, k) => SKINS[k].push(...l));
+for (const liste of SKINS) {
+  ordreUnivers.forEach((id, i) =>
+    liste.push([
+      universJeux[id].skin,
+      0,
+      SEASONS[id].accent,
+      universJeux[id].arbre,
+      1 + (i % 4),
+    ]),
+  );
+}
 const UPS = ["Moteur", "Accélération", "Volant", "Turbo"];
 let plen = 0,
   pads = [],
@@ -214,17 +243,27 @@ let plen = 0,
 try {
   Object.assign(S, JSON.parse(localStorage.getItem("kart3d-v2")));
 } catch (problem) {
-  MathV7.notice(problem.message || "Action impossible dans ce navigateur.");
+  MathV7.storageError(problem, "read");
 }
-const pisteFete = hiverJeu ? "snow" : halloweenJeu ? "pumpkin" : "";
+const pisteFete =
+  { christmas: "snow", halloween: "pumpkin" }[saisonJeu] || saisonJeu;
+for (const [k, liste] of SKINS.entries()) {
+  liste.forEach((skin, index) => {
+    const code = k + "-" + index;
+    if (!skin[1] && !S.own.includes(code)) S.own.push(code);
+  });
+}
 const pisteNormale = S.c;
-if (pisteFete) S.c = CIRCUITS.findIndex((circuit) => circuit.d === pisteFete);
+if (terrainJeu) S.c = CIRCUITS.findIndex((circuit) => circuit.d === pisteFete);
 let choixCircuit = pisteNormale;
 const save = () => {
   try {
-    localStorage.setItem("kart3d-v2", JSON.stringify({ ...S, c: choixCircuit }));
+    localStorage.setItem(
+      "kart3d-v2",
+      JSON.stringify({ ...S, c: choixCircuit }),
+    );
   } catch (problem) {
-    MathV7.notice(problem.message || "Action impossible dans ce navigateur.");
+    MathV7.storageError(problem, "write");
   }
 };
 const scene = new T.Scene(),
@@ -439,7 +478,13 @@ function load() {
     n++;
     const h = rnd(1, 2),
       d = C.d;
-    if (d === "snow") {
+    if (["summer", "spring", "autumn", "valentine", "easter"].includes(d)) {
+      P(world, "y", 0x684227, x, 2 * h, z, 0.4, 4 * h, 0.4);
+      P(world, "s", C.t, x, 4 * h, z, 2 * h, d === "summer" ? h : 2 * h, 2 * h);
+    } else if (d === "newyear") {
+      P(world, "b", 0x182744, x, h * 5, z, 5, h * 10, 5);
+      P(world, "b", C.t, x, h * 9, z, 5.2, 0.6, 5.2);
+    } else if (d === "snow" || d === "winter") {
       P(world, "y", 0x56372e, x, h, z, 0.35, 2 * h, 0.35);
       P(world, "c", C.t, x, 3 * h, z, 2 * h, 4 * h, 2 * h);
       P(world, "c", 0xf6fdff, x, 4.3 * h, z, 1.5 * h, 3.2 * h, 1.5 * h);

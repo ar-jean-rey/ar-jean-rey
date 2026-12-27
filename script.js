@@ -128,7 +128,6 @@ function card(g) {
     ),
   );
   p.append(titre);
-  if (fresh(g)) titre.append(el("span", "Nouveau", "new"));
   let f = button(favs.includes(g.url) ? "★" : "☆", () => {
     const next = favs.includes(g.url)
       ? favs.filter((x) => x !== g.url)

@@ -55,7 +55,7 @@ let S = {
 try {
   Object.assign(S, JSON.parse(localStorage.getItem("ferme1")));
 } catch (problem) {
-  MathV7.notice(problem.message || "Action impossible dans ce navigateur.");
+  MathV7.storageError(problem, "read");
 }
 if (S.day !== today) {
   S.day = today;
@@ -66,7 +66,7 @@ const save = () => {
   try {
     localStorage.setItem("ferme1", JSON.stringify(S));
   } catch (problem) {
-    MathV7.notice(problem.message || "Action impossible dans ce navigateur.");
+    MathV7.storageError(problem, "write");
   }
 };
 const level = () => 1 + Math.floor(Math.sqrt(S.xp / 40));
@@ -143,19 +143,19 @@ function group(p, x, y, z) {
   return g;
 }
 /* paysage */
-P(scene, "b", 0x6abf4b, 0, -1, 0, 90, 2, 90);
+P(scene, "b", terrainJeu?.sol ?? 0x6abf4b, 0, -1, 0, 90, 2, 90);
 P(scene, "b", 0xd9b77e, 0, 0, 0, 11, 0.05, 11);
 P(scene, "b", 0x38bdf8, 0, 0.02, 9.2, 40, 0.04, 2);
 P(scene, "b", 0x92400e, 0, 0.1, 9.2, 2, 0.12, 2.8);
 function tree(x, z, h) {
   P(scene, "y", 0x7c4a1e, x, h * 0.6, z, 0.2 * h, 1.2 * h, 0.2 * h);
-  const c = [0x2f9e44, 0x40c057, 0xf783ac][(Math.random() * 3) | 0];
+  const c = terrainJeu?.arbre ?? [0x2f9e44, 0x40c057, 0xf783ac][(Math.random() * 3) | 0];
   P(scene, "s", c, x, 1.7 * h, z, 0.9 * h);
   P(scene, "s", c, x + 0.4 * h, 1.3 * h, z + 0.2, 0.6 * h);
 }
 for (let i = 0; i < 70; i++) {
   const a = rnd(0, 6.28),
-    r = rnd(11, 26),
+    r = terrainJeu ? 18 + Math.sin(a * (3 + ordreUnivers.indexOf(saisonJeu))) * 6 : rnd(11, 26),
     x = Math.cos(a) * r,
     z = Math.sin(a) * r;
   if (Math.abs(z - 9.2) > 1.8) tree(x, z, rnd(0.7, 1.4));

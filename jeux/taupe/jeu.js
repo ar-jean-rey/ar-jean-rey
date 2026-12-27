@@ -21,7 +21,7 @@
   try {
     best = +localStorage.getItem("taupebest") || 0;
   } catch (problem) {
-    MathV7.notice(problem.message || "Action impossible dans ce navigateur.");
+    MathV7.storageError(problem, "read");
   }
   document.getElementById("r").textContent = best;
 
@@ -137,9 +137,7 @@
       try {
         localStorage.setItem("taupebest", best);
       } catch (problem) {
-        MathV7.notice(
-          problem.message || "Action impossible dans ce navigateur.",
-        );
+        MathV7.storageError(problem, "write");
       }
     }
     ov.innerHTML =

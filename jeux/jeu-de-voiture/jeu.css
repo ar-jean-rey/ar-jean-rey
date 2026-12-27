@@ -139,6 +139,7 @@ button.on {
   justify-content: space-between;
 }
 #pad button {
+  font-size: 15px;
   width: 70px;
   height: 70px;
   margin: 2px;

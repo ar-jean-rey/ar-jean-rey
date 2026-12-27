@@ -34,6 +34,18 @@
     "PAPILLON",
     "DAUPHIN",
   ];
+  const motsSaison = {
+    winter: "NEIGE FROID GLACE PATINOIRE AVALANCHE",
+    spring: "FLEUR HERBE NID HIRONDELLE COQUELICOT",
+    summer: "PLAGE SOLEIL SABLE PARASOL BAIGNADE TOURNESOL COQUILLAGE",
+    autumn: "PLUIE NOIX VENT CHAMPIGNON CHATAIGNE",
+    halloween: "SORT CHAT OMBRE CITROUILLE FANTOMES SORCELLERIE",
+    christmas: "SAPIN RENNE LUTIN GUIRLANDE REVEILLON",
+    valentine: "ROSE COEUR AMOUR CHOCOLATS VALENTINE",
+    easter: "OEUF LAPIN HERBE CLOCHETTE POUSSINET",
+    newyear: "FETE MINUIT VOEUX CONFETTIS RESOLUTION",
+  };
+  if (terrainJeu) WORDS = motsSaison[saisonJeu].split(" ");
   var kb = document.getElementById("kb"),
     h = document.getElementById("h"),
     parts = document.querySelectorAll("svg .part");

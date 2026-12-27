@@ -156,10 +156,6 @@ footer,
 .fav.on {
   color: #eab308;
 }
-.new {
-  color: var(--accent);
-  font-size: 11px;
-}
 footer {
   margin-top: 42px;
   border-top: 1px solid var(--line);

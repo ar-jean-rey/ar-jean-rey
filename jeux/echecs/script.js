@@ -43,7 +43,7 @@
         }),
       );
     } catch (problem) {
-      MathV7.notice(problem.message || "Action impossible dans ce navigateur.");
+      MathV7.storageError(problem, "write");
     }
   }
   function render() {

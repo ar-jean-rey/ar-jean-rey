@@ -79,6 +79,11 @@ var IMGS = [
   let mathHistory = [];
 
   var N = [3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5];
+  const premierBonus = IMGS.length;
+  if (terrainJeu) {
+    IMGS.push({ s: illustrationSaison, w: 800, h: 480 });
+    N.push(3);
+  }
   var mathAll = false;
   var best = [],
     cur = 0,
@@ -95,18 +100,19 @@ var IMGS = [
   };
   try {
     best = JSON.parse(localStorage.getItem("puzzlephotos")) || [];
-  } catch (e) {
+  } catch {
+    MathV7.notice("Les records de Puzzle sont illisibles sur cet appareil.");
     best = [];
   }
   function save() {
     try {
       localStorage.setItem("puzzlephotos", JSON.stringify(best));
     } catch (problem) {
-      MathV7.notice(problem.message || "Action impossible dans ce navigateur.");
+      MathV7.storageError(problem, "write");
     }
   }
   function unlocked(i) {
-    return mathAll || i === 0 || best[i - 1] > 0;
+    return mathAll || i === premierBonus || i === 0 || best[i - 1] > 0;
   }
 
   function menu() {
@@ -120,20 +126,28 @@ var IMGS = [
       var b = document.createElement("button");
       b.type = "button";
       b.className = "lvl";
-      if (best[i] > 0) {
+      const record =
+        best[i === premierBonus ? i + ordreUnivers.indexOf(saisonJeu) : i];
+      if (record > 0) {
         d++;
         b.classList.add("done");
         b.style.backgroundImage = "url(" + im.s + ")";
-        b.innerHTML = i + 1 + "<small>" + best[i] + " coups</small>";
+        b.innerHTML = i + 1 + "<small>" + record + " coups</small>";
       } else if (unlocked(i)) b.textContent = i + 1;
       else {
         b.textContent = "🔒";
         b.disabled = true;
       }
+      if (i === premierBonus) {
+        b.textContent = terrainJeu.lieu;
+        b.style.backgroundImage = "url(" + im.s + ")";
+        b.style.fontSize = "13px";
+      }
       b.onclick = function () {
         start(i);
       };
-      lv.appendChild(b);
+      if (i === premierBonus) lv.prepend(b);
+      else lv.appendChild(b);
     });
     $("prog").textContent = d + " / " + IMGS.length + " puzzles terminés";
   }
@@ -252,12 +266,17 @@ var IMGS = [
   function win() {
     solved = true;
     clearInterval(timer);
-    if (!(best[cur] > 0) || moves < best[cur]) best[cur] = moves;
+    const index =
+      cur === premierBonus ? cur + ordreUnivers.indexOf(saisonJeu) : cur;
+    if (!(best[index] > 0) || moves < best[index]) best[index] = moves;
     save();
-    var last = cur === IMGS.length - 1;
-    $("wt").textContent = last
-      ? "Bravo, tu as terminé tous les puzzles !"
-      : "Bravo ! " + moves + " coups en " + fmt(secs);
+    var last = cur >= premierBonus - 1;
+    $("wt").textContent =
+      cur === premierBonus
+        ? "Paysage reconstitué en " + moves + " coups."
+        : last
+          ? "Bravo, tu as terminé tous les puzzles !"
+          : "Bravo ! " + moves + " coups en " + fmt(secs);
     $("wn").classList.toggle("hide", last);
     $("win").classList.remove("hide");
   }

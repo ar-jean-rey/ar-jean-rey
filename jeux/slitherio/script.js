@@ -95,6 +95,7 @@ function spawnFood() {
 function drawBackground() {
   ctx.fillStyle = "#0f0f0f";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
+  paysageJeu(ctx, canvas.width, canvas.height);
 }
 
 function drawSnake(arr, skin) {
@@ -258,7 +259,6 @@ function updateBots() {
       y: head.y + bot.dir.y * bot.speed,
     };
 
-    // 💀 BOT meurt sur joueur → spawn 3 à 5 snacks seulement
     if (checkCollision(newHead, snake)) {
       const foodCount = Math.min(5, bot.snake.length);
       for (let j = 0; j < foodCount; j++) {

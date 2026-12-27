@@ -26,7 +26,7 @@
   try {
     best = parseInt(localStorage.getItem("flappybest"), 10) || 0;
   } catch (problem) {
-    MathV7.notice(problem.message || "Action impossible dans ce navigateur.");
+    MathV7.storageError(problem, "read");
   }
   bestEl.textContent = best;
 
@@ -40,7 +40,12 @@
     scoreEl.textContent = 0;
   }
   function addPipe() {
-    var top = 60 + Math.random() * (H - GAP - 160);
+    const phase = Math.floor(frame / 90);
+    const altitude =
+      scenery < 4
+        ? Math.random()
+        : 0.5 + 0.36 * Math.sin(scenery + phase * (0.55 + scenery * 0.06));
+    const top = 60 + altitude * (H - GAP - 160);
     pipes.push({ x: W, top: top, gap: GAP, passed: false });
   }
   function flap() {
@@ -66,9 +71,7 @@
       try {
         localStorage.setItem("flappybest", best);
       } catch (problem) {
-        MathV7.notice(
-          problem.message || "Action impossible dans ce navigateur.",
-        );
+        MathV7.storageError(problem, "write");
       }
     }
     msgtxt.textContent = "Perdu ! Score : " + score;
@@ -112,16 +115,30 @@
       } else end();
     }
   }
-  let scenery = hiverJeu ? 4 : halloweenJeu ? 5 : 0;
+  const lieux = [
+    "christmas",
+    "halloween",
+    ...ordreUnivers.filter((id) => !["christmas", "halloween"].includes(id)),
+  ];
+  let scenery = terrainJeu ? lieux.indexOf(saisonJeu) + 4 : 0;
   function draw() {
     ctx.clearRect(0, 0, W, H);
     var g = ctx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, ["#26262e", "#15334e", "#0c463d", "#8c3852", "#205377", "#48244e"][scenery]);
+    const lieu = universJeux[lieux[scenery - 4]];
+    g.addColorStop(
+      0,
+      lieu?.ciel ||
+        ["#26262e", "#15334e", "#0c463d", "#8c3852", "#205377", "#48244e"][
+          scenery
+        ],
+    );
     g.addColorStop(1, "#111116");
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H);
     var zone = scenery === 0 ? Math.floor(score / 5) % 3 : scenery - 1;
-    ctx.fillStyle = ["#675889", "#467b89", "#986782", "#739db9", "#301832"][zone];
+    ctx.fillStyle =
+      lieu?.sol ||
+      ["#675889", "#467b89", "#986782", "#739db9", "#301832"][zone];
     for (var i = 0; i < 6; i++) {
       var bx = ((((i * 90 - frame * 0.25) % 540) + 540) % 540) - 90;
       ctx.beginPath();
@@ -130,6 +147,8 @@
       ctx.lineTo(bx + 100, H - 20);
       ctx.fill();
     }
+    if (scenery >= 4 && lieux[scenery - 4] === saisonJeu)
+      paysageJeu(ctx, W, H, 0.55);
     if (scenery === 4) {
       ctx.fillStyle = "#e9faff";
       for (let i = 0; i < 44; i++) {
@@ -144,7 +163,7 @@
       ctx.strokeStyle = "#1c1027";
       ctx.lineWidth = 3;
       for (let i = 0; i < 4; i++) {
-        const x = W - (frame * 0.26 + 53 * i) % W;
+        const x = W - ((frame * 0.26 + 53 * i) % W);
         const y = 52 + i * 19;
         ctx.beginPath();
         ctx.moveTo(x - 11, y - 4);
@@ -153,12 +172,18 @@
         ctx.stroke();
       }
     }
-    const pipeColor = scenery === 4 ? "#57abc6" : scenery === 5 ? "#d46220" : "#8b5cf6";
+    const pipeColor =
+      scenery === 4
+        ? "#57abc6"
+        : scenery === 5
+          ? "#d46220"
+          : lieu?.arbre || "#8b5cf6";
     ctx.fillStyle = pipeColor;
     pipes.forEach(function (p) {
       ctx.fillRect(p.x, 0, PW, p.top);
       ctx.fillRect(p.x, p.top + p.gap, PW, H - p.top - p.gap);
-      ctx.fillStyle = scenery === 4 ? "#e2faff" : scenery === 5 ? "#ffa845" : "#a78bfa";
+      ctx.fillStyle =
+        scenery === 4 ? "#e2faff" : scenery === 5 ? "#ffa845" : "#a78bfa";
       ctx.fillRect(p.x - 4, p.top - 16, PW + 8, 16);
       ctx.fillRect(p.x - 4, p.top + p.gap, PW + 8, 16);
       ctx.fillStyle = pipeColor;
@@ -169,9 +194,11 @@
     ctx.translate(bird.x, bird.y);
     ctx.rotate(Math.max(-0.5, Math.min(1.1, bird.vy * 0.07)));
     ctx.fillStyle =
+      SEASONS[document.documentElement.dataset.mathSkin]?.accent ||
       { ocean: "#76d5fa", forest: "#98e5a6", sunset: "#f6ba70" }[
         document.documentElement.dataset.mathSkin
-      ] || "#f4e7ff";
+      ] ||
+      "#f4e7ff";
     ctx.beginPath();
     ctx.arc(0, 0, bird.r, 0, Math.PI * 2);
     ctx.fill();
@@ -254,7 +281,15 @@
   );
   MathV7.choice(
     "Paysage",
-    ["Voyage", "Nuit", "Lagune", "Crépuscule", "Neige", "Pleine lune"],
+    [
+      "Voyage",
+      "Nuit",
+      "Lagune",
+      "Crépuscule",
+      "Neige",
+      "Pleine lune",
+      ...lieux.slice(2).map((id) => universJeux[id].lieu),
+    ],
     scenery,
     (index) => {
       scenery = index;

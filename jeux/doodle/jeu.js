@@ -15,7 +15,7 @@ const skins = [
     hair: "#3b2824",
     pants: "#3e4659",
     style: "hoodie",
-    desc: "Violet, tout simple.",
+    desc: "Tenue violette.",
   },
   {
     id: "ice",
@@ -120,13 +120,13 @@ try {
   const p = JSON.parse(localStorage.getItem("Doodle Jump-v1") || "null");
   if (p) profile = { ...profile, ...p };
 } catch (problem) {
-  MathV7.notice(problem.message || "Action impossible dans ce navigateur.");
+  MathV7.storageError(problem, "read");
 }
 function save() {
   try {
     localStorage.setItem("Doodle Jump-v1", JSON.stringify(profile));
   } catch (problem) {
-    MathV7.notice(problem.message || "Action impossible dans ce navigateur.");
+    MathV7.storageError(problem, "write");
   }
 }
 let mode = 0;
@@ -321,6 +321,7 @@ function background(c, w, h, world, cam = 0) {
   const [paper, rule, margin] = palette[world.id] || palette.nebula;
   c.fillStyle = paper;
   c.fillRect(0, 0, w, h);
+  paysageJeu(c, w, h);
   // Grain discret et lignes continues : la page défile avec le joueur.
   c.fillStyle = "#ffffff0b";
   for (const p of paperGrain) {

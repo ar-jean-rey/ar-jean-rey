@@ -40,16 +40,30 @@ La colonne **Règles** ouvre le code du jeu. **Écran** contient les éléments 
 
 Les échecs ont aussi un [moteur de jeu](echecs/chess-engine.js). Le dossier [commun](commun/) regroupe les menus, les thèmes, la progression et la bibliothèque 3D Three.js. Subway Surfers reste un lien externe.
 
-## Événements dans les jeux
+## Saisons et skins
 
-Le [calendrier](commun/calendrier.js) définit les dates et les couleurs. Les jeux ouverts sur le site reprennent la saison du portail au lancement. Les liens directs utilisent la date de l’appareil.
+Le [calendrier](commun/calendrier.js) détermine la saison à l’ouverture du jeu. Les fêtes passent en priorité. Depuis le site, **Personnaliser** ouvre le choix des skins. **Automatique** suit le calendrier. Un choix manuel reste enregistré pour ce jeu sur cet appareil.
 
-| Jeu | En décembre et du 1er au 7 janvier | En octobre |
+| Période | Paysage et circuit | Skin |
 | --- | --- | --- |
-| [Karting](jeu-de-voiture/jeu.js) | Col des sapins | Vallée des citrouilles |
-| [Snake](snake/jeu.js) | Flocons | Ailes de chauve-souris |
-| [Casse-brique](casse-brique/jeu.js) | Sapin enneigé | Citrouille |
-| [Flappy Bird](flappy-birth/jeu.js) | Neige | Pleine lune |
-| [Memory](memory/jeu.js) | Paires de Noël | Paires d’Halloween |
+| Hiver, décembre à février | Glacier bleu | Cristal de givre |
+| Printemps, mars à mai | Collines en fleurs | Cerisier |
+| Été, juin à août | Baie turquoise | Écume |
+| Automne, septembre à novembre | Forêt rousse | Cuivre |
+| Noël, tout décembre | Col des sapins | Sapin givré |
+| Halloween, tout octobre | Vallée des citrouilles | Aile de nuit |
+| Nouvel An, du 1er au 7 janvier | Quais de minuit | Minuit doré |
+| Saint-Valentin, du 10 au 14 février | Jardin des roses | Grenat |
+| Pâques, de sept jours avant à sept jours après | Vallon des œufs | Lavande |
+
+### Où modifier un terrain ?
+
+- [Univers communs](commun/univers.js) contient les dessins, les couleurs des paysages et les symboles utilisés par Memory et Candy Crush.
+- [Karting](jeu-de-voiture/jeu.js) définit les courbes des circuits et les carrosseries. Le circuit saisonnier se charge à l’ouverture sans effacer le choix enregistré.
+- [Tower Defense](tower-defence/jeu.js) définit les chemins de chaque carte dans `parcoursSaison`.
+- [Snake](snake/jeu.js) construit les obstacles dans `buildArena`. Vérifie que le serpent peut atteindre chaque case libre avec `python test_saisons.py` depuis la racine.
+- [Casse-brique](casse-brique/jeu.js) définit la disposition des briques du premier niveau. [Invasion](invasion/jeu.js) définit la première vague.
+- [Puzzle](puzzle/jeu.js) ajoute une image saisonnière à reconstituer. [Pendu](pendu/jeu.js) associe une liste de mots à la saison.
+- [Plateaux et menus](commun/themes.css) définit les styles des grilles et des pièces. Les échecs gardent leurs règles et leur position de départ habituelles.
 
 Dans chaque jeu, ouvre **Options**, puis **Comment jouer ?** pour consulter les [commandes](../accueil-jeux.js).

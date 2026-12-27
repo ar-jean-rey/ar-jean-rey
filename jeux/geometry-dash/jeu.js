@@ -627,6 +627,7 @@ function drawBackground() {
   gradient.addColorStop(1, "#0b0d10");
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
+  paysageJeu(ctx, canvas.width, canvas.height);
 
   ctx.strokeStyle = "rgba(139, 92, 246, 0.12)";
   ctx.lineWidth = 1.5;

@@ -21,7 +21,7 @@ try {
   Object.assign(S, JSON.parse(localStorage.getItem("noel3d-v2")));
   S.best = S.best || +localStorage.getItem("noel3d") || 0;
 } catch (problem) {
-  MathV7.notice(problem.message || "Action impossible dans ce navigateur.");
+  MathV7.storageError(problem, "read");
 }
 if (S.day !== today) {
   S.day = today;
@@ -32,7 +32,7 @@ const save = () => {
   try {
     localStorage.setItem("noel3d-v2", JSON.stringify(S));
   } catch (problem) {
-    MathV7.notice(problem.message || "Action impossible dans ce navigateur.");
+    MathV7.storageError(problem, "write");
   }
 };
 
@@ -990,6 +990,10 @@ const MVN = [
   "ils gonflent",
   "ils vacillent",
 ];
+if (terrainJeu) {
+  const motifs = biomes[ordreUnivers.indexOf(saisonJeu)].o;
+  biomes[0] = { n: terrainJeu.lieu, sky: terrainJeu.ciel, g: terrainJeu.sol, o: motifs };
+}
 const MV = [0, 1, 2, 9, 4, 6, 3, 5, 7, 1, 8, 2, 4, 9, 7];
 const lanes = [-7, -3.5, 0, 3.5, 7];
 function add(type, x, y0, z, o = {}) {

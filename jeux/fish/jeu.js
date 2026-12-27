@@ -165,13 +165,13 @@ let S = {
 try {
   Object.assign(S, JSON.parse(localStorage.getItem("peche1")));
 } catch (problem) {
-  MathV7.notice(problem.message || "Action impossible dans ce navigateur.");
+  MathV7.storageError(problem, "read");
 }
 const save = () => {
   try {
     localStorage.setItem("peche1", JSON.stringify(S));
   } catch (problem) {
-    MathV7.notice(problem.message || "Action impossible dans ce navigateur.");
+    MathV7.storageError(problem, "write");
   }
 };
 let ac = null;
@@ -738,16 +738,16 @@ function load() {
     ),
   );
   for (let i = 0; i < 70; i++) {
-    const a = rnd(2.6, 6.8),
-      r = rnd(30, 42),
+    const a = 2.6 + i * 0.06,
+      r = terrainJeu ? 36 + 6 * Math.sin(a * (4 + ordreUnivers.indexOf(saisonJeu))) : rnd(30, 42),
       x = Math.cos(a) * r,
       z = Math.sin(a) * r,
       h = rnd(1, 2.5);
-    P(world, "s", L.land, x, -0.5, z, 4, 1.6, 4);
+    P(world, "s", terrainJeu?.sol ?? L.land, x, -0.5, z, 4, 1.6, 4);
     P(world, "y", 0x4a2f1b, x, h, z, 0.3, 2 * h, 0.3);
     {
       const tc =
-        L.tree ?? (S.lake == 2 ? 0x4d5d2a : S.lake == 3 ? 0x0f5132 : 0x1f7a3d);
+        terrainJeu?.arbre ?? L.tree ?? (S.lake == 2 ? 0x4d5d2a : S.lake == 3 ? 0x0f5132 : 0x1f7a3d);
       [0, 1, 2].forEach((j) =>
         P(
           world,

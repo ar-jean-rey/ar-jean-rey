@@ -13,7 +13,8 @@
 | Les couleurs, les tailles et la grille sur téléphone | [style.css](style.css) |
 | La recherche, les favoris, le tri ou le lancement des jeux | [script.js](script.js) |
 | Les dessins des jeux | [interface.js](interface.js) |
-| Les dates et les couleurs des fêtes | [calendrier.js](jeux/commun/calendrier.js) est partagé par le site et les jeux. |
+| Les paysages, les motifs des skins et les collections de jeu | [univers.js](jeux/commun/univers.js) |
+| Les dates et les couleurs des saisons | [calendrier.js](jeux/commun/calendrier.js) est partagé par le site et les jeux. |
 | Les fêtes et les décorations flottantes | [saisons.js](saisons.js) |
 | Les commandes réservées à l’admin | [administration.js](administration.js) |
 | La progression affichée par le site | [progression.js](progression.js) |
@@ -33,8 +34,8 @@ Pour les tests automatiques, installe Playwright avec `python -m pip install pla
 
 | Commande | Vérification |
 | --- | --- |
-| `python test_saisons.py` | Terrains, décors et cartes de Noël et Halloween, puis retour au circuit habituel |
-| `python test_accueil.py` | Lancement direct des 31 jeux, aide, chargement, retour et nouvelle tentative après une erreur |
+| `python test_saisons.py` | Calendrier, arènes accessibles, parcours, collections et circuit enregistré |
+| `python test_accueil.py` | Lancement des 31 jeux, neuf skins par jeu, aide, chargement, retour et nouvelle tentative après une erreur |
 | `python test_portail.py` | Accueil, recherche, favoris et affichage à quatre largeurs |
 | `python test_jeux.py` | Ouverture, menu Options et skins des jeux locaux |
 | `python test_parties.py` | Parties ciblées et droits admin simulés |

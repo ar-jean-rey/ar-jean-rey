@@ -253,20 +253,101 @@ html:is(
   border-color: transparent;
 }
 
-html[data-season]:not([data-season="classic"]) body {
-  background-color: var(--fete-bg);
-}
-html[data-season]:not([data-season="classic"]) :is(#menu, #welcome, .welcome-box, .menu-card, .modal-card, .modal-box) {
+html[data-season]:not([data-season="classic"])
+  :is(#menu, #welcome, .welcome-box, .menu-card, .modal-card, .modal-box) {
   background: var(--fete-panel);
   border-color: var(--fete-line);
   color: #f4f4f8;
 }
-html[data-season]:not([data-season="classic"]) :is(#menu, #welcome, .welcome-box, .menu-card) :is(h1,h2,h3) {
+html[data-season]:not([data-season="classic"])
+  :is(#menu, #welcome, .welcome-box, .menu-card)
+  :is(h1, h2, h3) {
   color: var(--fete-accent);
   text-shadow: none;
 }
-html[data-season]:not([data-season="classic"]) :is(#menu, #welcome) :is(button.on, button[data-s="go"], #startBtn, .playButton) {
+html[data-season]:not([data-season="classic"])
+  :is(#menu, #welcome)
+  :is(button.on, button[data-s="go"], #startBtn, .playButton) {
   background: var(--fete-accent);
   color: #12151b;
   border-color: transparent;
+}
+
+html[data-season]:not([data-season="classic"]) body {
+  background:
+    linear-gradient(#080c16a8, #080c16dd),
+    var(--paysage) center/cover fixed !important;
+}
+html[data-costume] {
+  --insigne: block;
+  --reglages: none;
+}
+html[data-costume]
+  :is(#board, #grid, #sudoku-grid, #chessboard, #kb, #word, #shop, #g:not(b)) {
+  outline: 1px solid var(--math-line);
+  outline-offset: 3px;
+}
+html[data-costume] :is(#menu, #welcome, .menu-card, .welcome-box) h1,
+html[data-costume] :is(.info, .score) b {
+  color: var(--math-accent);
+}
+html[data-costume]
+  :is(
+    #kb button:not(:disabled),
+    .hole,
+    #gem,
+    #g .card:not(.ok, .on),
+    .c:empty:not(.p1, .p2, .win, .w)
+  ) {
+  background-color: var(--math-panel);
+  border-color: var(--math-line);
+}
+html[data-costume][data-math-game="memory"] #g .card:not(.on, .ok),
+html[data-costume][data-math-game="morpion"] #g .c:empty,
+html[data-costume][data-math-game="2048"] .cell {
+  background: var(--motif) center/36% no-repeat var(--math-panel);
+}
+html[data-costume][data-math-game="clickers"] #gem {
+  background: var(--motif) center/62% no-repeat var(--math-panel);
+  color: transparent;
+  text-shadow: none;
+  font-size: 0;
+  width: 132px;
+  height: 132px;
+  box-shadow: none;
+}
+html[data-costume][data-math-game="echecs"]
+  #chessboard
+  .square.dark:not(.selected, .highlight) {
+  background-color: color-mix(
+    in srgb,
+    var(--math-accent) 28%,
+    var(--math-panel)
+  );
+}
+html[data-costume][data-math-game="echecs"]
+  #chessboard
+  .square.light:not(.selected, .highlight) {
+  background-color: color-mix(in srgb, var(--math-accent) 45%, white);
+}
+html[data-costume][data-math-game="sudoku"]
+  #sudoku-grid
+  .cell.fixed:not(.selected, .wrong, .ok) {
+  background-color: var(--math-panel);
+  color: var(--math-accent);
+}
+html[data-costume][data-math-game="puissance-4"] #board,
+html[data-costume][data-math-game="block-blast"] #grid,
+html[data-costume][data-math-game="candy-crush"] #board {
+  background-color: var(--math-line);
+}
+html[data-costume][data-math-game="puzzle"] .lvl:not(.done) {
+  border-color: var(--math-accent);
+}
+html[data-math-game] .chip {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 4px;
+  color: inherit;
 }

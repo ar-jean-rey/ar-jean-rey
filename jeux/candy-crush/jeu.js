@@ -1,4 +1,13 @@
-let fruits = ["🍓", "🍎", "🍌", "🍇", "🍊", "🍒"];
+const collectionsJeu = {
+  Fruits: ["🍓", "🍎", "🍌", "🍇", "🍊", "🍒"],
+  Gemmes: ["💎", "🔶", "🟣", "🔷", "🟡", "🟢"],
+  Espace: ["⭐", "🌙", "🪐", "☄️", "🌎", "🚀"],
+};
+for (const id of ordreUnivers)
+  collectionsJeu[SEASONS[id].name] = Array.from(symbolesSaison[id]).slice(0, 6);
+const choixJeu = Object.keys(collectionsJeu);
+const collectionInitiale = terrainJeu ? SEASONS[saisonJeu].name : "Fruits";
+let fruits = collectionsJeu[collectionInitiale];
 const width = 8;
 const targetScores = [
   100, 220, 380, 560, 780, 1050, 1350, 1700, 2100, 2550, 3050, 3600, 4200, 4850,
@@ -483,12 +492,13 @@ MathV7.option("Nouvelle grille (sans changer le score)", () => {
   if (isBusy || !board.length) throw Error("Attends la fin du mouvement");
   createBoard();
 });
-MathV7.choice("Formes des bonbons", ["Fruits", "Gemmes", "Espace"], 0, (v) => {
-  if (isBusy) throw Error("Attends la fin du mouvement");
-  fruits = [
-    ["🍓", "🍎", "🍌", "🍇", "🍊", "🍒"],
-    ["💎", "🔶", "🟣", "🔷", "🟡", "🟢"],
-    ["⭐", "🌙", "🪐", "☄️", "🌎", "🚀"],
-  ][v];
-  if (board.length) createBoard();
-});
+MathV7.choice(
+  "Formes des bonbons",
+  choixJeu,
+  choixJeu.indexOf(collectionInitiale),
+  (v) => {
+    if (isBusy) throw Error("Attends la fin du mouvement");
+    fruits = collectionsJeu[choixJeu[v]];
+    if (board.length) createBoard();
+  },
+);

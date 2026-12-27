@@ -11,7 +11,19 @@ def verifier(page, mois, nom, circuit, arene, niveau, cartes, ciel):
 
     ouvrir('snake')
     expect(page.locator('#arena')).to_have_value(arene)
-    page.evaluate("initGame();pauseGame(true)")
+    assert page.evaluate('''() => {
+      const dates = ['01-15','05-15','06-15','09-15','12-15','10-15','01-03','02-14','04-05'];
+      return dates.every((jour,i) => automaticSeason(new Date('2026-'+jour+'T12:00:00'))===ordreUnivers[i]);
+    }''')
+    for choix in page.evaluate("['snow','bat',...Object.keys(formes)]"):
+        page.select_option('#arena', choix)
+        page.evaluate("initGame();pauseGame(true)")
+        verifier_cases(page)
+    verifier_suite(page, nom, circuit, niveau, cartes, ciel)
+
+def verifier_cases(page):
+    assert page.evaluate('!snake.some(p => walls.has(cellId(p.x,p.y)))')
+
     assert page.evaluate("""() => {
       const file = [[8,10]], vus = new Set([cellId(8,10)]);
       for(const [x,y] of file) {
@@ -24,17 +36,33 @@ def verifier(page, mois, nom, circuit, arene, niveau, cartes, ciel):
       }
       return walls.size>0 && vus.size + walls.size === tileCount**2;
     }""")
+def verifier_suite(page, nom, circuit, niveau, cartes, ciel):
+    def ouvrir(dossier):
+        page.goto(ORIGIN + 'jeux/' + dossier + '/index.html', timeout=90000)
+        expect(page.locator("html")).to_have_attribute("data-season", nom)
     ouvrir('casse-brique')
     expect(page.locator('#parcours option:checked')).to_have_text(niveau)
     page.click('#go')
     expect(page.locator('#msg')).to_be_hidden()
     ouvrir('memory')
     expect(page.locator('#memTheme')).to_have_value(cartes)
+    assert page.evaluate('ordreUnivers.every(id=>new Set(symbolesSaison[id]).size===12)')
     ouvrir('flappy-birth')
     page.click('#personalize')
     expect(page.get_by_label('Paysage').locator('option:checked')).to_have_text(ciel)
+    ouvrir('tower-defence')
+    assert page.evaluate("""() => {
+        const routesFetes = MAPS.slice(premiereCarteSaison);
+        return routesFetes.length === 9 && MAPS[map].n === terrainJeu.lieu &&
+          new Set(routesFetes.map(m=>JSON.stringify(m.path))).size === 9 &&
+          routesFetes.every(m=>m.path.every(([x,y],i) =>
+            x>=0 && x<W && y>=0 && y<H &&
+            (!i || x===m.path[i-1][0] || y===m.path[i-1][1])));
+    }""")
     ouvrir('jeu-de-voiture')
     assert page.evaluate('CIRCUITS[S.c].n') == circuit
+    assert page.evaluate('new Set(CIRCUITS.map(c=>JSON.stringify(c.p))).size === CIRCUITS.length')
+    assert page.evaluate('SKINS.every(liste => ordreUnivers.every(id => liste.some(s=>s[0]===universJeux[id].skin)))')
     assert page.evaluate("pts.length === 400 && pts.every(p => Number.isFinite(p.x+p.z))")
     page.evaluate('save()')
     assert page.evaluate("JSON.parse(localStorage.getItem('kart3d-v2')).c") == 0
@@ -50,10 +78,10 @@ if __name__ == '__main__':
         errors = []
         page.on('pageerror', lambda error: errors.append(str(error)))
         verifier(page, '10', 'halloween', 'Vallée des citrouilles', 'bat', 'Citrouille', 'halloween', 'Pleine lune')
-        verifier(page, '12', 'christmas', 'Col des sapins', 'snow', 'Sapin enneigé', 'noel', 'Neige')
+        verifier(page, '12', 'christmas', 'Col des sapins', 'snow', 'Sapin enneigé', 'christmas', 'Neige')
         page.clock.set_fixed_time('2027-06-15T12:00:00Z')
         page.goto(ORIGIN + 'jeux/jeu-de-voiture/index.html', timeout=90000)
-        assert page.evaluate('S.c === 0')
+        assert page.evaluate("CIRCUITS[S.c].n === 'Baie turquoise' && choixCircuit === 0")
         assert not errors, errors
-        print('Retour classique OK')
+        print('Été et conservation du choix initial OK')
         browser.close()

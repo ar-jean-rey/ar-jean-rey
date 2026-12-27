@@ -97,13 +97,15 @@ canvas {
   margin: 0;
 }
 .pad {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  width: min(94vw, 360px);
   gap: 8px;
   margin-top: 14px;
 }
 .pad button {
-  padding: 12px 16px;
-  font-size: 1.2rem;
+  padding: 12px 4px;
+  font-size: 1rem;
   touch-action: manipulation;
 }
 .hint {

@@ -70,15 +70,14 @@
   };
   themes.sport = Array.from("⚽🏀🏈⚾🎾🏐🎱🏉🥏🏓🥊🥅");
   themes.voyage = Array.from("🚗🚀🚂🚲🚁🛸🚤🚋🚕🛶🚚🚜");
-  themes.noel = Array.from("🎄🎁⛄🧤🦌🔔🛷🍪⭐🧣🎅🕯");
-  themes.halloween = Array.from("🎃👻🦇🐈🕸🕷🧙🍬🌙💀🦉🧹");
   const themePicker = document.getElementById("memTheme");
   themePicker.add(new Option("Sport", "sport"));
   themePicker.add(new Option("Voyage", "voyage"));
-  themePicker.add(new Option("Noël", "noel"));
-  themePicker.add(new Option("Halloween", "halloween"));
-  if (hiverJeu) themePicker.value = "noel";
-  if (halloweenJeu) themePicker.value = "halloween";
+  for (const [id, symbols] of Object.entries(symbolesSaison)) {
+    themes[id] = Array.from(symbols);
+    themePicker.add(new Option(SEASONS[id].name, id));
+  }
+  if (terrainJeu) themePicker.value = saisonJeu;
   setInterval(() => {
     if (!done && started)
       document.getElementById("memTime").textContent =
@@ -156,9 +155,7 @@
             record = true;
           }
         } catch (problem) {
-          MathV7.notice(
-            problem.message || "Action impossible dans ce navigateur.",
-          );
+          MathV7.storageError(problem, "write");
         }
         document.getElementById("h").textContent =
           `Bravo : ${moves} coups, ${sec} s${record ? " – Nouveau record !" : ""}`;

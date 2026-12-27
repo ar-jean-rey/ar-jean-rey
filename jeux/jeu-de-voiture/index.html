@@ -7,13 +7,12 @@
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
     <title>Kart Turbo 3D</title>
-    <meta
-      name="claude:search"
-      content="Jeu de course de kart en 3D, en français. Onze circuits, cinq adversaires, des objets à lancer et un garage pour choisir son kart. Clavier ou écran tactile."
-    />
+
     <link rel="stylesheet" href="jeu.css">
   <link rel="stylesheet" href="../commun/themes.css">
-<script src="../commun/progression.js"></script><script src="../commun/calendrier.js"></script>
+<script src="../commun/calendrier.js"></script>
+  <script src="../commun/univers.js"></script>
+  <script src="../commun/progression.js"></script>
   <script src="../../accueil-jeux.js"></script>
   <script src="../commun/outils.js"></script></head>
   <body>
@@ -28,8 +27,8 @@
     <div id="msg"></div>
     <div id="pad">
       <div>
-        <button data-k="arrowleft">◀</button
-        ><button data-k="arrowright">▶</button>
+        <button data-k="arrowleft">Gauche</button
+        ><button data-k="arrowright">Droite</button>
       </div>
       <div>
         <button data-k="arrowdown">Frein</button
