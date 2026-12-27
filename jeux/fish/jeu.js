@@ -1431,6 +1431,12 @@ MathV7.register(
   {
     id: "fish",
     ...objectifsJeux["fish"],
+    defis: () => [
+      Object.keys(S.album).length >= 1,
+      S.done >= 1,
+      S.rods.length >= 2,
+      Object.keys(S.album).length >= 6,
+    ],
     actions: [
       { id: "coins", label: "Pièces", default: 10000, min: 0, max: 1000000 },
       { id: "xp", label: "Expérience", default: 1000, min: 0, max: 1000000 },

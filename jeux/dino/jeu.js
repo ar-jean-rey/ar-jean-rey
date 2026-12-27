@@ -64,6 +64,7 @@
     else if (mathDouble) {
       d.vy = -9;
       mathDouble = false;
+      MathV7.verifier();
     }
   }
   function end() {
@@ -235,7 +236,13 @@
   MathV7.register(
     {
       id: "dino",
-    ...objectifsJeux["dino"],
+      ...objectifsJeux["dino"],
+      defis: () => [
+        mathDouble === false,
+        numeroObstacle >= 3,
+        speed >= 7,
+        speed >= 9,
+      ],
       actions: [
         {
           id: "score",

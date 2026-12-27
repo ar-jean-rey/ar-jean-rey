@@ -1,176 +1,440 @@
 const objectifsJeux = {
   2048: {
+    debut: 16,
+    defis: [
+      "Marquer 50 points",
+      "Jouer cinq coups",
+      "Réunir deux tuiles de 32 ou plus",
+      "Marquer 5 000 points",
+    ],
     metric: "Tuile maximale",
     step: 128,
     gold: 512,
   },
   agario: {
+    debut: 50,
+    defis: [
+      "Diviser sa cellule",
+      "Faire grossir une cellule à 75",
+      "Contrôler quatre cellules",
+      "Former une cellule de masse 350",
+    ],
     metric: "Masse",
     step: 100,
     gold: 500,
   },
   "block-blast": {
+    debut: 50,
+    defis: [
+      "Occuper 12 cases",
+      "Effacer une ligne ou une colonne",
+      "Enchaîner deux effacements",
+      "Enchaîner trois effacements",
+    ],
     metric: "Points",
     step: 200,
     gold: 1000,
   },
   "candy-crush": {
+    debut: 40,
+    defis: [
+      "Réussir quatre échanges",
+      "Déclencher une deuxième cascade",
+      "Atteindre le niveau 2",
+      "Réussir une cascade triple",
+    ],
     metric: "Points",
     step: 200,
     gold: 1000,
   },
   "casse-brique": {
+    debut: 50,
+    defis: [
+      "Jouer avec plusieurs balles",
+      "Marquer 100 points avec trois vies ou plus",
+      "Atteindre le niveau 2",
+      "Atteindre le niveau 4",
+    ],
     metric: "Points",
     step: 250,
     gold: 1250,
   },
   "clash-royal": {
+    debut: 20,
+    defis: [
+      "Finir un combat",
+      "Gagner une bataille",
+      "Monter au niveau 2",
+      "Remporter dix combats",
+    ],
     metric: "Trophées",
     step: 100,
     gold: 500,
   },
   clickers: {
+    debut: 25,
+    defis: [
+      "Acheter une amélioration",
+      "Acheter deux types d’améliorations",
+      "Posséder cinq exemplaires du même achat",
+      "Développer quatre types d’améliorations",
+    ],
     metric: "Gemmes",
     step: 250,
     gold: 1250,
   },
   diepio: {
+    debut: 100,
+    defis: [
+      "Passer au niveau 2",
+      "Réussir une élimination",
+      "Atteindre le niveau 5",
+      "Réussir cinq éliminations en une partie",
+    ],
     metric: "Points",
     step: 500,
     gold: 2500,
   },
   dino: {
+    debut: 50,
+    defis: [
+      "Faire un double saut",
+      "Atteindre le troisième obstacle",
+      "Atteindre la vitesse 7",
+      "Tenir jusqu’à la vitesse 9",
+    ],
     metric: "Distance",
     step: 150,
     gold: 750,
   },
   doodle: {
+    debut: 60,
+    defis: [
+      "Rebondir cinq fois",
+      "Ramasser une étoile",
+      "Utiliser un propulseur",
+      "Éliminer trois ennemis dans une ascension",
+    ],
     metric: "Altitude",
     step: 250,
     gold: 1250,
   },
   echecs: {
+    debut: 1,
+    defis: [
+      "Jouer trois tours complets",
+      "Atteindre une position d’échec",
+      "Tenir quinze tours complets",
+      "Finir une partie par un mat",
+    ],
     metric: "Captures",
     step: 3,
     gold: 10,
   },
   fish: {
+    debut: 10,
+    defis: [
+      "Ajouter un poisson à l’album",
+      "Accomplir une mission",
+      "Posséder deux cannes",
+      "Réunir six espèces dans l’album",
+    ],
     metric: "Expérience",
     step: 60,
     gold: 300,
   },
   "flappy-birth": {
+    debut: 1,
+    defis: [
+      "Passer deux tuyaux de nuit",
+      "Passer deux tuyaux dans la lagune",
+      "Passer cinq tuyaux au crépuscule",
+      "Passer huit tuyaux en expert",
+    ],
     metric: "Tuyaux franchis",
     step: 5,
     gold: 25,
   },
   "geometry-dash": {
+    debut: 25,
+    defis: [
+      "Atteindre la moitié d’un niveau",
+      "Atteindre 25 % avec le cristal",
+      "Atteindre 50 % avec l’orbe",
+      "Terminer un niveau à partir du troisième",
+    ],
     metric: "Progression",
     step: 100,
     gold: 500,
   },
   "gere-ton-village": {
+    debut: 10,
+    defis: [
+      "Cultiver trois parcelles à la fois",
+      "Récolter cinq produits",
+      "Agrandir son terrain",
+      "Récolter 60 produits",
+    ],
     metric: "Expérience",
     step: 40,
     gold: 200,
   },
   invasion: {
+    debut: 50,
+    defis: [
+      "Marquer 100 points avec trois vies ou plus",
+      "Passer la première vague",
+      "Atteindre la troisième vague",
+      "Atteindre la dernière vague",
+    ],
     metric: "Points",
     step: 250,
     gold: 1250,
   },
   "jeu-de-voiture": {
+    debut: 1,
+    defis: [
+      "Améliorer un kart",
+      "Finir un contre-la-montre",
+      "Améliorer les quatre caractéristiques d’un kart",
+      "Signer un chrono sur trois circuits",
+    ],
     metric: "Circuits remportés",
     step: 2,
     gold: 3,
   },
   memory: {
+    debut: 1,
+    defis: [
+      "Jouer trois coups",
+      "Trouver quatre paires sur huit",
+      "Finir la grille de six paires",
+      "Finir huit paires en 18 coups maximum",
+    ],
     metric: "Paires trouvées",
     step: 3,
     gold: 12,
   },
   morpion: {
+    debut: 1,
+    defis: [
+      "Faire gagner les croix",
+      "Faire gagner les ronds",
+      "Obtenir une égalité",
+      "Obtenir trois victoires de chaque côté",
+    ],
     metric: "Parties terminées",
     step: 3,
     gold: 15,
   },
   pendu: {
+    debut: 1,
+    defis: [
+      "Trouver trois lettres différentes",
+      "Trouver un mot de cinq lettres ou plus",
+      "Trouver un mot avec deux erreurs maximum",
+      "Trouver un mot sans erreur",
+    ],
     metric: "Mots trouvés",
     step: 3,
     gold: 15,
   },
   "ping-pong": {
+    debut: 1,
+    defis: [
+      "Renvoyer la balle",
+      "Prendre la tête avec au moins deux points",
+      "Prolonger un échange jusqu’à la vitesse 5,5",
+      "Gagner en concédant deux points maximum",
+    ],
     metric: "Points marqués",
     step: 3,
     gold: 7,
   },
   "puissance-4": {
+    debut: 1,
+    defis: [
+      "Faire gagner le premier joueur",
+      "Faire gagner le deuxième joueur",
+      "Jouer 18 coups sur une grille",
+      "Gagner quatre fois avec le premier joueur",
+    ],
     metric: "Parties terminées",
     step: 3,
     gold: 15,
   },
   puzzle: {
+    debut: 1,
+    defis: [
+      "Déplacer cinq pièces",
+      "Jouer dix coups sur une grille",
+      "Résoudre un puzzle en cinq minutes",
+      "Résoudre un puzzle en deux minutes",
+    ],
     metric: "Puzzles terminés",
-    step: 0,
+    step: 2,
     gold: 5,
   },
   slitherio: {
+    debut: 20,
+    defis: [
+      "Accélérer avec 15 segments",
+      "Sprinter avec 20 segments",
+      "Accélérer avec 50 segments",
+      "Sprinter avec 100 segments",
+    ],
     metric: "Longueur",
     step: 30,
     gold: 150,
   },
   snake: {
+    debut: 10,
+    defis: [
+      "Manger deux fruits en mode classique",
+      "Manger un fruit en mode rapide",
+      "Manger deux fruits en mode Insane",
+      "Atteindre 100 points",
+    ],
     metric: "Points",
-    step: 5,
-    gold: 25,
+    step: 50,
+    gold: 80,
   },
   sudoku: {
+    debut: 25,
+    defis: [
+      "Placer un chiffre correct",
+      "Compléter une ligne correctement",
+      "Finir une grille avec deux vies ou plus",
+      "Finir une grille avec trois vies",
+    ],
     metric: "Progression",
     step: 100,
     gold: 500,
   },
   "survit-au-zombit": {
+    debut: 2,
+    defis: [
+      "Éliminer un zombie",
+      "Éliminer dix zombies dans une partie",
+      "Posséder deux armes",
+      "Éliminer cent zombies dans une partie",
+    ],
     metric: "Vague",
     step: 5,
     gold: 25,
   },
   taupe: {
+    debut: 3,
+    defis: [
+      "Enchaîner deux touches",
+      "Enchaîner quatre touches",
+      "Marquer 12 points en sprint",
+      "Enchaîner dix touches",
+    ],
     metric: "Points",
     step: 10,
     gold: 50,
   },
   tetris: {
+    debut: 1,
+    defis: [
+      "Mettre une pièce en réserve",
+      "Marquer 300 points",
+      "Marquer 1 500 points",
+      "Marquer 6 000 points",
+    ],
     metric: "Lignes effacées",
     step: 10,
     gold: 50,
   },
   "tower-defence": {
+    debut: 2,
+    defis: [
+      "Installer deux tours",
+      "Améliorer une tour",
+      "Combiner trois types de tours",
+      "Monter deux tours au niveau maximal",
+    ],
     metric: "Vague",
     step: 5,
     gold: 25,
   },
   "traineau-du-pere-noel": {
+    debut: 100,
+    defis: [
+      "Ramasser un cadeau",
+      "Effectuer dix sauts",
+      "Utiliser deux congélations",
+      "Ramasser cinquante cadeaux",
+    ],
     metric: "Distance",
     step: 400,
     gold: 2000,
   },
 };
 
-function tropheesJeu(id, progression) {
-  const { step, metric, gold } = objectifsJeux[id];
-  const { seconds, best } = progression || { seconds: 0, best: 0 };
-  const bronze = seconds >= 60;
-  const argent = best >= (step || 1);
-  const or = best >= gold;
-  return [
-    ["Bronze", "Découverte", "1 min dans le jeu", bronze],
-    ["Argent", "Premier défi", metric + " ≥ " + (step || 1), argent],
-    ["Or", "Maîtrise", metric + " ≥ " + gold, or],
-    [
-      "Platine",
-      "Passionné",
-      "Les trois trophées et 10 min dans le jeu",
-      bronze && argent && or && seconds >= 600,
-    ],
+const nomsDefis = ["Initiation", "Exploration", "Technique", "Expertise"];
+const nomsTrophees = [
+  "Découverte",
+  "Premiers pas",
+  ...nomsDefis,
+  "Premier défi",
+  "Endurance",
+  "Maîtrise",
+  "Passionné",
+];
+
+function migrerTrophees(id, p) {
+  if (
+    p.edition !== 2 &&
+    ((id === "snake" && p.best >= 5) || (id === "puzzle" && p.best >= 1))
+  )
+    p.ach.push("Premier défi");
+  if (p.edition !== 2 && id === "snake" && p.best >= 25) p.ach.push("Maîtrise");
+  const ancien =
+    p.edition !== 2 &&
+    p.seconds >= 600 &&
+    p.best >= (id === "snake" ? 25 : objectifsJeux[id].gold);
+  p.heritage = p.heritage === true || ancien;
+  p.edition = 2;
+  p.ach = [...new Set(p.ach.filter((n) => nomsTrophees.includes(n)))];
+  return p;
+}
+
+function tropheesJeu(id, p, actions = []) {
+  const { step, metric, gold, debut, defis } = objectifsJeux[id];
+  const { best = 0, seconds = 0, ach = [], heritage = false } = p || {};
+  const record = (metal, nom, seuil) => [
+    metal,
+    nom,
+    metric + " ≥ " + seuil,
+    best >= seuil || ach.includes(nom),
   ];
+  const defi = (metal, i) => [
+    metal,
+    nomsDefis[i],
+    defis[i],
+    Boolean(actions[i]) || ach.includes(nomsDefis[i]),
+  ];
+  const liste = [
+    ["Bronze", "Découverte", "1 min dans le jeu", seconds >= 60],
+    record("Bronze", "Premiers pas", debut),
+    defi("Bronze", 0),
+    defi("Bronze", 1),
+    record("Argent", "Premier défi", step),
+    defi("Argent", 2),
+    ["Argent", "Endurance", "10 min dans le jeu", seconds >= 600],
+    record("Or", "Maîtrise", gold),
+    defi("Or", 3),
+  ];
+  const complet = liste.every((t) => t[3]);
+  liste.push([
+    "Platine",
+    "Passionné",
+    heritage && !complet
+      ? "Platine conservé de la version précédente"
+      : "Obtenir les neuf autres trophées",
+    complet || heritage,
+  ]);
+  return liste;
 }

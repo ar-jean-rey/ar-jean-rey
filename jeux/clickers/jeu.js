@@ -202,7 +202,13 @@
   MathV7.register(
     {
       id: "clickers",
-    ...objectifsJeux["clickers"],
+      ...objectifsJeux["clickers"],
+      defis: () => [
+        Object.values(s.n).some(Boolean),
+        Object.values(s.n).filter(Boolean).length >= 2,
+        Object.values(s.n).some((n) => n >= 5),
+        Object.values(s.n).filter(Boolean).length >= 4,
+      ],
       actions: [
         { id: "gems", label: "Gemmes", default: 10000, min: 0, max: 100000000 },
         {

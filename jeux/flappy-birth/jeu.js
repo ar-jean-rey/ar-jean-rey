@@ -30,9 +30,12 @@
   }
   bestEl.textContent = best;
 
+  let parcours, modePartie;
   function reset() {
     bird = { x: 90, y: H / 2, vy: 0, r: 14 };
     pipes = [];
+    parcours = scenery;
+    modePartie = mathDifficulty;
     score = 0;
     GAP = mathDifficulty === 0 ? 180 : mathDifficulty === 2 ? 130 : 150;
     SPEED = mathDifficulty === 2 ? 3 : 2.4;
@@ -89,6 +92,7 @@
       if (!p.passed && p.x + PW < bird.x) {
         p.passed = true;
         score++;
+        MathV7.verifier();
         GAP = Math.max(
           100,
           (mathDifficulty === 0 ? 180 : mathDifficulty === 2 ? 130 : 150) -
@@ -277,6 +281,12 @@
     {
       id: "flappy-birth",
       ...objectifsJeux["flappy-birth"],
+      defis: () => [
+        parcours === 1 && score >= 2,
+        parcours === 2 && score >= 2,
+        parcours === 3 && score >= 5,
+        score >= 8 && modePartie === 2,
+      ],
       actions: [
         {
           id: "score",

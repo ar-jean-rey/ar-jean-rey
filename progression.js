@@ -132,13 +132,9 @@
     return {
       best: Math.min(1e9, Math.max(0, p.best)),
       seconds: Math.min(1e9, Math.max(0, p.seconds)),
-      ach: [
-        ...new Set(
-          p.ach.filter((x) =>
-            ["Découverte", "Premier défi", "Maîtrise", "Passionné"].includes(x),
-          ),
-        ),
-      ],
+      ach: p.ach.filter((n) => nomsTrophees.includes(n)),
+      edition: p.edition === 2 ? 2 : 1,
+      heritage: p.heritage === true,
       metric: p.metric.slice(0, 60),
       step,
     };
@@ -146,8 +142,11 @@
   function merge(game, p) {
     const v = clean(p);
     if (!v || !ids.includes(game)) return;
+    migrerTrophees(game, v);
     const old = clean(history[game]);
     if (old) {
+      migrerTrophees(game, old);
+      v.heritage ||= old.heritage;
       v.best = Math.max(old.best, v.best);
       v.seconds = Math.max(old.seconds, v.seconds);
       v.ach = [...new Set([...old.ach, ...v.ach])];
@@ -161,17 +160,35 @@
       [...progressList.querySelectorAll("details[open]")].map((d) => d.id),
     );
     const lignes = document.createDocumentFragment();
-    let total = 0;
+    let total = 0,
+      possibles = 0,
+      platines = 0;
     for (const id of ids) {
       const p = clean(history[id]);
+      if (p) migrerTrophees(id, p);
       const liste = tropheesJeu(id, p);
+      possibles += liste.length;
+      if (liste.at(-1)[3]) platines++;
       const acquis = liste.filter((t) => t[3]).length;
       total += acquis;
       const jeu = el("details");
       jeu.id = "trophees-" + id;
       jeu.open = ouverts.has(jeu.id);
       const nom = GAMES.find((g) => g.dossier === id).name;
-      jeu.append(el("summary", nom + " — " + acquis + "/4"));
+      const resume = el("summary");
+      resume.append(
+        el("span", nom),
+        el(
+          "span",
+          acquis + "/" + liste.length + (liste.at(-1)[3] ? "  Platine" : ""),
+        ),
+      );
+      jeu.append(resume);
+      jeu.dataset.nom = searchKey(nom);
+      jeu.dataset.complet = String(acquis === liste.length);
+      const prochain = liste.find((t) => !t[3]);
+      if (prochain)
+        jeu.append(el("p", "Prochain objectif — " + prochain[2], "prochain"));
       if (p)
         jeu.append(
           el(
@@ -195,9 +212,33 @@
       }
       lignes.append(jeu);
     }
-    $("bilan").textContent = total + " trophées obtenus sur " + ids.length * 4;
+    $("bilan").textContent =
+      total +
+      " trophées obtenus sur " +
+      possibles +
+      " — " +
+      platines +
+      " platine" +
+      (platines > 1 ? "s" : "");
     progressList.replaceChildren(lignes);
+    filtrerTrophees();
   }
+  function filtrerTrophees() {
+    const recherche = searchKey($("rechercheTrophees").value.trim());
+    const restants = $("aGagner").checked;
+    let visibles = 0;
+    for (const jeu of progressList.children) {
+      jeu.hidden =
+        !jeu.dataset.nom.includes(recherche) ||
+        (restants && jeu.dataset.complet === "true");
+      if (!jeu.hidden) visibles++;
+      for (const ligne of jeu.querySelectorAll(".gagne"))
+        ligne.hidden = restants;
+    }
+    $("aucunTrophee").hidden = visibles > 0;
+  }
+  $("rechercheTrophees").oninput = filtrerTrophees;
+  $("aGagner").onchange = filtrerTrophees;
   function renderCommands() {
     controls.replaceChildren();
     if (!allowed || !peer) return;
@@ -394,7 +435,7 @@
         .map(([game, p]) => ({
           user_id: uid,
           game,
-          progress: clean(p),
+          progress: migrerTrophees(game, clean(p)),
           updated_at: new Date().toISOString(),
         }));
       if (rows.length) {

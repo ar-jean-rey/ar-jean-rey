@@ -1171,6 +1171,12 @@ MathV7.register(
   {
     id: "doodle",
     ...objectifsJeux["doodle"],
+    defis: () => [
+      G?.bounces >= 5,
+      G?.stars >= 1,
+      G?.boosts >= 1,
+      G?.defeated >= 3,
+    ],
     actions: [
       { id: "coins", label: "Pièces", default: 10000, min: 0, max: 1000000 },
       { id: "god", label: "Basculer l’invincibilité" },

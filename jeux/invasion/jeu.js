@@ -469,7 +469,13 @@
   MathV7.register(
     {
       id: "invasion",
-    ...objectifsJeux["invasion"],
+      ...objectifsJeux["invasion"],
+      defis: () => [
+        score >= 100 && lives >= 3,
+        level >= 2,
+        level >= 3,
+        level >= LV.length,
+      ],
       actions: [
         { id: "lives", label: "Vies", default: 5, min: 1, max: 99 },
         { id: "clear", label: "Vider la vague" },

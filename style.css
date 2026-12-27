@@ -897,3 +897,42 @@ body:not([data-season="classic"]) #listTitle::before {
   max-height: 90dvh;
   overflow: auto;
 }
+.rechercheTrophees,
+#mathProgressList summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.rechercheTrophees {
+  margin: 12px 0;
+}
+.rechercheTrophees input[type="search"] {
+  flex: 1;
+  min-width: 135px;
+}
+.rechercheTrophees input[type="checkbox"] {
+  width: auto;
+  accent-color: var(--accent);
+}
+#mathProgressList summary span:last-child {
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+#mathProgressList .prochain {
+  font-weight: 600;
+}
+#mathProgressList p[hidden] {
+  display: none !important;
+}
+@media (max-width: 480px) {
+  #mathProgressList p:is(.gagne, .verrouille) {
+    grid-template-columns: 1fr auto;
+    gap: 3px;
+  }
+  #mathProgressList p:is(.gagne, .verrouille) span {
+    grid-row: 2;
+    grid-column: span 2;
+  }
+}

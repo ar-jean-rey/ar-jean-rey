@@ -181,7 +181,13 @@
   MathV7.register(
     {
       id: "memory",
-    ...objectifsJeux["memory"],
+      ...objectifsJeux["memory"],
+      defis: () => [
+        moves >= 3,
+        total === 8 && pairs >= 4,
+        total === 6 && done,
+        total === 8 && done && moves <= 18,
+      ],
       actions: [
         { id: "peek", label: "Révéler les cartes 2 secondes" },
         { id: "next", label: "Grand plateau" },

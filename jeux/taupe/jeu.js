@@ -1,5 +1,6 @@
 (function () {
-  let mathDuration = 30;
+  let mathDuration = 30,
+    dureePartie = 30;
 
   var g = document.getElementById("g"),
     wrap = document.getElementById("wrap"),
@@ -104,6 +105,7 @@
         combo++;
         var pts = m.type === "g" ? 5 : 1 + Math.floor(combo / 5);
         score += pts;
+        MathV7.verifier();
         floatText(k, "+" + pts, m.type === "g" ? "gold" : "");
       }
     } else {
@@ -153,7 +155,8 @@
   }
   function run() {
     score = 0;
-    time = mathDuration;
+    dureePartie = mathDuration;
+    time = dureePartie;
     combo = 0;
     playing = true;
     st = [];
@@ -224,7 +227,13 @@
   MathV7.register(
     {
       id: "taupe",
-    ...objectifsJeux["taupe"],
+      ...objectifsJeux["taupe"],
+      defis: () => [
+        combo >= 2,
+        combo >= 4,
+        dureePartie === 20 && score >= 12,
+        combo >= 10,
+      ],
       actions: [
         {
           id: "score",

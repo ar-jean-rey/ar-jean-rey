@@ -94,6 +94,7 @@
     selected = -1;
     pending = null;
     render();
+    MathV7.verifier();
     schedule();
   }
   function click(i) {
@@ -123,6 +124,7 @@
     pending = null;
     $("promotion").hidden = true;
     render();
+    MathV7.verifier();
     schedule();
   }
   function start(resume = false) {
@@ -153,6 +155,7 @@
     $("welcome").style.display = "none";
     $("game").style.display = "block";
     render();
+    MathV7.verifier();
     schedule();
   }
   $("startBtn").onclick = () => start();
@@ -175,7 +178,13 @@
   MathV7.register(
     {
       id: "echecs",
-    ...objectifsJeux["echecs"],
+      ...objectifsJeux["echecs"],
+      defis: () => [
+        history.length >= 6,
+        history.length > 0 && E.check(s),
+        history.length >= 30,
+        ended?.winner != null,
+      ],
       actions: [
         { id: "undo", label: "Annuler le dernier tour" },
         { id: "queen", label: "Promouvoir les pions blancs (test)" },

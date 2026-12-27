@@ -201,6 +201,7 @@ function checkMatches(fromCascade = true) {
 
   if (anyMatch) {
     mathCascade++;
+    MathV7.verifier();
     if (toClear.size >= 4 && !fromCascade) mathBoosters++;
     const pts =
       toClear.size * 5 * Math.min(4, mathCascade) * (doublePoints ? 2 : 1);
@@ -439,6 +440,12 @@ MathV7.register(
   {
     id: "candy-crush",
     ...objectifsJeux["candy-crush"],
+    defis: () => [
+      mathMoves >= 4,
+      mathCascade >= 2,
+      level >= 2,
+      mathCascade >= 3,
+    ],
     actions: [
       {
         id: "score",

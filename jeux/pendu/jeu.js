@@ -80,6 +80,7 @@
     if (won) {
       over = true;
       wins++;
+      MathV7.verifier();
       document.getElementById("w").textContent = wins;
       h.textContent = "Bravo, tu as trouvé !";
     } else if (errors >= 7) {
@@ -131,7 +132,13 @@
   MathV7.register(
     {
       id: "pendu",
-    ...objectifsJeux["pendu"],
+      ...objectifsJeux["pendu"],
+      defis: () => [
+        found.length >= 3,
+        over && errors < 7 && word.length >= 5,
+        over && errors < 7 && errors <= 2,
+        over && errors === 0,
+      ],
       actions: [
         { id: "hint", label: "Révéler une lettre" },
         { id: "lives", label: "Effacer les erreurs" },

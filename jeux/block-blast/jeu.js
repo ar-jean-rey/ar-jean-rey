@@ -218,6 +218,7 @@ function clearCompletedLines() {
   const linesCount = fullRows.length + fullCols.length;
   if (linesCount > 0) {
     mathCombo++;
+    MathV7.verifier();
     score +=
       linesCount * 50 + clearedCells * 5 + Math.max(0, mathCombo - 1) * 25;
     MathV7.notice("Combo ×" + mathCombo);
@@ -563,6 +564,12 @@ MathV7.register(
   {
     id: "block-blast",
     ...objectifsJeux["block-blast"],
+    defis: () => [
+      board.flat().filter(Boolean).length >= 12,
+      mathCombo >= 1,
+      mathCombo >= 2,
+      mathCombo >= 3,
+    ],
     actions: [
       {
         id: "score",

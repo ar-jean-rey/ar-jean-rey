@@ -57,7 +57,7 @@
     challenge,
     peer,
     adminUsed = false,
-    lastProgress = 0;
+    dernierProbleme = "";
   const safeGet = (k, d) => {
       try {
         return JSON.parse(localStorage.getItem(k)) ?? d;
@@ -158,6 +158,7 @@
     state.best = Math.max(0, Number(state.best) || 0);
     state.seconds = Math.max(0, Number(state.seconds) || 0);
     state.ach = Array.isArray(state.ach) ? state.ach : [];
+    migrerTrophees(c.id, state);
     document.documentElement.dataset.mathGame = c.id;
   }
   function progress() {
@@ -166,6 +167,8 @@
       best: state.best,
       seconds: state.seconds,
       ach: state.ach.slice(),
+      edition: 2,
+      heritage: state.heritage,
       level,
       metric: conf.metric,
       step: conf.step,
@@ -178,29 +181,39 @@
         peer.origin,
       );
   }
-  function tick() {
-    if (!conf || !state || document.hidden) return;
-    let v = 0;
+  function verifier(forcer = false) {
+    if (!conf || !state || adminUsed || (!forcer && document.hidden)) return;
     try {
-      v = Number(measure()) || 0;
-    } catch {
-      notice("Mesure de progression impossible.");
-      return;
+      const mesure = Math.min(1e9, Number(measure()) || 0);
+      state.best = Math.max(state.best, mesure);
+      const nouveaux = tropheesJeu(conf.id, state, conf.defis()).filter(
+        (t) => t[3] && !state.ach.includes(t[1]),
+      );
+      if (nouveaux.length) {
+        state.ach.push(...nouveaux.map((t) => t[1]));
+        const [metal, nom, critere] = nouveaux.at(-1);
+        notice(
+          "Trophée " +
+            metal +
+            " — " +
+            (nomsDefis.includes(nom) ? critere : nom),
+        );
+      }
+      if (forcer || nouveaux.length) {
+        safeSet("math.v71.progress." + conf.id, state);
+        send("math:v71:progress", { progress: progress() });
+      }
+    } catch (error) {
+      if (dernierProbleme !== error.message) {
+        dernierProbleme = error.message;
+        notice("Mesure de progression impossible. " + error.message);
+      }
     }
-    if (!document.hidden && !adminUsed) {
-      state.seconds += 5;
-      state.best = Math.max(state.best, Math.min(1e9, Math.max(0, v)));
-      for (const [metal, n, , ok] of tropheesJeu(conf.id, state))
-        if (ok && !state.ach.includes(n)) {
-          state.ach.push(n);
-          notice("Trophée " + metal + " — " + n);
-        }
-      safeSet("math.v71.progress." + conf.id, state);
-    }
-    if (Date.now() - lastProgress >= 10000) {
-      lastProgress = Date.now();
-      send("math:v71:progress", { progress: progress() });
-    }
+  }
+  function tick() {
+    if (!conf || !state || document.hidden || adminUsed) return;
+    state.seconds += 5;
+    verifier(true);
   }
   function nonce() {
     return crypto.randomUUID
@@ -255,14 +268,9 @@
         state.seconds,
         Math.min(1e9, Math.max(0, p.seconds)),
       );
-      state.ach = [
-        ...new Set([
-          ...state.ach,
-          ...p.ach.filter((x) =>
-            ["Découverte", "Premier défi", "Maîtrise", "Passionné"].includes(x),
-          ),
-        ]),
-      ];
+      migrerTrophees(conf.id, p);
+      state.heritage ||= p.heritage;
+      state.ach = [...new Set([...state.ach, ...p.ach])];
       safeSet("math.v71.progress." + conf.id, state);
       return;
     }
@@ -408,21 +416,11 @@
         );
       }
     },
+    verifier: () => verifier(),
     isTest: () => adminUsed,
     color: (fallback) => colors[skin] || fallback,
   });
   setInterval(tick, 5000);
-  addEventListener("pagehide", () => {
-    if (!conf || !state || adminUsed) return;
-    try {
-      state.best = Math.max(
-        state.best,
-        Math.min(1e9, Math.max(0, Number(measure()) || 0)),
-      );
-      safeSet("math.v71.progress." + conf.id, state);
-      send("math:v71:progress", { progress: progress() });
-    } catch {
-      notice("Progression non enregistrée.");
-    }
-  });
+  setInterval(() => verifier(), 250);
+  addEventListener("pagehide", () => verifier(true));
 })();

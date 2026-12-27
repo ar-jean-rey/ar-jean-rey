@@ -153,6 +153,7 @@
       }
     score += [0, 100, 300, 500, 800][n];
     lines += n;
+    MathV7.verifier();
     document.getElementById("s").textContent = score;
     document.getElementById("l").textContent = lines;
     document.getElementById("lv").textContent = 1 + Math.floor(lines / 10);
@@ -326,7 +327,8 @@
   MathV7.register(
     {
       id: "tetris",
-    ...objectifsJeux["tetris"],
+      ...objectifsJeux["tetris"],
+      defis: () => [held != null, score >= 300, score >= 1500, score >= 6000],
       actions: [
         {
           id: "score",

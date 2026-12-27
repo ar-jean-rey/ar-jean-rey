@@ -1705,6 +1705,12 @@ MathV7.register(
   {
     id: "tower-defence",
     ...objectifsJeux["tower-defence"],
+    defis: () => [
+      towers.length >= 2,
+      towers.some((t) => t.lv >= 2),
+      new Set(towers.map((t) => t.k)).size >= 3,
+      towers.filter((t) => t.lv === 3).length >= 2,
+    ],
     actions: [
       {
         id: "gold",

@@ -94,7 +94,8 @@
     msg.classList.remove("show");
     if (terrainJeu) {
       const index = ordreUnivers.indexOf(saisonJeu);
-      const ligne = Math.floor(index / 3), colonne = index % 3;
+      const ligne = Math.floor(index / 3),
+        colonne = index % 3;
       grid[ligne][colonne] = { v: 2, id: ++id, fresh: true };
       grid[ligne + 1][colonne + 1] = { v: 2, id: ++id, fresh: true };
     } else {
@@ -308,7 +309,13 @@
   MathV7.register(
     {
       id: "2048",
-    ...objectifsJeux["2048"],
+      ...objectifsJeux["2048"],
+      defis: () => [
+        score >= 50,
+        previous.length >= 5,
+        grid.flat().filter((t) => t?.v >= 32).length >= 2,
+        score >= 5000,
+      ],
       actions: [
         {
           id: "score",

@@ -1487,6 +1487,12 @@ MathV7.register(
   {
     id: "clash-royal",
     ...objectifsJeux["clash-royal"],
+    defis: () => [
+      P?.wins + P?.losses >= 1,
+      P?.wins >= 1,
+      P?.level >= 2,
+      P?.wins >= 10,
+    ],
     actions: [
       {
         id: "gold",

@@ -60,7 +60,14 @@
     return bm;
   }
   function caseLabel(i) {
-    return "Ligne " + (Math.floor(i / 3) + 1) + ", colonne " + (i % 3 + 1) + ", " + (b[i] || "vide");
+    return (
+      "Ligne " +
+      (Math.floor(i / 3) + 1) +
+      ", colonne " +
+      ((i % 3) + 1) +
+      ", " +
+      (b[i] || "vide")
+    );
   }
   g.addEventListener("keydown", (event) => {
     const index = Array.from(g.children).indexOf(event.target);
@@ -197,7 +204,8 @@
   MathV7.register(
     {
       id: "morpion",
-    ...objectifsJeux["morpion"],
+      ...objectifsJeux["morpion"],
+      defis: () => [sc.X >= 1, sc.O >= 1, sc.D >= 1, sc.X >= 3 && sc.O >= 3],
       actions: [
         { id: "undo", label: "Annuler le dernier tour" },
         { id: "win", label: "Placer un X sur une case libre" },

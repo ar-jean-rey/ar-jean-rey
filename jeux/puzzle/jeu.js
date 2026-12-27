@@ -302,7 +302,13 @@ var IMGS = [
   MathV7.register(
     {
       id: "puzzle",
-    ...objectifsJeux["puzzle"],
+      ...objectifsJeux["puzzle"],
+      defis: () => [
+        moves >= 5,
+        moves >= 10,
+        solved && secs <= 300,
+        solved && secs <= 120,
+      ],
       actions: [
         { id: "hint", label: "Placer une pièce correctement" },
         { id: "unlock", label: "Débloquer les puzzles existants" },

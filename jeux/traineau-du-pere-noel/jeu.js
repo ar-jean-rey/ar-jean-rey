@@ -992,7 +992,12 @@ const MVN = [
 ];
 if (terrainJeu) {
   const motifs = biomes[ordreUnivers.indexOf(saisonJeu)].o;
-  biomes[0] = { n: terrainJeu.lieu, sky: terrainJeu.ciel, g: terrainJeu.sol, o: motifs };
+  biomes[0] = {
+    n: terrainJeu.lieu,
+    sky: terrainJeu.ciel,
+    g: terrainJeu.sol,
+    o: motifs,
+  };
 }
 const MV = [0, 1, 2, 9, 4, 6, 3, 5, 7, 1, 8, 2, 4, 9, 7];
 const lanes = [-7, -3.5, 0, 3.5, 7];
@@ -1900,6 +1905,7 @@ MathV7.register(
   {
     id: "traineau-du-pere-noel",
     ...objectifsJeux["traineau-du-pere-noel"],
+    defis: () => [S.st.g >= 1, S.st.j >= 10, S.st.f >= 2, S.st.g >= 50],
     actions: [
       { id: "gifts", label: "Cadeaux", default: 10000, min: 0, max: 1000000 },
       { id: "god", label: "Basculer l’invincibilité" },

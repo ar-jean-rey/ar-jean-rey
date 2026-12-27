@@ -2,6 +2,14 @@
 
 [Jouer sur le site](https://ar-jean-rey.github.io/ar-jean-rey/) · [Trouver le code d’un jeu](jeux/README.md)
 
+[100 idées classées par priorité](IDEES.md)
+
+## Trophées
+
+Chaque jeu propose quatre bronzes, trois argents et deux ors. Les neuf débloquent le platine. Les anciens platines sont conservés. Les défis peuvent être réalisés au cours de plusieurs parties. Le temps correspond au temps passé dans le jeu visible, menus compris.
+
+Les objectifs sont décrits dans [trophees.js](jeux/commun/trophees.js). Les quatre conditions propres au jeu sont dans `defis` près de `MathV7.register` dans son script. Garde leur ordre pour préserver les acquis. Les données restent dans les sauvegardes de progression existantes.
+
 ## Quel fichier modifier ?
 
 | Je veux modifier… | Où aller |
@@ -37,6 +45,7 @@ Pour les tests automatiques, installe Playwright avec `python -m pip install pla
 | Commande | Vérification |
 | --- | --- |
 | `python test_correctifs.py` | Compte simulé, trophées, sélection des tours, dessin du Pendu, Slither, tailles des plateaux et menus |
+| `node test_trophees.cjs` | Seuils et conditions du platine pour les 31 jeux, conservation des anciens platines (Node 20 ou plus récent) |
 | `python test_menus.py` | Position des boutons tactiles et contenu des menus en été |
 | `python test_saisons.py` | Calendrier, skins disponibles, parcours, collections et circuit enregistré |
 | `python test_accueil.py` | Lancement des 31 jeux, filtrage des skins par saison, aide, chargement, retour et nouvelle tentative après une erreur |

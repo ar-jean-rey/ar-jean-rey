@@ -1532,6 +1532,7 @@ MathV7.register(
   {
     id: "diepio",
     ...objectifsJeux["diepio"],
+    defis: () => [G?.lv >= 2, G?.kills >= 1, G?.lv >= 5, G?.kills >= 5],
     actions: [
       {
         id: "coins",

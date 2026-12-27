@@ -1731,6 +1731,12 @@ MathV7.register(
   {
     id: "jeu-de-voiture",
     ...objectifsJeux["jeu-de-voiture"],
+    defis: () => [
+      S.up.flat().some((v) => v > 0),
+      S.best.some((v) => v > 0),
+      S.up.some((l) => l.every((v) => v > 0)),
+      S.best.filter((v) => v > 0).length >= 3,
+    ],
     actions: [
       { id: "coins", label: "Pièces", default: 10000, min: 0, max: 1000000 },
       { id: "max", label: "Améliorations maximales" },

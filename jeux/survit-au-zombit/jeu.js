@@ -1950,6 +1950,7 @@ MathV7.register(
   {
     id: "survit-au-zombit",
     ...objectifsJeux["survit-au-zombit"],
+    defis: () => [kills >= 1, kills >= 10, S.ow.length >= 2, kills >= 100],
     actions: [
       { id: "coins", label: "Pièces", default: 10000, min: 0, max: 1000000 },
       { id: "god", label: "Basculer l’invincibilité" },

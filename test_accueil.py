@@ -23,6 +23,7 @@ def verifier(page):
         assert page.evaluate("document.activeElement.id === 'frame'")
         jeu = page.frame_locator('#frame')
         expect(jeu.locator('html')).to_have_attribute('data-season', saison)
+        assert jeu.locator("html").evaluate("""e => {const w=e.ownerDocument.defaultView;w.MathV7.verifier();return !w.pendingGameNotice?.startsWith("Mesure de progression impossible")}"""), dossier
         if saison != 'classic':
             expect(jeu.locator('html')).to_have_attribute('data-math-skin', saison)
         assert page.locator('#customize').count() == 0

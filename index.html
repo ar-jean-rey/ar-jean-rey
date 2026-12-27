@@ -8,21 +8,21 @@
     />
     <meta name="theme-color" content="#101016" />
     <title>jeux.</title>
-    <link rel="stylesheet" href="style.css?v=85" />
+    <link rel="stylesheet" href="style.css?v=86" />
     <link rel="manifest" href="manifest.json" />
     <script
       defer
       src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
     ></script>
-    <script defer src="jeux.js?v=85"></script>
-    <script defer src="interface.js?v=85"></script>
-    <script defer src="jeux/commun/calendrier.js?v=85"></script>
-    <script defer src="script.js?v=85"></script>
-    <script defer src="administration.js?v=85"></script>
-    <script defer src="saisons.js?v=85"></script>
-    <script defer src="jeux/commun/trophees.js?v=85"></script>
-    <script defer src="compte.js?v=85"></script>
-    <script defer src="progression.js?v=85"></script>
+    <script defer src="jeux.js?v=86"></script>
+    <script defer src="interface.js?v=86"></script>
+    <script defer src="jeux/commun/calendrier.js?v=86"></script>
+    <script defer src="script.js?v=86"></script>
+    <script defer src="administration.js?v=86"></script>
+    <script defer src="saisons.js?v=86"></script>
+    <script defer src="jeux/commun/trophees.js?v=86"></script>
+    <script defer src="compte.js?v=86"></script>
+    <script defer src="progression.js?v=86"></script>
   </head>
   <body>
     <div id="seasonDecor" aria-hidden="true"></div>
@@ -160,6 +160,8 @@
     </dialog>
     <dialog id="updates">
       <h2>Mises à jour</h2>
+      <h3>La chasse au platine</h3>
+      <p>Chaque jeu propose quatre bronzes, trois argents et deux ors. Obtiens-les tous pour débloquer le platine. Les anciens platines restent acquis.</p>
       <h3>Trophées et menus de jeu</h3>
       <p>Ouvre Trophées pour voir tes objectifs et synchroniser tes records.
       Dans chaque jeu, le menu en haut à gauche regroupe les options et les apparences.</p>
@@ -314,6 +316,11 @@
         <p id="etatCompte" role="status"></p>
       </details>
       <p>Les records restent sur cet appareil. La synchronisation fusionne ces records avec ceux du compte connecté.</p>
+      <div class="rechercheTrophees">
+        <input id="rechercheTrophees" type="search" aria-label="Rechercher un jeu dans les trophées" placeholder="Rechercher un jeu">
+        <label><input id="aGagner" type="checkbox"> À gagner uniquement</label>
+      </div>
+      <p id="aucunTrophee" hidden>Aucun jeu ne correspond aux filtres.</p>
       <div id="mathProgressList"></div>
       <button id="mathNativeSave" disabled>
         Sauvegarder les données du jeu</button

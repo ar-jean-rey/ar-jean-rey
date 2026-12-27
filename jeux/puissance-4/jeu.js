@@ -213,7 +213,8 @@ $("undo").onclick = () => {
 };
 $("again").onclick = reset;
 onkeydown = (e) => {
-  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || (bot && turn === 2)) return;
+  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || (bot && turn === 2))
+    return;
   if (/^[1-7]$/.test(e.key)) play(Number(e.key) - 1);
 };
 menu();
@@ -224,6 +225,12 @@ MathV7.register(
   {
     id: "puissance-4",
     ...objectifsJeux["puissance-4"],
+    defis: () => [
+      score[1] >= 1,
+      score[2] >= 1,
+      hist?.length >= 18,
+      score[1] >= 4,
+    ],
     actions: [
       { id: "undo", label: "Annuler le dernier tour" },
       {

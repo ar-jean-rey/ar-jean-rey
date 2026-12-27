@@ -322,11 +322,14 @@ window.addEventListener("mousemove", (e) => {
 });
 
 window.addEventListener("keydown", (e) => {
-  if (e.key === "Shift") boost = true;
+  if (e.key === "Shift") {
+    boost = true;
+    MathV7.verifier();
+  }
   if (e.code === "Space") {
     if (snake.length >= 15) {
-      // sprint uniquement si 15 segments ou plus
       sprint = true;
+      MathV7.verifier();
     }
   }
 });
@@ -362,6 +365,12 @@ MathV7.register(
   {
     id: "slitherio",
     ...objectifsJeux["slitherio"],
+    defis: () => [
+      boost && snake.length >= 15,
+      sprint && snake.length >= 20,
+      boost && snake.length >= 50,
+      sprint && snake.length >= 100,
+    ],
     actions: [
       {
         id: "length",

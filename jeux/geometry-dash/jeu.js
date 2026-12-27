@@ -612,6 +612,7 @@ function update() {
     gameRunning = false;
     holdingJump = false;
     saveDistance(100);
+    MathV7.verifier();
     levelCompleteDiv.style.display = "block";
     tone(523, 0.2, 1046, "triangle", 0.06);
     returnTimer = setTimeout(() => {
@@ -757,6 +758,12 @@ MathV7.register(
   {
     id: "geometry-dash",
     ...objectifsJeux["geometry-dash"],
+    defis: () => [
+      levelProgress >= levelLength * 0.5,
+      levelProgress >= levelLength * 0.25 && mathCube === 1,
+      levelProgress >= levelLength * 0.5 && mathCube === 2,
+      currentLevel >= 3 && levelProgress >= levelLength,
+    ],
     actions: [
       { id: "god", label: "Basculer l’invincibilité" },
       {

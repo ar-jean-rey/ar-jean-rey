@@ -114,6 +114,7 @@
       by < py + PH + 4
     ) {
       vx = Math.min(9, -vx * 1.06);
+      MathV7.verifier();
       vy += (by - (py + PH / 2)) * 0.12;
       bx = 16 + PW + 6;
     }
@@ -221,7 +222,13 @@
   MathV7.register(
     {
       id: "ping-pong",
-    ...objectifsJeux["ping-pong"],
+      ...objectifsJeux["ping-pong"],
+      defis: () => [
+        Math.abs(vx) > 4,
+        ps >= 2 && ps > as,
+        Math.abs(vx) >= 5.5,
+        ps >= mathTarget && as <= 2,
+      ],
       actions: [
         {
           id: "score",

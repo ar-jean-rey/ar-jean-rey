@@ -14,6 +14,14 @@ def serve(route):
 def player_tests(page):
     def game(name):
         page.goto(ORIGIN+'jeux/'+name+'/index.html')
+    game('dino')
+    page.click('#go')
+    page.keyboard.press('ArrowUp')
+    page.wait_for_timeout(70)
+    page.keyboard.press('ArrowUp')
+    page.wait_for_function("""JSON.parse(localStorage.getItem('math.v71.progress.dino'))?.ach.includes('Initiation')""")
+    page.reload()
+    assert page.evaluate("""JSON.parse(localStorage.getItem('math.v71.progress.dino')).ach.includes('Initiation')""")
     game('puzzle')
     page.locator('#lv button').first.click()
     assert page.locator('#board .p').count()>0
@@ -119,6 +127,29 @@ def player_tests(page):
     page.keyboard.up('w')
     assert page.locator('#msg').is_hidden()
 
+def platinum_test(page):
+    page.goto(ORIGIN)
+    page.evaluate("""localStorage.setItem("math.v71.progress.snake",JSON.stringify({
+      best:100,seconds:600,ach:[],edition:2
+    }))""")
+    page.evaluate("openGame(GAMES.find(g=>g.dossier==='snake'))")
+    jeu=page.frame_locator('#frame')
+    expect(jeu.locator('html')).to_have_attribute('data-math-game','snake')
+    key="math.v71.progress.snake"
+    for mode,points in [('classic',100),('fast',15),('insane',40)]:
+        frame=page.locator('#frame').element_handle().content_frame()
+        frame.evaluate('([mode,points])=>{selectedMode=mode;score=points;MathV7.verifier()}',[mode,points])
+        profil=page.evaluate("k=>JSON.parse(localStorage.getItem(k))",key)
+        assert not profil["heritage"]
+        assert ('Passionné' in profil['ach']) == (mode=='insane')
+    page.wait_for_function("JSON.parse(localStorage.getItem('math.v71.progress')).snake?.ach.includes('Passionné')")
+    page.once('dialog',lambda dialog:dialog.accept())
+    page.click('#back')
+    page.reload()
+    page.click('#mathProgressHome')
+    expect(page.locator('#trophees-snake summary')).to_contain_text('10/10')
+    expect(page.locator('#trophees-snake .gagne')).to_have_count(10)
+
 def role_tests(page):
     page.add_init_script('''(() => {
       window.supabase={createClient:()=>({
@@ -153,6 +184,8 @@ def role_tests(page):
     apply.click()
     expect(page.locator('#jeuxDiagnosticInfo')).to_contain_text('Action appliquée')
     expect(game.locator('#score')).to_have_text('1000')
+    game.locator('html').evaluate("e => e.ownerDocument.defaultView.MathV7.verifier()")
+    assert page.evaluate("""!JSON.parse(localStorage.getItem('math.v71.progress.2048'))?.ach.includes('Initiation')""")
     assert page.evaluate("JSON.parse(localStorage.getItem('math.v7.2048')).score===0")
     page.evaluate("window.sessionUser=null;window.updateAuth()")
     expect(admin).to_be_hidden()
@@ -161,7 +194,7 @@ def role_tests(page):
 if __name__=="__main__":
     with sync_playwright() as pw:
         browser=pw.chromium.launch(executable_path=os.getenv("CHROMIUM"))
-        for test in (player_tests,role_tests):
+        for test in (player_tests,platinum_test,role_tests):
             page=browser.new_page(viewport=dict(width=390,height=800),service_workers="block")
             page.set_default_timeout(7000)
             errors=[]

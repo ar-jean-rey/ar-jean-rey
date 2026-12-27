@@ -642,6 +642,12 @@ MathV7.register(
   {
     id: "agario",
     ...objectifsJeux["agario"],
+    defis: () => [
+      playerCells.length >= 2,
+      playerCells.some((c) => c.mass >= 75),
+      playerCells.length >= 4,
+      playerCells.some((c) => c.mass >= 350),
+    ],
     actions: [
       {
         id: "mass",

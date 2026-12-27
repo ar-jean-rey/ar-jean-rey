@@ -45,7 +45,6 @@
     "..1BB1..",
   ];
   const plans = {
-
     halloween: citrouille,
     newyear: [
       "1..BB..1",
@@ -115,7 +114,7 @@
   const noms = { halloween: "Citrouille" };
   mode.hidden = !plans[saisonJeu];
   mode.add(new Option("Classique", "classic"));
-  for (const id of saisonsDisponibles.filter(id => plans[id]))
+  for (const id of saisonsDisponibles.filter((id) => plans[id]))
     mode.add(new Option(noms[id] || universJeux[id].lieu, id));
   mode.value = plans[saisonJeu] ? saisonJeu : "classic";
   mode.onchange = () => {
@@ -472,7 +471,13 @@
   MathV7.register(
     {
       id: "casse-brique",
-    ...objectifsJeux["casse-brique"],
+      ...objectifsJeux["casse-brique"],
+      defis: () => [
+        balls?.length >= 2,
+        score >= 100 && lives >= 3,
+        level >= 2,
+        level >= 4,
+      ],
       actions: [
         { id: "lives", label: "Vies", default: 5, min: 1, max: 99 },
         {

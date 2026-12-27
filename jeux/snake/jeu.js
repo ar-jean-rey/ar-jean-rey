@@ -305,6 +305,7 @@ function tick() {
 
   if (nx === food.x && ny === food.y) {
     score += selectedMode === "insane" ? 20 : selectedMode === "fast" ? 15 : 10;
+    MathV7.verifier();
     updateScoreUI();
     spawnFood();
   } else {
@@ -463,6 +464,12 @@ MathV7.register(
   {
     id: "snake",
     ...objectifsJeux["snake"],
+    defis: () => [
+      selectedMode === "classic" && score >= 20,
+      selectedMode === "fast" && score >= 15,
+      selectedMode === "insane" && score >= 40,
+      score >= 100,
+    ],
     actions: [
       {
         id: "score",

@@ -391,13 +391,39 @@ MathV7.register(
   {
     id: "sudoku",
     ...objectifsJeux["sudoku"],
+    defis: () => [
+      current.some((r, i) =>
+        r.some((v, j) => !puzzle[i][j] && v === solution[i][j]),
+      ),
+      current.some(
+        (r, i) =>
+          r.every((v, j) => v === solution[i][j]) && puzzle[i].includes(0),
+      ),
+      levelSolved && lives >= 2,
+      levelSolved && lives === 3,
+    ],
     actions: [
       { id: "lives", label: "Vies", default: 10, min: 1, max: 99 },
       { id: "reveal", label: "Révéler une case sélectionnée" },
       { id: "solve", label: "Résoudre la grille" },
     ],
   },
-  () => Math.max(0, level - 1) * 100 + (levelSolved ? 100 : 0),
+  () => {
+    const libres = puzzle.flat().filter((v) => !v).length;
+    const corrects = current.reduce(
+      (n, r, i) =>
+        n + r.filter((v, j) => !puzzle[i][j] && v === solution[i][j]).length,
+      0,
+    );
+    return (
+      (level - 1) * 100 +
+      (levelSolved
+        ? 100
+        : libres
+          ? Math.min(99, Math.floor((100 * corrects) / libres))
+          : 0)
+    );
+  },
   {
     lives: (v) => {
       lives = v;

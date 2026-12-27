@@ -149,13 +149,17 @@ P(scene, "b", 0x38bdf8, 0, 0.02, 9.2, 40, 0.04, 2);
 P(scene, "b", 0x92400e, 0, 0.1, 9.2, 2, 0.12, 2.8);
 function tree(x, z, h) {
   P(scene, "y", 0x7c4a1e, x, h * 0.6, z, 0.2 * h, 1.2 * h, 0.2 * h);
-  const c = terrainJeu?.arbre ?? [0x2f9e44, 0x40c057, 0xf783ac][(Math.random() * 3) | 0];
+  const c =
+    terrainJeu?.arbre ??
+    [0x2f9e44, 0x40c057, 0xf783ac][(Math.random() * 3) | 0];
   P(scene, "s", c, x, 1.7 * h, z, 0.9 * h);
   P(scene, "s", c, x + 0.4 * h, 1.3 * h, z + 0.2, 0.6 * h);
 }
 for (let i = 0; i < 70; i++) {
   const a = rnd(0, 6.28),
-    r = terrainJeu ? 18 + Math.sin(a * (3 + ordreUnivers.indexOf(saisonJeu))) * 6 : rnd(11, 26),
+    r = terrainJeu
+      ? 18 + Math.sin(a * (3 + ordreUnivers.indexOf(saisonJeu))) * 6
+      : rnd(11, 26),
     x = Math.cos(a) * r,
     z = Math.sin(a) * r;
   if (Math.abs(z - 9.2) > 1.8) tree(x, z, rnd(0.7, 1.4));
@@ -1017,6 +1021,12 @@ MathV7.register(
   {
     id: "gere-ton-village",
     ...objectifsJeux["gere-ton-village"],
+    defis: () => [
+      Object.keys(S.plots).length >= 3,
+      S.total >= 5,
+      S.size >= 4,
+      S.total >= 60,
+    ],
     actions: [
       { id: "coins", label: "Pièces", default: 10000, min: 0, max: 1000000 },
       { id: "xp", label: "Expérience", default: 1000, min: 0, max: 1000000 },
