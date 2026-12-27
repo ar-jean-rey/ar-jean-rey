@@ -24,7 +24,9 @@ with sync_playwright() as pw:
         print("colonnes",columns)
         assert columns == (2 if width <= 650 else int((page.locator("#games").bounding_box()["width"]+10)//215))
         assert page.evaluate("GAMES.filter(game => dossierJeu(game.url)).length") == 31
-        assert page.locator('#games svg').count()==32
+        assert page.locator('#games svg:visible, #heading:visible, .landscape:visible, #mathProgressHome:visible').count()==0
+        page.evaluate("prefs.season='christmas';applySeason()")
+        assert page.locator('.season-particle:visible').count()>0
         page.click('#category')
         assert page.is_visible('#categoryPanel')
         assert page.evaluate("document.querySelector('#categoryPanel').getBoundingClientRect().bottom <= document.querySelector('#games').getBoundingClientRect().top")
@@ -48,6 +50,18 @@ with sync_playwright() as pw:
         page.frame_locator('#frame').locator('#tiles').wait_for(state='attached')
         assert page.locator('#frame').get_attribute('src').endswith('/jeux/2048/index.html')
         game = page.frame_locator('#frame')
+        assert page.locator('.playerbar button:visible').count()==1
+        assert not game.locator('button#open').is_visible()
+        page.wait_for_function("localStorage.getItem('math.v71.progress')?.includes('2048')")
+        page.once('dialog', lambda dialog: dialog.accept())
+        page.click('#back')
+        page.click('[data-dialog=settings]')
+        page.check('#showControls')
+        page.evaluate("document.getElementById('settings').close()")
+        page.click('#mathProgressHome')
+        assert page.is_visible('#mathProgressDialog')
+        page.click('#mathProgressClose')
+        page.click('#games .play')
         game.locator('button#open').click()
         game.locator('button#close').click()
         assert page.inner_text('#version')=='Version CodeSandbox'

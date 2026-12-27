@@ -53,7 +53,7 @@ window.addEventListener(
 :host{color-scheme:dark;--accent:var(--math-accent,#9b8cff);font:14px/1.4 system-ui;text-align:left;letter-spacing:normal}
 button,select{box-sizing:border-box;font:600 14px system-ui;color:#f5f7ff;background:#262a39;border:1px solid #414657;border-radius:9px;padding:10px 13px;cursor:pointer}
 button:hover,select:hover,button:focus-visible,select:focus-visible{border-color:var(--accent);outline:2px solid var(--accent);outline-offset:-2px}
-#open{display:flex;align-items:center;gap:8px;margin-left:auto;background:#151925;border-color:#646a81}
+#open[hidden]{display:none}#open:not([hidden]){display:flex;align-items:center;gap:8px;margin-left:auto;background:#151925;border-color:#646a81}
 #open[aria-expanded=true]{display:none}
 #open svg{stroke:var(--accent);stroke-width:2;fill:none}
 section{box-sizing:border-box;display:grid;gap:7px;width:min(302px,90vw);max-height:80dvh;overflow:auto;overscroll-behavior:contain;background:#151925;color:#f5f7ff;padding:13px;border:1px solid #454b62;border-radius:14px}
@@ -72,6 +72,15 @@ output{border-radius:8px;margin-bottom:6px}
         panel.scrollTop = 0;
         q("#full").focus();
       } else if (host.matches(":focus-within")) q("#open").blur();
+    }
+    if (window.frameElement?.hasAttribute("data-compact")) {
+      q("#open").hidden = true;
+      window.addEventListener("keydown", event => {
+        if (event.key === "F2" && !event.repeat) {
+          event.preventDefault();
+          toggle(panel.hidden);
+        }
+      });
     }
     q("#open").onclick = () => toggle(panel.hidden);
     q("#close").onclick = () => toggle(false);

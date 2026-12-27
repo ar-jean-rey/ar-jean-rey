@@ -99,7 +99,7 @@ function applySeason() {
   let key = mode === "auto" ? automaticSeason() : mode,
     t = SEASONS[key],
     active = key !== "classic",
-    decor = prefs.decorations === true;
+    decor = prefs.decorations !== false;
   document.body.dataset.season = key;
   let root = document.documentElement;
   for (let prop of ["bg", "panel", "line"])

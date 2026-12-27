@@ -784,3 +784,18 @@ nav button {
     max-height: 32dvh;
   }
 }
+
+/* Vue épurée du portail */
+#heading, .landscape, .play svg,
+.compact .playerbar > div, .compact #mathProgressHome,
+.compact #gameInfo { display:none }
+#seasonBanner div { max-width:100% }
+header {justify-content:flex-end;margin-bottom:12px}
+.season-particle {opacity:.32}
+body:not([data-season="classic"]) .game:not(:hover) {
+  background:color-mix(in srgb,var(--panel) 64%,transparent)
+}
+@media(max-width:650px){
+ .play {flex-direction:row;align-items:center}
+ .fav {align-self:center}
+}

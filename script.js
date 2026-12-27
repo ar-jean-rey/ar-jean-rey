@@ -335,12 +335,16 @@ function applyPrefs() {
   $("theme").value = prefs.theme;
   $("accent").value = prefs.accent;
   $("motion").checked = prefs.motion;
+  const compact = !prefs.showControls;
+  $("showControls").checked = !compact;
+  document.body.classList.toggle("compact", compact);
+  $("frame").toggleAttribute("data-compact", compact);
   save("jeux_prefs", prefs);
   applySeason();
 }
-for (let id of ["theme", "accent", "motion"])
+for (let id of ["theme", "accent", "motion", "showControls"])
   $(id).onchange = () => {
-    prefs[id] = id === "motion" ? $(id).checked : $(id).value;
+    prefs[id] = $(id).type === "checkbox" ? $(id).checked : $(id).value;
     applyPrefs();
   };
 function showStats() {
