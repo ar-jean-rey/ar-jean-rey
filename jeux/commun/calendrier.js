@@ -6,7 +6,7 @@ const SEASONS = {
     bg: "#101f20",
     panel: "#19302c",
     line: "#37584e",
-    icon: "",
+    icon: "🌷",
     emoji: [],
   },
   summer: {
@@ -16,7 +16,7 @@ const SEASONS = {
     bg: "#0c1e30",
     panel: "#152e44",
     line: "#355975",
-    icon: "",
+    icon: "🌞",
     emoji: [],
   },
   autumn: {
@@ -26,7 +26,7 @@ const SEASONS = {
     bg: "#251814",
     panel: "#382520",
     line: "#634234",
-    icon: "",
+    icon: "🍂",
     emoji: [],
   },
   winter: {
@@ -36,7 +36,7 @@ const SEASONS = {
     bg: "#101c30",
     panel: "#192d45",
     line: "#375374",
-    icon: "",
+    icon: "❄️",
     emoji: [],
   },
   classic: {
@@ -71,7 +71,7 @@ const SEASONS = {
   },
   newyear: {
     name: "Nouvel An",
-    icon: "❄",
+    icon: "🎆",
     title: "Bonne année !",
     accent: "#f2cf80",
     bg: "#111522",

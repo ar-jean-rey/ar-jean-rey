@@ -81,7 +81,7 @@ document.querySelectorAll(".colorBtn").forEach((btn) => {
 });
 
 const listeSkins = document.querySelector(".skinBtn").parentElement;
-for (const id of ordreUnivers) {
+for (const id of saisonsDisponibles) {
   const bouton = document.createElement("button");
   bouton.className = "skinBtn";
   bouton.dataset.skin = id;
@@ -99,8 +99,9 @@ document.querySelectorAll(".skinBtn").forEach((btn) => {
 });
 
 const arena = document.getElementById("arena");
-arena.add(new Option("Flocons", "snow"));
-arena.add(new Option("Ailes de chauve-souris", "bat"));
+if (saisonJeu === "christmas") arena.add(new Option("Flocons", "snow"));
+if (saisonJeu === "halloween")
+  arena.add(new Option("Ailes de chauve-souris", "bat"));
 const formes = {
   winter: [
     [4, 3],
@@ -176,7 +177,7 @@ const formes = {
     [6, 5],
   ],
 };
-for (const id of Object.keys(formes))
+for (const id of saisonsDisponibles.filter((id) => formes[id]))
   arena.add(new Option(universJeux[id].lieu, id));
 if (terrainJeu)
   arena.value = { christmas: "snow", halloween: "bat" }[saisonJeu] || saisonJeu;

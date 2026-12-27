@@ -125,8 +125,10 @@ ordreUnivers.forEach((id, i) => {
     universJeux[id].arbre,
     i + 1,
   ]);
-  if (!S.os.includes(index)) S.os.push(index);
+  SKINS[index].saison = id;
+  if (id === saisonJeu && !S.os.includes(index)) S.os.push(index);
 });
+if (!skinDisponible(SKINS, S.s)) S.s = 0;
 let ac = null,
   mute = false,
   out,
@@ -1321,18 +1323,23 @@ function spawnBarrels() {
 function menu(title) {
   const list = (arr, own, cur, k) =>
     arr
-      .map(
-        (v, i) =>
-          `<div class="r"><span>${v[0]}</span><button class="${
-            cur == i ? "on" : ""
-          }" data-a="${k}:${i}">${
-            cur == i ? "Équipé" : own.includes(i) ? "Équiper" : v[1] + " pièces"
-          }</button></div>`,
+      .map((v, i) =>
+        k === "s" && !skinDisponible(arr, i)
+          ? ""
+          : `<div class="r"><span>${v[0]}</span><button class="${
+              cur == i ? "on" : ""
+            }" data-a="${k}:${i}">${
+              cur == i
+                ? "Équipé"
+                : own.includes(i)
+                  ? "Équiper"
+                  : v[1] + " pièces"
+            }</button></div>`,
       )
       .join("");
   $("menu").innerHTML = `<div class="box"><h1>${
     title || "Survie aux zombies"
-  }</h1><p>pièces ${S.coins} pièces. Record : vague ${
+  }</h1><p>${S.coins} pièces. Record : vague ${
     S.best
   }</p><button class="on" data-a="play">Jouer</button><p>Flèches ou ZQSD pour bouger, Espace pour la dash. Sur téléphone, glisse le doigt.<br>Le tir est automatique.</p><h3>Armes</h3>${list(
     WEAPONS,
@@ -1456,6 +1463,7 @@ $("menu").onclick = (e) => {
     $("menu").style.display = "none";
     return newWave();
   }
+  if (a === "s" && !skinDisponible(SKINS, i)) return;
   if (a == "w" || a == "s") {
     const own = a == "w" ? S.ow : S.os,
       cost = (a == "w" ? WEAPONS : SKINS)[i][1];

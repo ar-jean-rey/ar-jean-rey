@@ -1260,11 +1260,13 @@ function menu() {
             } Gemmes, Meilleure vague (${MAPS[map].n}) : ${bestMap}</div>
             <h3>Choisir une carte</h3>
             <div class="grid-btns" style="margin-bottom:16px">
-              ${MAPS.map(
-                (M, i) =>
-                  `<button class="${i == map ? "on" : ""}" data-a="map:${i}">${
-                    M.n
-                  }${S.best[i] ? " (V" + S.best[i] + ")" : ""}</button>`,
+              ${MAPS.map((M, i) =>
+                i >= premiereCarteSaison &&
+                ordreUnivers[i - premiereCarteSaison] !== saisonJeu
+                  ? ""
+                  : `<button class="${i == map ? "on" : ""}" data-a="map:${i}">${
+                      M.n
+                    }${S.best[i] ? " (V" + S.best[i] + ")" : ""}</button>`,
               ).join("")}
             </div>
             <button class="big" data-a="play">Lancer la partie</button>

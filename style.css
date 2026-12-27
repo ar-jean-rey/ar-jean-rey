@@ -828,7 +828,6 @@ body:not([data-season="classic"]) .game:not(:hover) {
   flex: 1;
 }
 @media (max-width: 650px) {
-  .playerbar #customize,
   .playerbar #jeuxDiagnostic {
     font-size: 12px;
     padding: 8px 6px;
@@ -851,4 +850,10 @@ body:not([data-season="classic"]) .game:not(:hover) {
 #retryGame { margin-bottom: 8px; }
 @media (prefers-reduced-motion: reduce) {
   #gameLoading .track:after { animation: none; width: 100%; }
+}
+
+body:not([data-season="classic"]) #listTitle::before {
+  content: var(--icone-saison);
+  margin-right: 0.4em;
+  font-size: 0.82em;
 }

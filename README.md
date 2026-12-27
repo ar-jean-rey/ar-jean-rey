@@ -34,8 +34,9 @@ Pour les tests automatiques, installe Playwright avec `python -m pip install pla
 
 | Commande | Vérification |
 | --- | --- |
+| `python test_menus.py` | Position des boutons tactiles et contenu des menus en été |
 | `python test_saisons.py` | Calendrier, arènes accessibles, parcours, collections et circuit enregistré |
-| `python test_accueil.py` | Lancement des 31 jeux, neuf skins par jeu, aide, chargement, retour et nouvelle tentative après une erreur |
+| `python test_accueil.py` | Lancement des 31 jeux, filtrage des skins par saison, aide, chargement, retour et nouvelle tentative après une erreur |
 | `python test_portail.py` | Accueil, recherche, favoris et affichage à quatre largeurs |
 | `python test_jeux.py` | Ouverture, menu Options et skins des jeux locaux |
 | `python test_parties.py` | Parties ciblées et droits admin simulés |

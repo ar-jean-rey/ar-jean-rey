@@ -195,6 +195,8 @@ $("login").onsubmit = async (e) => {
 };
 $("logout").onclick = async () => {
   await db.auth.signOut();
+  apercuSaison = "auto";
+  applySeason();
   $("gameForm").hidden = true;
   await fetchGames();
   refreshAdmin();

@@ -77,8 +77,17 @@ const universJeux = {
 };
 const ordreUnivers = Object.keys(universJeux);
 const terrainJeu = universJeux[saisonJeu];
+const saisonsDisponibles = terrainJeu ? [saisonJeu] : [];
+function skinDisponible(liste, index) {
+  const entree = liste[index];
+  return Boolean(entree && (!entree.saison || entree.saison === saisonJeu));
+}
 const racineJeu = document.documentElement;
 racineJeu.dataset.season = saisonJeu;
+racineJeu.style.setProperty(
+  "--icone-saison",
+  JSON.stringify(SEASONS[saisonJeu].icon),
+);
 if (terrainJeu) {
   for (const prop of ["bg", "panel", "accent", "line"]) {
     racineJeu.style.setProperty("--fete-" + prop, SEASONS[saisonJeu][prop]);

@@ -3,7 +3,7 @@ const collectionsJeu = {
   Gemmes: ["💎", "🔶", "🟣", "🔷", "🟡", "🟢"],
   Espace: ["⭐", "🌙", "🪐", "☄️", "🌎", "🚀"],
 };
-for (const id of ordreUnivers)
+for (const id of saisonsDisponibles)
   collectionsJeu[SEASONS[id].name] = Array.from(symbolesSaison[id]).slice(0, 6);
 const choixJeu = Object.keys(collectionsJeu);
 const collectionInitiale = terrainJeu ? SEASONS[saisonJeu].name : "Fruits";

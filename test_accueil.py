@@ -11,7 +11,7 @@ def verifier(page):
         largeur, hauteur = [(360, 720), (740, 360), (1280, 800)][index % 3]
         page.set_viewport_size(dict(width=largeur, height=hauteur))
         saison = saisons[index % len(saisons)]
-        page.evaluate("s => {prefs.season=s;applySeason()}", saison)
+        page.evaluate("s => {apercuSaison=s;applySeason()}", saison)
         if index == 0:
             page.route(ORIGIN+'jeux/'+dossier+'/index.html',
                        lambda route: route.fulfill(status=404, content_type='text/html', body='Absent'), times=1)
@@ -25,20 +25,23 @@ def verifier(page):
         expect(jeu.locator('html')).to_have_attribute('data-season', saison)
         if saison != 'classic':
             expect(jeu.locator('html')).to_have_attribute('data-math-skin', saison)
-        page.click('#customize')
+        assert page.locator('#customize').count() == 0
+        jeu.locator('#personalize').click()
         choix = jeu.get_by_label('Skin de ce jeu')
         expect(choix).to_be_visible()
-        assert choix.evaluate('''select => {
-          const root = select.ownerDocument.documentElement;
-          const motifs = new Set();
-          for (let i = select.options.length - 9; i < select.options.length; i++) {
-            select.selectedIndex = i;
-            select.dispatchEvent(new Event('change'));
-            if (!root.hasAttribute('data-costume')) return false;
-            motifs.add(root.style.getPropertyValue('--motif'));
-          }
-          return motifs.size === 9;
-        }''')
+        assert choix.evaluate("""select => {
+          const doc = select.ownerDocument;
+          const root = doc.documentElement;
+          const names = Array.from(select.options, o=>o.textContent);
+          const actif = root.dataset.season !== 'classic';
+          const titre = select.getRootNode().querySelector('#settings .saison');
+          return names.length === (actif ? 11 : 10)
+            && (actif ? names.at(-1).endsWith('(' + titre.textContent.split(' ').slice(1).join(' ') + ')') : !titre);
+        }""")
+        if saison != 'classic':
+            expect(jeu.locator('#settings .saison')).to_be_visible()
+            choix.select_option(index=10)
+            expect(jeu.locator('html')).to_have_attribute('data-math-skin', saison)
         choix.select_option(label='Automatique')
         jeu.locator('#done').click()
         jeu.locator('#open').click()

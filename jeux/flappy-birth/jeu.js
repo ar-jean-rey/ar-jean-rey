@@ -279,23 +279,16 @@
       },
     },
   );
-  MathV7.choice(
-    "Paysage",
-    [
-      "Voyage",
-      "Nuit",
-      "Lagune",
-      "Crépuscule",
-      "Neige",
-      "Pleine lune",
-      ...lieux.slice(2).map((id) => universJeux[id].lieu),
-    ],
-    scenery,
-    (index) => {
-      scenery = index;
-      draw();
-    },
-  );
+  const paysages = ["Voyage", "Nuit", "Lagune", "Crépuscule"];
+  const paysageActif = scenery;
+  if (terrainJeu) {
+    const noms = { christmas: "Neige", halloween: "Pleine lune" };
+    paysages.push(noms[saisonJeu] || terrainJeu.lieu);
+  }
+  MathV7.choice("Paysage", paysages, terrainJeu ? 4 : 0, (index) => {
+    scenery = index === 4 ? paysageActif : index;
+    draw();
+  });
   MathV7.choice(
     "Difficulté (prochaine partie)",
     ["Facile", "Normal", "Expert"],

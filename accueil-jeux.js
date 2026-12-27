@@ -10,7 +10,7 @@ const guidesJeux = {
   echecs: ["Mets le roi adverse échec et mat.", "Sélectionne une pièce puis sa destination."],
   "clash-royal": ["Défends tes tours et fais tomber celles de ton adversaire.", "Choisis une carte puis son emplacement."],
   "flappy-birth": ["Passe entre les obstacles sans toucher leurs bords.", "Touche l’écran ou appuie sur Espace pour remonter."],
-  puzzle: ["Recompose chaque photo en échangeant les pièces.", "Échange deux pièces. Pour un indice, ouvre Personnaliser."],
+  puzzle: ["Recompose chaque photo en échangeant les pièces.", "Échange deux pièces. Pour un indice, ouvre le menu Skins."],
   tetris: ["Empile les pièces pour former des lignes complètes.", "Utilise les flèches pour déplacer la pièce, la flèche du haut pour la tourner et Espace pour la faire tomber."],
   morpion: ["Aligne trois symboles avant ton adversaire.", "Touche une case ou utilise les flèches puis Entrée."],
   "ping-pong": ["Marque sept points avant ton adversaire.", "Déplace la raquette avec la souris ou le doigt."],

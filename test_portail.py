@@ -26,7 +26,7 @@ with sync_playwright() as pw:
         assert page.evaluate("GAMES.filter(game => dossierJeu(game.url)).length") == 31
         assert page.locator('#games svg:visible, #heading:visible, .landscape:visible, #mathProgressHome:visible').count()==0
         assert page.locator('#season,#seasonStatus,#decorations,#showControls').count()==0
-        page.evaluate("prefs.season='christmas';applySeason()")
+        page.evaluate("apercuSaison='christmas';applySeason()")
         assert page.locator('.season-particle:visible').count()>0
         page.click('#category')
         assert page.is_visible('#categoryPanel')
@@ -60,7 +60,8 @@ with sync_playwright() as pw:
         assert not game.get_by_label('Skin de ce jeu').is_visible()
         game.locator('button#close').click()
         page.wait_for_function("localStorage.getItem('math.v71.progress')?.includes('2048')")
-        page.click('#customize')
+        assert page.locator('#customize').count() == 0
+        game.locator('#personalize').click()
         game.get_by_label("Skin de ce jeu").select_option(label="Récif corail")
         assert game.locator("html").get_attribute("data-math-skin")=="corail"
         game.locator('button#done').click()

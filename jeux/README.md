@@ -42,7 +42,9 @@ Les échecs ont aussi un [moteur de jeu](echecs/chess-engine.js). Le dossier [co
 
 ## Saisons et skins
 
-Le [calendrier](commun/calendrier.js) détermine la saison à l’ouverture du jeu. Les fêtes passent en priorité. Depuis le site, **Personnaliser** ouvre le choix des skins. **Automatique** suit le calendrier. Un choix manuel reste enregistré pour ce jeu sur cet appareil.
+Le [calendrier](commun/calendrier.js) détermine la saison à l’ouverture du jeu. Les fêtes passent en priorité. Ouvre **Skins** dans le jeu pour choisir ton apparence. Les skins permanents restent accessibles toute l’année. Seuls les contenus de la saison active s’ajoutent aux choix permanents. Si le skin enregistré est hors saison, le jeu revient au mode automatique. Les records et les achats sont conservés.
+
+Le menu **Options** contient les commandes de la partie et l’aide. L’aperçu administrateur se termine à la déconnexion ou au rechargement du site.
 
 | Période | Paysage et circuit | Skin |
 | --- | --- | --- |

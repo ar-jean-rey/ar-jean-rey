@@ -248,12 +248,26 @@ try {
 const pisteFete =
   { christmas: "snow", halloween: "pumpkin" }[saisonJeu] || saisonJeu;
 for (const [k, liste] of SKINS.entries()) {
+  const debut = liste.length - ordreUnivers.length;
   liste.forEach((skin, index) => {
+    if (index >= debut) skin.saison = ordreUnivers[index - debut];
+    if (!skinDisponible(liste, index)) return;
     const code = k + "-" + index;
     if (!skin[1] && !S.own.includes(code)) S.own.push(code);
   });
 }
-const pisteNormale = S.c;
+function pisteDisponible(index) {
+  const piste = CIRCUITS[index];
+  if (!piste) return false;
+  const saison =
+    { snow: "christmas", pumpkin: "halloween" }[piste.d] || piste.d;
+  return !universJeux[saison] || saison === saisonJeu;
+}
+S.skin = SKINS.map((liste, k) =>
+  skinDisponible(liste, S.skin[k]) ? S.skin[k] : 0,
+);
+const pisteNormale = pisteDisponible(S.c) ? S.c : 0;
+S.c = pisteNormale;
 if (terrainJeu) S.c = CIRCUITS.findIndex((circuit) => circuit.d === pisteFete);
 let choixCircuit = pisteNormale;
 const save = () => {
@@ -798,6 +812,7 @@ function menu(res) {
     `<h3>Skins ${KARTS[k].n}</h3>` +
     SKINS[k]
       .map((v, i) => {
+        if (!skinDisponible(SKINS[k], i)) return "";
         const own = S.own.includes(k + "-" + i),
           on = S.skin[k] == i;
         return `<div class="r"><span>${v[0]}</span>${btn(
@@ -808,7 +823,9 @@ function menu(res) {
       })
       .join("") +
     `<h3>Circuit</h3>${CIRCUITS.map((v, i) =>
-      btn("c:" + i, v.n + (S.wins[i] ? " 🏆" : ""), S.c == i),
+      !pisteDisponible(i)
+        ? ""
+        : btn("c:" + i, v.n + (S.wins[i] ? " 🏆" : ""), S.c == i),
     ).join("")}<h3>Mode</h3>${["Course", "Élimination", "Contre-la-montre"]
       .map((n, i) => btn("m:" + i, n, S.m == i))
       .join("")}${
@@ -851,6 +868,8 @@ $("menu").onclick = (e) => {
     i = +v,
     k = S.k,
     top = $("menu").scrollTop;
+  if (a === "c" && !pisteDisponible(i)) return;
+  if (a === "sk" && !skinDisponible(SKINS[k], i)) return;
   if (a == "k" || a == "c" || a == "d" || a == "m") S[a] = i;
   if (a === "c") choixCircuit = i;
   if (a == "up") {
@@ -921,7 +940,8 @@ function go() {
         if (typeof q.go != "string" || seen.has(q.go)) return;
         seen.add(q.go);
         if (!first && ready && !racing) {
-          S.c = CIRCUITS[q.c] ? q.c | 0 : 0;
+          if (!pisteDisponible(q.c)) return;
+          S.c = q.c | 0;
           S.m = q.m == 1 ? 1 : 0;
           race = q.go;
           go();
@@ -959,7 +979,11 @@ function sync() {
       if (!o) {
         const g = new T.Group();
         world.add(g);
-        car(g, [0, 1, 2].includes(q.t) ? q.t : 0, SKINS[0][q.s] ? q.s | 0 : 0);
+        car(
+          g,
+          [0, 1, 2].includes(q.t) ? q.t : 0,
+          skinDisponible(SKINS[q.t] || SKINS[0], q.s) ? q.s | 0 : 0,
+        );
         g.position.set(q.x, 0, q.z);
         o = { g };
         ghosts.set(p.peer, o);

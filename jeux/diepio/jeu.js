@@ -57,7 +57,14 @@ const T = {
     ["noel", "Village de Noël", 0, "#dbe9f4", 14],
   ],
 };
-if (terrainJeu) T.maps.push(["saison", terrainJeu.lieu, 0, terrainJeu.sol, 9 + ordreUnivers.indexOf(saisonJeu)]);
+if (terrainJeu)
+  T.maps.push([
+    "saison",
+    terrainJeu.lieu,
+    0,
+    terrainJeu.sol,
+    9 + ordreUnivers.indexOf(saisonJeu),
+  ]);
 let P = {
   coins: 0,
   best: 0,
@@ -76,7 +83,14 @@ try {
 } catch (problem) {
   MathV7.storageError(problem, "read");
 }
-const carteSauvee = P.map === "saison" ? "grid" : P.map;
+if (saisonJeu !== "christmas") {
+  const noel = new Set(["santa", "gift", "elf", "reindeer", "snowman"]);
+  T.skins = T.skins.filter(([id]) => !noel.has(id));
+  T.maps = T.maps.filter(([id]) => id !== "noel");
+  if (noel.has(P.skin)) P.skin = "amethyst";
+}
+const carteSauvee =
+  P.map !== "saison" && T.maps.some(([id]) => id === P.map) ? P.map : "grid";
 if (!terrainJeu) P.map = carteSauvee;
 if (terrainJeu) {
   if (!P.ownedMaps.includes("saison")) P.ownedMaps.push("saison");
@@ -84,7 +98,10 @@ if (terrainJeu) {
 }
 const save = () => {
   try {
-    localStorage.setItem("overdriveProfile", JSON.stringify({...P, map: P.map === "saison" ? carteSauvee : P.map}));
+    localStorage.setItem(
+      "overdriveProfile",
+      JSON.stringify({ ...P, map: P.map === "saison" ? carteSauvee : P.map }),
+    );
   } catch (problem) {
     MathV7.storageError(problem, "write");
   }
@@ -97,9 +114,8 @@ const missions = () => [
   ["Bats un boss", P.progress.boss || 0, 1, 150],
   ["Atteins le niveau 7", P.progress.level || 0, 7, 150],
 ];
-if (!P.ownedMaps.includes("noel")) {
+if (saisonJeu === "christmas" && !P.ownedMaps.includes("noel")) {
   P.ownedMaps.push("noel");
-
 }
 let tab = "skin";
 function menu() {
@@ -962,7 +978,12 @@ function buildMap(id) {
   ground = new THREE.Group();
   sc.add(ground);
   const [base, line, edge, back] = {
-    saison: [terrainJeu?.sol, terrainJeu?.arbre, SEASONS[saisonJeu].accent, SEASONS[saisonJeu].bg],
+    saison: [
+      terrainJeu?.sol,
+      terrainJeu?.arbre,
+      SEASONS[saisonJeu].accent,
+      SEASONS[saisonJeu].bg,
+    ],
     noel: ["#e8f1f8", "#ffffff", "#d62839", "#101a38"],
     grid: ["#17172a", "#5b4bb5", "#8b5cf6", "#0c0b16"],
     ruins: ["#4a3f38", "#6b5b4d", "#c9a27a", "#1d1714"],

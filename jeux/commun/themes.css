@@ -344,10 +344,30 @@ html[data-costume][data-math-game="candy-crush"] #board {
 html[data-costume][data-math-game="puzzle"] .lvl:not(.done) {
   border-color: var(--math-accent);
 }
+html[data-math-game="jeu-de-voiture"]
+  body:has(#pad[style*="flex"])
+  .commandesJeu,
+html[data-math-game="traineau-du-pere-noel"]
+  body:has(#jump[style*="block"])
+  .commandesJeu {
+  bottom: calc(108px + env(safe-area-inset-bottom, 0px)) !important;
+}
+html[data-math-game="tetris"] body {
+  padding-bottom: 62px;
+}
 html[data-math-game] .chip {
   border: 0;
   background: transparent;
   box-shadow: none;
   padding: 4px;
   color: inherit;
+}
+
+html[data-season]:not([data-season="classic"])
+  :is(#menu, #welcome, .welcome-box, .menu-card)
+  :is(h1, h2:first-child)::before,
+html[data-season]:not([data-season="classic"]) body > h1::before {
+  content: var(--icone-saison);
+  margin-right: 0.4em;
+  font-size: 0.8em;
 }

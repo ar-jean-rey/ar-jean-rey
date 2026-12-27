@@ -23,7 +23,7 @@
     corail: "#ff8079",
     cobalt: "#729bff",
   };
-  for (const id of ordreUnivers) {
+  for (const id of saisonsDisponibles) {
     skins[id] = universJeux[id].skin + " (" + SEASONS[id].name + ")";
     colors[id] = SEASONS[id].accent;
   }

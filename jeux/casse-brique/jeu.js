@@ -125,7 +125,7 @@
   const noms = { christmas: "Sapin enneigé", halloween: "Citrouille" };
   mode.hidden = false;
   mode.add(new Option("Classique", "classic"));
-  for (const id of ordreUnivers)
+  for (const id of saisonsDisponibles)
     mode.add(new Option(noms[id] || universJeux[id].lieu, id));
   mode.value = saisonJeu;
   mode.onchange = () => {

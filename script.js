@@ -247,11 +247,10 @@ function loadFrame() {
   const frame = $("frame");
   frame.title = current.name;
   frame.inert = true;
-  frame.dataset.season = document.body.dataset.season;
+  applySeason();
   $("loadingText").textContent = "Chargement du jeu…";
   $("retryGame").hidden = true;
   $("dismissLoad").hidden = true;
-  $("customize").hidden = true;
   frame.onload = () => {
     if (local && frame.contentDocument?.URL === "about:blank") return;
     clearTimeout(timer);
@@ -260,7 +259,6 @@ function loadFrame() {
       $("retryGame").hidden = false;
       return;
     }
-    $("customize").hidden = !local;
     afficherPartie();
   };
   $("version").hidden = !dossier;
@@ -278,13 +276,6 @@ function loadFrame() {
     $("dismissLoad").hidden = false;
   }, 12000);
 }
-$("customize").onclick = () => {
-  if (!current || !versionGitHub || !dossierJeu(current.url)) return;
-  $("frame").contentWindow.postMessage(
-    { type: "jeux:personaliser" },
-    location.origin,
-  );
-};
 function closeGame() {
   if (!current || !confirm("Quitter cette partie ?")) return;
   record();

@@ -1,12 +1,16 @@
 let lastDecor = "";
+let apercuSaison = "auto";
+delete prefs.season;
 function applySeason() {
-  let mode = prefs.season || "auto";
+  let mode = apercuSaison;
   if (mode !== "auto" && !SEASONS[mode]) mode = "auto";
   let key = mode === "auto" ? automaticSeason() : mode,
     t = SEASONS[key],
     active = key !== "classic",
     decor = t.emoji.length > 0;
   document.body.dataset.season = key;
+  $("frame").dataset.season = key;
+  document.body.style.setProperty("--icone-saison", JSON.stringify(t.icon));
   let root = document.documentElement;
   for (let prop of ["bg", "panel", "line"])
     root.style.removeProperty("--season-" + prop);
@@ -49,8 +53,8 @@ function applySeason() {
     "#101016";
 }
 $("adminSeason").onchange = () => {
-  prefs.season = $("adminSeason").value;
-  applyPrefs();
+  apercuSaison = $("adminSeason").value;
+  applySeason();
 };
 setInterval(applySeason, 60000);
 document.addEventListener("visibilitychange", () => {

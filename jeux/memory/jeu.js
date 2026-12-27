@@ -73,8 +73,8 @@
   const themePicker = document.getElementById("memTheme");
   themePicker.add(new Option("Sport", "sport"));
   themePicker.add(new Option("Voyage", "voyage"));
-  for (const [id, symbols] of Object.entries(symbolesSaison)) {
-    themes[id] = Array.from(symbols);
+  for (const id of saisonsDisponibles) {
+    themes[id] = Array.from(symbolesSaison[id]);
     themePicker.add(new Option(SEASONS[id].name, id));
   }
   if (terrainJeu) themePicker.value = saisonJeu;
