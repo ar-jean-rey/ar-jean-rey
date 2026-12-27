@@ -175,8 +175,7 @@
   MathV7.register(
     {
       id: "echecs",
-      metric: "Captures",
-      step: 3,
+    ...objectifsJeux["echecs"],
       actions: [
         { id: "undo", label: "Annuler le dernier tour" },
         { id: "queen", label: "Promouvoir les pions blancs (test)" },

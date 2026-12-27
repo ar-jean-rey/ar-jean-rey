@@ -8,19 +8,21 @@
     />
     <meta name="theme-color" content="#101016" />
     <title>jeux.</title>
-    <link rel="stylesheet" href="style.css?v=84" />
+    <link rel="stylesheet" href="style.css?v=85" />
     <link rel="manifest" href="manifest.json" />
     <script
       defer
       src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
     ></script>
-    <script defer src="jeux.js?v=84"></script>
-    <script defer src="interface.js?v=84"></script>
-    <script defer src="jeux/commun/calendrier.js?v=84"></script>
-    <script defer src="script.js?v=84"></script>
-    <script defer src="administration.js?v=84"></script>
-    <script defer src="saisons.js?v=84"></script>
-    <script defer src="progression.js?v=84"></script>
+    <script defer src="jeux.js?v=85"></script>
+    <script defer src="interface.js?v=85"></script>
+    <script defer src="jeux/commun/calendrier.js?v=85"></script>
+    <script defer src="script.js?v=85"></script>
+    <script defer src="administration.js?v=85"></script>
+    <script defer src="saisons.js?v=85"></script>
+    <script defer src="jeux/commun/trophees.js?v=85"></script>
+    <script defer src="compte.js?v=85"></script>
+    <script defer src="progression.js?v=85"></script>
   </head>
   <body>
     <div id="seasonDecor" aria-hidden="true"></div>
@@ -38,7 +40,7 @@
       <div class="bottom">
         <button data-dialog="idea">Proposer une idée</button
         ><button data-dialog="updates">Mises à jour</button
-        ><button id="mathProgressHome" type="button">Progression</button
+        ><button id="mathProgressHome" type="button">Trophées</button
         ><button data-dialog="settings">Paramètres</button>
       </div>
     </aside>
@@ -55,34 +57,6 @@
           <h2 id="seasonTitle"></h2>
           <p id="seasonSubtitle"></p>
         </div>
-        <svg class="landscape" viewBox="0 0 360 120" aria-hidden="true">
-          <defs>
-            <path
-              id="pine"
-              d="M0 0l-10 22h5l-11 19h11l-14 21h38L5 41h11L5 22h5z"
-            />
-          </defs>
-          <circle fill="#ffcf86" cx="230" cy="50" r="37" />
-          <path
-            fill="#54899b"
-            d="M0 120L97 40l48 32 49-41 56 40 56-46 54 46v49Z"
-          />
-          <path
-            fill="#d4f5f2"
-            d="M68 64l29-24 34 23-26-8-7 8-7-10zM166 54l28-23 32 23-23-8-11 7-5-8zM274 51l32-26 30 25-26-11-7 9-6-8z"
-          />
-          <path fill="#23585c" d="M0 120Q100 43 198 88T360 68V120Z" />
-          <path fill="#91dbc7" d="M30 120Q114 84 218 101T360 76V120Z" />
-          <g fill="#113c40">
-            <use href="#pine" x="85" y="62" />
-            <use href="#pine" x="314" y="42" />
-            <use href="#pine" x="341" y="51" />
-            <use href="#pine" x="56" y="80" />
-          </g>
-          <path fill="#102c34" d="M0 120Q86 85 155 115T360 89v31Z" />
-          <path stroke="#fff" stroke-width="2" d="M153 99V49" />
-          <path fill="#ff695d" d="M154 49h32l-7 9 7 9h-32z" />
-        </svg>
       </section>
       <div class="recherche">
         <div class="search">
@@ -137,7 +111,7 @@
           <button id="version" hidden>Version CodeSandbox</button>
           <button id="reload">Relancer</button><button id="next">Suivant</button
           ><button id="report">Signaler</button
-          ><button id="mathProgressButton" type="button">Progression</button
+          ><button id="mathProgressButton" type="button">Trophées</button
           ><button id="full">Plein écran</button>
         </div>
       </div>
@@ -186,6 +160,11 @@
     </dialog>
     <dialog id="updates">
       <h2>Mises à jour</h2>
+      <h3>Trophées et menus de jeu</h3>
+      <p>Ouvre Trophées pour voir tes objectifs et synchroniser tes records.
+      Dans chaque jeu, le menu en haut à gauche regroupe les options et les apparences.</p>
+      <p>Les jeux de karting, de pêche et de survie ont de nouveaux menus.
+      Le clic sur les tours et le départ de Slither ont été corrigés.</p>
       <h3>V7.1</h3>
       <p>
         Progression commune, sauvegardes et mode admin par jeu. Le menu flottant
@@ -321,11 +300,20 @@
     </dialog>
     <div id="toast" role="status" hidden></div>
     <dialog id="mathProgressDialog">
-      <h2>Progression jeux.</h2>
-      <p>
-        Rangs de maîtrise, records et succès. La progression commune est
-        sauvegardée sur cet appareil.
-      </p>
+      <h2>Mes trophées</h2>
+      <p id="bilan"></p>
+      <details id="compte">
+        <summary>Mon compte</summary>
+        <form id="connexion">
+          <label>Adresse e-mail <input type="email" name="email" autocomplete="username" required></label>
+          <label>Mot de passe <input type="password" name="password" autocomplete="current-password" minlength="8" required></label>
+          <button>Se connecter</button>
+          <button value="inscription">Créer un compte</button>
+        </form>
+        <button id="deconnexion" hidden>Se déconnecter</button>
+        <p id="etatCompte" role="status"></p>
+      </details>
+      <p>Les records restent sur cet appareil. La synchronisation fusionne ces records avec ceux du compte connecté.</p>
       <div id="mathProgressList"></div>
       <button id="mathNativeSave" disabled>
         Sauvegarder les données du jeu</button

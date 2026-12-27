@@ -9,8 +9,9 @@ def verifier_commandes(page, jeu, selecteur):
       document.querySelector(selector).style.display = selector === '#pad' ? 'flex' : 'block';
     }""", selecteur)
     commandes = page.locator(selecteur).bounding_box()
-    menu = page.locator('#launchers').bounding_box()
+    menu = page.locator('#ouvrir').bounding_box()
     assert menu['y'] + menu['height'] <= commandes['y'], (jeu, menu, commandes)
+    page.locator('#ouvrir').click()
     page.locator('#personalize').click()
     assert page.locator('#settings .saison').inner_text() == '🌞 Été'
     print(jeu, 'OK', flush=True)

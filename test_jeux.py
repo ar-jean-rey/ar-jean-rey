@@ -27,13 +27,15 @@ async def main():
        if game=="morpion":assert await page.locator("select[aria-label=Difficulté]").input_value()=="0.25"
        menu=page.locator('div').locator('button#open').last
        assert await page.evaluate("document.documentElement.dataset.mathGame")==game,game+" identifiant"
+       await page.locator('#ouvrir').click()
        await menu.click()
        assert await page.locator('#options > button').all_text_contents()==['Plein écran','Recommencer','Fermer']
        await page.locator('#aide summary').click()
        assert await page.locator('#commandes').inner_text()
        await page.locator('button#close').last.click()
+       await page.locator('#ouvrir').click()
        await page.locator('button#personalize').click()
-       skins=page.get_by_label('Skin de ce jeu',exact=False)
+       skins=page.get_by_label('Thème du jeu' if game=='memory' else 'Skin de ce jeu',exact=False)
        assert await skins.count()==1, game+" menu"
        await skins.select_option(label="Aurore boréale")
        assert await page.evaluate("document.documentElement.dataset.mathSkin")=="aurore"

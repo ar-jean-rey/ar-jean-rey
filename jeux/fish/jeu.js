@@ -739,7 +739,9 @@ function load() {
   );
   for (let i = 0; i < 70; i++) {
     const a = 2.6 + i * 0.06,
-      r = terrainJeu ? 36 + 6 * Math.sin(a * (4 + ordreUnivers.indexOf(saisonJeu))) : rnd(30, 42),
+      r = terrainJeu
+        ? 36 + 6 * Math.sin(a * (4 + ordreUnivers.indexOf(saisonJeu)))
+        : rnd(30, 42),
       x = Math.cos(a) * r,
       z = Math.sin(a) * r,
       h = rnd(1, 2.5);
@@ -747,7 +749,9 @@ function load() {
     P(world, "y", 0x4a2f1b, x, h, z, 0.3, 2 * h, 0.3);
     {
       const tc =
-        terrainJeu?.arbre ?? L.tree ?? (S.lake == 2 ? 0x4d5d2a : S.lake == 3 ? 0x0f5132 : 0x1f7a3d);
+        terrainJeu?.arbre ??
+        L.tree ??
+        (S.lake == 2 ? 0x4d5d2a : S.lake == 3 ? 0x0f5132 : 0x1f7a3d);
       [0, 1, 2].forEach((j) =>
         P(
           world,
@@ -897,7 +901,6 @@ let state = "idle",
   note = 0,
   show = null,
   drops = [],
-  admin = false,
   auto = false,
   fast = false;
 function say(s, d = 2) {
@@ -908,7 +911,7 @@ function hud() {
   const l = level(),
     lo = 60 * (l - 1) ** 2,
     hi = 60 * l * l;
-  $("top").innerHTML = `<span class="chip" data-secret="1">${
+  $("top").innerHTML = `<span class="chip">${
     S.coins
   } pièces</span><span class="chip">Niv. ${l}<span class="xp"><b style="width:${
     ((S.xp - lo) / (hi - lo)) * 100
@@ -916,7 +919,7 @@ function hud() {
     LAKES[S.lake].n
   }</span><button data-a="bait">${BAITS[S.bait][0]}${
     S.bait ? " (" + S.stock[S.bait] + ")" : ""
-  }</button><button data-a="shop">Boutique</button><button data-a="quests">Missions</button><button data-a="album">Album</button>`;
+  }</button><button data-a="accueil">Menu</button>`;
 }
 function pickFish() {
   const luck = RODS[S.rod][4] * (used == 1 ? 2 : 1) * (rain > 0 ? 1.5 : 1),
@@ -1092,6 +1095,15 @@ const row = (label, key, text, on) =>
   `<div class="r"><span>${label}</span><button class="${
     on ? "on" : ""
   }" data-a="${key}">${text}</button></div>`;
+function accueilPeche() {
+  open(`<h1>Pêche</h1><p>${LAKES[S.lake].n}</p>
+    <div class="rubriques"><button data-a="close">Pêcher</button>
+    <button data-a="shop">Équipement et lacs</button>
+    <button data-a="quests">Missions</button>
+    <button data-a="album">Album</button></div>
+    <p>Maintiens le doigt ou le clic pour préparer le lancer, puis relâche.</p>`);
+  $("menu").lastElementChild.remove();
+}
 function shop() {
   open(
     `<h2>Boutique (${S.coins} pièces)</h2><h3>Lacs</h3>` +
@@ -1131,6 +1143,10 @@ function shop() {
         )
         .join(""),
   );
+  const retour = $("menu").lastElementChild;
+  retour.remove();
+  organiserMenu($("menu"));
+  $("menu").append(retour);
 }
 function album() {
   const all = LAKES.flatMap((l) => l.fish);
@@ -1152,32 +1168,6 @@ function album() {
       ).join(""),
   );
 }
-/* admin : touche I, code 1234 */
-function adminMenu() {
-  return; /* Ancien panneau admin désactivé */
-  open(
-    "<h2>Mode admin</h2>" +
-      (admin
-        ? [
-            ["money", "+5000 pièces"],
-            ["rich", "+100000 pièces"],
-            ["all", "Tout débloquer"],
-            ["legend", "Prendre un légendaire"],
-            ["gold", "Prendre un doré"],
-            ["album", "Voir l’album"],
-            ["fill", "Remplir l’album"],
-            ["lvl", "Niveau +5"],
-            ["mis", "Finir les missions"],
-            ["auto", "Pêche automatique : " + (auto ? "oui" : "non")],
-            ["fast", "Morsure immédiate : " + (fast ? "oui" : "non")],
-            ["pluie", "Pluie oui / non"],
-            ["heure", "Changer l’heure"],
-          ]
-            .map(([k, n]) => `<button data-a="${k}">${n}</button>`)
-            .join("")
-        : '<input id="code" type="password" maxlength="4" inputmode="numeric"><button data-a="ok">Valider</button>'),
-  );
-}
 function act(d) {
   const [a, v] = d.split(":"),
     i = +v;
@@ -1185,8 +1175,8 @@ function act(d) {
     $("menu").style.display = "none";
     return hud();
   }
+  if (a === "accueil") return accueilPeche();
   if (a == "shop") return shop();
-  if (a == "admin") return adminMenu();
   if (a == "quests")
     return open(
       `<h2>Missions (${S.done} réussies)</h2>` +
@@ -1234,76 +1224,7 @@ function act(d) {
     hud();
     return shop();
   }
-  if (a == "ok") {
-    return; /* Ancien code désactivé. */
-    if ($("code").value == "1234") {
-      admin = true;
-      return adminMenu();
-    }
-    return say("Code incorrect");
-  }
-  if (a == "money") S.coins += 5000;
-  if (a == "rich") S.coins += 100000;
-  if (a == "auto") auto = !auto;
-  if (a == "fast") fast = !fast;
-  if (a == "pluie") {
-    rain = rain ? 0 : 1;
-    weatherT = 60;
-  }
-  if (a == "heure") time += 31.4;
-  if (a == "lvl") S.xp = 60 * (level() + 4) ** 2;
-  if (a == "mis") {
-    S.quests.forEach((q) => {
-      S.coins += q.pay;
-      S.done++;
-    });
-    S.quests = [];
-    quests();
-  }
-  if (a == "fill")
-    LAKES.forEach((l) =>
-      l.fish.forEach((f) => (S.album[f[0]] ??= { n: 1, kg: f[2] })),
-    );
-  if (a == "gold") {
-    const f = LAKES[S.lake].fish[2];
-    fish = {
-      shiny: true,
-      n: f[0],
-      col: 0xffd700,
-      rar: f[4],
-      kg: f[2],
-      value: f[1] * 5,
-    };
-    target.set(0, 0, -6);
-    $("menu").style.display = "none";
-    return endFight(true);
-  }
-  if (a == "all") {
-    S.lakes = LAKES.map((l, i) => i);
-    S.rods = RODS.map((r, i) => i);
-    S.stock = [0, 20, 20];
-  }
-  if (a == "legend") {
-    const f = LAKES[S.lake].fish[3];
-    fish = { n: f[0], col: f[3], rar: 3, kg: f[2], value: f[1] * 2 };
-    target.set(0, 0, -6);
-    $("menu").style.display = "none";
-    return endFight(true);
-  }
-  save();
-  hud();
-  adminMenu();
 }
-let taps = [];
-$("top").onpointerdown = (e) => {
-  if (!e.target.dataset || !e.target.dataset.secret) return;
-  const n = Date.now();
-  taps = [...taps.filter((t) => n - t < 6000), n];
-  if (taps.length >= 5) {
-    taps = [];
-    adminMenu();
-  }
-};
 ["top", "menu"].forEach(
   (id) =>
     ($(id).onclick = (e) => {
@@ -1319,11 +1240,6 @@ onpointerup = release;
 onpointercancel = release;
 onkeydown = (e) => {
   const k = e.key.toLowerCase();
-  if (false) return;
-  if (e.target.tagName == "INPUT") {
-    if (k == "enter") act("ok");
-    return;
-  }
   if (k == " ") {
     e.preventDefault();
     if (!e.repeat) press();
@@ -1335,6 +1251,7 @@ onkeyup = (e) => {
 const clock = new T.Clock();
 load();
 hud();
+accueilPeche();
 say("Maintiens pour charger, relâche pour lancer.", 5);
 (function loop() {
   requestAnimationFrame(loop);
@@ -1513,12 +1430,13 @@ say("Maintiens pour charger, relâche pour lancer.", 5);
 MathV7.register(
   {
     id: "fish",
-    metric: "Expérience",
-    step: 60,
+    ...objectifsJeux["fish"],
     actions: [
       { id: "coins", label: "Pièces", default: 10000, min: 0, max: 1000000 },
       { id: "xp", label: "Expérience", default: 1000, min: 0, max: 1000000 },
       { id: "unlock", label: "Débloquer toutes les cannes et lacs" },
+      { id: "pluie", label: "Changer la météo pendant une minute" },
+      { id: "rapide", label: "Basculer les touches rapides" },
       { id: "auto", label: "Basculer la pêche automatique" },
     ],
   },
@@ -1540,7 +1458,14 @@ MathV7.register(
       save();
       hud();
     },
-    auto: (v) => {
+    pluie: () => {
+      rain = rain ? 0 : 1;
+      weatherT = 60;
+    },
+    rapide: () => {
+      fast = !fast;
+    },
+    auto: () => {
       auto = !auto;
     },
   },

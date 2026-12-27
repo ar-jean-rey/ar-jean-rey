@@ -1016,8 +1016,7 @@ let tick = 0;
 MathV7.register(
   {
     id: "gere-ton-village",
-    metric: "Expérience",
-    step: 40,
+    ...objectifsJeux["gere-ton-village"],
     actions: [
       { id: "coins", label: "Pièces", default: 10000, min: 0, max: 1000000 },
       { id: "xp", label: "Expérience", default: 1000, min: 0, max: 1000000 },

@@ -20,13 +20,12 @@
     spring: [".11..11.", ".1G11G1.", "..1111..", "...11...", ".111111."],
     summer: ["..11..11", ".1G11G11", "11..11..", "11111111"],
     autumn: ["....1111", "...111G1", "..11G11.", ".11111..", "11......"],
-    christmas: ["...11...", "..1111..", ".11GG11.", "11111111", "...11..."],
     halloween: ["1......1", "11.11.11", "1G1111G1", ".11..11.", "...11..."],
     newyear: ["1..11..1", ".1.GG.1.", "..1111..", ".11..11.", "1..11..1"],
     valentine: [".11..11.", "1G1111G1", ".111111.", "..1111..", "...11..."],
     easter: ["...11...", "..1GG1..", ".111111.", ".111111.", "..1111.."],
   };
-  if (terrainJeu) LV[0] = formations[saisonJeu];
+  if (terrainJeu && saisonJeu !== "christmas") LV[0] = formations[saisonJeu];
   var PU = {
     T: { c: "#38bdf8", n: "Tir triple !" },
     R: { c: "#fbbf24", n: "Tir rapide !" },
@@ -470,8 +469,7 @@
   MathV7.register(
     {
       id: "invasion",
-      metric: "Points",
-      step: 250,
+    ...objectifsJeux["invasion"],
       actions: [
         { id: "lives", label: "Vies", default: 5, min: 1, max: 99 },
         { id: "clear", label: "Vider la vague" },

@@ -1354,6 +1354,11 @@ function menu(title) {
   )}<p><button data-a="mute">${
     mute ? "Son coupé" : "Son activé"
   }</button></p></div>`;
+  const boite = $("menu").querySelector(".box");
+  const son = boite.lastElementChild;
+  son.remove();
+  organiserMenu(boite);
+  boite.append(son);
   $("menu").style.display = "block";
 }
 function reset() {
@@ -1944,8 +1949,7 @@ menu();
 MathV7.register(
   {
     id: "survit-au-zombit",
-    metric: "Vague",
-    step: 5,
+    ...objectifsJeux["survit-au-zombit"],
     actions: [
       { id: "coins", label: "Pièces", default: 10000, min: 0, max: 1000000 },
       { id: "god", label: "Basculer l’invincibilité" },

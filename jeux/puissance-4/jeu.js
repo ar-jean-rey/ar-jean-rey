@@ -223,8 +223,7 @@ reset();
 MathV7.register(
   {
     id: "puissance-4",
-    metric: "Parties terminées",
-    step: 3,
+    ...objectifsJeux["puissance-4"],
     actions: [
       { id: "undo", label: "Annuler le dernier tour" },
       {

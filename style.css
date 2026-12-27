@@ -609,12 +609,6 @@ nav button {
   z-index: 1;
   max-width: 57%;
 }
-.landscape {
-  position: absolute;
-  bottom: 0;
-  right: 0;
-  width: min(45%, 420px);
-}
 .search {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
@@ -742,9 +736,6 @@ nav button {
   #seasonBanner p {
     font-size: 13px;
   }
-  .landscape {
-    width: 48%;
-  }
   .play {
     flex-direction: column;
     align-items: start;
@@ -783,10 +774,8 @@ nav button {
 
 /* Vue épurée du portail */
 #heading,
-.landscape,
 .play svg,
 .compact .playerbar > div,
-.compact #mathProgressHome,
 .compact #gameInfo {
   display: none;
 }
@@ -843,17 +832,68 @@ body:not([data-season="classic"]) .game:not(:hover) {
   margin: 8px 0;
   overflow-wrap: anywhere;
 }
-#gameLoading { overflow: auto; justify-content: safe center; }
-#gameLoading .track { flex-shrink: 0; }
-#gameLoading .track:after { background: var(--accent); }
-#gameLoading:has(#retryGame:not([hidden])) .track { display: none; }
-#retryGame { margin-bottom: 8px; }
+#gameLoading {
+  overflow: auto;
+  justify-content: safe center;
+}
+#gameLoading .track {
+  flex-shrink: 0;
+}
+#gameLoading .track:after {
+  background: var(--accent);
+}
+#gameLoading:has(#retryGame:not([hidden])) .track {
+  display: none;
+}
+#retryGame {
+  margin-bottom: 8px;
+}
 @media (prefers-reduced-motion: reduce) {
-  #gameLoading .track:after { animation: none; width: 100%; }
+  #gameLoading .track:after {
+    animation: none;
+    width: 100%;
+  }
 }
 
 body:not([data-season="classic"]) #listTitle::before {
   content: var(--icone-saison);
   margin-right: 0.4em;
   font-size: 0.82em;
+}
+.titreJeu .nouveau {
+  color: var(--accent);
+  font-weight: 750;
+}
+#mathProgressDialog summary {
+  cursor: pointer;
+  padding: 10px 0;
+  font-weight: 650;
+}
+#mathProgressList details {
+  border-top: 1px solid var(--line);
+}
+#mathProgressList p:is(.gagne, .verrouille) {
+  display: grid;
+  grid-template-columns: 65px 1fr auto;
+  gap: 8px;
+  font-size: 14px;
+}
+#mathProgressList .gagne {
+  color: var(--accent);
+}
+#connexion:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+#connexion input {
+  display: block;
+  max-width: 100%;
+}
+#mathProgressDialog [hidden] {
+  display: none;
+}
+#mathProgressDialog {
+  max-height: 90dvh;
+  overflow: auto;
 }

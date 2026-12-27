@@ -618,3 +618,36 @@ body {
 .hide {
   display: none !important;
 }
+#ov {
+  overflow: auto;
+  justify-content: safe center;
+}
+#ov .sec {
+  flex-shrink: 0;
+  max-width: 100%;
+}
+@media (min-width: 540px) and (max-height: 590px) {
+  #app {
+    display: grid;
+    grid-template-columns: auto 268px;
+    grid-template-rows: auto auto 1fr;
+  }
+  #c {
+    grid-area: 1/1/4/2;
+  }
+  #hand {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    align-content: center;
+  }
+  #hand .card {
+    max-width: none;
+    height: min(80px, 21dvh);
+  }
+  #next {
+    grid-column: span 2;
+  }
+  #ov {
+    padding: 8px;
+  }
+}

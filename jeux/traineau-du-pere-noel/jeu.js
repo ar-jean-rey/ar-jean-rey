@@ -1899,8 +1899,7 @@ menu();
 MathV7.register(
   {
     id: "traineau-du-pere-noel",
-    metric: "Distance",
-    step: 400,
+    ...objectifsJeux["traineau-du-pere-noel"],
     actions: [
       { id: "gifts", label: "Cadeaux", default: 10000, min: 0, max: 1000000 },
       { id: "god", label: "Basculer l’invincibilité" },

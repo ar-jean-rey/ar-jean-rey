@@ -157,31 +157,46 @@
     if (progressDialog.open) showProgress();
   }
   function showProgress() {
-    progressList.replaceChildren();
+    const ouverts = new Set(
+      [...progressList.querySelectorAll("details[open]")].map((d) => d.id),
+    );
+    const lignes = document.createDocumentFragment();
+    let total = 0;
     for (const id of ids) {
       const p = clean(history[id]);
-      if (!p) continue;
-      const a = el("article", "", "adminItem");
-      a.append(
-        el("strong", id),
-        el(
-          "p",
-          p.metric +
-            " : " +
-            Math.floor(p.best) +
-            (p.step ? ", Rang " + (1 + Math.floor(p.best / p.step)) : "") +
-            ", " +
-            Math.floor(p.seconds / 60) +
-            " min",
-        ),
-        el("small", p.ach.join(", ") || "Aucun succès"),
-      );
-      progressList.append(a);
+      const liste = tropheesJeu(id, p);
+      const acquis = liste.filter((t) => t[3]).length;
+      total += acquis;
+      const jeu = el("details");
+      jeu.id = "trophees-" + id;
+      jeu.open = ouverts.has(jeu.id);
+      const nom = GAMES.find((g) => g.dossier === id).name;
+      jeu.append(el("summary", nom + " — " + acquis + "/4"));
+      if (p)
+        jeu.append(
+          el(
+            "p",
+            p.metric +
+              " : " +
+              Math.floor(p.best) +
+              " — " +
+              Math.floor(p.seconds / 60) +
+              " min",
+          ),
+        );
+      for (const [metal, , critere, ok] of liste) {
+        const ligne = el("p", "", ok ? "gagne" : "verrouille");
+        ligne.append(
+          el("strong", metal),
+          el("span", critere),
+          el("small", ok ? "Obtenu" : "À gagner"),
+        );
+        jeu.append(ligne);
+      }
+      lignes.append(jeu);
     }
-    if (!progressList.children.length)
-      progressList.append(
-        el("p", "Lance un jeu V7.1 pour commencer ta progression."),
-      );
+    $("bilan").textContent = total + " trophées obtenus sur " + ids.length * 4;
+    progressList.replaceChildren(lignes);
   }
   function renderCommands() {
     controls.replaceChildren();
@@ -361,7 +376,7 @@
     if (!db) throw Error("Supabase indisponible");
     const { data, error } = await db.auth.getUser();
     if (error || !data.user)
-      throw Error("Connecte un compte dans Administration pour synchroniser.");
+      throw Error("Ouvre « Mon compte » et connecte-toi pour synchroniser.");
     return data.user.id;
   }
   $("mathCloudSync").onclick = async () => {
@@ -473,17 +488,15 @@
     if (p.uid) {
       try {
         if ((await cloudUser()) !== p.uid) throw Error("Compte changé");
-        const { error } = await db
-          .from("math_v71_saves")
-          .upsert(
-            {
-              user_id: p.uid,
-              game: p.game,
-              snapshot: data,
-              updated_at: new Date().toISOString(),
-            },
-            { onConflict: "user_id,game" },
-          );
+        const { error } = await db.from("math_v71_saves").upsert(
+          {
+            user_id: p.uid,
+            game: p.game,
+            snapshot: data,
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: "user_id,game" },
+        );
         if (error) throw error;
         return backupInfo("Sauvegarde locale et cloud enregistrée.");
       } catch (e) {

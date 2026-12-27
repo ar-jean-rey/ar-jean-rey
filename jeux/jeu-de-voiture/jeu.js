@@ -799,7 +799,7 @@ function menu(res) {
     btn = (d, txt, on) =>
       `<button class="${on ? "on" : ""}" data-s="${d}">${txt}</button>`;
   $("menu").innerHTML =
-    `<h2>${msgTop || "Garage"}</h2><b>🪙 ${S.coins} pièces</b><div>${KARTS.map(
+    `<h2>${msgTop || "Garage"}</h2><b>🪙 ${S.coins} pièces</b><h3>Karts</h3><div>${KARTS.map(
       (v, i) => btn("k:" + i, v.n, k == i),
     ).join("")}</div>` +
     `<h3>Améliorations</h3>` +
@@ -845,6 +845,13 @@ function menu(res) {
       "Course solo",
       1,
     )}</p><small>Flèches ou ZQSD pour conduire, Espace pour l’objet.</small>`;
+  const garage = $("menu");
+  const depart = garage.querySelector('[data-s="go"]').parentElement;
+  const aide = garage.querySelector("small");
+  depart.remove();
+  aide.remove();
+  organiserMenu(garage);
+  garage.append(depart, aide);
 }
 $("menu").onclick = (e) => {
   const d = e.target.dataset.s;
@@ -1723,8 +1730,7 @@ menu();
 MathV7.register(
   {
     id: "jeu-de-voiture",
-    metric: "Victoires",
-    step: 2,
+    ...objectifsJeux["jeu-de-voiture"],
     actions: [
       { id: "coins", label: "Pièces", default: 10000, min: 0, max: 1000000 },
       { id: "max", label: "Améliorations maximales" },

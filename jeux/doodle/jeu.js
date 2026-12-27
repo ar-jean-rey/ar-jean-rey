@@ -1170,8 +1170,7 @@ requestAnimationFrame(tick);
 MathV7.register(
   {
     id: "doodle",
-    metric: "Altitude",
-    step: 250,
+    ...objectifsJeux["doodle"],
     actions: [
       { id: "coins", label: "Pièces", default: 10000, min: 0, max: 1000000 },
       { id: "god", label: "Basculer l’invincibilité" },

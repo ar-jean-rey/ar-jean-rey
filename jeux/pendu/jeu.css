@@ -71,7 +71,7 @@ button:disabled {
   cursor: default;
 }
 svg {
-  width: min(60vw, 200px);
+  width: min(60vw, 200px, 30dvh);
   height: auto;
   background: #17171b;
   border-radius: 14px;

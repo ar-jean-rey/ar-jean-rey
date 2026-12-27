@@ -224,8 +224,7 @@
   MathV7.register(
     {
       id: "taupe",
-      metric: "Points",
-      step: 10,
+    ...objectifsJeux["taupe"],
       actions: [
         {
           id: "score",

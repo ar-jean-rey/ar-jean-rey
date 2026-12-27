@@ -98,144 +98,10 @@ document.querySelectorAll(".skinBtn").forEach((btn) => {
   });
 });
 
-const arena = document.getElementById("arena");
-if (saisonJeu === "christmas") arena.add(new Option("Flocons", "snow"));
-if (saisonJeu === "halloween")
-  arena.add(new Option("Ailes de chauve-souris", "bat"));
-const formes = {
-  winter: [
-    [4, 3],
-    [5, 4],
-    [6, 5],
-    [7, 4],
-    [8, 3],
-    [6, 6],
-  ],
-  spring: [
-    [4, 5],
-    [5, 4],
-    [6, 5],
-    [5, 6],
-    [5, 5],
-    [5, 7],
-    [6, 7],
-  ],
-  summer: [
-    [2, 6],
-    [3, 5],
-    [4, 4],
-    [5, 4],
-    [6, 5],
-    [7, 6],
-    [8, 6],
-    [9, 5],
-  ],
-  autumn: [
-    [4, 7],
-    [5, 6],
-    [6, 5],
-    [7, 4],
-    [8, 3],
-    [7, 5],
-    [6, 6],
-    [5, 7],
-  ],
-  newyear: [
-    [4, 4],
-    [4, 5],
-    [4, 6],
-    [6, 6],
-    [8, 4],
-    [8, 5],
-    [8, 6],
-    [8, 7],
-    [8, 8],
-  ],
-  valentine: [
-    [3, 5],
-    [4, 4],
-    [5, 5],
-    [6, 4],
-    [7, 5],
-    [6, 6],
-    [5, 7],
-    [4, 6],
-    [5, 6],
-    [4, 5],
-    [6, 5],
-  ],
-  easter: [
-    [4, 6],
-    [5, 4],
-    [6, 4],
-    [7, 6],
-    [5, 7],
-    [6, 7],
-    [5, 6],
-    [6, 6],
-    [5, 5],
-    [6, 5],
-  ],
-};
-for (const id of saisonsDisponibles.filter((id) => formes[id]))
-  arena.add(new Option(universJeux[id].lieu, id));
-if (terrainJeu)
-  arena.value = { christmas: "snow", halloween: "bat" }[saisonJeu] || saisonJeu;
-const walls = new Set();
 let paused = false;
 const cellId = (x, y) => y * tileCount + x;
-function buildArena() {
-  walls.clear();
-  for (const [x, y] of formes[arena.value] || []) {
-    for (const col of [x, 24 - x]) {
-      walls.add(cellId(col, y));
-      walls.add(cellId(col, 24 - y));
-    }
-  }
-  if (arena.value === "snow") {
-    for (const x of [6, 18]) {
-      for (const y of [5, 18]) {
-        for (let k = -2; k <= 2; k++) {
-          walls.add(cellId(x + k, y + k));
-          walls.add(cellId(x + k, y - k));
-        }
-      }
-    }
-  }
-  if (arena.value === "bat") {
-    const wing = [
-      [2, 4],
-      [3, 5],
-      [4, 6],
-      [5, 6],
-      [6, 5],
-      [7, 5],
-      [8, 6],
-      [9, 7],
-      [10, 7],
-    ];
-    for (const [x, y] of wing) {
-      for (const col of [x, 24 - x]) {
-        walls.add(cellId(col, y));
-        walls.add(cellId(col, 24 - y));
-      }
-    }
-  }
-  for (let i = 4; i <= 20; i++) {
-    if (arena.value === "bridges" && (i < 10 || i > 14)) {
-      walls.add(cellId(i, 6));
-      walls.add(cellId(i, 18));
-    }
-    if (arena.value === "gates" && Math.abs(i - 12) > 3) {
-      walls.add(cellId(5, i));
-      walls.add(cellId(19, i));
-      walls.add(cellId(i, 5));
-      walls.add(cellId(i, 19));
-    }
-  }
-}
 function spawnFood() {
-  const taken = new Set([...walls, ...snake.map((s) => cellId(s.x, s.y))]);
+  const taken = new Set(snake.map((s) => cellId(s.x, s.y)));
   const free = [];
   for (let id = 0; id < tileCount * tileCount; id++)
     if (!taken.has(id)) free.push(id);
@@ -285,7 +151,6 @@ function startLoop() {
 }
 
 function initGame() {
-  buildArena();
   paused = false;
   document.getElementById("pause").textContent = "Pause";
   document.getElementById("gameOver").textContent = "Partie terminée";
@@ -350,13 +215,9 @@ function segmentColor(index, total) {
 }
 
 function draw() {
-  const ice = arena.value === "snow";
-  const bat = arena.value === "bat";
-  ctx.fillStyle =
-    SEASONS[arena.value]?.bg || (ice ? "#11304a" : bat ? "#241530" : "#0b0d10");
+  ctx.fillStyle = "#0b0d10";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  paysageJeu(ctx, canvas.width, canvas.height, 0.14);
   ctx.strokeStyle = "rgba(148, 163, 184, 0.06)";
   ctx.lineWidth = 1;
   for (let i = 0; i <= tileCount; i++) {
@@ -371,16 +232,6 @@ function draw() {
     ctx.stroke();
   }
 
-  for (const id of walls) {
-    const x = (id % tileCount) * gridSize,
-      y = Math.floor(id / tileCount) * gridSize;
-    ctx.fillStyle =
-      universJeux[arena.value]?.arbre ||
-      (ice ? "#9ccfe7" : bat ? "#a85324" : "#426784");
-    ctx.fillRect(x + 1, y + 1, 18, 18);
-    ctx.fillStyle = ice ? "#ffffff" : bat ? "#ffae55" : "#9fcef5";
-    ctx.fillRect(x + 2, y + 2, 16, 3);
-  }
   ctx.fillStyle = "#facc15";
   ctx.beginPath();
   ctx.arc(
@@ -432,7 +283,7 @@ function tick() {
   let ny = snake[0].y + dir.y;
 
   if (nx < 0 || nx >= tileCount || ny < 0 || ny >= tileCount) {
-    if (godMode || arena.value === "loop") {
+    if (godMode) {
       nx = (nx + tileCount) % tileCount;
       ny = (ny + tileCount) % tileCount;
     } else {
@@ -441,7 +292,6 @@ function tick() {
     }
   }
 
-  if (walls.has(cellId(nx, ny)) && !godMode) return triggerGameOver();
   const hitSelf = snake
     .slice(0, -1)
     .some((seg, idx) => idx > 0 && seg.x === nx && seg.y === ny);
@@ -612,8 +462,7 @@ syncHighscoreUI();
 MathV7.register(
   {
     id: "snake",
-    metric: "Points",
-    step: 5,
+    ...objectifsJeux["snake"],
     actions: [
       {
         id: "score",

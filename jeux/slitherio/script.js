@@ -60,12 +60,16 @@ function initSnake() {
 }
 
 function createBot() {
+  const angle = Math.random() * Math.PI * 2;
+  const dir = { x: Math.cos(angle), y: Math.sin(angle) };
+  const x = 70 + Math.random() * (mapWidth - 140);
+  const y = 70 + Math.random() * (mapHeight - 140);
   return {
-    snake: Array.from({ length: 12 }, () => ({
-      x: Math.random() * mapWidth,
-      y: Math.random() * mapHeight,
+    snake: Array.from({ length: 12 }, (_, i) => ({
+      x: x - i * dir.x * 4,
+      y: y - i * dir.y * 4,
     })),
-    dir: { x: Math.random() - 0.5, y: Math.random() - 0.5 },
+    dir,
     speed: 3 + Math.random() * 2,
     skin: Object.values(skins)[Math.floor(Math.random() * 6)],
   };
@@ -357,8 +361,7 @@ startBtn.addEventListener("click", () => {
 MathV7.register(
   {
     id: "slitherio",
-    metric: "Longueur",
-    step: 30,
+    ...objectifsJeux["slitherio"],
     actions: [
       {
         id: "length",

@@ -131,8 +131,7 @@
   MathV7.register(
     {
       id: "pendu",
-      metric: "Mots trouvés",
-      step: 3,
+    ...objectifsJeux["pendu"],
       actions: [
         { id: "hint", label: "Révéler une lettre" },
         { id: "lives", label: "Effacer les erreurs" },

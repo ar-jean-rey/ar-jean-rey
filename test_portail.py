@@ -24,7 +24,7 @@ with sync_playwright() as pw:
         print("colonnes",columns)
         assert columns == (2 if width <= 650 else int((page.locator("#games").bounding_box()["width"]+10)//215))
         assert page.evaluate("GAMES.filter(game => dossierJeu(game.url)).length") == 31
-        assert page.locator('#games svg:visible, #heading:visible, .landscape:visible, #mathProgressHome:visible').count()==0
+        assert page.locator('#games svg:visible, #heading:visible, .landscape:visible').count()==0
         assert page.locator('#season,#seasonStatus,#decorations,#showControls').count()==0
         page.evaluate("apercuSaison='christmas';applySeason()")
         assert page.locator('.season-particle:visible').count()>0
@@ -55,12 +55,14 @@ with sync_playwright() as pw:
         assert page.locator('#frame').get_attribute('src').endswith('/jeux/2048/index.html')
         game = page.frame_locator('#frame')
         assert not page.is_visible('#jeuxDiagnostic')
+        game.locator('#ouvrir').click()
         game.locator('button#open').click()
         assert game.locator('#options > button').all_text_contents() == ['Plein écran', 'Recommencer', 'Fermer']
         assert not game.get_by_label('Skin de ce jeu').is_visible()
         game.locator('button#close').click()
         page.wait_for_function("localStorage.getItem('math.v71.progress')?.includes('2048')")
         assert page.locator('#customize').count() == 0
+        game.locator('#ouvrir').click()
         game.locator('#personalize').click()
         game.get_by_label("Skin de ce jeu").select_option(label="Récif corail")
         assert game.locator("html").get_attribute("data-math-skin")=="corail"

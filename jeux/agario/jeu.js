@@ -641,8 +641,7 @@ requestAnimationFrame(loop);
 MathV7.register(
   {
     id: "agario",
-    metric: "Masse",
-    step: 100,
+    ...objectifsJeux["agario"],
     actions: [
       {
         id: "mass",

@@ -34,16 +34,6 @@
       "B3....3B",
     ],
   );
-  const sapin = [
-    "...BB...",
-    "...11...",
-    "..1111..",
-    "...11...",
-    ".111111.",
-    "..1111..",
-    "11111111",
-    "...22...",
-  ];
   const citrouille = [
     "....2...",
     "..1111..",
@@ -55,7 +45,7 @@
     "..1BB1..",
   ];
   const plans = {
-    christmas: sapin,
+
     halloween: citrouille,
     newyear: [
       "1..BB..1",
@@ -122,12 +112,12 @@
     ],
   };
   const mode = document.getElementById("parcours");
-  const noms = { christmas: "Sapin enneigé", halloween: "Citrouille" };
-  mode.hidden = false;
+  const noms = { halloween: "Citrouille" };
+  mode.hidden = !plans[saisonJeu];
   mode.add(new Option("Classique", "classic"));
-  for (const id of saisonsDisponibles)
+  for (const id of saisonsDisponibles.filter(id => plans[id]))
     mode.add(new Option(noms[id] || universJeux[id].lieu, id));
-  mode.value = saisonJeu;
+  mode.value = plans[saisonJeu] ? saisonJeu : "classic";
   mode.onchange = () => {
     build();
     draw();
@@ -482,8 +472,7 @@
   MathV7.register(
     {
       id: "casse-brique",
-      metric: "Points",
-      step: 250,
+    ...objectifsJeux["casse-brique"],
       actions: [
         { id: "lives", label: "Vies", default: 5, min: 1, max: 99 },
         {

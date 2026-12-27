@@ -45,9 +45,25 @@ window.addEventListener(
 })();
 (() => {
   function init() {
+    if (terrainJeu && racineJeu.dataset.mathGame !== "snake") {
+      const pluie = document.createElement("div");
+      pluie.className = "pluieSaison";
+      pluie.setAttribute("aria-hidden", "true");
+      const fete = SEASONS[saisonJeu];
+      for (let i = 0; i < 14; i++) {
+        const flocon = document.createElement("span");
+        flocon.textContent = fete.emoji.length
+          ? fete.emoji[i % fete.emoji.length]
+          : fete.icon;
+        flocon.style.left = ((i * 37) % 96) + "%";
+        flocon.style.setProperty("--temps", 12 + (i % 7) + "s");
+        flocon.style.setProperty("--debut", -(i * 3.71) + "s");
+        pluie.append(flocon);
+      }
+      document.body.prepend(pluie);
+    }
     const host = document.createElement("div");
-    host.style.cssText =
-      "position:fixed;right:8px;bottom:8px;z-index:2147483647";
+    host.style.cssText = "position:fixed;left:5px;top:5px;z-index:2147483647";
     host.className = "commandesJeu";
     for (const type of ["pointerdown", "mousedown", "click", "touchstart"]) {
       host.addEventListener(type, (event) => event.stopPropagation());
@@ -58,7 +74,8 @@ window.addEventListener(
 button,select{box-sizing:border-box;font:600 14px system-ui;color:#f5f7ff;background:var(--fete-panel,#262a39);border:1px solid #414657;border-radius:9px;padding:10px 13px;cursor:pointer}
 button:hover,select:hover,button:focus-visible,select:focus-visible{border-color:var(--accent);outline:2px solid var(--accent);outline-offset:-2px}
 #open[hidden]{display:none}#open:not([hidden]){display:flex;align-items:center;gap:8px;margin-left:auto;background:var(--fete-bg,#151925);border-color:#646a81}
-#launchers{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+#ouvrir{padding:5px 9px;background:var(--fete-bg,#171b26);font-size:17px}
+#launchers{margin-top:4px;display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
 #launchers[hidden],button[hidden]{display:none}
 #open::before{content:"";width:20px;height:20px;background:var(--motif) center/contain no-repeat;display:var(--insigne,none)}
 #open svg{display:var(--reglages,block);stroke:var(--accent);stroke-width:2;fill:none}
@@ -71,8 +88,10 @@ section button,select{width:100%;white-space:normal}
 label{display:grid;gap:5px;color:#c5cce2}
 #close{background:color-mix(in srgb,var(--accent) 65%,white);color:#111522}
 output{border-radius:8px;margin-bottom:6px}
-</style><div id="launchers"><button id="personalize">Skins</button><button id="open" aria-expanded="false"> <svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><path d="M1 6h4m5 0h9M1 14h10m5 0h3"/><circle cx="7.5" cy="6" r="2.5"/><circle cx="13.5" cy="14" r="2.5"/></svg>Options</button></div><section id="settings" hidden><button id="done">Fermer</button></section><section id="options" hidden><button id="full">Plein écran</button><button id="reload">Recommencer</button><details id="aide"><summary>Comment jouer ?</summary><p id="objectif"></p><p id="commandes"></p></details><button id="close">Fermer</button></section>`;
+</style><button id="ouvrir" aria-label="Menu du jeu" aria-expanded="false">☰</button><div id="launchers" hidden><button id="personalize">Skins</button><button id="open" aria-expanded="false"> <svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><path d="M1 6h4m5 0h9M1 14h10m5 0h3"/><circle cx="7.5" cy="6" r="2.5"/><circle cx="13.5" cy="14" r="2.5"/></svg>Options</button></div><section id="settings" hidden><button id="done">Fermer</button></section><section id="options" hidden><button id="full">Plein écran</button><button id="reload">Recommencer</button><details id="aide"><summary>Comment jouer ?</summary><p id="objectif"></p><p id="commandes"></p></details><button id="close">Fermer</button></section>`;
     const q = (selector) => root.querySelector(selector);
+    if (racineJeu.dataset.mathGame === "memory")
+      q("#personalize").textContent = "Thème";
     const settings = q("#settings");
     const options = q("#options");
     const guide = guidesJeux[document.documentElement.dataset.mathGame];
@@ -94,7 +113,9 @@ output{border-radius:8px;margin-bottom:6px}
       q("#aide").open = false;
       settings.hidden = panel !== settings;
       options.hidden = panel !== options;
-      q("#launchers").hidden = Boolean(panel);
+      q("#launchers").hidden = true;
+      q("#ouvrir").hidden = Boolean(panel);
+      q("#ouvrir").setAttribute("aria-expanded", "false");
       q("#open").setAttribute("aria-expanded", String(panel === options));
       if (panel) {
         panel.scrollTop = 0;
@@ -113,6 +134,13 @@ output{border-radius:8px;margin-bottom:6px}
         toggleSettings();
       }
     });
+    q("#ouvrir").onclick = () => {
+      q("#launchers").hidden = !q("#launchers").hidden;
+      q("#ouvrir").setAttribute(
+        "aria-expanded",
+        String(!q("#launchers").hidden),
+      );
+    };
     q("#personalize").onclick = toggleSettings;
     q("#open").onclick = () => showPanel(options);
     q("#done").onclick = q("#close").onclick = () => showPanel(null);
@@ -178,3 +206,34 @@ output{border-radius:8px;margin-bottom:6px}
     document.addEventListener("DOMContentLoaded", init, { once: true });
   else init();
 })();
+
+function organiserMenu(conteneur) {
+  const titres = [...conteneur.querySelectorAll(":scope > h3")];
+  if (!titres.length) return;
+  const actif = conteneur.dataset.rubrique;
+  const nav = document.createElement("nav");
+  nav.className = "rubriques";
+  titres[0].before(nav);
+  const panneaux = titres.map((titre, index) => {
+    const bouton = document.createElement("button");
+    bouton.type = "button";
+    bouton.textContent = titre.textContent;
+    const zone = document.createElement("div");
+    zone.className = "rubrique";
+    titre.before(zone);
+    while (titre.nextSibling && titre.nextSibling !== titres[index + 1])
+      zone.append(titre.nextSibling);
+    titre.remove();
+    nav.append(bouton);
+    bouton.onclick = () => afficher(index);
+    return { bouton, zone };
+  });
+  function afficher(index) {
+    conteneur.dataset.rubrique = index;
+    panneaux.forEach(({ bouton, zone }, i) => {
+      zone.hidden = i !== index;
+      bouton.setAttribute("aria-pressed", String(i === index));
+    });
+  }
+  afficher(panneaux[actif] ? Number(actif) : 0);
+}

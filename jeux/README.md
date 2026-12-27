@@ -42,7 +42,7 @@ Les échecs ont aussi un [moteur de jeu](echecs/chess-engine.js). Le dossier [co
 
 ## Saisons et skins
 
-Le [calendrier](commun/calendrier.js) détermine la saison à l’ouverture du jeu. Les fêtes passent en priorité. Ouvre **Skins** dans le jeu pour choisir ton apparence. Les skins permanents restent accessibles toute l’année. Seuls les contenus de la saison active s’ajoutent aux choix permanents. Si le skin enregistré est hors saison, le jeu revient au mode automatique. Les records et les achats sont conservés.
+Le [calendrier](commun/calendrier.js) détermine la saison à l’ouverture du jeu. Les fêtes passent en priorité. Ouvre le menu en haut à gauche, puis **Skins** ou **Thème** dans Memory pour choisir ton apparence. Les skins permanents restent accessibles toute l’année. Seuls les contenus de la saison active s’ajoutent aux choix permanents. Si le skin enregistré est hors saison, le jeu revient au mode automatique. Les records et les achats sont conservés.
 
 Le menu **Options** contient les commandes de la partie et l’aide. L’aperçu administrateur se termine à la déconnexion ou au rechargement du site.
 
@@ -63,9 +63,9 @@ Le menu **Options** contient les commandes de la partie et l’aide. L’aperçu
 - [Univers communs](commun/univers.js) contient les dessins, les couleurs des paysages et les symboles utilisés par Memory et Candy Crush.
 - [Karting](jeu-de-voiture/jeu.js) définit les courbes des circuits et les carrosseries. Le circuit saisonnier se charge à l’ouverture sans effacer le choix enregistré.
 - [Tower Defense](tower-defence/jeu.js) définit les chemins de chaque carte dans `parcoursSaison`.
-- [Snake](snake/jeu.js) construit les obstacles dans `buildArena`. Vérifie que le serpent peut atteindre chaque case libre avec `python test_saisons.py` depuis la racine.
+- [Snake](snake/jeu.js) garde le plateau classique toute l’année. Les apparences du serpent suivent le calendrier.
 - [Casse-brique](casse-brique/jeu.js) définit la disposition des briques du premier niveau. [Invasion](invasion/jeu.js) définit la première vague.
-- [Puzzle](puzzle/jeu.js) ajoute une image saisonnière à reconstituer. [Pendu](pendu/jeu.js) associe une liste de mots à la saison.
+- [Puzzle](puzzle/jeu.js) ajoute une image à reconstituer hors période de Noël. [Pendu](pendu/jeu.js) associe une liste de mots à la saison.
 - [Plateaux et menus](commun/themes.css) définit les styles des grilles et des pièces. Les échecs gardent leurs règles et leur position de départ habituelles.
 
-Dans chaque jeu, ouvre **Options**, puis **Comment jouer ?** pour consulter les [commandes](../accueil-jeux.js).
+Dans chaque jeu, ouvre le menu en haut à gauche, puis **Options**, puis **Comment jouer ?** pour consulter les [commandes](../accueil-jeux.js).

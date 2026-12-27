@@ -127,6 +127,7 @@ function card(g) {
             ] || "")),
     ),
   );
+  if (fresh(g)) titre.append(el("small", "Nouveau", "nouveau"));
   p.append(titre);
   let f = button(favs.includes(g.url) ? "★" : "☆", () => {
     const next = favs.includes(g.url)

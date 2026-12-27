@@ -562,8 +562,7 @@ syncScoresUI();
 MathV7.register(
   {
     id: "block-blast",
-    metric: "Points",
-    step: 200,
+    ...objectifsJeux["block-blast"],
     actions: [
       {
         id: "score",

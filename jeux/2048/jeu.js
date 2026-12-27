@@ -308,8 +308,7 @@
   MathV7.register(
     {
       id: "2048",
-      metric: "Tuile maximale",
-      step: 128,
+    ...objectifsJeux["2048"],
       actions: [
         {
           id: "score",

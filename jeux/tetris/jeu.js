@@ -326,8 +326,7 @@
   MathV7.register(
     {
       id: "tetris",
-      metric: "Lignes effacées",
-      step: 10,
+    ...objectifsJeux["tetris"],
       actions: [
         {
           id: "score",

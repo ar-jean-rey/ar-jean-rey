@@ -202,8 +202,7 @@
   MathV7.register(
     {
       id: "clickers",
-      metric: "Gemmes",
-      step: 250,
+    ...objectifsJeux["clickers"],
       actions: [
         { id: "gems", label: "Gemmes", default: 10000, min: 0, max: 100000000 },
         {

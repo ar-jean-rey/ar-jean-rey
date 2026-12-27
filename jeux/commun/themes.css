@@ -86,7 +86,8 @@ html[data-math-skin="mono"]
   filter: grayscale(0.85);
 }
 html[data-math-game="echecs"] #chessboard {
-  width: min(560px, 92vw);
+  width: min(560px, 92vw, max(208px, calc(100dvh - 164px)));
+  box-sizing: border-box;
   height: auto;
   grid-template-columns: repeat(8, 1fr);
   grid-template-rows: repeat(8, 1fr);
@@ -97,7 +98,10 @@ html[data-math-game="echecs"] .square {
   width: 100%;
   height: auto;
   aspect-ratio: 1;
-  font-size: clamp(20px, 7vw, 42px);
+  font-size: clamp(17px, min(7vw, 7vh), 42px);
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
   color: #17131f;
 }
 html[data-math-game="echecs"][data-math-skin="math"] .square.light {
@@ -274,9 +278,52 @@ html[data-season]:not([data-season="classic"])
 }
 
 html[data-season]:not([data-season="classic"]) body {
-  background:
-    linear-gradient(#080c16a8, #080c16dd),
-    var(--paysage) center/cover fixed !important;
+  background: linear-gradient(160deg, var(--fete-panel), var(--fete-bg)) fixed !important;
+  isolation: isolate;
+}
+.pluieSaison {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: -1;
+}
+.pluieSaison span {
+  position: absolute;
+  top: -50px;
+  opacity: 0.46;
+  animation: tomber var(--temps) linear infinite;
+  animation-delay: var(--debut);
+  font-size: clamp(16px, 2vw, 28px);
+}
+@keyframes tomber {
+  to {
+    transform: translate(24px, calc(100dvh + 90px)) rotate(50deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pluieSaison {
+    display: none;
+  }
+}
+.rubriques {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 12px auto;
+}
+.rubriques button {
+  margin: 0;
+  padding: 9px 12px;
+  font-size: 14px;
+}
+.rubriques button[aria-pressed="true"] {
+  background: var(--fete-accent, #9eeacf);
+  color: #101523;
+}
+[hidden].rubrique {
+  display: none !important;
 }
 html[data-costume] {
   --insigne: block;
@@ -344,17 +391,6 @@ html[data-costume][data-math-game="candy-crush"] #board {
 html[data-costume][data-math-game="puzzle"] .lvl:not(.done) {
   border-color: var(--math-accent);
 }
-html[data-math-game="jeu-de-voiture"]
-  body:has(#pad[style*="flex"])
-  .commandesJeu,
-html[data-math-game="traineau-du-pere-noel"]
-  body:has(#jump[style*="block"])
-  .commandesJeu {
-  bottom: calc(108px + env(safe-area-inset-bottom, 0px)) !important;
-}
-html[data-math-game="tetris"] body {
-  padding-bottom: 62px;
-}
 html[data-math-game] .chip {
   border: 0;
   background: transparent;
@@ -370,4 +406,41 @@ html[data-season]:not([data-season="classic"]) body > h1::before {
   content: var(--icone-saison);
   margin-right: 0.4em;
   font-size: 0.8em;
+}
+html[data-math-game="echecs"] body {
+  min-height: 100dvh;
+  height: auto;
+  overflow: auto;
+  justify-content: safe center;
+}
+#chessMoves {
+  display: block;
+  max-height: 2em;
+  overflow: auto;
+}
+html[data-math-game="echecs"] #game {
+  text-align: center;
+  max-width: 100vw;
+}
+@media (max-height: 500px) {
+  html[data-math-game="echecs"] #game :is(h2, p, #chessboard) {
+    margin: 3px auto;
+  }
+  html[data-math-game="echecs"] #game h2 {
+    display: none;
+  }
+}
+body.contrasteTest {
+  filter: contrast(1.3);
+}
+body.sansDecorTest .pluieSaison {
+  display: none;
+}
+body:has(
+    #menu:not([hidden]):not([style*="display: none"]),
+    #welcome:not([style*="display: none"])
+  )
+  .pluieSaison {
+  z-index: 1;
+  mask-image: linear-gradient(90deg, black, #0003 26%, #0002 74%, black);
 }

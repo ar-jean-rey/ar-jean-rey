@@ -1458,7 +1458,20 @@ ren.domElement.addEventListener("pointerdown", (e) => {
   const rect = ren.domElement.getBoundingClientRect();
   ptr.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
   ptr.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+  cam.updateMatrixWorld();
+  world.updateMatrixWorld(true);
   ray.setFromCamera(ptr, cam);
+  const groupes = new Map(towers.map((t) => [t.g, t]));
+  const impacts = ray.intersectObjects([...groupes.keys()], true);
+  for (const impact of impacts) {
+    let objet = impact.object;
+    while (objet && !groupes.has(objet)) objet = objet.parent;
+    if (objet) {
+      sel = groupes.get(objet);
+      ui();
+      return;
+    }
+  }
   const plane = new T.Plane(new T.Vector3(0, 1, 0), 0);
   const hit = new T.Vector3();
   if (ray.ray.intersectPlane(plane, hit)) {
@@ -1691,8 +1704,7 @@ menu();
 MathV7.register(
   {
     id: "tower-defence",
-    metric: "Vague",
-    step: 5,
+    ...objectifsJeux["tower-defence"],
     actions: [
       {
         id: "gold",

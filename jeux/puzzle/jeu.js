@@ -80,7 +80,7 @@ var IMGS = [
 
   var N = [3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5];
   const premierBonus = IMGS.length;
-  if (terrainJeu) {
+  if (terrainJeu && saisonJeu !== "christmas") {
     IMGS.push({ s: illustrationSaison, w: 800, h: 480 });
     N.push(3);
   }
@@ -302,8 +302,7 @@ var IMGS = [
   MathV7.register(
     {
       id: "puzzle",
-      metric: "Puzzles terminés",
-      step: 0,
+    ...objectifsJeux["puzzle"],
       actions: [
         { id: "hint", label: "Placer une pièce correctement" },
         { id: "unlock", label: "Débloquer les puzzles existants" },

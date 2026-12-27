@@ -17,6 +17,8 @@
 | Les dates et les couleurs des saisons | [calendrier.js](jeux/commun/calendrier.js) est partagé par le site et les jeux. |
 | Les fêtes et les décorations flottantes | [saisons.js](saisons.js) |
 | Les commandes réservées à l’admin | [administration.js](administration.js) |
+| Le compte joueur et la connexion | [compte.js](compte.js) utilise le même compte Supabase que le reste du site. |
+| Les objectifs de chaque jeu | [trophees.js](jeux/commun/trophees.js) définit les seuils de bronze, argent, or et platine. |
 | La progression affichée par le site | [progression.js](progression.js) |
 | Le menu Options et son aide | [jeux/commun/outils.js](jeux/commun/outils.js) |
 | Les skins et les records dans les jeux | [jeux/commun/progression.js](jeux/commun/progression.js) et [themes.css](jeux/commun/themes.css) |
@@ -34,8 +36,9 @@ Pour les tests automatiques, installe Playwright avec `python -m pip install pla
 
 | Commande | Vérification |
 | --- | --- |
+| `python test_correctifs.py` | Compte simulé, trophées, sélection des tours, dessin du Pendu, Slither, tailles des plateaux et menus |
 | `python test_menus.py` | Position des boutons tactiles et contenu des menus en été |
-| `python test_saisons.py` | Calendrier, arènes accessibles, parcours, collections et circuit enregistré |
+| `python test_saisons.py` | Calendrier, skins disponibles, parcours, collections et circuit enregistré |
 | `python test_accueil.py` | Lancement des 31 jeux, filtrage des skins par saison, aide, chargement, retour et nouvelle tentative après une erreur |
 | `python test_portail.py` | Accueil, recherche, favoris et affichage à quatre largeurs |
 | `python test_jeux.py` | Ouverture, menu Options et skins des jeux locaux |

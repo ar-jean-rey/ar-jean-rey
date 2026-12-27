@@ -26,8 +26,9 @@ def verifier(page):
         if saison != 'classic':
             expect(jeu.locator('html')).to_have_attribute('data-math-skin', saison)
         assert page.locator('#customize').count() == 0
+        jeu.locator('#ouvrir').click()
         jeu.locator('#personalize').click()
-        choix = jeu.get_by_label('Skin de ce jeu')
+        choix = jeu.get_by_label('Thème du jeu' if dossier=='memory' else 'Skin de ce jeu')
         expect(choix).to_be_visible()
         assert choix.evaluate("""select => {
           const doc = select.ownerDocument;
@@ -44,6 +45,7 @@ def verifier(page):
             expect(jeu.locator('html')).to_have_attribute('data-math-skin', saison)
         choix.select_option(label='Automatique')
         jeu.locator('#done').click()
+        jeu.locator('#ouvrir').click()
         jeu.locator('#open').click()
         jeu.locator('#aide summary').click()
         assert jeu.locator('#commandes').inner_text().strip()

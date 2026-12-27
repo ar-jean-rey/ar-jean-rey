@@ -10,10 +10,19 @@ const W = 360,
 C.width = W * dpr;
 C.height = H * dpr;
 function fit() {
-  const m = Math.min(innerWidth - 12, ((innerHeight - 230) * W) / H, 460);
+  const wide = matchMedia("(min-width: 540px) and (max-height: 590px)").matches;
+  const side = wide ? 274 : 0;
+  const m = Math.max(
+    100,
+    Math.min(
+      innerWidth - 12 - side,
+      ((innerHeight - (wide ? 14 : 204)) * W) / H,
+      460,
+    ),
+  );
   C.style.width = m + "px";
   C.style.height = (m * H) / W + "px";
-  document.getElementById("app").style.width = m + 12 + "px";
+  document.getElementById("app").style.width = m + side + 12 + "px";
 }
 addEventListener("resize", fit);
 fit();
@@ -1477,8 +1486,7 @@ const iv = setInterval(async () => {
 MathV7.register(
   {
     id: "clash-royal",
-    metric: "Trophées",
-    step: 100,
+    ...objectifsJeux["clash-royal"],
     actions: [
       {
         id: "gold",

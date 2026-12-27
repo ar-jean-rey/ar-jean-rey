@@ -107,7 +107,15 @@
 
   function register(c, m, a) {
     if (conf) throw Error("Jeu déjà enregistré");
-    conf = c;
+    conf = {
+      ...c,
+      actions: [
+        ...c.actions,
+        { id: "mesures", label: "Afficher les dimensions et le score" },
+        { id: "contraste", label: "Basculer le contraste renforcé" },
+        { id: "meteo", label: "Masquer ou rétablir les décorations" },
+      ],
+    };
     window.gameMenu ??= [];
     const preference = safeGet("jeux.skin." + c.id, "auto");
     const autoSkin = terrainJeu ? saisonJeu : skin;
@@ -120,14 +128,26 @@
     }
     equip(selected, false);
     window.gameMenu.unshift({
-      label: "Skin de ce jeu",
+      label: c.id === "memory" ? "Thème du jeu" : "Skin de ce jeu",
       values: Object.values(choices),
       index: keys.indexOf(selected),
       preview: true,
       run: (index) => equip(keys[index], true),
     });
     measure = m;
-    actions = a;
+    actions = {
+      ...a,
+      mesures: () =>
+        innerWidth +
+        " × " +
+        innerHeight +
+        " px — " +
+        c.metric +
+        " : " +
+        measure(),
+      contraste: () => document.body.classList.toggle("contrasteTest"),
+      meteo: () => document.body.classList.toggle("sansDecorTest"),
+    };
     state = safeGet("math.v71.progress." + c.id, {
       best: 0,
       seconds: 0,
@@ -170,16 +190,10 @@
     if (!document.hidden && !adminUsed) {
       state.seconds += 5;
       state.best = Math.max(state.best, Math.min(1e9, Math.max(0, v)));
-      const milestones = [
-        ["Découverte", state.seconds >= 60],
-        ["Premier défi", state.best >= (conf.step || 1)],
-        ["Maîtrise", state.best >= (conf.step ? conf.step * 5 : 5)],
-        ["Passionné", state.seconds >= 600],
-      ];
-      for (const [n, ok] of milestones)
+      for (const [metal, n, , ok] of tropheesJeu(conf.id, state))
         if (ok && !state.ach.includes(n)) {
           state.ach.push(n);
-          notice("Succès débloqué : " + n);
+          notice("Trophée " + metal + " — " + n);
         }
       safeSet("math.v71.progress." + conf.id, state);
     }
@@ -355,14 +369,14 @@
       if (!r.ok || (await r.json()) !== true)
         throw Error("Autorisation refusée ou expirée");
       adminUsed = true;
-      actions[spec.id](v);
+      const rapport = actions[spec.id](v);
       notice(
         "Mode test admin : les succès communs sont suspendus pour cette session.",
       );
       send("math:v71:result", {
         request: d.request,
         ok: true,
-        message: "Action appliquée",
+        message: typeof rapport === "string" ? rapport : "Action appliquée",
       });
     } catch (err) {
       send("math:v71:result", {

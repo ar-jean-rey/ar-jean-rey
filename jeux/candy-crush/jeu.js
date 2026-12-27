@@ -438,8 +438,7 @@ function resetGame() {
 MathV7.register(
   {
     id: "candy-crush",
-    metric: "Points",
-    step: 200,
+    ...objectifsJeux["candy-crush"],
     actions: [
       {
         id: "score",

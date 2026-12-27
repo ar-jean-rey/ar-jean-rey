@@ -235,8 +235,7 @@
   MathV7.register(
     {
       id: "dino",
-      metric: "Distance",
-      step: 150,
+    ...objectifsJeux["dino"],
       actions: [
         {
           id: "score",

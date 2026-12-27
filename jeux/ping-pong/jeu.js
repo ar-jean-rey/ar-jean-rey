@@ -221,8 +221,7 @@
   MathV7.register(
     {
       id: "ping-pong",
-      metric: "Points marqués",
-      step: 3,
+    ...objectifsJeux["ping-pong"],
       actions: [
         {
           id: "score",

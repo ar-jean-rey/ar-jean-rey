@@ -2,7 +2,7 @@ import os
 from playwright.sync_api import sync_playwright, expect
 from test_parties import ORIGIN, serve
 
-def verifier(page, mois, nom, circuit, arene, niveau, cartes, ciel):
+def verifier(page, mois, nom, circuit, niveau, cartes, ciel):
     page.clock.set_fixed_time(f"2026-{mois}-15T12:00:00Z")
 
     def ouvrir(dossier):
@@ -10,38 +10,20 @@ def verifier(page, mois, nom, circuit, arene, niveau, cartes, ciel):
         expect(page.locator("html")).to_have_attribute("data-season", nom)
 
     ouvrir('snake')
-    expect(page.locator('#arena')).to_have_value(arene)
     assert page.evaluate('''() => {
       const dates = ['01-15','05-15','06-15','09-15','12-15','10-15','01-03','02-14','04-05'];
       return dates.every((jour,i) => automaticSeason(new Date('2026-'+jour+'T12:00:00'))===ordreUnivers[i]);
     }''')
-    assert page.locator('#arena option').count()==5
     assert page.evaluate('ordreUnivers.filter(id=>document.querySelector(".skinBtn[data-skin="+id+"]")).join()===saisonJeu')
     page.evaluate("initGame();pauseGame(true)")
-    verifier_cases(page)
     verifier_suite(page, nom, circuit, niveau, cartes, ciel)
 
-def verifier_cases(page):
-    assert page.evaluate('!snake.some(p => walls.has(cellId(p.x,p.y)))')
-
-    assert page.evaluate("""() => {
-      const file = [[8,10]], vus = new Set([cellId(8,10)]);
-      for(const [x,y] of file) {
-        for(const [a,b] of [[x+1,y],[x-1,y],[x,y+1],[x,y-1]]) {
-          const id=cellId(a,b);
-          if(a<0||b<0||a>=tileCount||b>=tileCount||vus.has(id)||walls.has(id)) continue;
-          vus.add(id);
-          file.push([a,b]);
-        }
-      }
-      return walls.size>0 && vus.size + walls.size === tileCount**2;
-    }""")
 def verifier_suite(page, nom, circuit, niveau, cartes, ciel):
     def ouvrir(dossier):
         page.goto(ORIGIN + 'jeux/' + dossier + '/index.html', timeout=90000)
         expect(page.locator("html")).to_have_attribute("data-season", nom)
     ouvrir('casse-brique')
-    assert page.locator('#parcours option').count() == 2
+    assert page.locator('#parcours option').count() == (1 if nom=='christmas' else 2)
     expect(page.locator('#parcours option:checked')).to_have_text(niveau)
     page.click('#go')
     expect(page.locator('#msg')).to_be_hidden()
@@ -50,6 +32,7 @@ def verifier_suite(page, nom, circuit, niveau, cartes, ciel):
     expect(page.locator('#memTheme')).to_have_value(cartes)
     assert page.evaluate('ordreUnivers.every(id=>new Set(symbolesSaison[id]).size===12)')
     ouvrir('flappy-birth')
+    page.locator('#ouvrir').click()
     page.click('#personalize')
     expect(page.get_by_label('Paysage').locator('option:checked')).to_have_text(ciel)
     assert page.get_by_label('Paysage').locator('option').count() == 5
@@ -66,7 +49,7 @@ def verifier_suite(page, nom, circuit, niveau, cartes, ciel):
     ouvrir('jeu-de-voiture')
     assert page.evaluate('CIRCUITS[S.c].n') == circuit
     assert page.evaluate("""() => {
-      const texte=document.querySelector('#menu').innerText;
+      const texte=document.querySelector('#menu').textContent;
       return ordreUnivers.every(id =>
         texte.includes(universJeux[id].skin) === (id===saisonJeu) &&
         texte.includes(universJeux[id].lieu) === (id===saisonJeu));
@@ -91,15 +74,12 @@ if __name__ == '__main__':
                              ('01-03','newyear'), ('02-14','valentine'), ('04-05','easter')]:
             page.clock.set_fixed_time(f"2026-{date}T12:00:00Z")
             page.goto(ORIGIN+'jeux/snake/index.html')
-            expect(page.locator('#arena')).to_have_value(saison)
-            assert page.locator('#arena option').count()==5
             assert page.evaluate('document.documentElement.dataset.mathSkin') == saison
             page.evaluate("initGame();pauseGame(true)")
-            verifier_cases(page)
             page.evaluate("localStorage.setItem('jeux.skin.snake', JSON.stringify(saisonJeu))")
-        print('Sept arènes et changement de skin OK',flush=True)
-        verifier(page, '10', 'halloween', 'Vallée des citrouilles', 'bat', 'Citrouille', 'halloween', 'Pleine lune')
-        verifier(page, '12', 'christmas', 'Col des sapins', 'snow', 'Sapin enneigé', 'christmas', 'Neige')
+        print('Sept saisons et changement de skin OK',flush=True)
+        verifier(page, '10', 'halloween', 'Vallée des citrouilles', 'Citrouille', 'halloween', 'Pleine lune')
+        verifier(page, '12', 'christmas', 'Col des sapins', 'Classique', 'christmas', 'Neige')
         page.evaluate("""() => {
           S.skin[0]=SKINS[0].findIndex(s=>s.saison==='christmas');
           S.coins=37;

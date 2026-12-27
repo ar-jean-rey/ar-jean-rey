@@ -756,8 +756,7 @@ gameLoop();
 MathV7.register(
   {
     id: "geometry-dash",
-    metric: "Progression",
-    step: 100,
+    ...objectifsJeux["geometry-dash"],
     actions: [
       { id: "god", label: "Basculer l’invincibilité" },
       {

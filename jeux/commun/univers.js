@@ -124,7 +124,6 @@ const paysageJeu = (() => {
   fond.height = 480;
   const ctx = fond.getContext("2d");
   const theme = SEASONS[saisonJeu];
-  const index = ordreUnivers.indexOf(saisonJeu);
   const ciel = ctx.createLinearGradient(0, 0, 0, 480);
   ciel.addColorStop(0, theme.bg);
   ciel.addColorStop(1, terrainJeu.ciel);
@@ -132,6 +131,7 @@ const paysageJeu = (() => {
   ctx.fillRect(0, 0, 800, 480);
   ctx.strokeStyle = theme.accent;
   ctx.lineWidth = 1.2;
+  const index = ordreUnivers.indexOf(saisonJeu);
   const motif = new Path2D(terrainJeu.dessin);
   for (let i = 0; i < 13; i++) {
     ctx.save();
@@ -139,27 +139,24 @@ const paysageJeu = (() => {
     ctx.stroke(motif);
     ctx.restore();
   }
-  for (let plan = 0; plan < 3; plan++) {
-    ctx.fillStyle = [terrainJeu.sol, terrainJeu.arbre, theme.bg][plan];
+  for (let i = 0; i < 24; i++) {
+    ctx.fillStyle = i % 2 ? terrainJeu.arbre : theme.accent;
     ctx.beginPath();
-    ctx.moveTo(0, 480);
-    for (let x = 0; x <= 800; x += 8) {
-      const relief = Math.sin(x / (28 + 7 * index) + plan * 4) * 55;
-      const hauteur = 260 + plan * 66 + relief;
-      ctx.lineTo(
-        x,
-        hauteur - (saisonJeu === "newyear" ? (Math.floor(x / 40) % 4) * 18 : 0),
-      );
-    }
-    ctx.lineTo(800, 480);
+    ctx.arc(
+      17 + ((i * 193) % 767),
+      231 + ((i * 117) % 222),
+      6 + (i % 6) * 4,
+      0,
+      Math.PI * 2,
+    );
     ctx.fill();
   }
   illustrationSaison = fond.toDataURL();
-  racineJeu.style.setProperty("--paysage", 'url("' + illustrationSaison + '")');
   return (context, largeur, hauteur, opacite = 0.26) => {
     context.save();
     context.globalAlpha = opacite;
-    context.drawImage(fond, 0, 0, largeur, hauteur);
+    context.fillStyle = theme.bg;
+    context.fillRect(0, 0, largeur, hauteur);
     context.restore();
   };
 })();

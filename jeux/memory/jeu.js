@@ -181,8 +181,7 @@
   MathV7.register(
     {
       id: "memory",
-      metric: "Paires trouvées",
-      step: 3,
+    ...objectifsJeux["memory"],
       actions: [
         { id: "peek", label: "Révéler les cartes 2 secondes" },
         { id: "next", label: "Grand plateau" },

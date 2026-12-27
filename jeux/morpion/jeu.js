@@ -197,8 +197,7 @@
   MathV7.register(
     {
       id: "morpion",
-      metric: "Parties terminées",
-      step: 3,
+    ...objectifsJeux["morpion"],
       actions: [
         { id: "undo", label: "Annuler le dernier tour" },
         { id: "win", label: "Placer un X sur une case libre" },

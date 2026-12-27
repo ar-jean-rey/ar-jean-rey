@@ -1531,8 +1531,7 @@ menu();
 MathV7.register(
   {
     id: "diepio",
-    metric: "Points",
-    step: 500,
+    ...objectifsJeux["diepio"],
     actions: [
       {
         id: "coins",

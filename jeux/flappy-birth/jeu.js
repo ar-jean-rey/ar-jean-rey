@@ -135,20 +135,46 @@
     g.addColorStop(1, "#111116");
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H);
-    var zone = scenery === 0 ? Math.floor(score / 5) % 3 : scenery - 1;
-    ctx.fillStyle =
-      lieu?.sol ||
-      ["#675889", "#467b89", "#986782", "#739db9", "#301832"][zone];
-    for (var i = 0; i < 6; i++) {
-      var bx = ((((i * 90 - frame * 0.25) % 540) + 540) % 540) - 90;
+    if (scenery === 4) {
+      ctx.fillStyle = "#ffefca";
       ctx.beginPath();
-      ctx.moveTo(bx, H - 20);
-      ctx.lineTo(bx + 50, H - 145 - (i % 3) * 22);
-      ctx.lineTo(bx + 100, H - 20);
+      ctx.arc(W * 0.76, 80, 35, 0, Math.PI * 2);
       ctx.fill();
+      for (let i = 0; i < 2; i++) {
+        const pos =
+          ((frame * (0.52 + i * 0.18) + i * 230 + 120) % (W + 160)) - 80;
+        ctx.save();
+        ctx.translate(pos, 68 + i * 72 + Math.sin(pos / 42) * 10);
+        ctx.scale(i ? 0.7 : 1, i ? 0.7 : 1);
+        ctx.strokeStyle = "#ffe19c";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-26, 12);
+        ctx.lineTo(15, 12);
+        ctx.quadraticCurveTo(23, 12, 24, 5);
+        ctx.moveTo(-17, 11);
+        ctx.lineTo(-17, 4);
+        ctx.moveTo(9, 11);
+        ctx.lineTo(9, 4);
+        ctx.stroke();
+        ctx.fillStyle = "#a82643";
+        ctx.beginPath();
+        ctx.moveTo(-29, -12);
+        ctx.lineTo(-18, -12);
+        ctx.lineTo(-15, -3);
+        ctx.lineTo(18, -3);
+        ctx.lineTo(12, 6);
+        ctx.lineTo(-23, 6);
+        ctx.fill();
+        ctx.fillStyle = "#f5ba52";
+        ctx.fillRect(-13, -16, 13, 13);
+        ctx.fillStyle = "#1a7259";
+        ctx.fillRect(-8, -16, 3, 13);
+        ctx.font = "25px system-ui";
+        ctx.fillText("🦌", 32, 2);
+        ctx.restore();
+      }
     }
-    if (scenery >= 4 && lieux[scenery - 4] === saisonJeu)
-      paysageJeu(ctx, W, H, 0.55);
     if (scenery === 4) {
       ctx.fillStyle = "#e9faff";
       for (let i = 0; i < 44; i++) {
@@ -250,8 +276,7 @@
   MathV7.register(
     {
       id: "flappy-birth",
-      metric: "Tuyaux franchis",
-      step: 5,
+      ...objectifsJeux["flappy-birth"],
       actions: [
         {
           id: "score",

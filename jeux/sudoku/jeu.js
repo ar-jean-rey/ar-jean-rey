@@ -390,8 +390,7 @@ renderNumpad();
 MathV7.register(
   {
     id: "sudoku",
-    metric: "Progression",
-    step: 100,
+    ...objectifsJeux["sudoku"],
     actions: [
       { id: "lives", label: "Vies", default: 10, min: 1, max: 99 },
       { id: "reveal", label: "Révéler une case sélectionnée" },
