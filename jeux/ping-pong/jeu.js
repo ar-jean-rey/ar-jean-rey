@@ -38,6 +38,7 @@
     reacted = false;
   }
   function start() {
+    up = down = mathUp = mathDown = false;
     py = ay = H / 2 - PH / 2;
     ps = as = 0;
     frame = 0;
@@ -138,8 +139,15 @@
     }
     if (ps >= mathTarget || as >= mathTarget) {
       state = "over";
-      t.textContent =
-        ps >= mathTarget
+      t.textContent = mathLocal
+        ? "Victoire du joueur " +
+          (ps > as ? 1 : 2) +
+          " (" +
+          ps +
+          " à " +
+          as +
+          ")"
+        : ps >= mathTarget
           ? "Bravo, tu as gagné ! " + ps + " à " + as
           : "Perdu " + ps + " à " + as;
       go.textContent = "Rejouer";
@@ -179,11 +187,14 @@
   }
   function move(e) {
     var r = cv.getBoundingClientRect();
-    py = clamp(((e.clientY - r.top) * H) / r.height - PH / 2, 0, H - PH);
+    const pos = clamp(((e.clientY - r.top) * H) / r.height - PH / 2, 0, H - PH);
+    if (mathLocal && e.clientX > r.left + r.width / 2) ay = pos;
+    else py = pos;
   }
   cv.addEventListener("pointermove", move);
   cv.addEventListener("pointerdown", move);
   document.addEventListener("keydown", function (e) {
+    if (mathLocal) return;
     if (e.key === "ArrowUp") {
       up = true;
       e.preventDefault();
@@ -194,6 +205,7 @@
     }
   });
   document.addEventListener("keyup", function (e) {
+    if (mathLocal) return;
     if (e.key === "ArrowUp") up = false;
     if (e.key === "ArrowDown") down = false;
   });
@@ -255,6 +267,7 @@
   );
   MathV7.choice("Points pour gagner", ["5", "7", "11"], 1, (v) => {
     mathTarget = [5, 7, 11][v];
+    t.textContent = "Premier à " + mathTarget + " points";
     if (state === "play") start();
   });
   addEventListener("keydown", (e) => {
@@ -262,12 +275,10 @@
     if (e.code === "KeyW") up = true;
     if (e.code === "KeyS") down = true;
     if (e.code === "ArrowUp") {
-      up = false;
       mathUp = true;
       e.preventDefault();
     }
     if (e.code === "ArrowDown") {
-      down = false;
       mathDown = true;
       e.preventDefault();
     }

@@ -9,6 +9,9 @@
     forest: "Émeraude",
     sunset: "Soleil",
     mono: "Lune",
+    aurore: "Aurore boréale",
+    corail: "Récif corail",
+    cobalt: "Bleu électrique",
   };
   const colors = {
     math: "#a78bfa",
@@ -16,6 +19,9 @@
     forest: "#86efac",
     sunset: "#fbbf24",
     mono: "#e5e7eb",
+    aurore: "#59efc1",
+    corail: "#ff8079",
+    cobalt: "#729bff",
   };
   const backupKeys = {
     echecs: ["math.v71.chess"],
@@ -78,10 +84,10 @@
     if (!Object.hasOwn(skins, v)) return;
     skin = v;
     document.documentElement.dataset.mathSkin = v;
-    safeSet("math.v71.skin", v);
+    if (conf) safeSet("jeux.skin." + conf.id, v);
   }
   apply(skin);
-  // Menu Extras retiré. Les anciens appels restent compatibles sans affichage ni action.
+
   function notice(message) {
     window.dispatchEvent(
       new CustomEvent("game:notice", { detail: String(message) }),
@@ -97,6 +103,20 @@
   function register(c, m, a) {
     if (conf) throw Error("Jeu déjà enregistré");
     conf = c;
+    window.gameMenu ??= [];
+    const selected = safeGet("jeux.skin." + c.id, skin);
+    if (Object.hasOwn(skins, selected)) {
+      skin = selected;
+      document.documentElement.dataset.mathSkin = skin;
+    }
+    const keys = Object.keys(skins);
+    window.gameMenu.unshift({
+      label: "Skin de ce jeu",
+      values: Object.values(skins),
+      index: keys.indexOf(skin),
+      preview: true,
+      run: (index) => apply(keys[index]),
+    });
     measure = m;
     actions = a;
     state = safeGet("math.v71.progress." + c.id, {
@@ -130,7 +150,7 @@
       );
   }
   function tick() {
-    if (!conf || !state) return;
+    if (!conf || !state || document.hidden) return;
     let v = 0;
     try {
       v = Number(measure()) || 0;

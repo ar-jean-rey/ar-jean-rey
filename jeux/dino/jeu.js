@@ -25,7 +25,26 @@
     MathV7.notice(problem.message || "Action impossible dans ce navigateur.");
   }
   document.getElementById("r").textContent = best;
+  const pause = document.getElementById("pause");
+  function togglePause() {
+    if (state === "play") {
+      state = "paused";
+      cancelAnimationFrame(raf);
+      pause.textContent = "Reprendre";
+    } else if (state === "paused") {
+      state = "play";
+      pause.textContent = "Pause";
+      loop();
+    }
+  }
+  pause.onclick = togglePause;
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && state === "play") togglePause();
+  });
   function start() {
+    pause.hidden = false;
+    pause.textContent = "Pause";
+    mathDouble = true;
     d = { x: 50, y: G - 32, w: 30, h: 32, vy: 0 };
     obs = [];
     speed = 5;
@@ -47,8 +66,9 @@
   }
   function end() {
     state = "over";
+    pause.hidden = true;
     var sc = Math.floor(score);
-    if (sc > best) {
+    if (!MathV7.isTest() && sc > best) {
       best = sc;
       document.getElementById("r").textContent = best;
       try {
@@ -98,14 +118,14 @@
         return;
       }
     }
-    speed += 0.003;
+    speed = Math.min(12, speed + 0.003);
     score += speed / 12;
     document.getElementById("s").textContent = Math.floor(score);
   }
   function draw() {
-    var biome = Math.floor((score || 0) / 150) % 3,
-      sky = ["#191a30", "#12333d", "#382437"][biome],
-      ground = ["#4c3d65", "#426e68", "#a36272"][biome];
+    var biome = Math.floor((score || 0) / 150) % 5,
+      sky = ["#191a30", "#12333d", "#382437", "#153159", "#522b1f"][biome],
+      ground = ["#4c3d65", "#426e68", "#a36272", "#85c8ed", "#d67d43"][biome];
     x.fillStyle = sky;
     x.fillRect(0, 0, W, H);
     x.fillStyle = "#f4d7a3";
@@ -120,6 +140,21 @@
       x.lineTo(px + 52, 75 + (i % 2) * 24);
       x.lineTo(px + 112, 145);
       x.fill();
+    }
+    if (biome === 3) {
+      x.fillStyle = "#f1fbff";
+      for (let i = 0; i < 36; i++)
+        x.fillRect(
+          (i * 97 - (frame % W) + W) % W,
+          (i * 67 + frame * 0.6) % G,
+          2,
+          2,
+        );
+    }
+    if (biome === 4) {
+      x.fillStyle = "#ffc48e";
+      for (let i = 0; i < 8; i++)
+        x.fillRect((i * 79 - ((2 * frame) % W) + W) % W, 40 + i * 12, 18, 1);
     }
     x.fillStyle = ground;
     x.fillRect(0, G, W, H - G);
@@ -168,6 +203,12 @@
     if (state === "play") raf = requestAnimationFrame(loop);
   }
   document.addEventListener("keydown", function (e) {
+    if (e.repeat) return;
+    if (e.key.toLowerCase() === "p") {
+      togglePause();
+      return;
+    }
+    if (e.key === " " && e.target === pause && state === "paused") return;
     if (e.key === " " || e.key === "ArrowUp") {
       e.preventDefault();
       jump();

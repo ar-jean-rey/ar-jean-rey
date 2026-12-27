@@ -28,7 +28,12 @@ let dir = { x: 1, y: 0 };
 let nextDir = { x: 1, y: 0 };
 let food = { x: 10, y: 10 };
 let score = 0;
-let highscore = Number(localStorage.getItem("snakeDeluxeHighscore") || 0);
+let highscore = 0;
+try {
+  highscore = Number(localStorage.getItem("snakeDeluxeHighscore")) || 0;
+} catch {
+  MathV7.notice("Lecture du record impossible.");
+}
 let loopId = null;
 let isGameOver = false;
 let inGame = false;
@@ -44,9 +49,13 @@ function syncHighscoreUI() {
 
 function updateScoreUI() {
   document.getElementById("score").textContent = "Score : " + score;
-  if (score > highscore) {
+  if (!MathV7.isTest() && score > highscore) {
     highscore = score;
-    localStorage.setItem("snakeDeluxeHighscore", String(highscore));
+    try {
+      localStorage.setItem("snakeDeluxeHighscore", String(highscore));
+    } catch {
+      MathV7.notice("Le record reste en mémoire pour cette session.");
+    }
   }
   syncHighscoreUI();
 }
@@ -81,17 +90,63 @@ document.querySelectorAll(".skinBtn").forEach((btn) => {
   });
 });
 
-function spawnFood() {
-  let pos;
-  do {
-    pos = {
-      x: Math.floor(Math.random() * tileCount),
-      y: Math.floor(Math.random() * tileCount),
-    };
-  } while (snake.some((seg) => seg.x === pos.x && seg.y === pos.y));
-  food = pos;
+const arena = document.getElementById("arena");
+const walls = new Set();
+let paused = false;
+const cellId = (x, y) => y * tileCount + x;
+function buildArena() {
+  walls.clear();
+  for (let i = 4; i <= 20; i++) {
+    if (arena.value === "bridges" && (i < 10 || i > 14)) {
+      walls.add(cellId(i, 6));
+      walls.add(cellId(i, 18));
+    }
+    if (arena.value === "gates" && Math.abs(i - 12) > 3) {
+      walls.add(cellId(5, i));
+      walls.add(cellId(19, i));
+      walls.add(cellId(i, 5));
+      walls.add(cellId(i, 19));
+    }
+  }
 }
-
+function spawnFood() {
+  const taken = new Set([...walls, ...snake.map((s) => cellId(s.x, s.y))]);
+  const free = [];
+  for (let id = 0; id < tileCount * tileCount; id++)
+    if (!taken.has(id)) free.push(id);
+  if (!free.length) {
+    triggerGameOver();
+    document.getElementById("gameOver").textContent = "Bravo, arène complète !";
+    return;
+  }
+  const id = free[Math.floor(Math.random() * free.length)];
+  food = { x: id % tileCount, y: Math.floor(id / tileCount) };
+}
+function pauseGame(value) {
+  if (!inGame || isGameOver) return;
+  paused = value;
+  document.getElementById("pause").textContent = paused ? "Reprendre" : "Pause";
+}
+document.getElementById("pause").onclick = () => pauseGame(!paused);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) pauseGame(true);
+});
+let origin;
+canvas.addEventListener("pointerdown", (e) => {
+  origin = { x: e.clientX, y: e.clientY };
+  canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener("pointerup", (e) => {
+  if (!origin || paused || isGameOver || !inGame) return;
+  const x = e.clientX - origin.x,
+    y = e.clientY - origin.y;
+  origin = null;
+  if (Math.max(Math.abs(x), Math.abs(y)) < 12) return;
+  if (Math.abs(x) > Math.abs(y)) {
+    if (!dir.x) nextDir = { x: Math.sign(x), y: 0 };
+  } else if (!dir.y) nextDir = { x: 0, y: Math.sign(y) };
+});
+canvas.addEventListener("pointercancel", () => (origin = null));
 function startLoop() {
   if (loopId) clearInterval(loopId);
   loopId = setInterval(
@@ -105,6 +160,10 @@ function startLoop() {
 }
 
 function initGame() {
+  buildArena();
+  paused = false;
+  document.getElementById("pause").textContent = "Pause";
+  document.getElementById("gameOver").textContent = "Partie terminée";
   snake = [
     { x: 8, y: 10 },
     { x: 7, y: 10 },
@@ -146,6 +205,9 @@ document.getElementById("restart").addEventListener("click", initGame);
 document.getElementById("backMenuBtn").addEventListener("click", openMenu);
 
 function segmentColor(index, total) {
+  if (selectedSkin === "bee") return index % 2 ? "#f59e0b" : "#fff2bb";
+  if (selectedSkin === "ice")
+    return ["#ecfeff", "#22d3ee", "#0891b2"][index % 3];
   if (selectedSkin === "rainbow") {
     const hue = (index * 28) % 360;
     return `hsl(${hue}, 85%, 58%)`;
@@ -176,6 +238,14 @@ function draw() {
     ctx.stroke();
   }
 
+  for (const id of walls) {
+    const x = (id % tileCount) * gridSize,
+      y = Math.floor(id / tileCount) * gridSize;
+    ctx.fillStyle = "#426784";
+    ctx.fillRect(x + 1, y + 1, 18, 18);
+    ctx.fillStyle = "#9fcef5";
+    ctx.fillRect(x + 2, y + 2, 16, 3);
+  }
   ctx.fillStyle = "#facc15";
   ctx.beginPath();
   ctx.arc(
@@ -215,6 +285,7 @@ function triggerGameOver() {
 }
 
 function tick() {
+  if (paused || !inGame || isGameOver) return;
   if (mathProgressive && Math.floor(score / 5) !== mathStage) {
     mathStage = Math.floor(score / 5);
     startLoop();
@@ -226,7 +297,7 @@ function tick() {
   let ny = snake[0].y + dir.y;
 
   if (nx < 0 || nx >= tileCount || ny < 0 || ny >= tileCount) {
-    if (godMode) {
+    if (godMode || arena.value === "loop") {
       nx = (nx + tileCount) % tileCount;
       ny = (ny + tileCount) % tileCount;
     } else {
@@ -235,9 +306,10 @@ function tick() {
     }
   }
 
-  const hitSelf = snake.some(
-    (seg, idx) => idx > 0 && seg.x === nx && seg.y === ny,
-  );
+  if (walls.has(cellId(nx, ny)) && !godMode) return triggerGameOver();
+  const hitSelf = snake
+    .slice(0, -1)
+    .some((seg, idx) => idx > 0 && seg.x === nx && seg.y === ny);
   if (hitSelf && !godMode) {
     triggerGameOver();
     return;
@@ -379,6 +451,12 @@ document.addEventListener("keydown", (e) => {
   if (!inGame || isGameOver || adminOpen) return;
 
   const key = e.key.toLowerCase();
+  if (key === "p" && !e.repeat) {
+    pauseGame(!paused);
+    return;
+  }
+  if (key.startsWith("arrow")) e.preventDefault();
+  if (paused) return;
   if ((key === "arrowup" || key === "z" || key === "w") && dir.y !== 1) {
     nextDir = { x: 0, y: -1 };
   } else if ((key === "arrowdown" || key === "s") && dir.y !== -1) {

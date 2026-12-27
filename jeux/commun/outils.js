@@ -1,4 +1,4 @@
-window.gameMenu = [];
+window.gameMenu ??= [];
 window.addEventListener(
   "game:notice",
   (event) => (window.pendingGameNotice = event.detail),
@@ -70,18 +70,26 @@ output{border-radius:8px;margin-bottom:6px}
       q("#open").setAttribute("aria-expanded", String(v));
       if (v) {
         panel.scrollTop = 0;
-        q("#full").focus();
+        (panel.querySelector("select") || q("#full")).focus();
       } else if (host.matches(":focus-within")) q("#open").blur();
     }
     if (window.frameElement?.hasAttribute("data-compact")) {
       q("#open").hidden = true;
-      window.addEventListener("keydown", event => {
+      window.addEventListener("keydown", (event) => {
         if (event.key === "F2" && !event.repeat) {
           event.preventDefault();
           toggle(panel.hidden);
         }
       });
     }
+    window.addEventListener("message", (event) => {
+      if (
+        event.source === parent &&
+        event.origin === location.origin &&
+        event.data?.type === "jeux:personaliser"
+      )
+        toggle(panel.hidden);
+    });
     q("#open").onclick = () => toggle(panel.hidden);
     q("#close").onclick = () => toggle(false);
     q("#reload").onclick = () => {
@@ -131,14 +139,14 @@ output{border-radius:8px;margin-bottom:6px}
         try {
           await item.run(...(item.values ? [control.selectedIndex] : []));
           if (item.values) item.index = control.selectedIndex;
-          toggle(false);
+          if (!item.preview) toggle(false);
         } catch (error) {
           if (item.values) control.selectedIndex = item.index;
           announce(error.message || "Cette commande a échoué.");
         }
       });
       row.append(control);
-      panel.insertBefore(row, q("#close"));
+      panel.insertBefore(row, item.preview ? q("#full") : q("#close"));
     }
     document.body.append(host);
   }

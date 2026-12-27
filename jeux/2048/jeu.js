@@ -57,6 +57,7 @@
     mathGoal = 2048,
     mathGoalReached = false;
   function saveGame() {
+    if (MathV7.isTest()) return;
     try {
       localStorage.setItem(
         "math.v7.2048",
@@ -97,6 +98,7 @@
     saveGame();
   }
   function draw() {
+    undo.disabled = !previous.length;
     tilesEl.innerHTML = "";
     for (var r = 0; r < N; r++)
       for (var c = 0; c < N; c++) {
@@ -121,7 +123,7 @@
       MathV7.notice("Défi réussi : tuile " + mathGoal);
     }
     scoreEl.textContent = score;
-    if (score > best) {
+    if (!MathV7.isTest() && score > best) {
       best = score;
       try {
         localStorage.setItem("2048best", best);
@@ -237,10 +239,17 @@
     a: "left",
     d: "right",
     w: "up",
+    z: "up",
+    q: "left",
     s: "down",
   };
   document.addEventListener("keydown", function (e) {
-    var d = keys[e.key];
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
+      e.preventDefault();
+      if (!e.repeat) undo.click();
+      return;
+    }
+    var d = keys[e.key.toLowerCase()] || keys[e.key];
     if (d) {
       e.preventDefault();
       move(d);
@@ -271,6 +280,7 @@
   var undo = document.createElement("button");
   undo.textContent = "Annuler";
   undo.type = "button";
+  undo.title = "Annuler le dernier coup (Ctrl + Z)";
   document.getElementById("new").after(undo);
   undo.onclick = () => {
     if (!previous.length) return;

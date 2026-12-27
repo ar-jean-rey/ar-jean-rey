@@ -8,18 +8,18 @@
     />
     <meta name="theme-color" content="#101016" />
     <title>jeux.</title>
-    <link rel="stylesheet" href="style.css?v=77" />
+    <link rel="stylesheet" href="style.css?v=78" />
     <link rel="manifest" href="manifest.json" />
     <script
       defer
       src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
     ></script>
-    <script defer src="jeux.js?v=77"></script>
-    <script defer src="interface.js?v=77"></script>
-    <script defer src="script.js?v=77"></script>
-    <script defer src="administration.js?v=77"></script>
-    <script defer src="saisons.js?v=77"></script>
-    <script defer src="progression.js?v=77"></script>
+    <script defer src="jeux.js?v=78"></script>
+    <script defer src="interface.js?v=78"></script>
+    <script defer src="script.js?v=78"></script>
+    <script defer src="administration.js?v=78"></script>
+    <script defer src="saisons.js?v=78"></script>
+    <script defer src="progression.js?v=78"></script>
   </head>
   <body>
     <div id="seasonDecor" aria-hidden="true"></div>
@@ -131,12 +131,13 @@
     <section id="player" hidden>
       <div class="playerbar">
         <button id="back">Retour</button><strong id="gameTitle"></strong>
+        <button id="customize" type="button" hidden>Personnaliser</button>
+        <button id="jeuxDiagnostic" type="button" hidden>Mode admin</button>
         <div>
           <button id="version" hidden>Version CodeSandbox</button>
           <button id="reload">Relancer</button><button id="next">Suivant</button
           ><button id="report">Signaler</button
           ><button id="mathProgressButton" type="button">Progression</button
-          ><button id="jeuxDiagnostic" hidden>Mode admin</button
           ><button id="full">Plein écran</button>
         </div>
       </div>
@@ -223,22 +224,6 @@
       ><label
         ><input type="checkbox" id="motion" /> Réduire les animations</label
       >
-      <h3>Événements</h3>
-      <label
-        >Thème saisonnier<select id="season">
-          <option value="auto">Automatique selon la date</option>
-          <option value="classic">Classique</option>
-          <option value="christmas">Noël</option>
-          <option value="halloween">Halloween</option>
-          <option value="newyear">Nouvel An</option>
-          <option value="valentine">Saint-Valentin</option>
-          <option value="easter">Pâques</option>
-        </select></label
-      ><label
-        ><input type="checkbox" id="decorations" /> Décorations festives</label
-      >
-      <label><input id="showControls" type="checkbox" /> Afficher les commandes du lecteur, les options et la progression</label>
-      <p id="seasonStatus"></p>
       <h3>Mes statistiques</h3>
       <p id="stats"></p>
       <button id="clearHistory">
@@ -288,8 +273,8 @@
             </select></label
           >
           <p>
-            Ce réglage est local. Les visiteurs utilisent leur propre
-            préférence, automatique par défaut.
+            Cet aperçu reste sur cet appareil. Les fêtes sont automatiques pour
+            les visiteurs.
           </p>
         </section>
         <section id="catalog">

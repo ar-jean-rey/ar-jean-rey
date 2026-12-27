@@ -20,6 +20,21 @@
     ["1.1.1.1.", ".2.2.2.2", "3.3.3.3.", ".B.B.B.B", "33333333", "22222222"],
     ["33333333", "3B3BB3B3", "33333333", "22222222", "33333333", "11111111"],
   );
+  LV.push(
+    ["3..22..3", "23.11.32", "12B33B21", ".123321.", "..2BB2..", "...11..."],
+    ["B......B", "23....32", "123..321", "21233212", "1.B22B.1", "3..11..3"],
+    ["..3333..", ".32BB23.", "32.11.23", "32.11.23", ".32BB23.", "..3333.."],
+    [
+      "B122221B",
+      "3.3..3.3",
+      "2B.33.B2",
+      "1.2BB2.1",
+      "33.22.33",
+      "2.3113.2",
+      "B3....3B",
+    ],
+  );
+  t.textContent = LV.length + " niveaux à terminer";
   var HP = { 1: "#60a5fa", 2: "#a78bfa", 3: "#f472b6" };
   var PU = {
     E: { c: "#38bdf8", n: "Raquette large !" },
@@ -96,7 +111,7 @@
   }
   function end(win) {
     state = "over";
-    if (score > best) {
+    if (!MathV7.isTest() && score > best) {
       best = score;
       document.getElementById("r").textContent = best;
       try {
@@ -108,7 +123,9 @@
       }
     }
     t.textContent =
-      (win ? "Bravo, 6 niveaux terminés ! " : "Perdu ! ") + "Score : " + score;
+      (win ? "Bravo, " + LV.length + " niveaux terminés ! " : "Perdu ! ") +
+      "Score : " +
+      score;
     go.textContent = "Rejouer";
     msg.classList.remove("hide");
   }
@@ -373,7 +390,7 @@
           label: "Choisir un niveau",
           default: 2,
           min: 1,
-          max: 10,
+          max: LV.length,
         },
         { id: "multi", label: "Multiballe" },
       ],

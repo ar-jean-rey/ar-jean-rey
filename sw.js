@@ -1,4 +1,4 @@
-const CACHE = "jeux-v5-77-fetes";
+const CACHE = "jeux-v5-78-terrains";
 self.addEventListener("install", (e) =>
   e.waitUntil(
     caches
@@ -7,13 +7,13 @@ self.addEventListener("install", (e) =>
         c.addAll([
           "./",
           "./index.html",
-          "./style.css?v=77",
-          "./jeux.js?v=77",
-          "./interface.js?v=77",
-          "./script.js?v=77",
-          "./administration.js?v=77",
-          "./saisons.js?v=77",
-          "./progression.js?v=77",
+          "./style.css?v=78",
+          "./jeux.js?v=78",
+          "./interface.js?v=78",
+          "./script.js?v=78",
+          "./administration.js?v=78",
+          "./saisons.js?v=78",
+          "./progression.js?v=78",
           "./manifest.json",
         ]),
       )

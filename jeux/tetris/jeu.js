@@ -133,6 +133,7 @@
     };
     if (hit(p.s, p.x, p.y)) {
       state = "over";
+      pauseButton.hidden = true;
       t.textContent = "Perdu ! Score : " + score;
       go.textContent = "Rejouer";
       msg.classList.remove("hide");
@@ -183,10 +184,28 @@
   }
   function drop() {
     if (state !== "play") return;
-    while (down());
+    while (down()) score += 2;
   }
+  const pauseButton = document.getElementById("pause");
+  function togglePause() {
+    if (state === "play") {
+      state = "paused";
+      cancelAnimationFrame(raf);
+      pauseButton.textContent = "Reprendre";
+    } else if (state === "paused") {
+      state = "play";
+      pauseButton.textContent = "Pause";
+      last = performance.now();
+      raf = requestAnimationFrame(loop);
+    }
+  }
+  pauseButton.onclick = togglePause;
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && state === "play") togglePause();
+  });
   function draw() {
-    if (Number.isFinite(score) && score > mathBest) {
+    if (state === "paused") return;
+    if (!MathV7.isTest() && Number.isFinite(score) && score > mathBest) {
       mathBest = score;
       try {
         localStorage.setItem("math.v71.tetris.best", String(mathBest));
@@ -235,6 +254,8 @@
     if (state === "play") raf = requestAnimationFrame(loop);
   }
   function start() {
+    pauseButton.hidden = false;
+    pauseButton.textContent = "Pause";
     b = [];
     for (var r = 0; r < H; r++) b.push(new Array(W).fill(0));
     score = 0;
@@ -257,6 +278,15 @@
   }
   document.addEventListener("keydown", function (e) {
     var k = e.key;
+    if (k.toLowerCase() === "p" && !e.repeat) {
+      togglePause();
+      return;
+    }
+    if (state !== "play") return;
+    if (k === " " && e.repeat) {
+      e.preventDefault();
+      return;
+    }
     if (k.toLowerCase() === "c") {
       e.preventDefault();
       hold();
@@ -321,10 +351,13 @@
     {
       score: (v) => {
         score = v;
+        document.getElementById("s").textContent = score;
         draw();
       },
       lines: (v) => {
         lines = v;
+        document.getElementById("l").textContent = lines;
+        document.getElementById("lv").textContent = 1 + Math.floor(lines / 10);
         draw();
       },
       clear: (v) => {

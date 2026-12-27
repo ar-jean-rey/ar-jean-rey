@@ -249,3 +249,20 @@ input:focus {
   outline: none;
   border-color: var(--accent);
 }
+#gameCanvas {
+  touch-action: none;
+  width: min(100%, 60dvh);
+  height: auto;
+}
+#menu label {
+  display: block;
+  margin: 10px 0;
+}
+#arena {
+  background: #151928;
+  color: white;
+  padding: 8px;
+  border: 1px solid #57637a;
+  border-radius: 8px;
+  font: inherit;
+}

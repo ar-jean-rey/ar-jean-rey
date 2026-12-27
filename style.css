@@ -786,16 +786,58 @@ nav button {
 }
 
 /* Vue épurée du portail */
-#heading, .landscape, .play svg,
-.compact .playerbar > div, .compact #mathProgressHome,
-.compact #gameInfo { display:none }
-#seasonBanner div { max-width:100% }
-header {justify-content:flex-end;margin-bottom:12px}
-.season-particle {opacity:.32}
-body:not([data-season="classic"]) .game:not(:hover) {
-  background:color-mix(in srgb,var(--panel) 64%,transparent)
+#heading,
+.landscape,
+.play svg,
+.compact .playerbar > div,
+.compact #mathProgressHome,
+.compact #gameInfo {
+  display: none;
 }
-@media(max-width:650px){
- .play {flex-direction:row;align-items:center}
- .fav {align-self:center}
+#seasonBanner div {
+  max-width: 100%;
+}
+header {
+  justify-content: flex-end;
+  margin-bottom: 12px;
+}
+.season-particle {
+  opacity: 0.32;
+}
+body:not([data-season="classic"]) .game:not(:hover) {
+  background: color-mix(in srgb, var(--panel) 64%, transparent);
+}
+@media (max-width: 650px) {
+  .play {
+    flex-direction: row;
+    align-items: center;
+  }
+  .fav {
+    align-self: center;
+  }
+}
+#jeuxDiagnostic {
+  background: var(--accent);
+  color: #10121b;
+  font-weight: 700;
+}
+#jeuxDiagnosticPanel {
+  overflow-y: auto;
+  max-height: calc(100% - 80px);
+  overscroll-behavior: contain;
+}
+.playerbar #gameTitle {
+  margin-right: auto;
+  min-width: 0;
+  flex: 1;
+}
+@media (max-width: 650px) {
+  .playerbar #customize,
+  .playerbar #jeuxDiagnostic {
+    font-size: 12px;
+    padding: 8px 6px;
+  }
+  .playerbar:has(#jeuxDiagnostic:not([hidden])) #gameTitle {
+    display: none;
+  }
 }

@@ -244,7 +244,9 @@ function loadFrame() {
   $("loadingTitle").textContent = current.name;
   $("loadingText").textContent = "Connexion au jeu…";
   $("dismissLoad").hidden = true;
+  $("customize").hidden = true;
   $("frame").onload = () => {
+    $("customize").hidden = !dossier || !versionGitHub;
     clearTimeout(timer);
     $("gameLoading").hidden = true;
   };
@@ -263,6 +265,13 @@ function loadFrame() {
     $("dismissLoad").hidden = false;
   }, 12000);
 }
+$("customize").onclick = () => {
+  if (!current || !versionGitHub || !dossierJeu(current.url)) return;
+  $("frame").contentWindow.postMessage(
+    { type: "jeux:personaliser" },
+    location.origin,
+  );
+};
 function closeGame() {
   if (!current || !confirm("Quitter cette partie ?")) return;
   record();
@@ -336,13 +345,13 @@ function applyPrefs() {
   $("accent").value = prefs.accent;
   $("motion").checked = prefs.motion;
   const compact = !prefs.showControls;
-  $("showControls").checked = !compact;
+
   document.body.classList.toggle("compact", compact);
   $("frame").toggleAttribute("data-compact", compact);
   save("jeux_prefs", prefs);
   applySeason();
 }
-for (let id of ["theme", "accent", "motion", "showControls"])
+for (let id of ["theme", "accent", "motion"])
   $(id).onchange = () => {
     prefs[id] = $(id).type === "checkbox" ? $(id).checked : $(id).value;
     applyPrefs();

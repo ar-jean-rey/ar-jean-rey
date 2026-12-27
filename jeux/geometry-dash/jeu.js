@@ -50,7 +50,36 @@ let score = 0;
 let mathCube = 0;
 let lastScoreTime = Date.now();
 let levelProgress = 0;
-const levelLength = 4200;
+let levelLength = 4200;
+let returnTimer;
+let layoutState = 1;
+function layoutRandom() {
+  layoutState = (Math.imul(1664525, layoutState) + 1013904223) >>> 0;
+  return layoutState / 4294967296;
+}
+const personalBests = Array(26).fill(0);
+try {
+  const saved = JSON.parse(
+    localStorage.getItem("jeux.geometry.records") || "[]",
+  );
+  for (let i = 1; i <= 25; i++)
+    if (Number.isInteger(saved[i]) && saved[i] >= 0 && saved[i] <= 100)
+      personalBests[i] = saved[i];
+} catch {
+  MathV7.notice("Les records de niveaux sont illisibles.");
+}
+function saveDistance(percent) {
+  if (MathV7.isTest() || percent <= personalBests[currentLevel]) return;
+  personalBests[currentLevel] = percent;
+  try {
+    localStorage.setItem(
+      "jeux.geometry.records",
+      JSON.stringify(personalBests),
+    );
+  } catch {
+    MathV7.notice("Record conservé pour cette session seulement.");
+  }
+}
 let playerName = "";
 
 let adminUnlocked = false;
@@ -96,17 +125,17 @@ function addMover(arr, x, y, w, h, rangeY, spd) {
     h,
     rangeY,
     spd,
-    phase: Math.random() * Math.PI * 2,
+    phase: layoutRandom() * Math.PI * 2,
   });
 }
 
 function buildPattern(arr, x, level) {
-  const roll = Math.floor(Math.random() * (level >= 4 ? 7 : 5));
+  const roll = Math.floor(layoutRandom() * (level >= 4 ? 7 : 5));
 
   if (roll === 0) {
     // Pic simple ou double pic rapproché
     addSpike(arr, x, FLOOR_Y - TILE, TILE, TILE);
-    if (level >= 2 && Math.random() < 0.55) {
+    if (level >= 2 && layoutRandom() < 0.55) {
       addSpike(arr, x + TILE, FLOOR_Y - TILE, TILE, TILE);
     }
   } else if (roll === 1) {
@@ -147,12 +176,13 @@ function buildPattern(arr, x, level) {
 }
 
 function generateLevel(level) {
+  layoutState = level * 997;
   const arr = [];
   let cursorX = 560;
   const segments = 10 + level * 2;
   for (let i = 0; i < segments; i++) {
     buildPattern(arr, cursorX, level);
-    const gap = Math.max(210, 320 - level * 3.5) + Math.random() * 75;
+    const gap = Math.max(210, 320 - level * 3.5) + layoutRandom() * 75;
     cursorX += gap;
   }
   return arr;
@@ -181,7 +211,9 @@ function createLevelButtons() {
   levelButtons.innerHTML = "";
   for (let i = 1; i <= totalLevels; i++) {
     const btn = document.createElement("button");
-    btn.innerText = String(i);
+    btn.innerText = personalBests[i]
+      ? i + " (" + personalBests[i] + " %)"
+      : String(i);
     btn.title = "Niveau " + i;
     if (i === currentLevel) btn.classList.add("on");
     btn.onclick = () => startLevel(i);
@@ -219,7 +251,13 @@ function spawnBurst(x, y, col, count = 10) {
 
 function startLevel(level) {
   audio();
+  clearTimeout(returnTimer);
   currentLevel = level;
+  levelLength = Math.ceil(
+    Math.max(
+      ...levels[level - 1].map((item) => item.x + (item.w || item.r || 0)),
+    ) + 160,
+  );
   obstacles = JSON.parse(JSON.stringify(levels[level - 1]));
   particles = [];
   cube.y = FLOOR_Y - cube.size;
@@ -238,7 +276,7 @@ function startLevel(level) {
   hud.style.display = "flex";
   lvlBadge.textContent = "Niv. " + level;
   progFill.style.width = "0%";
-  scoreDisplay.innerText = (playerName ? playerName + " • " : "") + "Score: 0";
+  scoreDisplay.innerText = (playerName ? playerName + " – " : "") + "Score: 0";
   levelCompleteDiv.style.display = "none";
   tone(440, 0.14, 660, "triangle", 0.05);
 }
@@ -338,7 +376,7 @@ function adminToggleGod() {
 function adminAddScore(pts) {
   score += pts;
   scoreDisplay.innerText =
-    (playerName ? playerName + " • " : "") + "Score: " + score;
+    (playerName ? playerName + " – " : "") + "Score: " + score;
 }
 
 function adminWinLevel() {
@@ -405,7 +443,8 @@ function die() {
   spawnBurst(cube.x + cube.size / 2, cube.y + cube.size / 2, "#ef4444", 16);
   gameRunning = false;
   holdingJump = false;
-  setTimeout(() => {
+  saveDistance(Math.floor((100 * levelProgress) / levelLength));
+  returnTimer = setTimeout(() => {
     returnToMenu();
   }, 420);
 }
@@ -566,15 +605,16 @@ function update() {
     score += 1;
     lastScoreTime = now;
     scoreDisplay.innerText =
-      (playerName ? playerName + " • " : "") + "Score: " + score;
+      (playerName ? playerName + " – " : "") + "Score: " + score;
   }
 
   if (levelProgress >= levelLength) {
     gameRunning = false;
     holdingJump = false;
+    saveDistance(100);
     levelCompleteDiv.style.display = "block";
     tone(523, 0.2, 1046, "triangle", 0.06);
-    setTimeout(() => {
+    returnTimer = setTimeout(() => {
       levelCompleteDiv.style.display = "none";
       returnToMenu();
     }, 1500);
@@ -731,7 +771,7 @@ MathV7.register(
   },
   () =>
     Math.max(0, currentLevel - 1) * 100 +
-    Math.floor((100 * (levelProgress || 0)) / levelLength),
+    Math.min(100, Math.floor((100 * (levelProgress || 0)) / levelLength)),
   {
     god: (v) => {
       godMode = !godMode;

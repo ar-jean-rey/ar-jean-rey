@@ -25,6 +25,7 @@ with sync_playwright() as pw:
         assert columns == (2 if width <= 650 else int((page.locator("#games").bounding_box()["width"]+10)//215))
         assert page.evaluate("GAMES.filter(game => dossierJeu(game.url)).length") == 31
         assert page.locator('#games svg:visible, #heading:visible, .landscape:visible, #mathProgressHome:visible').count()==0
+        assert page.locator('#season,#seasonStatus,#decorations,#showControls').count()==0
         page.evaluate("prefs.season='christmas';applySeason()")
         assert page.locator('.season-particle:visible').count()>0
         page.click('#category')
@@ -50,27 +51,13 @@ with sync_playwright() as pw:
         page.frame_locator('#frame').locator('#tiles').wait_for(state='attached')
         assert page.locator('#frame').get_attribute('src').endswith('/jeux/2048/index.html')
         game = page.frame_locator('#frame')
-        assert page.locator('.playerbar button:visible').count()==1
+        assert not page.is_visible('#jeuxDiagnostic')
         assert not game.locator('button#open').is_visible()
         page.wait_for_function("localStorage.getItem('math.v71.progress')?.includes('2048')")
-        page.once('dialog', lambda dialog: dialog.accept())
-        page.click('#back')
-        page.click('[data-dialog=settings]')
-        page.check('#showControls')
-        page.evaluate("document.getElementById('settings').close()")
-        page.click('#mathProgressHome')
-        assert page.is_visible('#mathProgressDialog')
-        page.click('#mathProgressClose')
-        page.click('#games .play')
-        game.locator('button#open').click()
+        page.click('#customize')
+        game.get_by_label("Skin de ce jeu").select_option(label="Récif corail")
+        assert game.locator("html").get_attribute("data-math-skin")=="corail"
         game.locator('button#close').click()
-        assert page.inner_text('#version')=='Version CodeSandbox'
-        page.once('dialog', lambda dialog: dialog.accept())
-        page.click('#version')
-        assert page.locator('#frame').get_attribute('src')=='https://kwc2yw.csb.app/'
-        page.once('dialog', lambda dialog: dialog.accept())
-        page.click('#version')
-        page.frame_locator('#frame').locator('#tiles').wait_for(state='attached')
         page.once("dialog", lambda dialog: dialog.accept())
         page.click('#back')
         assert not page.is_visible('#player')

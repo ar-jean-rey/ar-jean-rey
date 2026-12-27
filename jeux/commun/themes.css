@@ -216,3 +216,39 @@ html[data-math-skin]:not([data-math-skin="original"]) {
     padding-bottom: 68px;
   }
 }
+html[data-math-skin="aurore"] {
+  --math-bg: #071b25;
+  --math-panel: #102f3b;
+  --math-line: #316369;
+  --math-accent: #59efc1;
+  --math-hue: -92deg;
+}
+html[data-math-skin="corail"] {
+  --math-bg: #230f1b;
+  --math-panel: #391827;
+  --math-line: #794052;
+  --math-accent: #ff8079;
+  --math-hue: 98deg;
+}
+html[data-math-skin="cobalt"] {
+  --math-bg: #080f27;
+  --math-panel: #112044;
+  --math-line: #364e8b;
+  --math-accent: #729bff;
+  --math-hue: -38deg;
+}
+html:is(
+    [data-math-skin="aurore"],
+    [data-math-skin="corail"],
+    [data-math-skin="cobalt"]
+  )
+  :is(.on, .playButton, button#go, button#new, .mode.sel, button.active):not(
+    .card,
+    .tile,
+    .candy,
+    .p-cell
+  ) {
+  background: var(--math-accent);
+  color: #101321;
+  border-color: transparent;
+}

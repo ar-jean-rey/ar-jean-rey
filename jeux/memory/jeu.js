@@ -68,6 +68,11 @@
       "🪼",
     ],
   };
+  themes.sport = Array.from("⚽🏀🏈⚾🎾🏐🎱🏉🥏🏓🥊🥅");
+  themes.voyage = Array.from("🚗🚀🚂🚲🚁🛸🚤🚋🚕🛶🚚🚜");
+  const themePicker = document.getElementById("memTheme");
+  themePicker.add(new Option("Sport", "sport"));
+  themePicker.add(new Option("Voyage", "voyage"));
   setInterval(() => {
     if (!done && started)
       document.getElementById("memTime").textContent =
@@ -89,7 +94,8 @@
   function start() {
     epoch++;
     total = Number(document.getElementById("memLevel").value);
-    started = Date.now();
+    started = 0;
+    document.getElementById("memTime").textContent = "0 s";
     done = false;
     g.style.gridTemplateColumns = `repeat(${total === 12 ? 6 : 4},1fr)`;
     first = null;
@@ -119,6 +125,7 @@
   function flip(b) {
     if (lock || b.classList.contains("on") || b.classList.contains("ok"))
       return;
+    if (!started) started = Date.now();
     b.classList.add("on");
     if (!first) {
       first = b;
@@ -138,7 +145,7 @@
           record = false;
         try {
           var best = Number(localStorage.getItem(key) || Infinity);
-          if (moves < best) {
+          if (!MathV7.isTest() && moves < best) {
             localStorage.setItem(key, moves);
             record = true;
           }
@@ -190,7 +197,8 @@
     },
   );
   function mathPeek() {
-    if (done || !started || lock) throw Error("Commence une partie");
+    if (done || lock) throw Error("Commence une partie");
+    if (!started) started = Date.now();
     const epoch0 = epoch,
       cards = [...g.children].filter(
         (c) => !c.classList.contains("on") && !c.classList.contains("ok"),

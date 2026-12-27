@@ -12,7 +12,7 @@ async def serve(route):
 async def main():
  async with async_playwright() as pw:
     browser=await pw.chromium.launch(executable_path=os.getenv('CHROMIUM'),args=['--enable-unsafe-swiftshader','--disable-dev-shm-usage'])
-    slots=asyncio.Semaphore(1)
+    slots=asyncio.Semaphore(3)
     async def run(game):
      async with slots:
       page=await browser.new_page(viewport=dict(width=960,height=600))
@@ -26,7 +26,13 @@ async def main():
        await page.wait_for_timeout(450)
        if game=="morpion":assert await page.locator("select[aria-label=Difficulté]").input_value()=="0.25"
        menu=page.locator('div').locator('button#open').last
+       assert await page.evaluate("document.documentElement.dataset.mathGame")==game,game+" identifiant"
        await menu.click()
+       skins=page.get_by_label('Skin de ce jeu',exact=False)
+       assert await skins.count()==1, game+" menu"
+       await skins.select_option(label="Aurore boréale")
+       assert await page.evaluate("document.documentElement.dataset.mathSkin")=="aurore"
+       assert await page.evaluate("game=>JSON.parse(localStorage.getItem('jeux.skin.'+game))",game)=="aurore"
        assert await page.locator("button#close").last.is_visible()
        await page.locator('button#close').last.click()
        for w in (960,390):

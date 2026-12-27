@@ -99,7 +99,7 @@ function applySeason() {
   let key = mode === "auto" ? automaticSeason() : mode,
     t = SEASONS[key],
     active = key !== "classic",
-    decor = prefs.decorations !== false;
+    decor = true;
   document.body.dataset.season = key;
   let root = document.documentElement;
   for (let prop of ["bg", "panel", "line"])
@@ -109,10 +109,9 @@ function applySeason() {
       root.style.setProperty("--season-" + prop, t[prop]);
     root.style.setProperty("--accent", t.accent);
   } else root.style.setProperty("--accent", prefs.accent || "#8b5cf6");
-  $("season").value = mode;
+
   $("adminSeason").value = mode;
-  $("decorations").checked = decor;
-  $("seasonStatus").textContent = "Thème actif : " + t.name;
+
   $("seasonBanner").hidden = !active;
   $("seasonTitle").textContent = t.title;
   $("seasonSubtitle").textContent = "Retrouve tous tes jeux préférés.";
@@ -143,13 +142,8 @@ function applySeason() {
     getComputedStyle(document.body).getPropertyValue("--bg").trim() ||
     "#101016";
 }
-for (let id of ["season", "adminSeason"])
-  $(id).onchange = () => {
-    prefs.season = $(id).value;
-    applyPrefs();
-  };
-$("decorations").onchange = () => {
-  prefs.decorations = $("decorations").checked;
+$("adminSeason").onchange = () => {
+  prefs.season = $("adminSeason").value;
   applyPrefs();
 };
 setInterval(applySeason, 60000);

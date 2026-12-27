@@ -60,7 +60,7 @@
   }
   function end() {
     state = "over";
-    if (score > best) {
+    if (!MathV7.isTest() && score > best) {
       best = score;
       bestEl.textContent = best;
       try {
@@ -112,14 +112,15 @@
       } else end();
     }
   }
+  let scenery = 0;
   function draw() {
     ctx.clearRect(0, 0, W, H);
     var g = ctx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, "#26262e");
+    g.addColorStop(0, ["#26262e", "#15334e", "#0c463d", "#8c3852"][scenery]);
     g.addColorStop(1, "#111116");
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H);
-    var zone = Math.floor(score / 5) % 3;
+    var zone = scenery === 0 ? Math.floor(score / 5) % 3 : scenery - 1;
     ctx.fillStyle = ["#675889", "#467b89", "#986782"][zone];
     for (var i = 0; i < 6; i++) {
       var bx = ((((i * 90 - frame * 0.25) % 540) + 540) % 540) - 90;
@@ -178,6 +179,7 @@
     if (state === "play") raf = requestAnimationFrame(loop);
   }
   document.addEventListener("keydown", function (e) {
+    if (e.repeat) return;
     if (e.code === "Space" || e.key === "ArrowUp") {
       e.preventDefault();
       flap();
@@ -224,6 +226,15 @@
         pipes = [];
         draw();
       },
+    },
+  );
+  MathV7.choice(
+    "Paysage",
+    ["Voyage", "Nuit", "Lagune", "Crépuscule"],
+    0,
+    (index) => {
+      scenery = index;
+      draw();
     },
   );
   MathV7.choice(

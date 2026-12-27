@@ -84,3 +84,4 @@ canvas {
   text-align: center;
   max-width: 480px;
 }
+canvas{touch-action:none}

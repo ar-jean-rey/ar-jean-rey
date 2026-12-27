@@ -99,6 +99,30 @@ const CIRCUITS = [
     "gem",
     [130, 80, 150, 85, 140, 75, 150, 90, 120, 70],
   ],
+  [
+    "Lagune de jade",
+    0x8fe4fd,
+    0x228d87,
+    0x99f6a8,
+    "palm",
+    [125, 145, 86, 105, 155, 128, 95, 134, 96, 74],
+  ],
+  [
+    "Canyon cuivre",
+    0xffad81,
+    0xae5032,
+    0x633541,
+    "rock",
+    [145, 108, 76, 148, 128, 92, 140, 96, 82, 147],
+  ],
+  [
+    "Minuit polaire",
+    0x142452,
+    0x628aa7,
+    0x86efd4,
+    "gem",
+    [115, 85, 138, 118, 88, 149, 106, 82, 135, 130],
+  ],
 ].forEach(([n, sky, g, t, d, r]) =>
   CIRCUITS.push({
     n,
@@ -787,7 +811,12 @@ let room = null,
   ghosts = new Map(),
   sent = 0;
 const send = (o) => {
-  if (room) room.presence(o).catch(() => MathV7.notice("Position non transmise. Vérifie la connexion au salon."));
+  if (room)
+    room
+      .presence(o)
+      .catch(() =>
+        MathV7.notice("Position non transmise. Vérifie la connexion au salon."),
+      );
 };
 const friends = () =>
   room ? room.peers().filter((p) => !p.sameTab && p.kind == "viewer") : [];

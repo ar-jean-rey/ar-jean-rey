@@ -1,13 +1,14 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Snake Deluxe</title>
-    <link rel="stylesheet" href="jeu.css">
-  <script src="../commun/outils.js"></script>
-<link rel="stylesheet" href="../commun/themes.css">
-<script src="../commun/progression.js"></script></head>
+    <link rel="stylesheet" href="jeu.css" />
+    <script src="../commun/outils.js"></script>
+    <link rel="stylesheet" href="../commun/themes.css" />
+    <script src="../commun/progression.js"></script>
+  </head>
   <body>
     <div id="menu">
       <h1>Snake</h1>
@@ -56,16 +57,27 @@
         <h3>Skin</h3>
         <div class="buttonGroup">
           <button class="skinBtn active" data-skin="normal">Normal</button>
-          <button class="skinBtn" data-skin="gradient">Gradient</button>
-          <button class="skinBtn" data-skin="rainbow">Rainbow</button>
+          <button class="skinBtn" data-skin="gradient">Dégradé</button>
+          <button class="skinBtn" data-skin="rainbow">Arc-en-ciel</button>
+          <button class="skinBtn" data-skin="bee">Abeille</button>
+          <button class="skinBtn" data-skin="ice">Givre</button>
         </div>
       </div>
 
+      <label
+        >Arène
+        <select id="arena">
+          <option value="classic">Classique</option>
+          <option value="loop">Bords traversables</option>
+          <option value="bridges">Les ponts</option>
+          <option value="gates">Les quatre portes</option>
+        </select></label
+      >
       <button id="startBtn">Jouer</button>
 
       <p style="margin-top: 14px">
         <span class="chip"
-          ><span class="dot-gold"></span> Highscore :
+          ><span class="dot-gold"></span> Record :
           <span id="highscore">0</span></span
         >
       </p>
@@ -78,7 +90,7 @@
           <span id="score">Score : 0</span></span
         >
         <span class="chip"
-          ><span class="dot-gold"></span> Best :
+          ><span class="dot-gold"></span> Record :
           <span id="bestHud">0</span></span
         >
         <span class="chip" id="modeHud">Classique</span>
@@ -86,6 +98,7 @@
       <canvas id="gameCanvas" width="500" height="500"></canvas>
       <p id="gameOver">GAME OVER</p>
       <div class="controls-row">
+        <button id="pause">Pause</button>
         <button id="restart" class="on">Rejouer</button>
         <button id="backMenuBtn">Menu</button>
       </div>
