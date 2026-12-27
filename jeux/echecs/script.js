@@ -1,0 +1,202 @@
+(() => {
+  "use strict";
+  const E = MathChess,
+    $ = (id) => document.getElementById(id),
+    ch = $("chessboard"),
+    status = $("chessStatus"),
+    symbols = {
+      wk: "♔",
+      wq: "♕",
+      wr: "♖",
+      wb: "♗",
+      wn: "♘",
+      wp: "♙",
+      bk: "♚",
+      bq: "♛",
+      br: "♜",
+      bb: "♝",
+      bn: "♞",
+      bp: "♟",
+    };
+  let s = E.initial(),
+    history = [],
+    selected = -1,
+    local = false,
+    timer,
+    active = false,
+    ended = null,
+    captures = 0,
+    pending = null;
+  const keys = () => history.map((h) => E.key(h.s)).concat(E.key(s));
+  const name = (c) => (c === "w" ? "Blancs" : "Noirs");
+  function store() {
+    if (!active) return;
+    try {
+      localStorage.setItem(
+        "math.v71.chess",
+        JSON.stringify({
+          s,
+          history,
+          local,
+          captures,
+          level: $("level").value,
+        }),
+      );
+    } catch (problem) {
+      MathV7.notice(problem.message || "Action impossible dans ce navigateur.");
+    }
+  }
+  function render() {
+    const valid = selected < 0 ? [] : E.legal(s, selected);
+    ch.replaceChildren();
+    for (let i = 0; i < 64; i++) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className =
+        "square " + ((Math.floor(i / 8) + (i % 8)) % 2 ? "dark" : "light");
+      if (i === selected) b.classList.add("selected");
+      if (valid.some((m) => m.to === i)) b.classList.add("highlight");
+      if (s.board[i]) {
+        const p = document.createElement("span");
+        p.className = "piece " + s.board[i][0];
+        p.textContent = symbols[s.board[i]];
+        b.append(p);
+      }
+      b.ariaLabel =
+        "abcdefgh"[i % 8] +
+        (8 - Math.floor(i / 8)) +
+        " " +
+        (s.board[i] || "vide");
+      b.onclick = () => click(i);
+      ch.append(b);
+    }
+    ended = E.outcome(s, keys());
+    status.textContent = ended
+      ? (ended.winner ? name(ended.winner) + " gagnent – " : "Nul – ") +
+        ended.reason
+      : name(s.turn) + " au trait" + (E.check(s) ? " – Échec !" : "");
+    $("chessMoves").textContent = history.length + " demi-coups";
+    store();
+  }
+  function schedule() {
+    clearTimeout(timer);
+    if (active && !local && s.turn === "b" && !ended)
+      timer = setTimeout(() => {
+        if (!active || local || s.turn !== "b" || ended) return;
+        const m = E.pick(s, Number($("level").value));
+        if (m) play(m);
+      }, 450);
+  }
+  function play(m) {
+    history.push({ s, captures });
+    if (s.board[m.to] || m.ep !== undefined) captures++;
+    s = E.make(s, m);
+    selected = -1;
+    pending = null;
+    render();
+    schedule();
+  }
+  function click(i) {
+    if (!active || ended || (!local && s.turn === "b") || pending) return;
+    const moves =
+      selected < 0 ? [] : E.legal(s, selected).filter((m) => m.to === i);
+    if (moves.length) {
+      if (moves[0].promotion) {
+        pending = moves;
+        $("promotion").hidden = false;
+        return;
+      }
+      play(moves[0]);
+      return;
+    }
+    selected = s.board[i]?.[0] === s.turn ? i : -1;
+    render();
+  }
+  function undo() {
+    clearTimeout(timer);
+    if (!history.length) return;
+    let h = history.pop();
+    if (!local && h.s.turn === "b" && history.length) h = history.pop();
+    s = h.s;
+    captures = h.captures;
+    selected = -1;
+    pending = null;
+    $("promotion").hidden = true;
+    render();
+    schedule();
+  }
+  function start(resume = false) {
+    clearTimeout(timer);
+    s = E.initial();
+    history = [];
+    captures = 0;
+    local = $("chessMode").value === "local";
+    if (resume) {
+      try {
+        const d = JSON.parse(localStorage.getItem("math.v71.chess"));
+        if (!d || !d.s || !Array.isArray(d.s.board) || d.s.board.length !== 64)
+          throw Error();
+        s = d.s;
+        history = Array.isArray(d.history) ? d.history : [];
+        local = !!d.local;
+        captures = +d.captures || 0;
+        $("level").value = d.level || "2";
+        $("chessMode").value = local ? "local" : "bot";
+      } catch {
+        return MathV7.notice("Aucune partie enregistrée");
+      }
+    }
+    active = true;
+    selected = -1;
+    pending = null;
+    $("promotion").hidden = true;
+    $("welcome").style.display = "none";
+    $("game").style.display = "block";
+    render();
+    schedule();
+  }
+  $("startBtn").onclick = () => start();
+  $("chessResume").onclick = () => start(true);
+  $("chessUndo").onclick = undo;
+  $("chessNew").onclick = () => start();
+  $("chessMenu").onclick = () => {
+    clearTimeout(timer);
+    active = false;
+    $("game").style.display = "none";
+    $("welcome").style.display = "flex";
+  };
+  for (const b of $("promotion").querySelectorAll("button"))
+    b.onclick = () => {
+      if (!pending) return;
+      const m = pending.find((x) => x.promotion === b.dataset.p);
+      $("promotion").hidden = true;
+      if (m) play(m);
+    };
+  MathV7.register(
+    {
+      id: "echecs",
+      metric: "Captures",
+      step: 3,
+      actions: [
+        { id: "undo", label: "Annuler le dernier tour" },
+        { id: "queen", label: "Promouvoir les pions blancs (test)" },
+      ],
+    },
+    () => captures,
+    {
+      undo,
+      queen: () => {
+        if (!active) throw Error("Lance une partie");
+        history.push({ s, captures });
+        s = { ...s, board: s.board.map((p) => (p === "wp" ? "wq" : p)) };
+        render();
+        schedule();
+      },
+    },
+  );
+  MathV7.option("Annuler le dernier tour", undo);
+  MathV7.option("Enregistrer la partie", () => {
+    store();
+    MathV7.notice("Partie enregistrée");
+  });
+})();

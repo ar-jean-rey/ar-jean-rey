@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Casse-briques</title>
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <link rel="stylesheet" href="jeu.css">
+  <script src="../commun/outils.js"></script>
+<link rel="stylesheet" href="../commun/themes.css">
+<script src="../commun/progression.js"></script></head>
+  <body>
+    <h1>Casse-briques</h1>
+    <div class="bar">
+      <div class="info">Score<b id="s">0</b></div>
+      <div class="info">Vies<b id="v">3</b></div>
+      <div class="info">Niveau<b id="lv">1</b></div>
+      <div class="info">Record<b id="r">0</b></div>
+    </div>
+    <div id="wrap">
+      <canvas id="c" width="360" height="480" aria-label="Zone de jeu"></canvas>
+      <div id="msg">
+        <p id="t">6 niveaux à terminer</p>
+        <button id="go" type="button">Jouer</button>
+      </div>
+    </div>
+    <div class="legend">
+      <span><i style="background: #fbbf24">★</i>brique bonus</span>
+      <span><i style="background: #38bdf8">E</i>raquette large</span>
+      <span><i style="background: #4ade80">M</i>multi-balles</span>
+      <span><i style="background: #fb923c">L</i>balle lente</span>
+      <span><i style="background: #ef4444">F</i>boule de feu</span>
+      <span><i style="background: #f472b6">V</i>+1 vie</span>
+    </div>
+    <p class="hint">
+      Souris, doigt ou flèches pour bouger. Clic ou espace pour lancer la balle.
+      Attrape les capsules avec ta raquette !
+    </p>
+    <script src="jeu.js"></script>
+  </body>
+</html>

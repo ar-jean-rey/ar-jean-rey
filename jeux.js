@@ -8,144 +8,168 @@ const GAMES = [
   {
     name: "agar.io",
     url: "https://rr7ws3.csb.app/",
+    dossier: "agario",
     cls: "agar",
     cat: "io",
   },
   {
     name: "snake",
     url: "https://sqr498.csb.app/",
+    dossier: "snake",
     cls: "snake",
     cat: "Arcade",
   },
   {
     name: "slither.io",
     url: "https://chtqfz.csb.app/",
+    dossier: "slitherio",
     cls: "slither",
     cat: "io",
   },
   {
     name: "candy crush",
     url: "https://t6n2qv.csb.app/",
+    dossier: "candy-crush",
     cls: "candy",
     cat: "Puzzle",
   },
   {
     name: "block blast",
     url: "https://h968r6.csb.app/",
+    dossier: "block-blast",
     cls: "block",
     cat: "Puzzle",
   },
   {
     name: "Geometry dash",
     url: "https://fjr3xp.csb.app/",
+    dossier: "geometry-dash",
     cls: "Geometry",
     cat: "Rythme",
   },
   {
     name: "sudoku",
     url: "https://25clyz.csb.app/",
+    dossier: "sudoku",
     cls: "sudoku",
     cat: "Réflexion",
   },
   {
     name: "Échecs",
     url: "https://mpdynq.csb.app/",
+    dossier: "echecs",
     cls: "echecs",
     cat: "Réflexion",
   },
   {
     name: "Clash Royale",
     url: "https://c4gjf8.csb.app/",
+    dossier: "clash-royal",
     cls: "clash",
     cat: "Stratégie",
   },
   {
     name: "2048",
     url: "https://kwc2yw.csb.app/",
+    dossier: "2048",
     cls: "2048",
     cat: "Puzzle",
   },
   {
     name: "flappy bird",
     url: "https://sp9fhx.csb.app/",
+    dossier: "flappy-birth",
     cls: "flappy",
     cat: "Arcade",
   },
   {
     name: "puzzle",
     url: "https://34d7pm.csb.app/",
+    dossier: "puzzle",
     cls: "puzzle",
     cat: "Puzzle",
   },
   {
     name: "tetris",
     url: "https://mj2mq4.csb.app/",
+    dossier: "tetris",
     cls: "tetris",
     cat: "Puzzle",
   },
   {
     name: "morpion",
     url: "https://43j9yf.csb.app/",
+    dossier: "morpion",
     cls: "morpion",
     cat: "Réflexion",
   },
   {
     name: "ping pong",
     url: "https://2hrfwv.csb.app/",
+    dossier: "ping-pong",
     cls: "ping",
     cat: "Sport",
   },
   {
     name: "memory",
     url: "https://t894wl.csb.app/",
+    dossier: "memory",
     cls: "memory",
     cat: "Réflexion",
   },
   {
     name: "casse brique",
     url: "https://khrrj8.csb.app/",
+    dossier: "casse-brique",
     cls: "casse",
     cat: "Arcade",
   },
   {
     name: "invasion",
     url: "https://fvc9kr.csb.app/",
+    dossier: "invasion",
     cls: "invasion",
     cat: "Action",
   },
   {
     name: "taupe",
     url: "https://wh4qlg.csb.app/",
+    dossier: "taupe",
     cls: "taupe",
     cat: "Arcade",
   },
   {
     name: "pendu",
     url: "https://7df255.csb.app/",
+    dossier: "pendu",
     cls: "pendu",
     cat: "Réflexion",
   },
   {
     name: "clicker",
     url: "https://43vhr8.csb.app/",
+    dossier: "clickers",
     cls: "clicker",
     cat: "Stratégie",
   },
   {
     name: "dino",
     url: "https://hgp95w.csb.app/",
+    dossier: "dino",
     cls: "dino",
     cat: "Arcade",
   },
   {
     name: "puissance 4",
     url: "https://34dgry.csb.app/",
+    dossier: "puissance-4",
     cls: "puissance",
     cat: "Réflexion",
   },
   {
     name: "Traîneau de Noël",
     url: "https://85ytvj.csb.app/",
+    dossier: "traineau-du-pere-noel",
     cls: "course",
     cat: "Course",
     isupdate: true,
@@ -153,6 +177,7 @@ const GAMES = [
   {
     name: "karting",
     url: "https://m7stzw.csb.app/",
+    dossier: "jeu-de-voiture",
     cls: "karting",
     cat: "Course",
     isnew: true,
@@ -160,6 +185,7 @@ const GAMES = [
   {
     name: "Survie aux zombies",
     url: "https://947wrd.csb.app/",
+    dossier: "survit-au-zombit",
     cls: "survie",
     cat: "Survie",
     isnew: true,
@@ -167,6 +193,7 @@ const GAMES = [
   {
     name: "tower defense",
     url: "https://jfdfgt.csb.app/",
+    dossier: "tower-defence",
     cls: "tower",
     cat: "Stratégie",
     isnew: true,
@@ -174,6 +201,7 @@ const GAMES = [
   {
     name: "fish",
     url: "https://5d3sgy.csb.app/",
+    dossier: "fish",
     cls: "fish",
     cat: "Arcade",
     isnew: true,
@@ -181,6 +209,7 @@ const GAMES = [
   {
     name: "chp",
     url: "https://gmvlw8.csb.app/",
+    dossier: "gere-ton-village",
     cls: "chp",
     cat: "Arcade",
     isnew: true,
@@ -188,6 +217,7 @@ const GAMES = [
   {
     name: "Diep.io",
     url: "https://wmqzvk.csb.app/",
+    dossier: "diepio",
     cls: "diep",
     cat: "io",
     isnew: true,
@@ -195,9 +225,15 @@ const GAMES = [
   {
     name: "Doodle Jump",
     url: "https://945hwc.csb.app/",
+    dossier: "doodle",
     cls: "doodle",
     cat: "Arcade",
     isnew: true,
   },
 ];
 
+
+const dossiers = new Map(GAMES.filter(game => game.dossier).map(game => [game.url, game.dossier]));
+function dossierJeu(url) {
+  return dossiers.get(url.endsWith("/") ? url : url + "/");
+}

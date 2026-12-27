@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Kart Turbo 3D</title>
+    <meta
+      name="claude:search"
+      content="Jeu de course de kart en 3D, en français. Trois circuits, cinq adversaires, des objets à lancer et un garage pour choisir son kart. Clavier ou écran tactile."
+    />
+    <link rel="stylesheet" href="jeu.css">
+  <link rel="stylesheet" href="../commun/themes.css">
+<script src="../commun/progression.js"></script><script src="../commun/outils.js"></script></head>
+  <body>
+    <div id="a" class="h"></div>
+    <canvas id="mini" class="h" width="120" height="120"></canvas>
+    <div id="item" class="h"></div>
+    <div id="defis" class="h"></div>
+    <div id="b" class="h">
+      <span id="kmh"></span>
+      <div id="bar"></div>
+    </div>
+    <div id="msg"></div>
+    <div id="pad">
+      <div>
+        <button data-k="arrowleft">◀</button
+        ><button data-k="arrowright">▶</button>
+      </div>
+      <div>
+        <button data-k="arrowdown">Frein</button
+        ><button data-k=" ">Objet</button>
+      </div>
+    </div>
+    <button
+      id="snd"
+      style="
+        position: fixed;
+        right: 8px;
+        top: calc(146px + env(safe-area-inset-top, 0px));
+        padding: 4px 10px;
+      "
+    >
+      🔊
+    </button>
+    <div id="menu"></div>
+    <div id="adm"></div>
+    <script src="../commun/three.min.js"></script>
+    <script src="jeu.js"></script>
+  </body>
+</html>

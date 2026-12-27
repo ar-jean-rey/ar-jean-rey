@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Block Blast</title>
+    <link rel="stylesheet" href="jeu.css">
+  <script src="../commun/outils.js"></script>
+<link rel="stylesheet" href="../commun/themes.css">
+<script src="../commun/progression.js"></script></head>
+
+  <body>
+    <div id="menu">
+      <h1>BLOCK BLAST</h1>
+      <button id="playBtn">JOUER</button>
+    </div>
+
+    <div id="game" class="hidden">
+      <div class="topbar">
+        <span class="chip"
+          ><span class="dot-gold"></span>
+          <span id="score">Score : 0</span></span
+        >
+        <span class="chip" id="bestScore">Best : 0</span>
+        <div>
+          <button id="rotateBtn">Tourner</button>
+          <button id="restart">Restart</button>
+        </div>
+      </div>
+
+      <div id="grid"></div>
+      <div id="gameOverMsg"></div>
+      <div id="pieces"></div>
+    </div>
+
+    <div id="adminModal"></div>
+
+    <script src="jeu.js"></script>
+  </body>
+</html>

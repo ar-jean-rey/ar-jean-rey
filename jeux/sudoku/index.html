@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sudoku</title>
+    <link rel="stylesheet" href="jeu.css">
+  <script src="../commun/outils.js"></script>
+<link rel="stylesheet" href="../commun/themes.css">
+<script src="../commun/progression.js"></script></head>
+  <body>
+    <div id="menu" class="panel">
+      <h1>Sudoku</h1>
+
+      <div id="pseudo-container">
+        <input
+          type="text"
+          id="pseudo-input"
+          placeholder="Entrez votre pseudo"
+          maxlength="20"
+        />
+        <button id="pseudo-btn" class="on">Valider</button>
+      </div>
+
+      <button id="start-btn" class="hidden on">Commencer le jeu</button>
+    </div>
+
+    <div id="game" class="panel hidden">
+      <div id="info">
+        <span class="chip"
+          ><span class="dot-violet"></span> <span id="pseudo-name"></span
+        ></span>
+        <span class="chip" id="level">Niveau: 1</span>
+        <span class="chip"
+          ><span class="dot-gold"></span> <span id="lives">Vies: 3</span></span
+        >
+      </div>
+
+      <div id="status-msg"></div>
+      <div id="sudoku-grid"></div>
+
+      <div id="numpad"></div>
+
+      <div>
+        <button id="check-btn" class="on">Vérifier</button>
+        <button id="next-btn">Niveau Suivant</button>
+        <button id="menu-btn">Menu</button>
+      </div>
+    </div>
+
+    <div id="adminModal"></div>
+
+    <script src="jeu.js"></script>
+  </body>
+</html>

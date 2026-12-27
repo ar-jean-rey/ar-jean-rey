@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Geometry Dash</title>
+  <link rel="stylesheet" href="jeu.css">
+  <script src="../commun/outils.js"></script>
+<link rel="stylesheet" href="../commun/themes.css">
+<script src="../commun/progression.js"></script></head>
+
+<body>
+  <div id="hud">
+    <span class="chip"><span class="dot-gold"></span> <span id="score">Score: 0</span></span>
+    <div class="prog"><i id="progFill"></i></div>
+    <span class="chip" id="lvlBadge">Niv. 1</span>
+  </div>
+
+  <div id="menu">
+    <div class="panel">
+      <h1>Geometry Dash</h1>
+      <input type="text" id="pseudo" placeholder="Entrez votre pseudo" maxlength="20" />
+      <div>
+        <button id="startButton" class="on">Valider Pseudo</button>
+      </div>
+      <div id="levelButtons"></div>
+    </div>
+  </div>
+
+  <div id="levelComplete">Niveau Terminé !</div>
+  <canvas id="game" width="800" height="400"></canvas>
+  <div id="adminModal"></div>
+
+  <script src="jeu.js"></script>
+</body>
+
+</html>

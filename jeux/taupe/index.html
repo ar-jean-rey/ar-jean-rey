@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Taupe</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="jeu.css">
+<script src="../commun/outils.js"></script>
+<link rel="stylesheet" href="../commun/themes.css">
+<script src="../commun/progression.js"></script></head>
+<body>
+<h1>Taupe</h1>
+<div class="bar">
+  <div class="info">Score<b id="s">0</b></div>
+  <div class="info">Temps<b id="t">30</b></div>
+  <div class="info">Record<b id="r">0</b></div>
+</div>
+<div id="combo" aria-live="polite"></div>
+<div id="wrap">
+  <div id="g"></div>
+  <div id="ov"></div>
+</div>
+<span id="ham" aria-hidden="true">🔨</span>
+<p class="hint" id="h">🐹 +1 &nbsp; ⭐ +5 (rapide !) &nbsp; 💣 −3 (à éviter). Enchaîne les coups pour faire un combo.</p>
+<button id="go" type="button">Jouer</button>
+<script src="jeu.js"></script>
+</body>
+</html>

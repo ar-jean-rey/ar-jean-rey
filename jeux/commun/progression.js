@@ -1,0 +1,370 @@
+(() => {
+  "use strict";
+  const URL = "https://woxljspqzqtzzkkypxdd.supabase.co",
+    KEY = "sb_publishable_c50eC6bQtx7QLPvCeROmmg_hVQBvTcn";
+  const skins = {
+    original: "Original",
+    math: "Améthyste",
+    ocean: "Glacier",
+    forest: "Émeraude",
+    sunset: "Soleil",
+    mono: "Lune",
+  };
+  const colors = {
+    math: "#a78bfa",
+    ocean: "#67e8f9",
+    forest: "#86efac",
+    sunset: "#fbbf24",
+    mono: "#e5e7eb",
+  };
+  const backupKeys = {
+    echecs: ["math.v71.chess"],
+    2048: ["2048best", "math.v7.2048"],
+    "block-blast": ["blockBlastVioletBest"],
+    "casse-brique": ["briques"],
+    clickers: ["clickersave"],
+    diepio: ["overdriveProfile"],
+    dino: ["dinobest"],
+    doodle: ["Doodle Jump-v1"],
+    fish: ["peche1"],
+    "flappy-birth": ["flappybest"],
+    "gere-ton-village": ["ferme1"],
+    invasion: ["invbest"],
+    "jeu-de-voiture": ["kart3d-v2"],
+    puzzle: ["puzzlephotos"],
+    snake: ["snakeDeluxeHighscore", "snakeHighscore"],
+    "survit-au-zombit": ["zombie1"],
+    taupe: ["taupebest"],
+    "tower-defence": ["forteresse_violet"],
+    "traineau-du-pere-noel": ["noel3d", "noel3d-v2"],
+    tetris: ["math.v71.tetris.best"],
+    memory: ["math.v7.memory.6", "math.v7.memory.8", "math.v7.memory.12"],
+  };
+  let conf,
+    measure,
+    actions,
+    state,
+    challenge,
+    peer,
+    adminUsed = false,
+    lastProgress = 0;
+  const safeGet = (k, d) => {
+      try {
+        return JSON.parse(localStorage.getItem(k)) ?? d;
+      } catch {
+        notice("Lecture de la progression impossible.");
+        return d;
+      }
+    },
+    safeSet = (k, v) => {
+      try {
+        localStorage.setItem(k, JSON.stringify(v));
+      } catch {
+        notice(
+          "Échec de la sauvegarde locale. Vérifie le stockage du navigateur.",
+        );
+      }
+    };
+  let skin = safeGet("math.v71.skin", null);
+  if (!skin) {
+    try {
+      skin = localStorage.getItem("math.v7.skin") || "math";
+    } catch {
+      skin = "math";
+    }
+  }
+  if (!Object.hasOwn(skins, skin)) skin = "math";
+  function apply(v) {
+    if (!Object.hasOwn(skins, v)) return;
+    skin = v;
+    document.documentElement.dataset.mathSkin = v;
+    safeSet("math.v71.skin", v);
+  }
+  apply(skin);
+  // Menu Extras retiré. Les anciens appels restent compatibles sans affichage ni action.
+  function notice(message) {
+    window.dispatchEvent(
+      new CustomEvent("game:notice", { detail: String(message) }),
+    );
+  }
+  function option(label, run) {
+    window.gameMenu.push({ label, run });
+  }
+  function choice(label, values, index, run) {
+    window.gameMenu.push({ label, values, index, run });
+  }
+
+  function register(c, m, a) {
+    if (conf) throw Error("Jeu déjà enregistré");
+    conf = c;
+    measure = m;
+    actions = a;
+    state = safeGet("math.v71.progress." + c.id, {
+      best: 0,
+      seconds: 0,
+      ach: [],
+    });
+    if (!state || typeof state !== "object")
+      state = { best: 0, seconds: 0, ach: [] };
+    state.best = Math.max(0, Number(state.best) || 0);
+    state.seconds = Math.max(0, Number(state.seconds) || 0);
+    state.ach = Array.isArray(state.ach) ? state.ach : [];
+    document.documentElement.dataset.mathGame = c.id;
+  }
+  function progress() {
+    const level = conf.step ? 1 + Math.floor(state.best / conf.step) : null;
+    return {
+      best: state.best,
+      seconds: state.seconds,
+      ach: state.ach.slice(),
+      level,
+      metric: conf.metric,
+      step: conf.step,
+    };
+  }
+  function send(type, extra = {}) {
+    if (peer)
+      peer.source.postMessage(
+        { type, game: conf.id, nonce: challenge, ...extra },
+        peer.origin,
+      );
+  }
+  function tick() {
+    if (!conf || !state) return;
+    let v = 0;
+    try {
+      v = Number(measure()) || 0;
+    } catch {
+      notice("Mesure de progression impossible.");
+      return;
+    }
+    if (!document.hidden && !adminUsed) {
+      state.seconds += 5;
+      state.best = Math.max(state.best, Math.min(1e9, Math.max(0, v)));
+      const milestones = [
+        ["Découverte", state.seconds >= 60],
+        ["Premier défi", state.best >= (conf.step || 1)],
+        ["Maîtrise", state.best >= (conf.step ? conf.step * 5 : 5)],
+        ["Passionné", state.seconds >= 600],
+      ];
+      for (const [n, ok] of milestones)
+        if (ok && !state.ach.includes(n)) {
+          state.ach.push(n);
+          notice("Succès débloqué : " + n);
+        }
+      safeSet("math.v71.progress." + conf.id, state);
+    }
+    if (Date.now() - lastProgress >= 10000) {
+      lastProgress = Date.now();
+      send("math:v71:progress", { progress: progress() });
+    }
+  }
+  function nonce() {
+    return crypto.randomUUID
+      ? crypto.randomUUID()
+      : Array.from(crypto.getRandomValues(new Uint8Array(24)), (v) =>
+          v.toString(16).padStart(2, "0"),
+        ).join("");
+  }
+  let inFlight = false;
+  addEventListener("message", async (e) => {
+    if (
+      !conf ||
+      parent === window ||
+      e.source !== parent ||
+      !/^https?:\/\//.test(e.origin) ||
+      !e.data ||
+      typeof e.data !== "object"
+    )
+      return;
+    const d = e.data;
+    if (d.type === "math:v71:hello") {
+      if (typeof d.request !== "string" || inFlight) return;
+      peer = { source: e.source, origin: e.origin };
+      challenge = nonce();
+      send("math:v71:ready", {
+        request: d.request,
+        actions: conf.actions,
+        progress: progress(),
+        backup: !!backupKeys[conf.id],
+      });
+      return;
+    }
+    if (
+      !peer ||
+      e.origin !== peer.origin ||
+      e.source !== peer.source ||
+      d.nonce !== challenge ||
+      d.game !== conf.id
+    )
+      return;
+    if (d.type === "math:v71:restore") {
+      const p = d.progress;
+      if (
+        !p ||
+        !Number.isFinite(p.best) ||
+        !Number.isFinite(p.seconds) ||
+        !Array.isArray(p.ach)
+      )
+        return;
+      state.best = Math.max(state.best, Math.min(1e9, Math.max(0, p.best)));
+      state.seconds = Math.max(
+        state.seconds,
+        Math.min(1e9, Math.max(0, p.seconds)),
+      );
+      state.ach = [
+        ...new Set([
+          ...state.ach,
+          ...p.ach.filter((x) =>
+            ["Découverte", "Premier défi", "Maîtrise", "Passionné"].includes(x),
+          ),
+        ]),
+      ];
+      safeSet("math.v71.progress." + conf.id, state);
+      return;
+    }
+    if (d.type === "math:v71:backup") {
+      const keys = backupKeys[conf.id];
+      if (!keys || typeof d.request !== "string") return;
+      try {
+        if (
+          !confirm(
+            "Copier les sauvegardes locales de ce jeu vers le portail " +
+              peer.origin +
+              " ?",
+          )
+        )
+          throw Error("Copie annulée");
+        const data = {};
+        for (const k of keys) {
+          const v = localStorage.getItem(k);
+          if (v !== null) data[k] = v;
+        }
+        if (JSON.stringify(data).length > 300000)
+          throw Error("Sauvegarde trop volumineuse");
+        send("math:v71:backup-result", { request: d.request, ok: true, data });
+      } catch (err) {
+        send("math:v71:backup-result", {
+          request: d.request,
+          ok: false,
+          message: err.message,
+        });
+      }
+      return;
+    }
+    if (d.type === "math:v71:apply-backup") {
+      const keys = backupKeys[conf.id],
+        data = d.data;
+      if (
+        !keys ||
+        !data ||
+        typeof data !== "object" ||
+        Array.isArray(data) ||
+        typeof d.request !== "string"
+      )
+        return;
+      try {
+        if (
+          Object.entries(data).some(
+            ([k, v]) => !keys.includes(k) || typeof v !== "string",
+          ) ||
+          JSON.stringify(data).length > 300000
+        )
+          throw Error("Sauvegarde invalide");
+        if (
+          !confirm(
+            "Restaurer cette sauvegarde ? Les données actuelles de ce jeu peuvent être remplacées.",
+          )
+        )
+          throw Error("Restauration annulée");
+        for (const [k, v] of Object.entries(data)) localStorage.setItem(k, v);
+        send("math:v71:backup-result", {
+          request: d.request,
+          ok: true,
+          message: "Sauvegarde restaurée, rechargement…",
+        });
+        setTimeout(() => location.reload(), 350);
+      } catch (err) {
+        send("math:v71:backup-result", {
+          request: d.request,
+          ok: false,
+          message: err.message,
+        });
+      }
+      return;
+    }
+    if (
+      d.type !== "math:v71:command" ||
+      inFlight ||
+      typeof d.grant !== "string" ||
+      typeof d.action !== "string" ||
+      typeof d.request !== "string"
+    )
+      return;
+    const spec = conf.actions.find((x) => x.id === d.action);
+    if (!spec) return;
+    const v = d.value ?? null;
+    if (
+      spec.min !== undefined &&
+      (!Number.isInteger(v) || v < spec.min || v > spec.max)
+    )
+      return;
+    if (spec.min === undefined && v !== null) return;
+    inFlight = true;
+    try {
+      const r = await fetch(URL + "/rest/v1/rpc/math_v71_consume", {
+        method: "POST",
+        headers: { apikey: KEY, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          p_grant: d.grant,
+          p_game: conf.id,
+          p_nonce: challenge,
+          p_action: spec.id,
+          p_value: v,
+        }),
+      });
+      if (!r.ok || (await r.json()) !== true)
+        throw Error("Autorisation refusée ou expirée");
+      adminUsed = true;
+      actions[spec.id](v);
+      notice(
+        "Mode test admin : les succès communs sont suspendus pour cette session.",
+      );
+      send("math:v71:result", {
+        request: d.request,
+        ok: true,
+        message: "Action appliquée",
+      });
+    } catch (err) {
+      send("math:v71:result", {
+        request: d.request,
+        ok: false,
+        message: err.message || "Action impossible",
+      });
+    } finally {
+      inFlight = false;
+    }
+  });
+  window.MathV7 = Object.freeze({
+    register,
+    option,
+    choice,
+    notice,
+    isTest: () => adminUsed,
+    color: (fallback) => colors[skin] || fallback,
+  });
+  setInterval(tick, 5000);
+  addEventListener("pagehide", () => {
+    if (!conf || !state || adminUsed) return;
+    try {
+      state.best = Math.max(
+        state.best,
+        Math.min(1e9, Math.max(0, Number(measure()) || 0)),
+      );
+      safeSet("math.v71.progress." + conf.id, state);
+      send("math:v71:progress", { progress: progress() });
+    } catch {
+      notice("Progression non enregistrée.");
+    }
+  });
+})();

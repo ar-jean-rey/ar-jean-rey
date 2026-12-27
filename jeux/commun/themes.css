@@ -1,0 +1,138 @@
+/* math. V7 — skins d’interface, respect des couleurs du jeu */
+html[data-math-skin="math"] {
+  --math-bg: #101016;
+  --math-accent: #8b5cf6;
+  --math-panel: #191921;
+  --math-line: #30303d;
+  --math-hue: 0deg;
+}
+html[data-math-skin="ocean"] {
+  --math-bg: #0b1927;
+  --math-accent: #38bdf8;
+  --math-panel: #152b3c;
+  --math-line: #335a72;
+  --math-hue: 65deg;
+}
+html[data-math-skin="forest"] {
+  --math-bg: #0e2019;
+  --math-accent: #4ade80;
+  --math-panel: #172e25;
+  --math-line: #345b46;
+  --math-hue: 155deg;
+}
+html[data-math-skin="sunset"] {
+  --math-bg: #241521;
+  --math-accent: #fb923c;
+  --math-panel: #36232e;
+  --math-line: #68404d;
+  --math-hue: 275deg;
+}
+html[data-math-skin]:not([data-math-skin="original"]) body {
+  background: radial-gradient(
+    ellipse at top,
+    color-mix(in srgb, var(--math-accent) 12%, var(--math-bg)),
+    var(--math-bg) 68%
+  ) !important;
+  font-family: system-ui, sans-serif;
+}
+html[data-math-skin]:not([data-math-skin="original"]) h1 {
+  letter-spacing: -0.04em;
+  text-shadow: 0 0 24px color-mix(in srgb, var(--math-accent) 35%, transparent);
+}
+html[data-math-skin]:not([data-math-skin="original"]) button:focus-visible {
+  outline: 2px solid var(--math-accent);
+  outline-offset: 2px;
+}
+html[data-math-skin]:not([data-math-skin="original"]) canvas {
+  filter: hue-rotate(var(--math-hue));
+  border-radius: 10px;
+  outline: 1px solid var(--math-line);
+}
+
+/* V7.1 : accents, surfaces, responsive et skins de plateaux. */
+html[data-math-skin="mono"] {
+  --math-bg: #171921;
+  --math-accent: #d1d5db;
+  --math-panel: #272a35;
+  --math-line: #545967;
+  --math-hue: 0deg;
+}
+html[data-math-skin="mono"] canvas {
+  filter: grayscale(0.85) !important;
+}
+html[data-math-skin]:not([data-math-skin="original"]) body {
+  color: #f4f4f8;
+  color-scheme: dark;
+}
+html[data-math-skin]:not([data-math-skin="original"])
+  :is(.welcome-box, .menu-card, .modal-card, .modal-box) {
+  background: var(--math-panel);
+  color: #f4f4f8;
+  border: 1px solid var(--math-line);
+}
+html[data-math-skin]:not([data-math-skin="original"])
+  :is(.tile, .card, .p-cell) {
+  box-shadow:
+    inset 0 1px 0 #ffffff35,
+    inset 0 -2px 0 #0003;
+}
+html[data-math-skin]:not([data-math-skin="original"])
+  :is(.light, .dark, .piece, .tile, .p-cell, .candy, .mole) {
+  filter: hue-rotate(var(--math-hue));
+}
+html[data-math-skin="mono"]
+  :is(.light, .dark, .piece, .tile, .p-cell, .candy, .mole) {
+  filter: grayscale(0.85);
+}
+html[data-math-game="echecs"] #chessboard {
+  width: min(560px, 92vw);
+  height: auto;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  aspect-ratio: 1;
+  margin: 16px auto;
+}
+html[data-math-game="echecs"] .square {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  font-size: clamp(20px, 7vw, 42px);
+  color: #17131f;
+}
+html[data-math-game="echecs"][data-math-skin="math"] .square.light {
+  background: #e8ddff;
+}
+html[data-math-game="echecs"][data-math-skin="math"] .square.dark {
+  background: #8c79b6;
+}
+html[data-math-game="memory"] .card {
+  border-radius: 14px;
+}
+html[data-math-game="morpion"] .c {
+  border-radius: 14px;
+}
+html[data-math-game="puzzle"] #math-v71-hub {
+  z-index: 2147483646;
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-math-skin] * {
+    scroll-behavior: auto !important;
+  }
+}
+
+html[data-math-skin]:not([data-math-skin="original"])[data-math-game="2048"]
+  body {
+  background-image:
+    linear-gradient(90deg, transparent 95%, #a78bfa11 95%),
+    linear-gradient(0deg, transparent 95%, #a78bfa11 95%),
+    radial-gradient(
+      ellipse at 50% 0%,
+      color-mix(in srgb, var(--math-accent) 15%, var(--math-bg)),
+      var(--math-bg) 65%
+    ) !important;
+  background-size:
+    48px 48px,
+    48px 48px,
+    100% 100%;
+  background-attachment: fixed;
+}

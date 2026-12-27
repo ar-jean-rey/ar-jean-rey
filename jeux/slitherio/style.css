@@ -1,0 +1,71 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+  background: #1e1e1e;
+  color: #fff;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+#menu {
+  background: linear-gradient(145deg, #2c2c2c, #1a1a1a);
+  padding: 40px 60px;
+  border-radius: 20px;
+  text-align: center;
+  box-shadow: 0 0 50px rgba(0, 0, 0, 0.7);
+}
+#menu h1 {
+  font-size: 3rem;
+  margin-bottom: 30px;
+  color: #ee00ff;
+  text-shadow: 2px 2px 5px #000;
+}
+#menu label {
+  display: block;
+  margin: 15px 0 5px;
+  font-weight: bold;
+  font-size: 1.1rem;
+}
+#menu input[type="text"],
+#menu select {
+  width: 100%;
+  padding: 12px;
+  border-radius: 12px;
+  border: none;
+  font-size: 1rem;
+  margin-bottom: 20px;
+  outline: none;
+}
+#menu select {
+  cursor: pointer;
+}
+#menu button {
+  padding: 14px 30px;
+  font-size: 1.2rem;
+  font-weight: bold;
+  border: none;
+  border-radius: 15px;
+  cursor: pointer;
+  background: linear-gradient(90deg, #c403fe, #b509ee);
+  color: white;
+  transition: all 0.3s ease;
+}
+#menu button:hover {
+  transform: scale(1.1);
+  box-shadow: 0 0 20px rgba(255, 105, 180, 0.8);
+}
+
+#gameCanvas {
+  display: block;
+  background: #111;
+  width: 100vw;
+  height: 100vh;
+}

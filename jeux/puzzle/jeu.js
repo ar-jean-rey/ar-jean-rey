@@ -1,0 +1,325 @@
+var IMGS = [
+  {
+    s: "photo-1.jpg",
+    w: 480,
+    h: 640,
+  },
+  {
+    s: "photo-2.jpg",
+    w: 480,
+    h: 640,
+  },
+  {
+    s: "photo-3.jpg",
+    w: 640,
+    h: 639,
+  },
+  {
+    s: "photo-4.jpg",
+    w: 480,
+    h: 640,
+  },
+  {
+    s: "photo-5.jpg",
+    w: 480,
+    h: 640,
+  },
+  {
+    s: "photo-6.jpg",
+    w: 480,
+    h: 640,
+  },
+  {
+    s: "photo-7.jpg",
+    w: 480,
+    h: 640,
+  },
+  {
+    s: "photo-8.jpg",
+    w: 640,
+    h: 481,
+  },
+  {
+    s: "photo-9.jpg",
+    w: 480,
+    h: 640,
+  },
+  {
+    s: "photo-10.jpg",
+    w: 481,
+    h: 640,
+  },
+  {
+    s: "photo-11.jpg",
+    w: 480,
+    h: 640,
+  },
+  {
+    s: "photo-12.jpg",
+    w: 480,
+    h: 640,
+  },
+  {
+    s: "photo-13.jpg",
+    w: 480,
+    h: 640,
+  },
+  {
+    s: "photo-14.jpg",
+    w: 480,
+    h: 640,
+  },
+  {
+    s: "photo-15.jpg",
+    w: 480,
+    h: 640,
+  },
+];
+(function () {
+  let mathHistory = [];
+
+  var N = [3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5];
+  var mathAll = false;
+  var best = [],
+    cur = 0,
+    order = [],
+    cols = 0,
+    rows = 0,
+    sel = -1,
+    moves = 0,
+    secs = 0,
+    timer = null,
+    solved = false;
+  var $ = function (i) {
+    return document.getElementById(i);
+  };
+  try {
+    best = JSON.parse(localStorage.getItem("puzzlephotos")) || [];
+  } catch (e) {
+    best = [];
+  }
+  function save() {
+    try {
+      localStorage.setItem("puzzlephotos", JSON.stringify(best));
+    } catch (problem) {
+      MathV7.notice(problem.message || "Action impossible dans ce navigateur.");
+    }
+  }
+  function unlocked(i) {
+    return mathAll || i === 0 || best[i - 1] > 0;
+  }
+
+  function menu() {
+    clearInterval(timer);
+    $("game").classList.add("hide");
+    $("menu").classList.remove("hide");
+    var lv = $("lv");
+    lv.innerHTML = "";
+    var d = 0;
+    IMGS.forEach(function (im, i) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "lvl";
+      if (best[i] > 0) {
+        d++;
+        b.classList.add("done");
+        b.style.backgroundImage = "url(" + im.s + ")";
+        b.innerHTML = i + 1 + "<small>" + best[i] + " coups</small>";
+      } else if (unlocked(i)) b.textContent = i + 1;
+      else {
+        b.textContent = "🔒";
+        b.disabled = true;
+      }
+      b.onclick = function () {
+        start(i);
+      };
+      lv.appendChild(b);
+    });
+    $("prog").textContent = d + " / " + IMGS.length + " puzzles terminés";
+  }
+
+  function shuffle() {
+    var t = cols * rows;
+    order = [];
+    for (var i = 0; i < t; i++) order.push(i);
+    do {
+      for (i = t - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1)),
+          x = order[i];
+        order[i] = order[j];
+        order[j] = x;
+      }
+    } while (isSolved());
+  }
+  function isSolved() {
+    for (var i = 0; i < order.length; i++) if (order[i] !== i) return false;
+    return true;
+  }
+  function fmt(s) {
+    return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2);
+  }
+
+  function layout() {
+    var im = IMGS[cur],
+      a = im.w / im.h;
+    var w = Math.min(innerWidth - 32, 460, innerHeight * 0.6 * a);
+    $("wrap").style.width = w + "px";
+    $("wrap").style.height = w / a + "px";
+  }
+  function render() {
+    var im = IMGS[cur],
+      b = $("board");
+    b.style.gridTemplateColumns = "repeat(" + cols + ",1fr)";
+    b.style.gridTemplateRows = "repeat(" + rows + ",1fr)";
+    b.innerHTML = "";
+    order.forEach(function (p, pos) {
+      var e = document.createElement("div");
+      e.className = "p" + (pos === sel ? " sel" : "");
+      var c = p % cols,
+        r = Math.floor(p / cols);
+      e.style.backgroundImage = "url(" + im.s + ")";
+      e.style.backgroundSize = cols * 100 + "% " + rows * 100 + "%";
+      e.style.backgroundPosition =
+        (cols > 1 ? (c / (cols - 1)) * 100 : 0) +
+        "% " +
+        (rows > 1 ? (r / (rows - 1)) * 100 : 0) +
+        "%";
+      e.onclick = function () {
+        click(pos);
+      };
+      b.appendChild(e);
+    });
+    $("gm").textContent = moves;
+  }
+  function start(i) {
+    cur = i;
+    var im = IMGS[i],
+      a = im.w / im.h,
+      n = N[i];
+    if (a >= 1) {
+      rows = n;
+      cols = Math.max(2, Math.round(n * a));
+    } else {
+      cols = n;
+      rows = Math.max(2, Math.round(n / a));
+    }
+    $("menu").classList.add("hide");
+    $("game").classList.remove("hide");
+    $("gl").textContent = i + 1;
+    $("peek").src = im.s;
+    reset();
+  }
+  function reset() {
+    mathHistory = [];
+    shuffle();
+    sel = -1;
+    moves = 0;
+    secs = 0;
+    solved = false;
+    $("win").classList.add("hide");
+    $("peek").classList.add("hide");
+    $("bp").textContent = "Voir la photo";
+    $("gt").textContent = "0:00";
+    layout();
+    render();
+    clearInterval(timer);
+    timer = setInterval(function () {
+      secs++;
+      $("gt").textContent = fmt(secs);
+    }, 1000);
+  }
+  function click(pos) {
+    if (solved) return;
+    if (sel < 0) {
+      sel = pos;
+      render();
+      return;
+    }
+    if (sel === pos) {
+      sel = -1;
+      render();
+      return;
+    }
+    mathHistory.push({ order: order.slice(), moves });
+    var t = order[sel];
+    order[sel] = order[pos];
+    order[pos] = t;
+    sel = -1;
+    moves++;
+    render();
+    if (isSolved()) win();
+  }
+  function win() {
+    solved = true;
+    clearInterval(timer);
+    if (!(best[cur] > 0) || moves < best[cur]) best[cur] = moves;
+    save();
+    var last = cur === IMGS.length - 1;
+    $("wt").textContent = last
+      ? "Bravo, tu as terminé tous les puzzles !"
+      : "Bravo ! " + moves + " coups en " + fmt(secs);
+    $("wn").classList.toggle("hide", last);
+    $("win").classList.remove("hide");
+  }
+  $("bs").onclick = reset;
+  $("bm").onclick = menu;
+  $("wm").onclick = menu;
+  $("wn").onclick = function () {
+    start(cur + 1);
+  };
+  $("bp").onclick = function () {
+    var p = $("peek");
+    p.classList.toggle("hide");
+    this.textContent = p.classList.contains("hide")
+      ? "Voir la photo"
+      : "Cacher la photo";
+  };
+  addEventListener("resize", function () {
+    if (!$("game").classList.contains("hide")) layout();
+  });
+  menu();
+
+  /* math. V7.1 — liaison au portail et progression */
+  MathV7.register(
+    {
+      id: "puzzle",
+      metric: "Puzzles terminés",
+      step: 0,
+      actions: [
+        { id: "hint", label: "Placer une pièce correctement" },
+        { id: "unlock", label: "Débloquer les puzzles existants" },
+      ],
+    },
+    () => best.filter((x) => x > 0).length,
+    {
+      hint: (v) => {
+        mathHint();
+      },
+      unlock: (v) => {
+        mathAll = true;
+        menu();
+      },
+    },
+  );
+  function mathHint() {
+    if (solved || !order.length) throw Error("Ouvre un puzzle");
+    const i = order.findIndex((v, i) => v !== i);
+    if (i < 0) return;
+    const j = order.indexOf(i);
+    mathHistory.push({ order: order.slice(), moves });
+    [order[i], order[j]] = [order[j], order[i]];
+    sel = -1;
+    moves++;
+    render();
+    if (isSolved()) win();
+  }
+  MathV7.option("Annuler le dernier échange", () => {
+    if (solved || !mathHistory.length) return;
+    const p = mathHistory.pop();
+    order = p.order;
+    moves = p.moves;
+    sel = -1;
+    render();
+  });
+  MathV7.option("Indice : une pièce", mathHint);
+})();

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Pong</title>
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <link rel="stylesheet" href="jeu.css">
+  <script src="../commun/outils.js"></script>
+<link rel="stylesheet" href="../commun/themes.css">
+<script src="../commun/progression.js"></script></head>
+  <body>
+    <h1>Pong</h1>
+    <div id="wrap">
+      <canvas id="c" width="480" height="320" aria-label="Zone de jeu"></canvas>
+      <div id="msg">
+        <p id="t">Premier à 7 points</p>
+        <button id="go" type="button">Jouer</button>
+      </div>
+    </div>
+    <p class="hint">
+      Bouge la souris ou le doigt (ou flèches haut et bas) pour déplacer ta
+      raquette à gauche.
+    </p>
+    <script src="jeu.js"></script>
+  </body>
+</html>

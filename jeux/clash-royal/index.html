@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Royal Arena</title>
+    <link rel="stylesheet" href="jeu.css">
+  <script src="../commun/outils.js"></script>
+<link rel="stylesheet" href="../commun/themes.css">
+<script src="../commun/progression.js"></script></head>
+  <body>
+    <div id="app">
+      <div id="hud">
+        <div id="sc">👑 0 – 0 👑</div>
+        <button id="eb0">😀</button>
+        <div id="tm">3:00<small>Tour de bataille</small></div>
+      </div>
+      <canvas id="c"></canvas>
+      <div id="eb" class="hide"></div>
+      <div id="adm" class="hide"></div>
+      <div id="cm" class="hide"></div>
+      <div id="elix">
+        <div id="ef"></div>
+        <div id="et"></div>
+      </div>
+      <div id="hand"><div id="next"></div></div>
+      <div id="ov">
+        <div id="ld" class="sec">
+          <div style="font-size: 64px">👑</div>
+          <h1>Royal Arena</h1>
+          <div id="lb2"><div id="lf"></div></div>
+          <div id="lt">Chargement…</div>
+        </div>
+        <div id="login" class="sec hide">
+          <div style="font-size: 64px">👑</div>
+          <h1>clash Royal</h1>
+          <h2>de la hess</h2>
+          <p>Choisis un pseudo pour ta partie.</p>
+          <input
+            id="pi"
+            maxlength="14"
+            placeholder="Ton pseudo"
+            autocomplete="off"
+          /><button id="pb">Entrer</button>
+        </div>
+        <div id="lobby" class="sec hide">
+          <div id="top">
+            <b id="ln"></b><span id="lm"></span><span id="gd"></span>
+          </div>
+          <div id="pane"></div>
+          <div id="tabs">
+            <button data-t="shop">🛒<small>Magasin</small></button
+            ><button data-t="deck">🃏<small>Cartes</small></button
+            ><button data-t="play">⚔️<small>Jouer</small></button
+            ><button data-t="prof">👤<small>Profil</small></button>
+          </div>
+        </div>
+        <div id="res" class="sec hide">
+          <h1 id="oh"></h1>
+          <p id="op"></p>
+          <button id="go">Rejouer</button
+          ><button class="sm" id="bk">Lobby</button>
+        </div>
+        <div id="st"></div>
+      </div>
+    </div>
+    <script src="jeu.js"></script>
+  </body>
+</html>

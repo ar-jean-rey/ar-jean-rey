@@ -1,0 +1,220 @@
+(function () {
+  let mathGod = false,
+    mathDouble = true;
+
+  var W = 480,
+    H = 200,
+    G = 165,
+    cv = document.getElementById("c"),
+    x = cv.getContext("2d");
+  var msg = document.getElementById("msg"),
+    t = document.getElementById("t"),
+    go = document.getElementById("go");
+  var d,
+    obs,
+    speed,
+    score,
+    timer,
+    state = "ready",
+    best = 0,
+    raf,
+    frame;
+  try {
+    best = +localStorage.getItem("dinobest") || 0;
+  } catch (problem) {
+    MathV7.notice(problem.message || "Action impossible dans ce navigateur.");
+  }
+  document.getElementById("r").textContent = best;
+  function start() {
+    d = { x: 50, y: G - 32, w: 30, h: 32, vy: 0 };
+    obs = [];
+    speed = 5;
+    score = 0;
+    timer = 40;
+    frame = 0;
+    state = "play";
+    msg.classList.add("hide");
+    cancelAnimationFrame(raf);
+    loop();
+  }
+  function jump() {
+    if (state !== "play") return;
+    if (d.y >= G - d.h - 1) d.vy = -11.5;
+    else if (mathDouble) {
+      d.vy = -9;
+      mathDouble = false;
+    }
+  }
+  function end() {
+    state = "over";
+    var sc = Math.floor(score);
+    if (sc > best) {
+      best = sc;
+      document.getElementById("r").textContent = best;
+      try {
+        localStorage.setItem("dinobest", best);
+      } catch (problem) {
+        MathV7.notice(
+          problem.message || "Action impossible dans ce navigateur.",
+        );
+      }
+    }
+    t.textContent = "Perdu ! Score : " + sc;
+    go.textContent = "Rejouer";
+    msg.classList.remove("hide");
+  }
+  function update() {
+    frame++;
+    d.vy += 0.65;
+    d.y += d.vy;
+    if (d.y >= G - d.h) {
+      d.y = G - d.h;
+      d.vy = 0;
+      mathDouble = true;
+    }
+    if (--timer <= 0) {
+      obs.push({
+        x: W,
+        w: 14 + Math.random() * 18,
+        h: 26 + Math.random() * 28,
+      });
+      timer = Math.max(32, 55 + Math.random() * 60 - speed * 3);
+    }
+    obs.forEach(function (o) {
+      o.x -= speed;
+    });
+    obs = obs.filter(function (o) {
+      return o.x + o.w > -10;
+    });
+    for (var i = 0; i < obs.length; i++) {
+      var o = obs[i];
+      if (
+        !mathGod &&
+        d.x + 5 < o.x + o.w &&
+        d.x + d.w - 5 > o.x &&
+        d.y + d.h - 4 > G - o.h
+      ) {
+        end();
+        return;
+      }
+    }
+    speed += 0.003;
+    score += speed / 12;
+    document.getElementById("s").textContent = Math.floor(score);
+  }
+  function draw() {
+    var biome = Math.floor((score || 0) / 150) % 3,
+      sky = ["#191a30", "#12333d", "#382437"][biome],
+      ground = ["#4c3d65", "#426e68", "#a36272"][biome];
+    x.fillStyle = sky;
+    x.fillRect(0, 0, W, H);
+    x.fillStyle = "#f4d7a3";
+    x.beginPath();
+    x.arc(390, 34, 18, 0, Math.PI * 2);
+    x.fill();
+    for (var i = 0; i < 6; i++) {
+      var px = ((((i * 105 - (frame || 0) * 0.45) % 600) + 600) % 600) - 60;
+      x.fillStyle = ground;
+      x.beginPath();
+      x.moveTo(px, 145);
+      x.lineTo(px + 52, 75 + (i % 2) * 24);
+      x.lineTo(px + 112, 145);
+      x.fill();
+    }
+    x.fillStyle = ground;
+    x.fillRect(0, G, W, H - G);
+    x.fillStyle = "#f4f4f866";
+    x.font = "12px system-ui";
+    x.fillText("NIVEAU " + (1 + Math.floor((score || 0) / 150)), 10, 18);
+    x.fillStyle = "#3b3b46";
+    x.fillRect(0, G, W, 3);
+    x.fillStyle = "#8b5cf6";
+    obs.forEach(function (o) {
+      x.fillStyle = "#4da87f";
+      x.fillRect(o.x + o.w * 0.35, G - o.h, o.w * 0.35, o.h);
+      x.fillRect(o.x, G - o.h * 0.65, o.w * 0.45, 6);
+      x.fillRect(o.x, G - o.h * 0.85, 5, o.h * 0.25);
+      x.fillRect(o.x + o.w * 0.55, G - o.h * 0.45, o.w * 0.45, 5);
+      x.fillRect(o.x + o.w - 5, G - o.h * 0.65, 5, o.h * 0.25);
+    });
+    x.save();
+    x.translate(d.x, d.y);
+    var skin = document.documentElement.dataset.mathSkin,
+      tint =
+        skin === "sunset"
+          ? "#f0a76a"
+          : skin === "ocean"
+            ? "#6dd9ef"
+            : "#87dc9b";
+    x.fillStyle = tint;
+    x.fillRect(9, 11, 15, 16);
+    x.fillRect(15, 2, 15, 12);
+    x.fillRect(21, 11, 9, 6);
+    x.fillRect(2, 12, 9, 5);
+    x.fillRect(0, 8, 5, 8);
+    x.fillStyle = "#10251d";
+    x.fillRect(25, 5, 3, 3);
+    x.fillStyle = "#d5f3c7";
+    x.fillRect(19, 12, 8, 3);
+    x.fillStyle = tint;
+    var stride = state === "play" && Math.floor((frame || 0) / 6) % 2 ? 3 : 0;
+    x.fillRect(10, 25, 5, 7 - stride);
+    x.fillRect(20, 25, 5, 4 + stride);
+    x.restore();
+  }
+  function loop() {
+    if (state === "play") update();
+    draw();
+    if (state === "play") raf = requestAnimationFrame(loop);
+  }
+  document.addEventListener("keydown", function (e) {
+    if (e.key === " " || e.key === "ArrowUp") {
+      e.preventDefault();
+      jump();
+    }
+  });
+  cv.addEventListener("pointerdown", function (e) {
+    e.preventDefault();
+    jump();
+  });
+  go.onclick = start;
+  d = { x: 50, y: G - 32, w: 30, h: 32, vy: 0 };
+  obs = [];
+  draw();
+
+  /* math. V7.1 — liaison au portail et progression */
+  MathV7.register(
+    {
+      id: "dino",
+      metric: "Distance",
+      step: 150,
+      actions: [
+        {
+          id: "score",
+          label: "Fixer le score",
+          default: 500,
+          min: 0,
+          max: 100000,
+        },
+        { id: "god", label: "Basculer le mode entraînement" },
+        { id: "clear", label: "Retirer les obstacles" },
+      ],
+    },
+    () => score || 0,
+    {
+      score: (v) => {
+        if (state !== "play") throw Error("Lance une partie");
+        score = v;
+        document.getElementById("s").textContent = Math.floor(score);
+      },
+      god: (v) => {
+        mathGod = !mathGod;
+      },
+      clear: (v) => {
+        obs = [];
+        draw();
+      },
+    },
+  );
+  MathV7.notice("Double saut disponible");
+})();

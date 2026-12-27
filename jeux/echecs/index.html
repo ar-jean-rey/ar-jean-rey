@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1"><title>Échecs – jeux.</title>
+    <link rel="stylesheet" href="style.css" />
+  <script src="../commun/outils.js"></script>
+<link rel="stylesheet" href="../commun/themes.css">
+<script src="../commun/progression.js"></script></head>
+  <body>
+    <div id="welcome">
+      <div class="welcome-box">
+        <h1>Bienvenue aux Échecs</h1>
+        <label for="level">Choisissez le niveau du bot :</label>
+        <select id="level">
+          <option value="1">Facile</option>
+          <option value="2">Moyen</option>
+          <option value="3">Difficile</option>
+        </select>
+        <label>Mode <select id="chessMode"><option value="bot">Contre le bot</option><option value="local">Deux joueurs</option></select></label><button id="chessResume">Reprendre</button><button id="startBtn">Démarrer la partie</button>
+      </div>
+    </div>
+
+    <div id="game" style="display: none">
+      <h2>Échecs</h2>
+      <p id="chessStatus" role="status"></p><small id="chessMoves"></small><div id="chessboard"></div><div id="promotion" hidden><p>Choisir la promotion</p><button data-p="q">Reine</button><button data-p="r">Tour</button><button data-p="b">Fou</button><button data-p="n">Cavalier</button></div><div><button id="chessUndo">Annuler</button><button id="chessNew">Nouvelle partie</button><button id="chessMenu">Menu</button></div>
+    </div>
+
+    <script src="chess-engine.js"></script><script src="script.js"></script>
+  </body>
+</html>

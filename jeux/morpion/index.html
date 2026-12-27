@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Morpion</title>
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <link rel="stylesheet" href="jeu.css">
+  <script src="../commun/outils.js"></script>
+<link rel="stylesheet" href="../commun/themes.css">
+<script src="../commun/progression.js"></script></head>
+  <body>
+    <h1>Morpion</h1>
+    <div class="bar">
+      <button id="m1" class="mode sel" type="button">Contre un bot </button>
+      <button id="m2" class="mode" type="button">2 joueurs</button>
+    </div>
+    <div class="bar">
+      <div class="info"><span id="l1">Toi (X)</span><b id="s1">0</b></div>
+      <div class="info">Nuls<b id="s2">0</b></div>
+      <div class="info"><span id="l3">bot (O)</span><b id="s3">0</b></div>
+    </div>
+    <div id="g"></div>
+    <p class="hint" id="h">À toi de jouer.</p>
+    <button id="n" type="button">Nouvelle manche</button>
+    <script src="jeu.js"></script>
+  <script src="./math-online.js?v=71"></script></body>
+</html>

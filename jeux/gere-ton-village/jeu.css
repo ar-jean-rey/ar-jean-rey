@@ -1,0 +1,156 @@
+:root {
+  color-scheme: dark;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #1d3b2a;
+  color: #fff;
+  font-family: "Trebuchet MS", Arial, sans-serif;
+  touch-action: none;
+  user-select: none;
+}
+canvas {
+  display: block;
+}
+button {
+  font: inherit;
+  font-size: 14px;
+  border: 2px solid #3b2208;
+  border-radius: 12px;
+  padding: 8px 11px;
+  margin: 3px;
+  background: linear-gradient(#c98a3d, #92561d);
+  color: #fff;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #3b2208;
+  text-shadow: 0 1px 2px #000;
+}
+button.on {
+  background: linear-gradient(#4ade80, #15803d);
+}
+button.no {
+  opacity: 0.5;
+}
+#top {
+  position: fixed;
+  top: env(safe-area-inset-top, 0px);
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px;
+  font-weight: bold;
+}
+.chip {
+  background: #3b2208e6;
+  border: 2px solid #fbbf24;
+  border-radius: 20px;
+  padding: 5px 12px;
+}
+.xp {
+  display: inline-block;
+  width: 70px;
+  height: 7px;
+  background: #000;
+  border-radius: 4px;
+  overflow: hidden;
+  margin-left: 6px;
+}
+.xp b {
+  display: block;
+  height: 100%;
+  background: #4ade80;
+}
+#bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #3b2208d9;
+  text-align: center;
+  padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px));
+}
+#seeds {
+  display: flex;
+  justify-content: safe center;
+  overflow-x: auto;
+  touch-action: pan-x;
+}
+#seeds button {
+  flex: 0 0 auto;
+}
+.sw {
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  margin-bottom: 3px;
+}
+#menu {
+  position: fixed;
+  inset: 0;
+  overflow: auto;
+  background: #23140af2;
+  text-align: center;
+  padding: 18px 10px;
+  display: none;
+  touch-action: pan-y;
+}
+.r {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  max-width: 520px;
+  margin: 0 auto 5px;
+  background: #4a2c12;
+  border-radius: 10px;
+  padding: 5px 10px;
+  text-align: left;
+}
+#msg {
+  position: fixed;
+  top: 22%;
+  width: 100%;
+  text-align: center;
+  font-size: 24px;
+  font-weight: bold;
+  text-shadow: 0 2px 6px #000;
+  pointer-events: none;
+}
+.pop {
+  position: fixed;
+  pointer-events: none;
+  font-weight: bold;
+  color: #fde047;
+  text-shadow: 0 2px 3px #000;
+  animation: up 1s forwards;
+}
+@keyframes up {
+  to {
+    transform: translateY(-45px);
+    opacity: 0;
+  }
+}
+.conf {
+  position: fixed;
+  top: 0;
+  width: 10px;
+  height: 14px;
+  pointer-events: none;
+  animation: fall 2.6s ease-in forwards;
+}
+@keyframes fall {
+  to {
+    transform: translateY(110vh) rotate(700deg);
+  }
+}
+input {
+  font: inherit;
+  width: 100px;
+  padding: 8px;
+}

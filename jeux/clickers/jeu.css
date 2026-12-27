@@ -1,0 +1,128 @@
+:root {
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  color-scheme: dark;
+}
+*,
+*::before,
+*::after {
+  box-sizing: inherit;
+}
+html {
+  height: 100%;
+}
+body {
+  margin: 0;
+  min-height: 100%;
+  font-family: Arial, Helvetica, sans-serif;
+  color: #fff;
+  background: linear-gradient(135deg, #1f1f1f, #1a1a1a 50%, #000) fixed;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px 16px;
+}
+h1 {
+  font-size: 2rem;
+  margin: 8px 0 16px;
+}
+.bar {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.info {
+  background: #fff;
+  color: #222;
+  border-radius: 8px;
+  padding: 10px 18px;
+  text-align: center;
+  min-width: 120px;
+}
+.info b {
+  display: block;
+  font-size: 1.3rem;
+  color: #8b5cf6;
+}
+button {
+  background: #8b5cf6;
+  color: #fff;
+  border: 0;
+  border-radius: 10px;
+  padding: 12px 24px;
+  font: inherit;
+  font-size: 1.05rem;
+  cursor: pointer;
+}
+button:hover {
+  background: #7c4df0;
+}
+button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+button:disabled {
+  background: #3a3a42;
+  color: #8a8a94;
+  cursor: not-allowed;
+}
+#gem {
+  font-size: 5rem;
+  padding: 20px 30px;
+  border-radius: 50%;
+  margin: 14px 0;
+  background: #2a2a30;
+  box-shadow: 0 0 30px rgba(139, 92, 246, 0.35);
+  transition:
+    transform 0.06s,
+    box-shadow 0.2s;
+  user-select: none;
+  touch-action: manipulation;
+}
+#gem:hover {
+  background: #34343c;
+}
+#gem:active {
+  transform: scale(0.9);
+  box-shadow: 0 0 50px rgba(139, 92, 246, 0.7);
+}
+@media (prefers-reduced-motion: reduce) {
+  #gem {
+    transition: none;
+  }
+}
+#shop {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(94vw, 420px);
+  margin-top: 10px;
+}
+.up {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  text-align: left;
+  gap: 10px;
+}
+.up small {
+  display: block;
+  color: #ddd;
+  font-size: 0.8rem;
+}
+.up.buy:not(:disabled) small {
+  color: #fff;
+}
+.reset {
+  background: #3a3a42;
+  margin-top: 20px;
+  padding: 10px 18px;
+  font-size: 0.9rem;
+}
+.reset:hover {
+  background: #4a4a54;
+}

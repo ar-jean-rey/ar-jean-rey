@@ -1,0 +1,454 @@
+let mathSpeed = 0,
+  mathProgressive = false,
+  mathStage = 0;
+
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+const gridSize = 20;
+const tileCount = canvas.width / gridSize;
+
+const SPEEDS = {
+  classic: 125,
+  fast: 82,
+  insane: 54,
+};
+
+const MODE_LABELS = {
+  classic: "Classique",
+  fast: "Rapide",
+  insane: "Insane",
+};
+
+let selectedMode = "classic";
+let selectedColor = "#22c55e";
+let selectedSkin = "normal";
+
+let snake = [];
+let dir = { x: 1, y: 0 };
+let nextDir = { x: 1, y: 0 };
+let food = { x: 10, y: 10 };
+let score = 0;
+let highscore = Number(localStorage.getItem("snakeDeluxeHighscore") || 0);
+let loopId = null;
+let isGameOver = false;
+let inGame = false;
+
+let adminUnlocked = false;
+let adminOpen = false;
+let godMode = false;
+
+function syncHighscoreUI() {
+  document.getElementById("highscore").textContent = highscore;
+  document.getElementById("bestHud").textContent = highscore;
+}
+
+function updateScoreUI() {
+  document.getElementById("score").textContent = "Score : " + score;
+  if (score > highscore) {
+    highscore = score;
+    localStorage.setItem("snakeDeluxeHighscore", String(highscore));
+  }
+  syncHighscoreUI();
+}
+
+document.querySelectorAll(".modeBtn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document
+      .querySelectorAll(".modeBtn")
+      .forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    selectedMode = btn.dataset.mode;
+  });
+});
+
+document.querySelectorAll(".colorBtn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document
+      .querySelectorAll(".colorBtn")
+      .forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    selectedColor = btn.dataset.color;
+  });
+});
+
+document.querySelectorAll(".skinBtn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document
+      .querySelectorAll(".skinBtn")
+      .forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    selectedSkin = btn.dataset.skin;
+  });
+});
+
+function spawnFood() {
+  let pos;
+  do {
+    pos = {
+      x: Math.floor(Math.random() * tileCount),
+      y: Math.floor(Math.random() * tileCount),
+    };
+  } while (snake.some((seg) => seg.x === pos.x && seg.y === pos.y));
+  food = pos;
+}
+
+function startLoop() {
+  if (loopId) clearInterval(loopId);
+  loopId = setInterval(
+    tick,
+    Math.max(
+      50,
+      (mathSpeed || SPEEDS[selectedMode] || 125) -
+        (mathProgressive ? mathStage * 8 : 0),
+    ),
+  );
+}
+
+function initGame() {
+  snake = [
+    { x: 8, y: 10 },
+    { x: 7, y: 10 },
+    { x: 6, y: 10 },
+  ];
+  dir = { x: 1, y: 0 };
+  nextDir = { x: 1, y: 0 };
+  score = 0;
+  mathStage = 0;
+  isGameOver = false;
+  inGame = true;
+  document.getElementById("gameOver").style.display = "none";
+  document.getElementById("modeHud").textContent =
+    MODE_LABELS[selectedMode] || "Classique";
+  updateScoreUI();
+  spawnFood();
+  draw();
+  startLoop();
+}
+
+function openMenu() {
+  inGame = false;
+  if (loopId) {
+    clearInterval(loopId);
+    loopId = null;
+  }
+  document.getElementById("gameUI").style.display = "none";
+  document.getElementById("menu").style.display = "block";
+  syncHighscoreUI();
+}
+
+document.getElementById("startBtn").addEventListener("click", () => {
+  document.getElementById("menu").style.display = "none";
+  document.getElementById("gameUI").style.display = "flex";
+  initGame();
+});
+
+document.getElementById("restart").addEventListener("click", initGame);
+document.getElementById("backMenuBtn").addEventListener("click", openMenu);
+
+function segmentColor(index, total) {
+  if (selectedSkin === "rainbow") {
+    const hue = (index * 28) % 360;
+    return `hsl(${hue}, 85%, 58%)`;
+  }
+  if (selectedSkin === "gradient") {
+    const factor = Math.max(0.45, 1 - index / Math.max(total + 2, 1));
+    ctx.save();
+    ctx.globalAlpha = factor;
+  }
+  return selectedColor;
+}
+
+function draw() {
+  ctx.fillStyle = "#0b0d10";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.strokeStyle = "rgba(148, 163, 184, 0.06)";
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= tileCount; i++) {
+    ctx.beginPath();
+    ctx.moveTo(i * gridSize, 0);
+    ctx.lineTo(i * gridSize, canvas.height);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(0, i * gridSize);
+    ctx.lineTo(canvas.width, i * gridSize);
+    ctx.stroke();
+  }
+
+  ctx.fillStyle = "#facc15";
+  ctx.beginPath();
+  ctx.arc(
+    food.x * gridSize + gridSize / 2,
+    food.y * gridSize + gridSize / 2,
+    gridSize * 0.4,
+    0,
+    Math.PI * 2,
+  );
+  ctx.fill();
+
+  snake.forEach((seg, idx) => {
+    const col = segmentColor(idx, snake.length);
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.roundRect(
+      seg.x * gridSize + 1.5,
+      seg.y * gridSize + 1.5,
+      gridSize - 3,
+      gridSize - 3,
+      idx === 0 ? 7 : 5,
+    );
+    ctx.fill();
+    if (selectedSkin === "gradient") {
+      ctx.restore();
+    }
+  });
+}
+
+function triggerGameOver() {
+  isGameOver = true;
+  if (loopId) {
+    clearInterval(loopId);
+    loopId = null;
+  }
+  document.getElementById("gameOver").style.display = "block";
+}
+
+function tick() {
+  if (mathProgressive && Math.floor(score / 5) !== mathStage) {
+    mathStage = Math.floor(score / 5);
+    startLoop();
+  }
+  if (!inGame || isGameOver || adminOpen) return;
+
+  dir = { ...nextDir };
+  let nx = snake[0].x + dir.x;
+  let ny = snake[0].y + dir.y;
+
+  if (nx < 0 || nx >= tileCount || ny < 0 || ny >= tileCount) {
+    if (godMode) {
+      nx = (nx + tileCount) % tileCount;
+      ny = (ny + tileCount) % tileCount;
+    } else {
+      triggerGameOver();
+      return;
+    }
+  }
+
+  const hitSelf = snake.some(
+    (seg, idx) => idx > 0 && seg.x === nx && seg.y === ny,
+  );
+  if (hitSelf && !godMode) {
+    triggerGameOver();
+    return;
+  }
+
+  const newHead = { x: nx, y: ny };
+  snake.unshift(newHead);
+
+  if (nx === food.x && ny === food.y) {
+    score += selectedMode === "insane" ? 20 : selectedMode === "fast" ? 15 : 10;
+    updateScoreUI();
+    spawnFood();
+  } else {
+    snake.pop();
+  }
+
+  draw();
+}
+
+function openAdminModal() {
+  return; /* Ancien panneau admin désactivé */
+  adminOpen = true;
+  renderAdminModal();
+}
+
+function closeAdminModal() {
+  adminOpen = false;
+  const modal = document.getElementById("adminModal");
+  modal.style.display = "none";
+  modal.innerHTML = "";
+}
+
+function renderAdminModal() {
+  const modal = document.getElementById("adminModal");
+  if (!adminOpen) {
+    modal.style.display = "none";
+    return;
+  }
+  modal.style.display = "flex";
+  if (!adminUnlocked) {
+    modal.innerHTML = `
+            <div class="modal-card">
+              <h3>Accès</h3>
+              <input id="adminCodeInput" type="password" placeholder="Code" autocomplete="off" />
+              <div class="controls-row">
+                <button class="on" onclick="submitAdminCode()">OK</button>
+                <button onclick="closeAdminModal()">Fermer</button>
+              </div>
+            </div>
+          `;
+    setTimeout(() => {
+      const inp = document.getElementById("adminCodeInput");
+      if (inp) inp.focus();
+    }, 10);
+  } else {
+    modal.innerHTML = `
+            <div class="modal-card">
+              <h3>Options</h3>
+              <div class="controls-row">
+                <button class="${
+                  godMode ? "on" : ""
+                }" onclick="adminToggleGod()">God : ${
+                  godMode ? "ON" : "OFF"
+                }</button>
+                <button onclick="adminAddScore(100)">+100</button>
+                <button onclick="adminGrow()">+3</button>
+                <button onclick="adminLock()">Reset</button>
+              </div>
+              <div class="controls-row" style="margin-top:10px">
+                <button onclick="closeAdminModal()">Fermer</button>
+              </div>
+            </div>
+          `;
+  }
+}
+
+function submitAdminCode() {
+  return; /* Le portail vérifie désormais les droits. */
+  const inp = document.getElementById("adminCodeInput");
+  const code = (inp ? inp.value : "").trim();
+  if (code === "1234") {
+    adminUnlocked = true;
+    renderAdminModal();
+  } else {
+    closeAdminModal();
+  }
+}
+
+function adminLock() {
+  adminUnlocked = false;
+  godMode = false;
+  renderAdminModal();
+}
+
+function adminToggleGod() {
+  godMode = !godMode;
+  renderAdminModal();
+}
+
+function adminAddScore(pts) {
+  score += pts;
+  updateScoreUI();
+}
+
+function adminGrow() {
+  if (!snake.length) return;
+  const tail = snake[snake.length - 1];
+  for (let i = 0; i < 3; i++) {
+    snake.push({ x: tail.x, y: tail.y });
+  }
+  draw();
+}
+
+document.addEventListener("keydown", (e) => {
+  if (
+    e.target &&
+    (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")
+  ) {
+    if (e.key === "Enter" && e.target.id === "adminCodeInput") {
+      submitAdminCode();
+    } else if (e.key === "Escape" && adminOpen) {
+      closeAdminModal();
+    }
+    return;
+  }
+
+  if (e.key === "i" || e.key === "I") {
+    e.preventDefault();
+    if (adminOpen) closeAdminModal();
+    else openAdminModal();
+    return;
+  }
+
+  if (e.key === "Escape" && adminOpen) {
+    closeAdminModal();
+    return;
+  }
+
+  if (!inGame || isGameOver || adminOpen) return;
+
+  const key = e.key.toLowerCase();
+  if ((key === "arrowup" || key === "z" || key === "w") && dir.y !== 1) {
+    nextDir = { x: 0, y: -1 };
+  } else if ((key === "arrowdown" || key === "s") && dir.y !== -1) {
+    nextDir = { x: 0, y: 1 };
+  } else if (
+    (key === "arrowleft" || key === "q" || key === "a") &&
+    dir.x !== 1
+  ) {
+    nextDir = { x: -1, y: 0 };
+  } else if ((key === "arrowright" || key === "d") && dir.x !== -1) {
+    nextDir = { x: 1, y: 0 };
+  }
+});
+
+syncHighscoreUI();
+
+/* math. V7.1 — liaison au portail et progression */
+MathV7.register(
+  {
+    id: "snake",
+    metric: "Points",
+    step: 5,
+    actions: [
+      {
+        id: "score",
+        label: "Fixer le score",
+        default: 20,
+        min: 0,
+        max: 100000,
+      },
+      { id: "god", label: "Basculer l’invincibilité" },
+      { id: "grow", label: "Agrandir le serpent" },
+      {
+        id: "speed",
+        label: "Intervalle de déplacement (ms)",
+        default: 75,
+        min: 40,
+        max: 300,
+      },
+    ],
+  },
+  () => score,
+  {
+    score: (v) => {
+      score = v;
+      updateScoreUI();
+    },
+    god: (v) => {
+      godMode = !godMode;
+    },
+    grow: (v) => {
+      adminGrow();
+    },
+    speed: (v) => {
+      mathSpeed = v;
+      if (inGame) startLoop();
+    },
+  },
+);
+MathV7.choice(
+  "Progression de vitesse",
+  ["Fixe", "Accélère tous les 5 points"],
+  0,
+  (v) => {
+    mathProgressive = !!v;
+    mathStage = Math.floor(score / 5);
+    if (inGame) startLoop();
+  },
+);
+MathV7.choice("Rythme de partie", ["Original", "Détente", "Rapide"], 0, (v) => {
+  mathSpeed = [0, 180, 75][v];
+  if (inGame) startLoop();
+});

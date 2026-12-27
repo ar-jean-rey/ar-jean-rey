@@ -1,0 +1,235 @@
+(function () {
+  let mathGod = false,
+    mathDifficulty = 1;
+
+  var cv = document.getElementById("c"),
+    ctx = cv.getContext("2d"),
+    W = 360,
+    H = 540;
+  var msg = document.getElementById("msg"),
+    msgtxt = document.getElementById("msgtxt"),
+    go = document.getElementById("go");
+  var scoreEl = document.getElementById("score"),
+    bestEl = document.getElementById("best");
+  var best = 0,
+    state = "ready",
+    bird,
+    pipes,
+    score,
+    frame,
+    raf;
+  var GRAV = 0.42,
+    JUMP = -7.2,
+    GAP = 150,
+    SPEED = 2.4,
+    PW = 56;
+  try {
+    best = parseInt(localStorage.getItem("flappybest"), 10) || 0;
+  } catch (problem) {
+    MathV7.notice(problem.message || "Action impossible dans ce navigateur.");
+  }
+  bestEl.textContent = best;
+
+  function reset() {
+    bird = { x: 90, y: H / 2, vy: 0, r: 14 };
+    pipes = [];
+    score = 0;
+    GAP = mathDifficulty === 0 ? 180 : mathDifficulty === 2 ? 130 : 150;
+    SPEED = mathDifficulty === 2 ? 3 : 2.4;
+    frame = 0;
+    scoreEl.textContent = 0;
+  }
+  function addPipe() {
+    var top = 60 + Math.random() * (H - GAP - 160);
+    pipes.push({ x: W, top: top, gap: GAP, passed: false });
+  }
+  function flap() {
+    if (state === "ready") {
+      begin();
+      return;
+    }
+    if (state === "play") bird.vy = JUMP;
+  }
+  function begin() {
+    reset();
+    state = "play";
+    msg.classList.add("hide");
+    bird.vy = JUMP;
+    cancelAnimationFrame(raf);
+    loop();
+  }
+  function end() {
+    state = "over";
+    if (score > best) {
+      best = score;
+      bestEl.textContent = best;
+      try {
+        localStorage.setItem("flappybest", best);
+      } catch (problem) {
+        MathV7.notice(
+          problem.message || "Action impossible dans ce navigateur.",
+        );
+      }
+    }
+    msgtxt.textContent = "Perdu ! Score : " + score;
+    go.textContent = "Rejouer";
+    msg.classList.remove("hide");
+  }
+  function update() {
+    frame++;
+    bird.vy += GRAV;
+    bird.y += bird.vy;
+    if (frame % 90 === 1) addPipe();
+    for (var i = pipes.length - 1; i >= 0; i--) {
+      var p = pipes[i];
+      p.x -= SPEED;
+      if (!p.passed && p.x + PW < bird.x) {
+        p.passed = true;
+        score++;
+        GAP = Math.max(
+          100,
+          (mathDifficulty === 0 ? 180 : mathDifficulty === 2 ? 130 : 150) -
+            6 * Math.floor(score / 5),
+        );
+        SPEED = Math.min(
+          4.8,
+          (mathDifficulty === 2 ? 3 : 2.4) + 0.22 * Math.floor(score / 5),
+        );
+        scoreEl.textContent = score;
+      }
+      if (p.x + PW < 0) pipes.splice(i, 1);
+      else if (
+        bird.x + bird.r > p.x &&
+        bird.x - bird.r < p.x + PW &&
+        (bird.y - bird.r < p.top || bird.y + bird.r > p.top + p.gap)
+      )
+        if (!mathGod) end();
+    }
+    if (bird.y + bird.r > H - 20 || bird.y - bird.r < 0) {
+      if (mathGod) {
+        bird.y = Math.max(bird.r, Math.min(H - 20 - bird.r, bird.y));
+        bird.vy = 0;
+      } else end();
+    }
+  }
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    var g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, "#26262e");
+    g.addColorStop(1, "#111116");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+    var zone = Math.floor(score / 5) % 3;
+    ctx.fillStyle = ["#675889", "#467b89", "#986782"][zone];
+    for (var i = 0; i < 6; i++) {
+      var bx = ((((i * 90 - frame * 0.25) % 540) + 540) % 540) - 90;
+      ctx.beginPath();
+      ctx.moveTo(bx, H - 20);
+      ctx.lineTo(bx + 50, H - 145 - (i % 3) * 22);
+      ctx.lineTo(bx + 100, H - 20);
+      ctx.fill();
+    }
+    ctx.fillStyle = "#8b5cf6";
+    pipes.forEach(function (p) {
+      ctx.fillRect(p.x, 0, PW, p.top);
+      ctx.fillRect(p.x, p.top + p.gap, PW, H - p.top - p.gap);
+      ctx.fillStyle = "#a78bfa";
+      ctx.fillRect(p.x - 4, p.top - 16, PW + 8, 16);
+      ctx.fillRect(p.x - 4, p.top + p.gap, PW + 8, 16);
+      ctx.fillStyle = "#8b5cf6";
+    });
+    ctx.fillStyle = "#3b3b46";
+    ctx.fillRect(0, H - 20, W, 20);
+    ctx.save();
+    ctx.translate(bird.x, bird.y);
+    ctx.rotate(Math.max(-0.5, Math.min(1.1, bird.vy * 0.07)));
+    ctx.fillStyle =
+      { ocean: "#76d5fa", forest: "#98e5a6", sunset: "#f6ba70" }[
+        document.documentElement.dataset.mathSkin
+      ] || "#f4e7ff";
+    ctx.beginPath();
+    ctx.arc(0, 0, bird.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#7c3aed";
+    ctx.beginPath();
+    ctx.arc(-4, 4, 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#222";
+    ctx.beginPath();
+    ctx.arc(6, -4, 3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#f59e0b";
+    ctx.beginPath();
+    ctx.moveTo(12, 0);
+    ctx.lineTo(22, 3);
+    ctx.lineTo(12, 7);
+    ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = "#fff";
+    ctx.font = "bold 40px Arial";
+    ctx.textAlign = "center";
+    if (state !== "ready") ctx.fillText(score, W / 2, 70);
+    ctx.font = "bold 14px system-ui";
+    ctx.fillText("NIVEAU " + (1 + Math.floor(score / 5)), W / 2, 94);
+  }
+  function loop() {
+    if (state === "play") update();
+    draw();
+    if (state === "play") raf = requestAnimationFrame(loop);
+  }
+  document.addEventListener("keydown", function (e) {
+    if (e.code === "Space" || e.key === "ArrowUp") {
+      e.preventDefault();
+      flap();
+    }
+  });
+  cv.addEventListener("pointerdown", function (e) {
+    e.preventDefault();
+    flap();
+  });
+  go.addEventListener("click", function () {
+    begin();
+  });
+  reset();
+  draw();
+
+  /* math. V7.1 — liaison au portail et progression */
+  MathV7.register(
+    {
+      id: "flappy-birth",
+      metric: "Tuyaux franchis",
+      step: 5,
+      actions: [
+        {
+          id: "score",
+          label: "Fixer le score",
+          default: 20,
+          min: 0,
+          max: 10000,
+        },
+        { id: "god", label: "Basculer le mode entraînement" },
+        { id: "clear", label: "Retirer les tuyaux" },
+      ],
+    },
+    () => score || 0,
+    {
+      score: (v) => {
+        score = v;
+        scoreEl.textContent = v;
+      },
+      god: (v) => {
+        mathGod = !mathGod;
+      },
+      clear: (v) => {
+        pipes = [];
+        draw();
+      },
+    },
+  );
+  MathV7.choice(
+    "Difficulté (prochaine partie)",
+    ["Facile", "Normal", "Expert"],
+    1,
+    (v) => (mathDifficulty = v),
+  );
+})();

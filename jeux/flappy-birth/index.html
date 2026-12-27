@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Flappy Bird</title>
+    <meta
+      name="claude:search"
+      content="Jeu Flappy Bird en français : on touche l'écran ou on appuie sur espace pour faire voler un oiseau entre des tuyaux sans les toucher. Fond sombre dégradé, oiseau et tuyaux violets, record sauvegardé. Aussi appelé jeu d'oiseau ou jeu de tuyaux."
+    />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <link rel="stylesheet" href="jeu.css">
+  <script src="../commun/outils.js"></script>
+<link rel="stylesheet" href="../commun/themes.css">
+<script src="../commun/progression.js"></script></head>
+  <body>
+    <h1>Flappy Bird</h1>
+    <div class="bar">
+      <div class="score">Score<b id="score">0</b></div>
+      <div class="score">Record<b id="best">0</b></div>
+    </div>
+    <div id="wrap">
+      <canvas id="c" width="360" height="540" aria-label="Zone de jeu"></canvas>
+      <div id="msg">
+        <p id="msgtxt">Touche pour voler</p>
+        <button id="go" type="button">Jouer</button>
+      </div>
+    </div>
+    <p class="hint">
+      Espace, clic ou touche l'écran pour faire voler l'oiseau entre les tuyaux.
+    </p>
+    <script src="jeu.js"></script>
+  </body>
+</html>

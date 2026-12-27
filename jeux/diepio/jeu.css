@@ -1,0 +1,156 @@
+:root {
+  color-scheme: dark;
+  box-sizing: border-box;
+  padding: env(safe-area-inset-top, 0) 0 env(safe-area-inset-bottom, 0);
+}
+body {
+  margin: 0;
+  min-height: 100%;
+  background: radial-gradient(ellipse at top, #382653, #17151f 45%, #0b0b10);
+  color: #fff;
+  font:
+    15px system-ui,
+    sans-serif;
+  text-align: center;
+}
+main {
+  margin: auto;
+  padding: 10px;
+}
+#menu {
+  max-width: 860px;
+  margin: auto;
+}
+h1 {
+  font-size: clamp(34px, 8vw, 64px);
+  margin: 14px 0 4px;
+  letter-spacing: -1px;
+}
+button {
+  font: inherit;
+  font-weight: 600;
+  color: #fff;
+  background: #8b5cf6;
+  border: 0;
+  border-radius: 6px;
+  padding: 10px 16px;
+  margin: 3px;
+  cursor: pointer;
+  transition: 0.15s;
+}
+button:hover {
+  filter: brightness(1.15);
+}
+button:disabled {
+  opacity: 0.4;
+  transform: none;
+}
+.off {
+  background: #33313e;
+}
+#play {
+  font-size: 22px;
+  padding: 16px 70px;
+  border-radius: 8px;
+}
+#shop {
+  background: #1b1b24cc;
+  border: 1px solid #fff2;
+  border-radius: 20px;
+  padding: 12px;
+  margin-top: 16px;
+}
+.card img {
+  width: 100%;
+  max-width: 170px;
+  aspect-ratio: 3/2;
+}
+.swatch {
+  width: 100%;
+  height: 60px;
+  border-radius: 4px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+.card {
+  background: #24232e;
+  border: 2px solid transparent;
+  margin: 0;
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+}
+.card.sel {
+  border-color: #c4a5ff;
+  background: #3a2b5e;
+}
+.dot {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 5px solid;
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+}
+small {
+  color: #ffd56a;
+}
+#board {
+  position: relative;
+  width: min(100%, calc((100vh - 180px) * 16 / 9));
+  margin: auto;
+}
+canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16/9;
+  touch-action: none;
+  border-radius: 16px;
+  cursor: crosshair;
+}
+#hud {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}
+#pause {
+  margin-top: 8px;
+}
+#ups {
+  margin-top: 4px;
+}
+#ups button {
+  padding: 7px 10px;
+  font-size: 13px;
+}
+#pm {
+  position: fixed;
+  inset: 0;
+  overflow: auto;
+  background: #0d0d13ee;
+  padding: 16px;
+}
+#pm > div {
+  max-width: 860px;
+  margin: auto;
+}
+#adm {
+  position: fixed;
+  z-index: 3;
+  top: 20%;
+  left: 50%;
+  translate: -50%;
+  background: #22212c;
+  border: 1px solid #8b5cf6;
+  border-radius: 14px;
+  padding: 14px;
+}
+[hidden] {
+  display: none !important;
+}

@@ -1,0 +1,359 @@
+< :root {
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  color-scheme: dark;
+}
+*,
+*::before,
+*::after {
+  box-sizing: inherit;
+}
+html {
+  height: 100%;
+}
+body {
+  margin: 0;
+  min-height: 100%;
+  font-family: Arial, Helvetica, sans-serif;
+  color: #fff;
+  background: linear-gradient(135deg, #1f1f1f, #1a1a1a 50%, #000) fixed;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px 16px;
+  overflow-x: hidden;
+}
+h1 {
+  font-size: 2rem;
+  margin: 8px 0 16px;
+}
+.bar {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.info {
+  background: #fff;
+  color: #222;
+  border-radius: 8px;
+  padding: 10px 18px;
+  text-align: center;
+  min-width: 90px;
+}
+.info b {
+  display: block;
+  font-size: 1.2rem;
+  color: #8b5cf6;
+}
+button {
+  background: #8b5cf6;
+  color: #fff;
+  border: 0;
+  border-radius: 10px;
+  padding: 12px 24px;
+  font: inherit;
+  font-size: 1.05rem;
+  cursor: pointer;
+}
+button:hover {
+  background: #7c4df0;
+}
+button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+button:disabled {
+  background: #3a3a42;
+  color: #8a8a94;
+  cursor: not-allowed;
+}
+#combo {
+  min-height: 1.8rem;
+  font-size: 1.3rem;
+  font-weight: bold;
+  color: #fbbf24;
+  margin-bottom: 8px;
+}
+#combo.pop {
+  animation: pop 0.3s;
+}
+#wrap {
+  position: relative;
+  width: min(90vw, 360px);
+}
+#g {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+#g.shake {
+  animation: shake 0.4s;
+}
+#g.fail::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 18px;
+  background: rgba(239, 68, 68, 0.35);
+  pointer-events: none;
+  animation: fade 0.4s forwards;
+}
+.hole {
+  position: relative;
+  aspect-ratio: 1;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #2a2a30;
+  touch-action: manipulation;
+}
+.hole:hover {
+  background: #2f2f36;
+}
+.dirt {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: 12%;
+  height: 26%;
+  background: #0e0e12;
+  border-radius: 50%;
+  box-shadow: inset 0 6px 0 rgba(0, 0, 0, 0.6);
+}
+.clip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 25%;
+  overflow: hidden;
+}
+.mole {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  text-align: center;
+  font-size: clamp(2.2rem, 12vw, 3.6rem);
+  line-height: 1;
+  transform: translateY(110%);
+  transition: transform 0.16s cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+.hole.up .mole {
+  transform: translateY(0);
+}
+.hole.hit .mole {
+  animation: squash 0.32s forwards;
+}
+.hole.miss {
+  animation: miss 0.25s;
+}
+.hole.gold {
+  box-shadow:
+    inset 0 0 0 3px #fbbf24,
+    0 0 18px rgba(251, 191, 36, 0.55);
+}
+.hole.boom {
+  box-shadow: inset 0 0 0 3px #ef4444;
+}
+.float {
+  position: absolute;
+  transform: translate(-50%, 0);
+  font-weight: bold;
+  font-size: 1.6rem;
+  color: #4ade80;
+  text-shadow: 0 2px 6px #000;
+  pointer-events: none;
+  animation: rise 0.8s forwards;
+  z-index: 3;
+}
+.float.gold {
+  color: #fbbf24;
+  font-size: 2rem;
+}
+.float.bad {
+  color: #ef4444;
+}
+#ham {
+  position: fixed;
+  left: 0;
+  top: 0;
+  font-size: 2.4rem;
+  pointer-events: none;
+  z-index: 9;
+  transform: translate(-50%, -70%) rotate(-30deg);
+  transition: transform 0.08s;
+  display: none;
+}
+#ham.swing {
+  transform: translate(-50%, -50%) rotate(35deg);
+}
+@media (hover: hover) {
+  #wrap {
+    cursor: none;
+  }
+  #wrap button {
+    cursor: none;
+  }
+  #ham.on {
+    display: block;
+  }
+}
+#ov {
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.72);
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+  z-index: 5;
+  overflow: hidden;
+}
+#ov.show {
+  display: flex;
+}
+#ov .big {
+  font-size: 4.5rem;
+  font-weight: bold;
+  color: #fff;
+  animation: pop 0.6s;
+}
+#ov .res {
+  font-size: 1.5rem;
+  font-weight: bold;
+  animation: pop 0.5s;
+}
+#ov .rec {
+  color: #fbbf24;
+  font-weight: bold;
+  animation: pulse 0.8s infinite alternate;
+}
+.conf {
+  position: absolute;
+  top: -30px;
+  font-size: 1.4rem;
+  animation: fall 2s linear forwards;
+}
+.bump {
+  animation: bump 0.3s;
+}
+.low {
+  color: #ef4444 !important;
+  animation: pulse 0.5s infinite alternate;
+}
+@keyframes pop {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.2);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes squash {
+  0% {
+    transform: translateY(0) scale(1, 1);
+  }
+  40% {
+    transform: translateY(8%) scale(1.35, 0.55);
+  }
+  100% {
+    transform: translateY(120%) scale(1, 1);
+  }
+}
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-8px);
+  }
+  40% {
+    transform: translateX(8px);
+  }
+  60% {
+    transform: translateX(-6px);
+  }
+  80% {
+    transform: translateX(6px);
+  }
+}
+@keyframes miss {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(0.93);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 1;
+    margin-top: 0;
+  }
+  to {
+    opacity: 0;
+    margin-top: -60px;
+  }
+}
+@keyframes bump {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.5);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes pulse {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.15);
+  }
+}
+@keyframes fall {
+  to {
+    transform: translateY(480px) rotate(360deg);
+    opacity: 0.2;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01s !important;
+    transition: none !important;
+  }
+}
+.hint {
+  color: #b9b9c4;
+  margin: 16px 0;
+  font-size: 1rem;
+  text-align: center;
+  max-width: 360px;
+}

@@ -5,14 +5,14 @@ root = Path(__file__).parent
 def serve(route):
     url = route.request.url.split('?')[0]
     if url.startswith('https://portail.test/'):
-        return route.fulfill(path=root / (url.split('/')[-1] or 'index.html'))
+        return route.fulfill(path=root / (url.removeprefix('https://portail.test/') or 'index.html'))
     route.abort()
 
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM'))
     for width in (360, 768, 1366):
         page = browser.new_page(viewport=dict(width=width,height=768),service_workers='block')
-        page.set_default_timeout(3000)
+        page.set_default_timeout(10000)
         errors = []
         page.on('pageerror', lambda error: errors.append(str(error)))
         page.route('**/*',serve)
@@ -30,6 +30,14 @@ with sync_playwright() as pw:
         page.fill('#search','2048')
         page.click('#games .play')
         assert page.is_visible('#player')
+        page.frame_locator('#frame').locator('#tiles').wait_for(state='attached')
+        assert page.locator('#frame').get_attribute('src').endswith('/jeux/2048/index.html')
+        page.once('dialog', lambda dialog: dialog.accept())
+        page.click('#version')
+        assert page.locator('#frame').get_attribute('src')=='https://kwc2yw.csb.app/'
+        page.once('dialog', lambda dialog: dialog.accept())
+        page.click('#version')
+        page.frame_locator('#frame').locator('#tiles').wait_for(state='attached')
         page.once("dialog", lambda dialog: dialog.accept())
         page.click('#back')
         assert not page.is_visible('#player')

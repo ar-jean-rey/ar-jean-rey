@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Panique Zombie</title>
+    <meta
+      name="claude:search"
+      content="Jeu de survie 3D cartoon en français contre des vagues de zombies. On se déplace, on tire automatiquement, on choisit des améliorations et on affronte des boss. Clavier ou écran tactile."
+    />
+    <link rel="stylesheet" href="jeu.css">
+  <script src="../commun/outils.js"></script>
+<link rel="stylesheet" href="../commun/themes.css">
+<script src="../commun/progression.js"></script></head>
+  <body>
+    <div id="hud">
+      <div class="bar"><div id="hp"></div></div>
+      <div id="info"></div>
+      <div id="boss">
+        <span id="bname"></span>
+        <div class="bar"><div id="bhp"></div></div>
+      </div>
+    </div>
+    <div id="msg"></div>
+    <button id="dash">dash</button
+    ><button
+      id="ult"
+      style="
+        position: fixed;
+        left: 16px;
+        bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+        display: none;
+      "
+    >
+      Ultime
+    </button>
+    <div id="menu"></div>
+    <script src="../commun/three.min.js"></script>
+    <script src="jeu.js"></script>
+  </body>
+</html>
+i

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Tetris</title>
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <link rel="stylesheet" href="jeu.css">
+  <script src="../commun/outils.js"></script>
+<link rel="stylesheet" href="../commun/themes.css">
+<script src="../commun/progression.js"></script></head>
+  <body>
+    <h1>Tetris</h1>
+    <div class="bar">
+      <div class="info">Score<b id="s">0</b></div>
+      <div class="info">Lignes<b id="l">0</b></div><div class="info">Niveau<b id="lv">1</b></div>
+    </div>
+    <div style="display:flex;gap:14px;align-items:center;margin:6px"><div>Réserve <canvas id="holdPreview" width="64" height="64" style="vertical-align:middle;width:56px;height:56px"></canvas></div><div>Suivante <canvas id="nextPreview" width="64" height="64" style="vertical-align:middle;width:56px;height:56px"></canvas></div></div>
+    <div id="wrap">
+      <canvas id="c" width="240" height="480" aria-label="Zone de jeu"></canvas>
+      <div id="msg">
+        <p id="t">Tetris</p>
+        <button id="go" type="button">Jouer</button>
+      </div>
+    </div>
+    <div class="pad">
+      <button id="bl" type="button" aria-label="Gauche">◀</button>
+      <button id="br" type="button" aria-label="Droite">▶</button>
+      <button id="bt" type="button" aria-label="Tourner">⟳</button>
+      <button id="bd" type="button" aria-label="Descendre">▼</button>
+      <button id="holdBtn" type="button" aria-label="Réserve">C</button>
+      <button id="bh" type="button" aria-label="Chute">⤓</button>
+    </div>
+    <p class="hint">
+      Flèches : bouger et descendre. Haut : tourner. Espace : chute directe.
+    </p>
+    <script src="jeu.js"></script>
+  </body>
+</html>

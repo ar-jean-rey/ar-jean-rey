@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Pendu</title>
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <link rel="stylesheet" href="jeu.css">
+  <script src="../commun/outils.js"></script>
+<link rel="stylesheet" href="../commun/themes.css">
+<script src="../commun/progression.js"></script></head>
+  <body>
+    <h1>Pendu</h1>
+    <div class="bar">
+      <div class="info">Erreurs<b id="e">0 / 7</b></div>
+      <div class="info">Victoires<b id="w">0</b></div>
+    </div>
+    <div id="word" aria-live="polite"></div>
+    <div id="kb"></div>
+    <p class="hint" id="h"></p>
+    <button id="n" type="button">Nouveau mot</button>
+    <script src="jeu.js"></script>
+  </body>
+</html>

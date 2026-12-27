@@ -1,0 +1,129 @@
+:root {
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  color-scheme: dark;
+}
+*,
+*::before,
+*::after {
+  box-sizing: inherit;
+}
+html {
+  height: 100%;
+}
+body {
+  margin: 0;
+  min-height: 100%;
+  font-family: Arial, Helvetica, sans-serif;
+  color: #fff;
+  background: linear-gradient(135deg, #1f1f1f, #1a1a1a 50%, #000) fixed;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px 16px;
+}
+h1 {
+  font-size: 2rem;
+  margin: 8px 0 16px;
+}
+.bar {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+.info {
+  background: #fff;
+  color: #222;
+  border-radius: 8px;
+  padding: 10px 16px;
+  text-align: center;
+  min-width: 80px;
+}
+.info b {
+  display: block;
+  font-size: 1.2rem;
+  color: #8b5cf6;
+}
+button {
+  background: #8b5cf6;
+  color: #fff;
+  border: 0;
+  border-radius: 10px;
+  padding: 14px 28px;
+  font: inherit;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+button:hover {
+  background: #7c4df0;
+}
+button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+#wrap {
+  position: relative;
+  width: min(94vw, 360px);
+}
+canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+  touch-action: none;
+}
+#msg {
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  text-align: center;
+  padding: 16px;
+}
+#msg.hide {
+  display: none;
+}
+#msg p {
+  font-size: 1.5rem;
+  font-weight: bold;
+  margin: 0;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  justify-content: center;
+  max-width: 360px;
+  margin-top: 14px;
+  font-size: 0.85rem;
+  color: #ddd;
+}
+.legend i {
+  display: inline-block;
+  width: 18px;
+  height: 14px;
+  border-radius: 4px;
+  vertical-align: middle;
+  margin-right: 4px;
+  font-style: normal;
+  font-size: 0.65rem;
+  font-weight: bold;
+  color: #111;
+  text-align: center;
+  line-height: 14px;
+}
+.hint {
+  color: #b9b9c4;
+  margin-top: 12px;
+  font-size: 0.95rem;
+  text-align: center;
+  max-width: 360px;
+}

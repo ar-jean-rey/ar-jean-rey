@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Snake Deluxe</title>
+    <link rel="stylesheet" href="jeu.css">
+  <script src="../commun/outils.js"></script>
+<link rel="stylesheet" href="../commun/themes.css">
+<script src="../commun/progression.js"></script></head>
+  <body>
+    <div id="menu">
+      <h1>Snake</h1>
+
+      <div class="menuGroup">
+        <h3>Mode</h3>
+        <div class="buttonGroup">
+          <button class="modeBtn active" data-mode="classic">Classique</button>
+          <button class="modeBtn" data-mode="fast">Rapide</button>
+          <button class="modeBtn" data-mode="insane">Insane</button>
+        </div>
+      </div>
+
+      <div class="menuGroup">
+        <h3>Couleur du serpent</h3>
+        <div class="colorPicker">
+          <div
+            class="colorBtn active"
+            data-color="#22c55e"
+            style="background: #22c55e"
+          ></div>
+          <div
+            class="colorBtn"
+            data-color="#3b82f6"
+            style="background: #3b82f6"
+          ></div>
+          <div
+            class="colorBtn"
+            data-color="#ef4444"
+            style="background: #ef4444"
+          ></div>
+          <div
+            class="colorBtn"
+            data-color="#facc15"
+            style="background: #facc15"
+          ></div>
+          <div
+            class="colorBtn"
+            data-color="#a855f7"
+            style="background: #a855f7"
+          ></div>
+        </div>
+      </div>
+
+      <div class="menuGroup">
+        <h3>Skin</h3>
+        <div class="buttonGroup">
+          <button class="skinBtn active" data-skin="normal">Normal</button>
+          <button class="skinBtn" data-skin="gradient">Gradient</button>
+          <button class="skinBtn" data-skin="rainbow">Rainbow</button>
+        </div>
+      </div>
+
+      <button id="startBtn">Jouer</button>
+
+      <p style="margin-top: 14px">
+        <span class="chip"
+          ><span class="dot-gold"></span> Highscore :
+          <span id="highscore">0</span></span
+        >
+      </p>
+    </div>
+
+    <div id="gameUI">
+      <div class="hud">
+        <span class="chip"
+          ><span class="dot-violet"></span>
+          <span id="score">Score : 0</span></span
+        >
+        <span class="chip"
+          ><span class="dot-gold"></span> Best :
+          <span id="bestHud">0</span></span
+        >
+        <span class="chip" id="modeHud">Classique</span>
+      </div>
+      <canvas id="gameCanvas" width="500" height="500"></canvas>
+      <p id="gameOver">GAME OVER</p>
+      <div class="controls-row">
+        <button id="restart" class="on">Rejouer</button>
+        <button id="backMenuBtn">Menu</button>
+      </div>
+    </div>
+
+    <div id="adminModal"></div>
+
+    <script src="jeu.js"></script>
+  </body>
+</html>

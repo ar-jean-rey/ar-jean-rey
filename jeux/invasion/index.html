@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>invasion</title>
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <link rel="stylesheet" href="jeu.css">
+  <script src="../commun/outils.js"></script>
+<link rel="stylesheet" href="../commun/themes.css">
+<script src="../commun/progression.js"></script></head>
+  <body>
+    <h1>invasion</h1>
+    <div class="bar">
+      <div class="info">Score<b id="s">0</b></div>
+      <div class="info">Vies<b id="v">3</b></div>
+      <div class="info">Niveau<b id="w">1</b></div>
+      <div class="info">Record<b id="r">0</b></div>
+    </div>
+    <div id="wrap">
+      <canvas id="c" width="360" height="480" aria-label="Zone de jeu"></canvas>
+      <div id="msg">
+        <p id="t">4 vagues puis un boss</p>
+        <button id="go" type="button">Jouer</button>
+      </div>
+    </div>
+    <div class="legend">
+      <span><i style="background: #38bdf8">T</i>tir triple</span>
+      <span><i style="background: #fbbf24">R</i>tir rapide</span>
+      <span><i style="background: #4ade80">S</i>bouclier</span>
+      <span><i style="background: #f472b6">V</i>+1 vie</span>
+      <span><i style="background: #ef4444">X</i>bombe</span>
+    </div>
+    <p class="hint">
+      Souris ou doigt pour bouger (maintiens pour tirer). Flèches et espace au
+      clavier. Les vaisseaux dorés lâchent des bonus.
+    </p>
+    <script src="jeu.js"></script>
+  </body>
+</html>

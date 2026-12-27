@@ -9,39 +9,7 @@
     progressDialog = $("mathProgressDialog"),
     progressList = $("mathProgressList"),
     cloudInfo = $("mathCloudInfo");
-  const ids = [
-    "2048",
-    "agario",
-    "block-blast",
-    "candy-crush",
-    "casse-brique",
-    "clash-royal",
-    "clickers",
-    "diepio",
-    "dino",
-    "doodle",
-    "echecs",
-    "fish",
-    "flappy-birth",
-    "geometry-dash",
-    "gere-ton-village",
-    "invasion",
-    "jeu-de-voiture",
-    "memory",
-    "morpion",
-    "pendu",
-    "ping-pong",
-    "puissance-4",
-    "puzzle",
-    "slitherio",
-    "snake",
-    "sudoku",
-    "survit-au-zombit",
-    "taupe",
-    "tetris",
-    "tower-defence",
-    "traineau-du-pere-noel",
-  ];
+  const ids = [...dossiers.values()];
   const alias = {
     "agar.io": "agario",
     snake: "snake",
@@ -79,12 +47,6 @@
     "diep.io": "diepio",
     "doodle jump": "doodle",
   };
-  const byURL = new Map(
-    GAMES.filter((g) => alias[norm(g.name)]).map((g) => [
-      g.url,
-      alias[norm(g.name)],
-    ]),
-  );
   let allowed = false,
     peer = null,
     hello = null,
@@ -107,14 +69,14 @@
   function expected() {
     if (!current) return null;
     return (
-      byURL.get(current.url) ||
+      dossierJeu(current.url) ||
       alias[norm(current.name).replace(/-/g, " ")] ||
       null
     );
   }
   function target() {
     try {
-      const u = new URL(current.url);
+      const u = new URL(frame.src);
       return u.protocol === "https:" || u.protocol === "http:"
         ? u.origin
         : null;

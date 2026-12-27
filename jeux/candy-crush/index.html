@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Candy Crush</title>
+    <link rel="stylesheet" href="jeu.css">
+  <script src="../commun/outils.js"></script>
+<link rel="stylesheet" href="../commun/themes.css">
+<script src="../commun/progression.js"></script></head>
+  <body>
+    <div id="welcome">
+      <div class="panel">
+        <span class="badge">25 Niveaux</span>
+        <h1>Candy Crush</h1>
+        <p class="hint">
+          Aligne 3 fruits identiques ou plus
+        </p>
+        <input
+          type="text"
+          id="pseudo"
+          placeholder="Entrez votre pseudo"
+          maxlength="20"
+        />
+        <div>
+          <button class="on" onclick="startGame()">Jouer</button>
+          <button onclick="showLeaderboard()">Leaderboard</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="game" style="display: none">
+      <div id="game-info">
+        <span class="chip"
+          ><span class="dot-violet"></span> <span id="player-name"></span
+        ></span>
+        <span class="chip"
+          ><span class="dot-gold"></span> <span id="score">Score: 0</span></span
+        >
+        <span class="chip" id="level">Niveau: 1 / 25</span>
+        <span class="chip" id="target">Objectif: 100</span>
+      </div>
+      <div id="status-banner"></div>
+      <div id="board"></div>
+      <div class="actions">
+        <button onclick="showLeaderboard()">Leaderboard</button>
+        
+        <button onclick="resetGame()">Menu</button>
+      </div>
+    </div>
+
+    <div id="leaderboard" style="display: none">
+      <div class="panel">
+        <span class="badge">Classement</span>
+        <h2>Leaderboard</h2>
+        <ul id="scores-list"></ul>
+        <button class="on" onclick="backToGame()">Retour</button>
+      </div>
+    </div>
+
+    <div id="adminModal"></div>
+
+    <script src="jeu.js"></script>
+  </body>
+</html>

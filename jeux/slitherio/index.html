@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mini Slither.io</title>
+    <link rel="stylesheet" href="style.css" />
+  <script src="../commun/outils.js"></script>
+<link rel="stylesheet" href="../commun/themes.css">
+<script src="../commun/progression.js"></script></head>
+  <body>
+    <div id="menu">
+      <h1>Slither.io</h1>
+      <label>Pseudo :</label>
+      <input type="text" id="username" placeholder="Ton pseudo" />
+      <label>Choisir le skin :</label>
+      <select id="skinSelect">
+        <option value="lime">Vert Classique</option>
+        <option value="blue">Bleu Océan</option>
+        <option value="yellow">Jaune Soleil</option>
+        <option value="purple">Violet Mystique</option>
+        <option value="orange">Orange Feu</option>
+        <option value="rainbow">Arc-en-ciel</option>
+        <option value="striped">Rayures</option>
+      </select>
+      <button id="startBtn">Jouer</button>
+    </div>
+    <canvas id="gameCanvas" style="display: none"></canvas>
+    <script src="script.js"></script>
+  </body>
+</html>

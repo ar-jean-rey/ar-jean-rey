@@ -1,0 +1,146 @@
+:root {
+  color-scheme: dark;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #101828;
+  color: #fff;
+  font-family: "Trebuchet MS", Arial, sans-serif;
+  touch-action: none;
+  user-select: none;
+}
+canvas {
+  display: block;
+}
+.h {
+  position: fixed;
+  background: #0f172acc;
+  border: 2px solid #facc15;
+  border-radius: 12px;
+  padding: 6px 10px;
+  pointer-events: none;
+  font-weight: bold;
+  display: none;
+}
+#a {
+  left: 8px;
+  top: calc(8px + env(safe-area-inset-top, 0px));
+}
+#a big {
+  font-size: 38px;
+  color: #facc15;
+}
+#mini {
+  right: 8px;
+  top: calc(8px + env(safe-area-inset-top, 0px));
+  padding: 4px;
+}
+#item {
+  left: 50%;
+  transform: translateX(-50%);
+  top: calc(8px + env(safe-area-inset-top, 0px));
+  min-width: 70px;
+  text-align: center;
+  font-size: 30px;
+}
+#defis {
+  left: 8px;
+  top: calc(120px + env(safe-area-inset-top, 0px));
+  font-size: 12px;
+  border-width: 1px;
+}
+#b {
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  width: 150px;
+  text-align: center;
+}
+#bar {
+  height: 8px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #4ade80, #facc15, #ef4444);
+}
+#msg {
+  position: fixed;
+  top: 25%;
+  width: 100%;
+  text-align: center;
+  font-size: 54px;
+  font-weight: bold;
+  text-shadow: 0 3px 8px #000;
+  pointer-events: none;
+}
+#menu {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 0;
+  width: min(640px, 100%);
+  box-sizing: border-box;
+  height: 60%;
+  overflow: auto;
+  touch-action: pan-y;
+  text-align: center;
+  background: #101828ee;
+  border-top: 4px solid #facc15;
+  border-radius: 18px 18px 0 0;
+  padding: 8px 10px calc(10px + env(safe-area-inset-bottom, 0px));
+}
+#adm {
+  position: fixed;
+  top: 8%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 250px;
+  text-align: center;
+  background: #0f172af5;
+  border: 2px solid #facc15;
+  border-radius: 12px;
+  padding: 12px;
+  display: none;
+}
+input {
+  font: inherit;
+  width: 100px;
+  padding: 8px;
+}
+.r {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #334155;
+  text-align: left;
+}
+button {
+  font: inherit;
+  font-size: 17px;
+  border: 2px solid #475569;
+  border-radius: 10px;
+  padding: 10px 16px;
+  margin: 4px;
+  background: #1e293b;
+  color: #fff;
+  cursor: pointer;
+}
+button.on {
+  border-color: #facc15;
+  background: #b91c1c;
+}
+#pad {
+  position: fixed;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  left: 8px;
+  right: 8px;
+  display: none;
+  justify-content: space-between;
+}
+#pad button {
+  width: 70px;
+  height: 70px;
+  margin: 2px;
+  padding: 0;
+}

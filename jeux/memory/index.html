@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Memory</title>
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <link rel="stylesheet" href="jeu.css">
+  <script src="../commun/outils.js"></script>
+<link rel="stylesheet" href="../commun/themes.css">
+<script src="../commun/progression.js"></script></head>
+  <body>
+    <h1>Memory</h1>
+    <div class="bar">
+      <div class="info">Coups<b id="m">0</b></div>
+      <div class="info">Paires<b id="p">0/8</b></div>
+      <button id="n" type="button">Nouvelle partie</button>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><label>Niveau <select id="memLevel"><option value="6">1 – 6 paires</option><option selected value="8">2 – 8 paires</option><option value="12">3 – 12 paires</option></select></label><label>Skin <select id="memTheme"><option value="classic">Classique</option><option value="space">Espace</option><option value="gems">Cristaux</option><option value="ocean">Océan</option><option value="nature">Nature</option></select></label><span id="memTime">0 s</span></div><div id="g"></div>
+    <p class="hint" id="h">Retrouve les paires identiques.</p>
+    <script src="jeu.js"></script>
+  </body>
+</html>

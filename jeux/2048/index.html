@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>2048</title>
+    <meta
+      name="claude:search"
+      content="Jeu 2048 en français : on fait glisser les tuiles avec les flèches ou au doigt pour fusionner les nombres identiques jusqu'à 2048. Fond sombre dégradé, boutons et tuiles violets. Aussi appelé jeu de tuiles ou puzzle de nombres."
+    />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <link rel="stylesheet" href="jeu.css">
+  <script src="../commun/outils.js"></script>
+<link rel="stylesheet" href="../commun/themes.css">
+<script src="../commun/progression.js"></script></head>
+  <body>
+    <h1>2048</h1>
+    <div class="bar">
+      <div class="score">Score<b id="score">0</b></div>
+      <div class="score">Record<b id="best">0</b></div>
+      <button id="new" type="button">Nouvelle partie</button>
+    </div>
+    <div id="wrap">
+      <div id="board"></div>
+      <div id="tiles"></div>
+      <div id="msg">
+        <p id="msgtxt"></p>
+        <button id="again" type="button">Rejouer</button>
+      </div>
+    </div>
+    <p class="hint">
+      Flèches du clavier ou glisse du doigt. Les nombres identiques fusionnent.
+    </p>
+    <script src="jeu.js"></script>
+  </body>
+</html>
