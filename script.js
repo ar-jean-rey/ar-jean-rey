@@ -92,12 +92,10 @@ function filtered() {
           (["desktop", "mobile"].includes(cat) && g.device === "both")) &&
         norm(g.name + " " + g.cat).includes(q),
     );
-  if ($("sort").value === "az")
-    a.sort((a, b) => a.name.localeCompare(b.name, "fr"));
-  if ($("sort").value === "popular")
+  if (tri === "az") a.sort((a, b) => a.name.localeCompare(b.name, "fr"));
+  if (tri === "popular")
     a.sort((a, b) => (stats[b.url]?.plays || 0) - (stats[a.url]?.plays || 0));
-  if ($("sort").value === "new")
-    a.sort((a, b) => Number(fresh(b)) - Number(fresh(a)));
+  if (tri === "new") a.sort((a, b) => Number(fresh(b)) - Number(fresh(a)));
   if (page === "Récents")
     a.sort((a, b) => recent.indexOf(a.url) - recent.indexOf(b.url));
   return a;
@@ -113,7 +111,9 @@ function card(g) {
   let a = el("article", "", "game"),
     p = button("", () => openGame(g));
   p.className = "play";
-  p.append(
+  p.append(iconeJeu(g));
+  const titre = el("span", "", "titreJeu");
+  titre.append(
     el("strong", g.name),
     el(
       "small",
@@ -126,7 +126,8 @@ function card(g) {
             ] || "")),
     ),
   );
-  if (fresh(g)) p.append(el("span", "Nouveau", "new"));
+  p.append(titre);
+  if (fresh(g)) titre.append(el("span", "Nouveau", "new"));
   let f = button(favs.includes(g.url) ? "★" : "☆", () => {
     const next = favs.includes(g.url)
       ? favs.filter((x) => x !== g.url)
@@ -158,7 +159,7 @@ function render() {
       return b;
     }),
   );
-  const filter = $("category");
+
   const devices = { desktop: "PC", mobile: "Mobile", both: "PC et mobile" };
   const categories = new Set(
     games
@@ -167,16 +168,18 @@ function render() {
   );
   const options = ["Tous", ...categories, ...Object.keys(devices)];
   if (!options.includes(cat)) cat = "Tous";
-  filter.replaceChildren(
-    ...options.map(
-      (value) =>
-        new Option(devices[value] || value, value, false, value === cat),
-    ),
+  remplirChoix(
+    "category",
+    new Map(options.map((value) => [value, devices[value] || value])),
+    cat,
+    (value) => (cat = value),
   );
-  filter.onchange = () => {
-    cat = filter.value;
-    render();
-  };
+  remplirChoix(
+    "sort",
+    new Map(Object.entries(tris)),
+    tri,
+    (value) => (tri = value),
+  );
   let a = filtered();
   $("games").replaceChildren(...a.map(card));
   $("count").textContent = a.length + (a.length === 1 ? " jeu" : " jeux");
@@ -226,7 +229,12 @@ function openGame(g) {
 let versionGitHub = true;
 $("version").onclick = () => {
   if (!current || !dossierJeu(current.url)) return;
-  if (!confirm("Changer de version ferme la partie. Les sauvegardes locales restent séparées entre ce site et CodeSandbox. Continuer ?")) return;
+  if (
+    !confirm(
+      "Changer de version ferme la partie. Les sauvegardes locales restent séparées entre ce site et CodeSandbox. Continuer ?",
+    )
+  )
+    return;
   versionGitHub = !versionGitHub;
   loadFrame();
 };
@@ -242,8 +250,13 @@ function loadFrame() {
   };
   const dossier = dossierJeu(current.url);
   $("version").hidden = !dossier;
-  $("version").textContent = versionGitHub ? "Version CodeSandbox" : "Version GitHub";
-  $("frame").src = dossier && versionGitHub ? new URL("jeux/" + dossier + "/index.html", document.baseURI).href : current.url;
+  $("version").textContent = versionGitHub
+    ? "Version CodeSandbox"
+    : "Version GitHub";
+  $("frame").src =
+    dossier && versionGitHub
+      ? new URL("jeux/" + dossier + "/index.html", document.baseURI).href
+      : current.url;
   timer = setTimeout(() => {
     $("loadingText").textContent =
       "Le chargement prend du temps. Vérifie ta connexion.";
@@ -266,7 +279,7 @@ function closeGame() {
   render();
 }
 $("search").oninput = render;
-$("sort").onchange = render;
+
 $("home").onclick = (e) => {
   e.preventDefault();
   navigate("Accueil");
@@ -360,13 +373,11 @@ $("ideaForm").onsubmit = async (e) => {
       "Attends 30 secondes avant un nouvel envoi.");
   b.disabled = true;
   try {
-    let { error } = await db
-      .from("suggestions")
-      .insert({
-        pseudo: v.pseudo.trim() || "Anonyme",
-        type: v.type,
-        message: v.message.trim(),
-      });
+    let { error } = await db.from("suggestions").insert({
+      pseudo: v.pseudo.trim() || "Anonyme",
+      type: v.type,
+      message: v.message.trim(),
+    });
     if (error) throw error;
     save("jeux_lastIdea", Date.now());
     f.reset();

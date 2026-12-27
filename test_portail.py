@@ -10,7 +10,7 @@ def serve(route):
 
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM'))
-    for width in (360, 768, 1366):
+    for width in (360, 527, 768, 1366):
         page = browser.new_page(viewport=dict(width=width,height=768),service_workers='block')
         page.set_default_timeout(10000)
         errors = []
@@ -24,6 +24,17 @@ with sync_playwright() as pw:
         print("colonnes",columns)
         assert columns == (2 if width <= 650 else int((page.locator("#games").bounding_box()["width"]+10)//215))
         assert page.evaluate("GAMES.filter(game => dossierJeu(game.url)).length") == 31
+        assert page.locator('#games svg').count()==32
+        page.click('#category')
+        assert page.is_visible('#categoryPanel')
+        assert page.evaluate("document.querySelector('#categoryPanel').getBoundingClientRect().bottom <= document.querySelector('#games').getBoundingClientRect().top")
+        page.locator('#categoryPanel button',has_text='Arcade').click()
+        assert 0 < page.locator('#games .play').count() < 32
+        page.click('#category')
+        page.locator('#categoryPanel button').first.click()
+        page.click('#sort')
+        page.locator('#sortPanel button').nth(1).click()
+        assert not page.is_visible('#sortPanel')
         page.fill('#search','2048')
         assert page.inner_text('#count')=='1 jeu'
         page.click('#games .fav')
@@ -36,6 +47,9 @@ with sync_playwright() as pw:
         assert page.is_visible('#player')
         page.frame_locator('#frame').locator('#tiles').wait_for(state='attached')
         assert page.locator('#frame').get_attribute('src').endswith('/jeux/2048/index.html')
+        game = page.frame_locator('#frame')
+        game.locator('button#open').click()
+        game.locator('button#close').click()
         assert page.inner_text('#version')=='Version CodeSandbox'
         page.once('dialog', lambda dialog: dialog.accept())
         page.click('#version')

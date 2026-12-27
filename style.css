@@ -115,7 +115,7 @@ header,
 h1 {
   font-size: 32px;
   letter-spacing: -1px;
-  margin: 3px 0 20px;
+  margin: 0;
 }
 h2 {
   font-size: 19px;
@@ -140,7 +140,7 @@ footer,
   text-align: left;
   border: 0;
   background: transparent;
-  padding: 16px;
+  padding: 14px;
 }
 .play strong,
 .play small {
@@ -338,9 +338,6 @@ textarea {
     font-size: 12px;
     padding: 7px;
   }
-  .search select {
-    max-width: 145px;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -383,7 +380,7 @@ body.reduce *::after {
 }
 #gameForm {
   border: 1px solid var(--line);
-  padding: 16px;
+  padding: 14px;
   border-radius: 12px;
 }
 #adminStatus {
@@ -500,7 +497,7 @@ main {
   right: 12px;
   top: 65px;
   z-index: 1000;
-  padding: 16px;
+  padding: 14px;
   background: #171722;
   color: white;
   border: 1px solid #a78bfa;
@@ -522,7 +519,7 @@ main {
   overflow: auto;
   background: var(--panel, #191921);
   border: 1px solid var(--line, #383344);
-  padding: 16px;
+  padding: 14px;
   border-radius: 14px;
   z-index: 20;
   box-shadow: 0 12px 40px #0008;
@@ -567,6 +564,223 @@ main {
 .game:hover {
   border-color: var(--accent);
 }
-#category {
-  margin: 12px 0;
+header {
+  margin-bottom: 20px;
+}
+h1 {
+  font-weight: 800;
+  letter-spacing: -0.05em;
+}
+.brand {
+  font-size: 38px;
+  letter-spacing: -0.06em;
+}
+aside {
+  overflow: auto;
+  background: color-mix(in srgb, var(--panel) 55%, var(--bg));
+}
+nav button {
+  font-weight: 650;
+}
+.bottom button {
+  color: var(--muted);
+}
+.bottom button:hover {
+  color: var(--text);
+}
+#random {
+  background: color-mix(in srgb, var(--accent) 70%, white);
+  color: #141323;
+  font-weight: 750;
+  border: 0;
+  padding: 11px 20px;
+}
+#random:hover {
+  background: color-mix(in srgb, var(--accent) 55%, white);
+}
+#seasonBanner {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(
+    112deg,
+    var(--panel),
+    color-mix(in srgb, var(--accent) 19%, var(--panel))
+  );
+  min-height: 120px;
+}
+#seasonBanner div {
+  position: relative;
+  z-index: 1;
+  max-width: 57%;
+}
+.landscape {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: min(45%, 420px);
+}
+.search {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 8px;
+}
+.search input {
+  min-width: 0;
+  width: 100%;
+  padding-left: 16px;
+}
+.search button {
+  font-weight: 600;
+  min-height: 44px;
+}
+.search button[aria-expanded="true"],
+.choices button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--accent) 18%, var(--panel));
+  border-color: var(--accent);
+}
+.choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+  gap: 6px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.choices button {
+  text-align: left;
+  font-size: 14px;
+  background: var(--bg);
+  overflow-wrap: anywhere;
+}
+.choices button:hover {
+  background: var(--panel);
+}
+.sectionhead {
+  margin: 8px 0 2px;
+}
+.sectionhead h2 {
+  letter-spacing: -0.035em;
+  font-weight: 750;
+}
+.game {
+  min-width: 0;
+}
+.game:hover {
+  background: color-mix(in srgb, var(--accent) 6%, var(--panel));
+}
+.play {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-right: 2px;
+}
+.play:hover,
+.fav:hover {
+  background: transparent;
+}
+.play:focus-visible,
+.fav:focus-visible {
+  outline-offset: -3px;
+}
+.titreJeu {
+  min-width: 0;
+  line-height: 1.28;
+}
+.titreJeu small {
+  margin-top: 5px;
+  font-size: 12px;
+}
+.play svg {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  padding: 8px;
+  flex: none;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  background: color-mix(in srgb, var(--ink) 14%, #101722);
+}
+.fav {
+  color: var(--muted);
+  padding: 10px;
+}
+.fav:hover {
+  color: #eab308;
+}
+.playerbar > div {
+  flex: 1;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  min-width: 0;
+  justify-content: safe end;
+  padding: 3px;
+}
+.playerbar button {
+  white-space: nowrap;
+  flex: none;
+  font-size: 13px;
+  font-weight: 600;
+}
+#back {
+  border-color: var(--accent);
+}
+#gameTitle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 34vw;
+}
+@media (max-width: 650px) {
+  .search {
+    grid-template-columns: 1fr 1fr;
+  }
+  .search input {
+    grid-column: span 2;
+  }
+  #seasonBanner {
+    min-height: 104px;
+  }
+  #seasonBanner p {
+    font-size: 13px;
+  }
+  .landscape {
+    width: 48%;
+  }
+  .play {
+    flex-direction: column;
+    align-items: start;
+    gap: 7px;
+    padding: 11px 0 11px 11px;
+  }
+  .play svg {
+    width: 35px;
+    height: 35px;
+    padding: 6px;
+  }
+  .fav {
+    align-self: flex-start;
+    padding: 9px;
+  }
+  .playerbar {
+    gap: 4px 12px;
+  }
+  .playerbar > div {
+    flex-basis: 100%;
+  }
+  #player {
+    padding: 6px;
+    gap: 4px;
+  }
+  #gameTitle {
+    max-width: 65vw;
+  }
+  main {
+    padding-bottom: 185px;
+  }
+  aside {
+    max-height: 32dvh;
+  }
 }

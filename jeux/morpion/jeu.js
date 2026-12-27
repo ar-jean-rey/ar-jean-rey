@@ -168,7 +168,7 @@
     const o = new Option(name, value);
     difficultySelect.add(o);
   }
-  difficultySelect.value = ".25";
+  difficultySelect.value = String(difficulty);
   difficultySelect.onchange = () => {
     difficulty = Number(difficultySelect.value);
   };

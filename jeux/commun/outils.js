@@ -49,12 +49,29 @@ window.addEventListener(
     host.style.cssText =
       "position:fixed;right:8px;bottom:8px;z-index:2147483647";
     const root = host.attachShadow({ mode: "open" });
-    root.innerHTML = `<style>button{font:600 12px system-ui;color:#eee;background:#242333;border:1px solid #777;border-radius:8px;padding:8px;cursor:pointer}section{background:#171620;color:#eee;padding:10px;border-radius:10px;display:grid;gap:7px;box-shadow:0 4px 18px #0008}section[hidden]{display:none}</style><button id="open" aria-expanded="false">Options</button><section hidden><button id="full">Plein écran</button><button id="reload">Recommencer</button><button id="close">Fermer</button></section>`;
+    root.innerHTML = `<style>
+:host{color-scheme:dark;--accent:var(--math-accent,#9b8cff);font:14px/1.4 system-ui;text-align:left;letter-spacing:normal}
+button,select{box-sizing:border-box;font:600 14px system-ui;color:#f5f7ff;background:#262a39;border:1px solid #414657;border-radius:9px;padding:10px 13px;cursor:pointer}
+button:hover,select:hover,button:focus-visible,select:focus-visible{border-color:var(--accent);outline:2px solid var(--accent);outline-offset:-2px}
+#open{display:flex;align-items:center;gap:8px;margin-left:auto;background:#151925;border-color:#646a81}
+#open[aria-expanded=true]{display:none}
+#open svg{stroke:var(--accent);stroke-width:2;fill:none}
+section{box-sizing:border-box;display:grid;gap:7px;width:min(302px,90vw);max-height:80dvh;overflow:auto;overscroll-behavior:contain;background:#151925;color:#f5f7ff;padding:13px;border:1px solid #454b62;border-radius:14px}
+section[hidden]{display:none}
+section button,select{width:100%;white-space:normal}
+label{display:grid;gap:5px;color:#c5cce2}
+#close{background:color-mix(in srgb,var(--accent) 65%,white);color:#111522}
+output{border-radius:8px;margin-bottom:6px}
+</style><button id="open" aria-expanded="false"> <svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><path d="M1 6h4m5 0h9M1 14h10m5 0h3"/><circle cx="7.5" cy="6" r="2.5"/><circle cx="13.5" cy="14" r="2.5"/></svg>Options</button><section hidden><button id="full">Plein écran</button><button id="reload">Recommencer</button><button id="close">Fermer</button></section>`;
     const q = (x) => root.querySelector(x),
       panel = q("section");
     function toggle(v) {
       panel.hidden = !v;
       q("#open").setAttribute("aria-expanded", String(v));
+      if (v) {
+        panel.scrollTop = 0;
+        q("#full").focus();
+      } else if (host.matches(":focus-within")) q("#open").blur();
     }
     q("#open").onclick = () => toggle(panel.hidden);
     q("#close").onclick = () => toggle(false);
@@ -84,11 +101,13 @@ window.addEventListener(
     }
     window.addEventListener("game:notice", (event) => announce(event.detail));
     if (window.pendingGameNotice) announce(window.pendingGameNotice);
-    panel.style.cssText =
-      "max-height:70vh;max-width:min(80vw,310px);overflow:auto;font:14px system-ui";
+
     host.addEventListener("keydown", (event) => {
       event.stopPropagation();
-      if (event.key === "Escape") toggle(false);
+      if (event.key === "Escape") {
+        toggle(false);
+        q("#open").focus();
+      }
     });
     for (const item of window.gameMenu) {
       const control = document.createElement(item.values ? "select" : "button");

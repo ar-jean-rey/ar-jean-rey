@@ -8,17 +8,18 @@
     />
     <meta name="theme-color" content="#101016" />
     <title>jeux.</title>
-    <link rel="stylesheet" href="style.css?v=75" />
+    <link rel="stylesheet" href="style.css?v=76" />
     <link rel="manifest" href="manifest.json" />
     <script
       defer
       src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
     ></script>
-    <script defer src="jeux.js?v=75"></script>
-    <script defer src="script.js?v=75"></script>
-    <script defer src="administration.js?v=75"></script>
-    <script defer src="saisons.js?v=75"></script>
-    <script defer src="progression.js?v=75"></script>
+    <script defer src="jeux.js?v=76"></script>
+    <script defer src="interface.js?v=76"></script>
+    <script defer src="script.js?v=76"></script>
+    <script defer src="administration.js?v=76"></script>
+    <script defer src="saisons.js?v=76"></script>
+    <script defer src="progression.js?v=76"></script>
   </head>
   <body>
     <div id="seasonDecor" aria-hidden="true"></div>
@@ -43,10 +44,9 @@
     <main>
       <header>
         <div>
-          <small>ESPACE JEUX</small>
           <h1 id="heading">Accueil</h1>
         </div>
-        <button id="random">⤨ Au hasard</button>
+        <button id="random">Au hasard</button>
       </header>
       <section id="seasonBanner" hidden>
         <span id="seasonIcon" aria-hidden="true"></span>
@@ -54,24 +54,69 @@
           <h2 id="seasonTitle"></h2>
           <p id="seasonSubtitle"></p>
         </div>
+        <svg class="landscape" viewBox="0 0 360 120" aria-hidden="true">
+          <defs>
+            <path
+              id="pine"
+              d="M0 0l-10 22h5l-11 19h11l-14 21h38L5 41h11L5 22h5z"
+            />
+          </defs>
+          <circle fill="#ffcf86" cx="230" cy="50" r="37" />
+          <path
+            fill="#54899b"
+            d="M0 120L97 40l48 32 49-41 56 40 56-46 54 46v49Z"
+          />
+          <path
+            fill="#d4f5f2"
+            d="M68 64l29-24 34 23-26-8-7 8-7-10zM166 54l28-23 32 23-23-8-11 7-5-8zM274 51l32-26 30 25-26-11-7 9-6-8z"
+          />
+          <path fill="#23585c" d="M0 120Q100 43 198 88T360 68V120Z" />
+          <path fill="#91dbc7" d="M30 120Q114 84 218 101T360 76V120Z" />
+          <g fill="#113c40">
+            <use href="#pine" x="85" y="62" />
+            <use href="#pine" x="314" y="42" />
+            <use href="#pine" x="341" y="51" />
+            <use href="#pine" x="56" y="80" />
+          </g>
+          <path fill="#102c34" d="M0 120Q86 85 155 115T360 89v31Z" />
+          <path stroke="#fff" stroke-width="2" d="M153 99V49" />
+          <path fill="#ff695d" d="M154 49h32l-7 9 7 9h-32z" />
+        </svg>
       </section>
-      <div class="search">
-        <input
-          id="search"
-          type="search"
-          placeholder="Rechercher un jeu…"
-          aria-label="Rechercher un jeu"
-        /><select id="sort" aria-label="Trier">
-          <option value="default">Par défaut</option>
-          <option value="az">A – Z</option>
-          <option value="popular">Les plus joués</option>
-          <option value="new">Nouveautés</option>
-        </select>
+      <div class="recherche">
+        <div class="search">
+          <input
+            id="search"
+            type="search"
+            placeholder="Rechercher un jeu…"
+            aria-label="Rechercher un jeu"
+          />
+          <button
+            id="category"
+            aria-controls="categoryPanel"
+            aria-expanded="false"
+          >
+            Filtrer
+          </button>
+          <button id="sort" aria-controls="sortPanel" aria-expanded="false">
+            Trier
+          </button>
+        </div>
+        <div
+          class="choices"
+          id="categoryPanel"
+          role="group"
+          aria-label="Catégories et appareils"
+          hidden
+        ></div>
+        <div
+          class="choices"
+          id="sortPanel"
+          role="group"
+          aria-label="Ordre des jeux"
+          hidden
+        ></div>
       </div>
-      <label
-        >Filtrer les jeux
-        <select id="category"></select
-      ></label>
       <div id="recent"></div>
       <section>
         <div class="sectionhead">

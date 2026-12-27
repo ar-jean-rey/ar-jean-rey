@@ -37,7 +37,8 @@ html[data-math-skin]:not([data-math-skin="original"]) body {
 }
 html[data-math-skin]:not([data-math-skin="original"]) h1 {
   letter-spacing: -0.04em;
-  text-shadow: 0 0 24px color-mix(in srgb, var(--math-accent) 35%, transparent);
+  text-shadow: none;
+  font-weight: 800;
 }
 html[data-math-skin]:not([data-math-skin="original"]) button:focus-visible {
   outline: 2px solid var(--math-accent);
@@ -135,4 +136,83 @@ html[data-math-skin]:not([data-math-skin="original"])[data-math-game="2048"]
     48px 48px,
     100% 100%;
   background-attachment: fixed;
+}
+
+html[data-math-skin]:not([data-math-skin="original"]) {
+  :is(.menu-card, .welcome-box, .modal-box, .modal-card) {
+    border-radius: 18px;
+    box-shadow: none;
+    max-width: min(94vw, 680px);
+    box-sizing: border-box;
+  }
+  :is(.bar, .hud, .score, .info) {
+    font-variant-numeric: tabular-nums;
+  }
+  :is(.score, .info) b {
+    letter-spacing: -0.025em;
+  }
+  :is(.menu-card, .welcome-box, .modal-box, .modal-card)
+    :is(select, input[type="text"], input[type="password"]) {
+    color: #f5f7ff;
+    background: var(--math-bg);
+    border: 1px solid var(--math-line);
+    border-radius: 9px;
+    padding: 10px;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  :is(.playButton, #go, #new, #again, #pseudo-btn, .menu-card button.on) {
+    background: color-mix(in srgb, var(--math-accent) 65%, white);
+    color: #10121b;
+    font-weight: 750;
+    border-radius: 10px;
+    border: 0;
+    box-shadow: none;
+  }
+  button:active {
+    filter: brightness(0.9);
+  }
+}
+html[data-math-skin]:not([data-math-skin="original"]) {
+  :is(div.info, div.score):has(> b) {
+    background: var(--math-panel);
+    color: #c8cbdc;
+    outline: 1px solid var(--math-line);
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  :is(div.info, div.score) > b {
+    color: color-mix(in srgb, var(--math-accent) 60%, white);
+    font-weight: 800;
+    line-height: 1.35;
+  }
+  .bar select {
+    background: var(--math-panel);
+    color: #f4f4f8;
+    border: 1px solid var(--math-line);
+    border-radius: 9px;
+    padding: 9px;
+    font: inherit;
+  }
+  :is(.hint, p.info) {
+    color: #bfc3d5;
+  }
+}
+@media (max-width: 500px) {
+  html[data-math-game="morpion"] .mode {
+    padding: 10px;
+    font-size: 14px;
+  }
+  html[data-math-game="morpion"] .bar {
+    gap: 6px;
+  }
+  html[data-math-game="morpion"] .info {
+    min-width: 76px;
+    padding: 8px;
+  }
+  html[data-math-game="morpion"] body,
+  html[data-math-game="2048"] body {
+    padding-bottom: 68px;
+  }
 }
