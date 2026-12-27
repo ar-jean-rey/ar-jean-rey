@@ -1,0 +1,540 @@
+(() => {
+  "use strict";
+  const frame = $("frame"),
+    b = $("jeuxDiagnostic"),
+    panel = $("jeuxDiagnosticPanel"),
+    info = $("jeuxDiagnosticInfo"),
+    controls = $("mathAdminControls"),
+    progressButton = $("mathProgressButton"),
+    progressDialog = $("mathProgressDialog"),
+    progressList = $("mathProgressList"),
+    cloudInfo = $("mathCloudInfo");
+  const ids = [
+    "2048",
+    "agario",
+    "block-blast",
+    "candy-crush",
+    "casse-brique",
+    "clash-royal",
+    "clickers",
+    "diepio",
+    "dino",
+    "doodle",
+    "echecs",
+    "fish",
+    "flappy-birth",
+    "geometry-dash",
+    "gere-ton-village",
+    "invasion",
+    "jeu-de-voiture",
+    "memory",
+    "morpion",
+    "pendu",
+    "ping-pong",
+    "puissance-4",
+    "puzzle",
+    "slitherio",
+    "snake",
+    "sudoku",
+    "survit-au-zombit",
+    "taupe",
+    "tetris",
+    "tower-defence",
+    "traineau-du-pere-noel",
+  ];
+  const alias = {
+    "agar.io": "agario",
+    snake: "snake",
+    "slither.io": "slitherio",
+    "candy crush": "candy-crush",
+    "block blast": "block-blast",
+    "geometry dash": "geometry-dash",
+    sudoku: "sudoku",
+    echecs: "echecs",
+    "clash royale": "clash-royal",
+    2048: "2048",
+    "flappy bird": "flappy-birth",
+    puzzle: "puzzle",
+    tetris: "tetris",
+    morpion: "morpion",
+    "ping pong": "ping-pong",
+    memory: "memory",
+    "casse brique": "casse-brique",
+    invasion: "invasion",
+    taupe: "taupe",
+    pendu: "pendu",
+    clicker: "clickers",
+    clickers: "clickers",
+    dino: "dino",
+    "puissance 4": "puissance-4",
+    "traineau de noel": "traineau-du-pere-noel",
+    "traineau du pere noel": "traineau-du-pere-noel",
+    karting: "jeu-de-voiture",
+    "jeu de voiture": "jeu-de-voiture",
+    "survie aux zombies": "survit-au-zombit",
+    "tower defense": "tower-defence",
+    fish: "fish",
+    chp: "gere-ton-village",
+    "gere ton village": "gere-ton-village",
+    "diep.io": "diepio",
+    "doodle jump": "doodle",
+  };
+  const byURL = new Map(
+    GAMES.filter((g) => alias[norm(g.name)]).map((g) => [
+      g.url,
+      alias[norm(g.name)],
+    ]),
+  );
+  let allowed = false,
+    peer = null,
+    hello = null,
+    wait,
+    op = null,
+    opTimer,
+    authEpoch = 0,
+    backupPending = null;
+  const nativeButton = $("mathNativeSave"),
+    restoreButton = $("mathNativeRestore");
+  let history = read("math.v71.progress", {});
+  if (!history || typeof history !== "object" || Array.isArray(history))
+    history = {};
+  const rand = () =>
+    crypto.randomUUID
+      ? crypto.randomUUID()
+      : Array.from(crypto.getRandomValues(new Uint8Array(24)), (v) =>
+          v.toString(16).padStart(2, "0"),
+        ).join("");
+  function expected() {
+    if (!current) return null;
+    return (
+      byURL.get(current.url) ||
+      alias[norm(current.name).replace(/-/g, " ")] ||
+      null
+    );
+  }
+  function target() {
+    try {
+      const u = new URL(current.url);
+      return u.protocol === "https:" || u.protocol === "http:"
+        ? u.origin
+        : null;
+    } catch {
+      return null;
+    }
+  }
+  function send(type, extra) {
+    if (!peer || !current || peer.origin !== target()) return;
+    frame.contentWindow.postMessage(
+      { type, game: peer.game, nonce: peer.nonce, ...extra },
+      peer.origin,
+    );
+  }
+  function clear() {
+    peer = null;
+    hello = null;
+    backupPending = null;
+    nativeButton.disabled = restoreButton.disabled = true;
+    clearTimeout(wait);
+    clearTimeout(opTimer);
+    op = null;
+    controls.replaceChildren();
+    panel.hidden = true;
+    progressButton.hidden = false;
+    b.hidden = !allowed || !expected();
+  }
+  function request() {
+    if (!expected() || !target()) return;
+    hello = rand();
+    frame.contentWindow.postMessage(
+      { type: "math:v71:hello", request: hello },
+      target(),
+    );
+    clearTimeout(wait);
+    wait = setTimeout(() => {
+      if (!peer && !panel.hidden)
+        info.textContent =
+          "Ce jeu ne répond pas. Vérifie sa version V7.1 et son URL directe dans le catalogue.";
+    }, 3500);
+  }
+  function clean(p) {
+    if (
+      !p ||
+      !Number.isFinite(p.best) ||
+      !Number.isFinite(p.seconds) ||
+      !Array.isArray(p.ach) ||
+      typeof p.metric !== "string" ||
+      !Number.isFinite(p.step)
+    )
+      return null;
+    const step = Math.max(0, Math.min(1e6, p.step));
+    return {
+      best: Math.min(1e9, Math.max(0, p.best)),
+      seconds: Math.min(1e9, Math.max(0, p.seconds)),
+      ach: [
+        ...new Set(
+          p.ach.filter((x) =>
+            ["Découverte", "Premier défi", "Maîtrise", "Passionné"].includes(x),
+          ),
+        ),
+      ],
+      metric: p.metric.slice(0, 60),
+      step,
+    };
+  }
+  function merge(game, p) {
+    const v = clean(p);
+    if (!v || !ids.includes(game)) return;
+    const old = clean(history[game]);
+    if (old) {
+      v.best = Math.max(old.best, v.best);
+      v.seconds = Math.max(old.seconds, v.seconds);
+      v.ach = [...new Set([...old.ach, ...v.ach])];
+    }
+    history[game] = v;
+    save("math.v71.progress", history);
+    if (progressDialog.open) showProgress();
+  }
+  function showProgress() {
+    progressList.replaceChildren();
+    for (const id of ids) {
+      const p = clean(history[id]);
+      if (!p) continue;
+      const a = el("article", "", "adminItem");
+      a.append(
+        el("strong", id),
+        el(
+          "p",
+          p.metric +
+            " : " +
+            Math.floor(p.best) +
+            (p.step ? ", Rang " + (1 + Math.floor(p.best / p.step)) : "") +
+            ", " +
+            Math.floor(p.seconds / 60) +
+            " min",
+        ),
+        el("small", p.ach.join(", ") || "Aucun succès"),
+      );
+      progressList.append(a);
+    }
+    if (!progressList.children.length)
+      progressList.append(
+        el("p", "Lance un jeu V7.1 pour commencer ta progression."),
+      );
+  }
+  function renderCommands() {
+    controls.replaceChildren();
+    if (!allowed || !peer) return;
+    info.textContent =
+      "Mode test, commandes de " +
+      current.name +
+      ". Les scores de test ne comptent pas dans la progression commune.";
+    for (const spec of peer.actions) {
+      const row = el("div", "", "adminToolbar");
+      let input = null;
+      if (
+        Number.isInteger(spec.min) &&
+        Number.isInteger(spec.max) &&
+        Number.isInteger(spec.default) &&
+        spec.min <= spec.max &&
+        spec.min >= 0 &&
+        spec.max <= 100000000
+      ) {
+        const label = el("label", spec.label);
+        input = document.createElement("input");
+        input.type = "number";
+        input.min = spec.min;
+        input.max = spec.max;
+        input.step = 1;
+        input.value = spec.default;
+        label.append(input);
+        row.append(label);
+      }
+      const action = button(input ? "Appliquer" : spec.label, () =>
+        command(spec, input),
+      );
+      row.append(action);
+      controls.append(row);
+    }
+  }
+  async function auth() {
+    const epoch = ++authEpoch;
+    let ok = false;
+    try {
+      ok = !!db && (await db.auth.getUser()).data.user?.id === ADMIN_ID;
+    } catch {
+      ok = false;
+    }
+    if (epoch !== authEpoch) return allowed;
+    allowed = ok;
+    b.hidden = !allowed || !expected();
+    if (!allowed) {
+      panel.hidden = true;
+      controls.replaceChildren();
+      op = null;
+      clearTimeout(opTimer);
+    }
+    return allowed;
+  }
+  async function command(spec, input) {
+    if (op || !peer) return;
+    const before = peer;
+    if (!(await auth()) || !peer || peer !== before || op) return;
+    let v = input ? Number(input.value) : null;
+    if (
+      input &&
+      (!input.value || !Number.isInteger(v) || v < spec.min || v > spec.max)
+    ) {
+      info.textContent = "Valeur invalide.";
+      return;
+    }
+    const snapshot = peer,
+      request = rand();
+    op = { request };
+    info.textContent = "Autorisation en cours…";
+    try {
+      const { data, error } = await db.rpc("math_v71_issue", {
+        p_game: peer.game,
+        p_nonce: peer.nonce,
+        p_action: spec.id,
+        p_value: v,
+      });
+      if (error) throw error;
+      if (!allowed || peer !== snapshot || !op || op.request !== request)
+        return;
+      send("math:v71:command", {
+        grant: data,
+        action: spec.id,
+        value: v,
+        request,
+      });
+      opTimer = setTimeout(() => {
+        if (op?.request === request) {
+          op = null;
+          info.textContent =
+            "Pas de confirmation du jeu. Vérifie la connexion.";
+        }
+      }, 6500);
+    } catch (e) {
+      if (op?.request === request) {
+        op = null;
+        info.textContent =
+          "Autorisation impossible : " + (e.message || "migration SQL requise");
+      }
+    }
+  }
+  addEventListener("message", (e) => {
+    if (
+      !current ||
+      e.source !== frame.contentWindow ||
+      e.origin !== target() ||
+      !e.data ||
+      typeof e.data !== "object"
+    )
+      return;
+    const d = e.data;
+    if (d.game !== expected()) return;
+    if (
+      d.type === "math:v71:ready" &&
+      d.request === hello &&
+      typeof d.nonce === "string" &&
+      Array.isArray(d.actions)
+    ) {
+      clearTimeout(wait);
+      peer = {
+        game: d.game,
+        nonce: d.nonce,
+        origin: e.origin,
+        backup: d.backup === true,
+        actions: d.actions
+          .filter(
+            (s) =>
+              s &&
+              typeof s.id === "string" &&
+              /^[a-z0-9-]{1,40}$/.test(s.id) &&
+              typeof s.label === "string",
+          )
+          .slice(0, 25),
+      };
+      nativeButton.disabled = restoreButton.disabled = !peer.backup;
+      merge(d.game, d.progress);
+      if (history[d.game])
+        send("math:v71:restore", { progress: history[d.game] });
+      if (!panel.hidden) renderCommands();
+      return;
+    }
+    if (!peer || d.nonce !== peer.nonce) return;
+    if (d.type === "math:v71:progress") merge(d.game, d.progress);
+    if (d.type === "math:v71:backup-result") finishBackup(d);
+    if (d.type === "math:v71:result" && op && op.request === d.request) {
+      clearTimeout(opTimer);
+      op = null;
+      info.textContent =
+        (d.ok ? "✓ " : "") +
+        String(d.message || "Action terminée").slice(0, 250);
+    }
+  });
+  frame.addEventListener("load", () => {
+    clear();
+    request();
+  });
+  $("back").addEventListener("click", () => {
+    if (!current) clear();
+  });
+  $("jeuxDiagnosticClose").onclick = () => (panel.hidden = true);
+  b.onclick = async () => {
+    if (!(await auth())) return;
+    panel.hidden = false;
+    if (peer) renderCommands();
+    else {
+      info.textContent = "Connexion au jeu…";
+      request();
+    }
+  };
+  progressButton.onclick = $("mathProgressHome").onclick = () => {
+    showProgress();
+    progressDialog.showModal();
+  };
+  $("mathProgressClose").onclick = () => progressDialog.close();
+  async function cloudUser() {
+    if (!db) throw Error("Supabase indisponible");
+    const { data, error } = await db.auth.getUser();
+    if (error || !data.user)
+      throw Error("Connecte un compte dans Administration pour synchroniser.");
+    return data.user.id;
+  }
+  $("mathCloudSync").onclick = async () => {
+    cloudInfo.textContent = "Synchronisation…";
+    try {
+      const uid = await cloudUser();
+      const { data, error } = await db
+        .from("math_v71_progress")
+        .select("game,progress")
+        .eq("user_id", uid);
+      if (error) throw error;
+      for (const row of data || []) merge(row.game, row.progress);
+      const rows = Object.entries(history)
+        .filter(([game, p]) => ids.includes(game) && clean(p))
+        .map(([game, p]) => ({
+          user_id: uid,
+          game,
+          progress: clean(p),
+          updated_at: new Date().toISOString(),
+        }));
+      if (rows.length) {
+        const res = await db
+          .from("math_v71_progress")
+          .upsert(rows, { onConflict: "user_id,game" });
+        if (res.error) throw res.error;
+      }
+      if (peer && history[peer.game])
+        send("math:v71:restore", { progress: history[peer.game] });
+      showProgress();
+      cloudInfo.textContent = "Progression commune synchronisée.";
+    } catch (e) {
+      cloudInfo.textContent =
+        "Synchronisation indisponible : " + (e.message || "erreur");
+    }
+  };
+
+  const nativeMessage = $("mathNativeMessage");
+  function backupInfo(s) {
+    nativeMessage.textContent = s;
+    toast(s);
+  }
+  async function nativeStart(restore) {
+    if (!peer?.backup || backupPending) return;
+    const snap = peer;
+    let uid = null;
+    try {
+      uid = await cloudUser();
+    } catch {
+      return backupInfo(
+        "Connexion au compte impossible. Réessaie avant de synchroniser.",
+      );
+    }
+    if (peer !== snap) return;
+    const request = rand();
+    let data = null;
+    try {
+      if (restore) {
+        data = read(
+          "math.v71.native." + (uid || "guest") + "." + snap.game,
+          null,
+        );
+        if (uid) {
+          const res = await db
+            .from("math_v71_saves")
+            .select("snapshot")
+            .eq("user_id", uid)
+            .eq("game", snap.game)
+            .maybeSingle();
+          if (res.error) throw res.error;
+          if (res.data) data = res.data.snapshot;
+        }
+        if (!data) throw Error("Aucune sauvegarde disponible");
+      }
+      backupPending = { request, game: snap.game, uid, restore };
+      progressDialog.close();
+      send(restore ? "math:v71:apply-backup" : "math:v71:backup", {
+        request,
+        ...(restore ? { data } : {}),
+      });
+      setTimeout(() => {
+        if (backupPending?.request === request) {
+          backupPending = null;
+          backupInfo("Le jeu ne confirme pas la sauvegarde.");
+        }
+      }, 60000);
+    } catch (e) {
+      backupPending = null;
+      backupInfo(e.message || "Sauvegarde indisponible");
+    }
+  }
+  async function finishBackup(d) {
+    if (!backupPending || d.request !== backupPending.request) return;
+    const p = backupPending;
+    backupPending = null;
+    if (!d.ok) return backupInfo(d.message || "Action annulée");
+    if (p.restore) return backupInfo(d.message || "Sauvegarde restaurée");
+    const data = d.data;
+    if (
+      !data ||
+      typeof data !== "object" ||
+      Array.isArray(data) ||
+      Object.entries(data).some(
+        ([k, v]) => typeof k !== "string" || typeof v !== "string",
+      ) ||
+      JSON.stringify(data).length > 300000
+    )
+      return backupInfo("Données de sauvegarde invalides");
+    save("math.v71.native." + (p.uid || "guest") + "." + p.game, data);
+    if (p.uid) {
+      try {
+        if ((await cloudUser()) !== p.uid) throw Error("Compte changé");
+        const { error } = await db
+          .from("math_v71_saves")
+          .upsert(
+            {
+              user_id: p.uid,
+              game: p.game,
+              snapshot: data,
+              updated_at: new Date().toISOString(),
+            },
+            { onConflict: "user_id,game" },
+          );
+        if (error) throw error;
+        return backupInfo("Sauvegarde locale et cloud enregistrée.");
+      } catch (e) {
+        return backupInfo(
+          "Sauvegarde locale uniquement : " +
+            (e.message || "cloud indisponible"),
+        );
+      }
+    }
+    backupInfo("Sauvegarde locale enregistrée.");
+  }
+  nativeButton.onclick = () => nativeStart(false);
+  restoreButton.onclick = () => nativeStart(true);
+  if (db) db.auth.onAuthStateChange(() => setTimeout(auth, 0));
+  auth();
+})();

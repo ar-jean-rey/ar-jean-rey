@@ -1,1 +1,54 @@
-const CACHE='jeux-v5-71-noextras';self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./','./index.html','./style.css?v=71','./script.js?v=71','./manifest.json'])).then(()=>self.skipWaiting())));self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('jeux-v5-')&&k!==CACHE).map(k=>caches.delete(k))))));self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;e.respondWith(fetch(e.request).catch(()=>caches.match(e.request).then(r=>r|| (e.request.mode==='navigate'?caches.match('./index.html'):Response.error()))))});
+const CACHE = "jeux-v5-72-catalogue";
+self.addEventListener("install", (e) =>
+  e.waitUntil(
+    caches
+      .open(CACHE)
+      .then((c) =>
+        c.addAll([
+          "./",
+          "./index.html",
+          "./style.css?v=72",
+          "./jeux.js?v=72",
+          "./script.js?v=72",
+          "./administration.js?v=72",
+          "./saisons.js?v=72",
+          "./progression.js?v=72",
+          "./manifest.json",
+        ]),
+      )
+      .then(() => self.skipWaiting()),
+  ),
+);
+self.addEventListener("activate", (e) =>
+  e.waitUntil(
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter((k) => k.startsWith("jeux-v5-") && k !== CACHE)
+            .map((k) => caches.delete(k)),
+        ),
+      ),
+  ),
+);
+self.addEventListener("fetch", (e) => {
+  if (
+    e.request.method !== "GET" ||
+    new URL(e.request.url).origin !== location.origin
+  )
+    return;
+  e.respondWith(
+    fetch(e.request).catch(() =>
+      caches
+        .match(e.request)
+        .then(
+          (r) =>
+            r ||
+            (e.request.mode === "navigate"
+              ? caches.match("./index.html")
+              : Response.error()),
+        ),
+    ),
+  );
+});

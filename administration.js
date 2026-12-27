@@ -1,0 +1,228 @@
+const ADMIN_ID = "2a5cdc8d-8e86-4b50-9dfc-f3666cb3a95f";
+let catalogReady = false,
+  adminRows = [];
+async function fetchGames() {
+  if (!db) return;
+  try {
+    let c = await db
+      .from("catalog_config")
+      .select("ready")
+      .eq("id", 1)
+      .maybeSingle();
+    let { data, error } = await db.from("games").select("*");
+    if (error) throw error;
+    if (c.error) throw c.error;
+    if (c.data?.ready) {
+      catalogReady = true;
+      games = data.filter((g) => !g.hidden && !g.deleted_at);
+      render();
+    } else {
+      catalogReady = false;
+      let by = new Map(GAMES.map((g) => [g.url, g]));
+      data.forEach((g) => by.set(g.url, { ...by.get(g.url), ...g }));
+      games = [...by.values()];
+      render();
+    }
+  } catch {
+    toast("Catalogue indisponible");
+  }
+}
+function adminStatus(s) {
+  $("adminStatus").textContent = s;
+}
+function editGame(g = {}) {
+  let f = $("gameForm");
+  f.reset();
+  for (let k of ["id", "name", "url", "cat", "device", "controls"])
+    f.elements[k].value = g[k] ?? (k === "device" ? "unknown" : "");
+  f.elements.hidden.checked = !!g.hidden;
+  f.elements.fresh.checked = !!g.fresh;
+  f.hidden = false;
+  f.scrollIntoView({ block: "nearest" });
+  f.elements.name.focus();
+}
+function renderAdminGames() {
+  let q = norm($("adminSearch").value),
+    v = $("adminView").value;
+  $("adminCounts").textContent =
+    `${adminRows.filter((g) => !g.hidden && !g.deleted_at).length} visibles, ${adminRows.filter((g) => g.hidden && !g.deleted_at).length} masqués, ${adminRows.filter((g) => g.deleted_at).length} corbeille`;
+  let rows = adminRows.filter(
+    (g) =>
+      (v === "trash"
+        ? !!g.deleted_at
+        : v === "hidden"
+          ? g.hidden && !g.deleted_at
+          : !g.deleted_at) && norm(g.name + " " + g.cat).includes(q),
+  );
+  $("adminGames").replaceChildren(
+    ...rows.map((g) => {
+      let a = el("article", "", "adminItem");
+      a.append(
+        el("strong", g.name),
+        el(
+          "p",
+          g.cat +
+            ", " +
+            (g.deleted_at ? "Corbeille" : g.hidden ? "Masqué" : "Visible"),
+        ),
+      );
+      let actions = el("div", "", "adminToolbar");
+      if (g.deleted_at) {
+        actions.append(
+          button("Restaurer", () => changeGame(g, { deleted_at: null })),
+          button("Supprimer définitivement", () => {
+            if (confirm("Supprimer définitivement " + g.name + " ?"))
+              changeGame(g, null);
+          }),
+        );
+      } else {
+        actions.append(
+          button("Modifier", () => editGame(g)),
+          button(g.hidden ? "Afficher" : "Masquer", () =>
+            changeGame(g, { hidden: !g.hidden }),
+          ),
+          button("Supprimer", () => {
+            if (confirm("Déplacer " + g.name + " dans la corbeille ?"))
+              changeGame(g, { deleted_at: new Date().toISOString() });
+          }),
+        );
+      }
+      a.append(actions);
+      return a;
+    }),
+  );
+  if (!rows.length)
+    $("adminGames").append(el("p", "Aucun jeu dans cette vue."));
+}
+async function changeGame(g, patch) {
+  let query = patch
+    ? db.from("games").update(patch)
+    : db.from("games").delete();
+  let { data, error } = await query.eq("id", g.id).select("id");
+  if (error || !data?.length)
+    return adminStatus(error?.message || "Action refusée");
+  await fetchGames();
+  await refreshAdmin();
+  adminStatus("Modification enregistrée.");
+}
+async function refreshAdmin() {
+  if (!db) return adminStatus("Supabase indisponible");
+  let { data } = await db.auth.getUser();
+  let allowed = data.user?.id === ADMIN_ID;
+  $("login").hidden = allowed;
+  $("inbox").hidden = !allowed;
+  if (!allowed) return adminStatus(data.user ? "Compte non autorisé" : "");
+  let c = await db
+    .from("catalog_config")
+    .select("ready")
+    .eq("id", 1)
+    .maybeSingle();
+  if (!c.data?.ready) {
+    $("catalog").hidden = true;
+    return adminStatus("Exécute supabase-v51.sql avant de gérer les jeux.");
+  }
+  let { data: rows, error: ge } = await db
+    .from("games")
+    .select("*")
+    .order("name");
+  if (ge) return adminStatus(ge.message);
+  adminRows = rows;
+  renderAdminGames();
+  let { data: items, error } = await db
+    .from("suggestions")
+    .select("*")
+    .order("created_at", { ascending: false });
+  if (error) return adminStatus(error.message);
+  $("suggestions").replaceChildren(
+    ...items
+      .filter(
+        (x) => !$("adminFilter").value || x.type === $("adminFilter").value,
+      )
+      .map((x) => {
+        let a = el("article", "", "adminItem");
+        a.append(el("strong", x.type + " — " + x.pseudo), el("p", x.message));
+        let s = document.createElement("select");
+        for (let v of ["En attente", "En cours", "Terminé", "Archivé"])
+          s.add(new Option(v, v));
+        s.value = x.status || "En attente";
+        s.onchange = async () => {
+          let { error } = await db
+            .from("suggestions")
+            .update({ status: s.value })
+            .eq("id", x.id);
+          if (error) adminStatus(error.message);
+        };
+        a.append(
+          s,
+          button("Supprimer", async () => {
+            if (confirm("Supprimer cette suggestion ?")) {
+              let { error } = await db
+                .from("suggestions")
+                .delete()
+                .eq("id", x.id);
+              if (error) adminStatus(error.message);
+              else refreshAdmin();
+            }
+          }),
+        );
+        return a;
+      }),
+  );
+}
+document.querySelectorAll("[data-tab]").forEach(
+  (b) =>
+    (b.onclick = () => {
+      for (let id of ["catalog", "messages", "options"])
+        $(id).hidden = id !== b.dataset.tab;
+    }),
+);
+$("adminSearch").oninput = renderAdminGames;
+$("adminView").onchange = renderAdminGames;
+$("addGame").onclick = () => editGame();
+$("cancelGame").onclick = () => ($("gameForm").hidden = true);
+$("login").onsubmit = async (e) => {
+  e.preventDefault();
+  if (!db) return;
+  let { error } = await db.auth.signInWithPassword(
+    Object.fromEntries(new FormData(e.target)),
+  );
+  adminStatus(error ? "Connexion refusée" : "");
+  if (!error) {
+    e.target.reset();
+    await fetchGames();
+    refreshAdmin();
+  }
+};
+$("logout").onclick = async () => {
+  await db.auth.signOut();
+  $("gameForm").hidden = true;
+  await fetchGames();
+  refreshAdmin();
+};
+$("adminFilter").onchange = refreshAdmin;
+$("gameForm").onsubmit = async (e) => {
+  e.preventDefault();
+  let f = e.target,
+    v = Object.fromEntries(new FormData(f));
+  if (!v.url.startsWith("https://")) return adminStatus("URL HTTPS requise");
+  let row = {
+    name: v.name.trim(),
+    url: v.url.trim(),
+    cat: v.cat.trim(),
+    device: v.device,
+    controls: v.controls,
+    hidden: f.elements.hidden.checked,
+    fresh: f.elements.fresh.checked,
+  };
+  let query = v.id
+    ? db.from("games").update(row).eq("id", v.id)
+    : db.from("games").insert(row);
+  let { data, error } = await query.select("id");
+  if (error || !data?.length)
+    return adminStatus(error?.message || "Enregistrement refusé");
+  f.hidden = true;
+  await fetchGames();
+  await refreshAdmin();
+  adminStatus("Jeu enregistré");
+};
+

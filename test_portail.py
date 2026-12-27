@@ -1,0 +1,42 @@
+import os
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+root = Path(__file__).parent
+def serve(route):
+    url = route.request.url.split('?')[0]
+    if url.startswith('https://portail.test/'):
+        return route.fulfill(path=root / (url.split('/')[-1] or 'index.html'))
+    route.abort()
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM'))
+    for width in (360, 768, 1366):
+        page = browser.new_page(viewport=dict(width=width,height=768),service_workers='block')
+        page.set_default_timeout(3000)
+        errors = []
+        page.on('pageerror', lambda error: errors.append(str(error)))
+        page.route('**/*',serve)
+        page.goto('https://portail.test/')
+        print(width,errors, page.locator('#games .play').count(),flush=True)
+        assert page.locator('#games .play').count()==32
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        page.fill('#search','2048')
+        assert page.inner_text('#count')=='1 jeu'
+        page.click('#games .fav')
+        page.reload()
+        assert page.locator('#games .fav.on').count()==1
+        page.fill('#search','xxxxxxxxxx')
+        assert page.is_visible('#empty')
+        page.fill('#search','2048')
+        page.click('#games .play')
+        assert page.is_visible('#player')
+        page.once("dialog", lambda dialog: dialog.accept())
+        page.click('#back')
+        assert not page.is_visible('#player')
+        page.evaluate("""() => {Storage.prototype.setItem=()=>{throw new Error('QuotaExceededError')}}""")
+        page.click('#games .fav')
+        assert 'Enregistrement impossible' in page.inner_text('#toast')
+        assert page.locator('#games .fav.on').count()==1
+        assert not errors, errors
+        page.close()
+    browser.close()
