@@ -213,7 +213,8 @@ $("undo").onclick = () => {
 };
 $("again").onclick = reset;
 onkeydown = (e) => {
-  if (e.key >= "1" && e.key <= "7" && !(bot && turn == 2)) play(e.key - 1);
+  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || (bot && turn === 2)) return;
+  if (/^[1-7]$/.test(e.key)) play(Number(e.key) - 1);
 };
 menu();
 reset();

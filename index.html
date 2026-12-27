@@ -8,18 +8,19 @@
     />
     <meta name="theme-color" content="#101016" />
     <title>jeux.</title>
-    <link rel="stylesheet" href="style.css?v=79" />
+    <link rel="stylesheet" href="style.css?v=80" />
     <link rel="manifest" href="manifest.json" />
     <script
       defer
       src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
     ></script>
-    <script defer src="jeux.js?v=79"></script>
-    <script defer src="interface.js?v=79"></script>
-    <script defer src="script.js?v=79"></script>
-    <script defer src="administration.js?v=79"></script>
-    <script defer src="saisons.js?v=79"></script>
-    <script defer src="progression.js?v=79"></script>
+    <script defer src="jeux.js?v=80"></script>
+    <script defer src="interface.js?v=80"></script>
+    <script defer src="accueil-jeux.js?v=80"></script>
+    <script defer src="script.js?v=80"></script>
+    <script defer src="administration.js?v=80"></script>
+    <script defer src="saisons.js?v=80"></script>
+    <script defer src="progression.js?v=80"></script>
   </head>
   <body>
     <div id="seasonDecor" aria-hidden="true"></div>
@@ -128,6 +129,19 @@
       </section>
       <footer>jeux. <button data-dialog="admin">Administration</button></footer>
     </main>
+    <dialog id="gameHome" aria-labelledby="homeTitle" aria-describedby="homeGoal">
+      <div id="homeArt" aria-hidden="true"></div>
+      <h2 id="homeTitle"></h2>
+      <p id="homeGoal"></p>
+      <details>
+        <summary>Comment jouer ?</summary>
+        <p id="homeTip"></p>
+      </details>
+      <div class="homeActions">
+        <button id="homeStart" autofocus>Ouvrir le jeu</button>
+        <button data-close>Retour</button>
+      </div>
+    </dialog>
     <section id="player" hidden>
       <div class="playerbar">
         <button id="back">Retour</button><strong id="gameTitle"></strong>
@@ -149,10 +163,11 @@
           referrerpolicy="no-referrer"
         ></iframe>
         <div id="gameLoading" class="loading">
-          <div class="season-mark" aria-hidden="true"></div>
+          <div id="loadingArt" aria-hidden="true"></div>
           <h2 id="loadingTitle"></h2>
-          <p id="loadingText">Connexion au jeu…</p>
+          <p id="loadingText" role="status">Connexion au jeu…</p>
           <div class="track"></div>
+          <button id="retryGame" hidden>Réessayer</button>
           <button id="dismissLoad" hidden>Afficher quand même</button>
         </div>
       </div>

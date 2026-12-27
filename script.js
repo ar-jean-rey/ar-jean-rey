@@ -207,6 +207,9 @@ function record() {
 }
 function openGame(g) {
   if (!g) return toast("Aucun jeu disponible");
+  accueilJeu(g);
+}
+function lancerJeu(g) {
   if (current) {
     if (!confirm("Quitter la partie actuelle ?")) return;
     record();
@@ -243,15 +246,29 @@ function loadFrame() {
   clearTimeout(timer);
   $("gameLoading").hidden = false;
   $("loadingTitle").textContent = current.name;
-  $("loadingText").textContent = "Connexion au jeu…";
+  const dossier = dossierJeu(current.url);
+  const local = dossier && versionGitHub;
+  const frame = $("frame");
+  frame.title = current.name;
+  frame.inert = true;
+  const art = iconeJeu(current);
+  $("loadingArt").replaceChildren(art);
+  $("gameLoading").style.setProperty("--ton", art.style.getPropertyValue("--ink"));
+  $("loadingText").textContent = "Chargement du jeu…";
+  $("retryGame").hidden = true;
   $("dismissLoad").hidden = true;
   $("customize").hidden = true;
-  $("frame").onload = () => {
-    $("customize").hidden = !dossier || !versionGitHub;
+  frame.onload = () => {
+    if (local && frame.contentDocument?.URL === "about:blank") return;
     clearTimeout(timer);
-    $("gameLoading").hidden = true;
+    if (local && frame.contentDocument?.documentElement.dataset.mathGame !== dossier) {
+      $("loadingText").textContent = "Le jeu n’a pas pu démarrer. Vérifie ta connexion et réessaie.";
+      $("retryGame").hidden = false;
+      return;
+    }
+    $("customize").hidden = !local;
+    afficherPartie();
   };
-  const dossier = dossierJeu(current.url);
   $("version").hidden = !dossier;
   $("version").textContent = versionGitHub
     ? "Version CodeSandbox"
@@ -263,6 +280,7 @@ function loadFrame() {
   timer = setTimeout(() => {
     $("loadingText").textContent =
       "Le chargement prend du temps. Vérifie ta connexion.";
+    $("retryGame").hidden = false;
     $("dismissLoad").hidden = false;
   }, 12000);
 }
@@ -292,7 +310,10 @@ $("search").oninput = render;
 $("search").onkeydown = (event) => {
   if (event.key === "Enter" && !event.isComposing && !event.repeat) {
     const matches = filtered();
-    if (matches.length === 1) openGame(matches[0]);
+    if (matches.length === 1) {
+      event.preventDefault();
+      openGame(matches[0]);
+    }
   }
 };
 
@@ -308,7 +329,13 @@ $("back").onclick = closeGame;
 $("reload").onclick = () => {
   if (confirm("Relancer le jeu ?")) loadFrame();
 };
-$("dismissLoad").onclick = () => ($("gameLoading").hidden = true);
+function afficherPartie() {
+  $("gameLoading").hidden = true;
+  $("frame").inert = false;
+  $("frame").focus();
+}
+$("retryGame").onclick = loadFrame;
+$("dismissLoad").onclick = afficherPartie;
 $("full").onclick = async () => {
   try {
     if (document.fullscreenElement) await document.exitFullscreen();

@@ -50,6 +50,7 @@ with sync_playwright() as pw:
         assert page.is_visible('#empty')
         page.fill('#search','2048')
         page.press('#search', 'Enter')
+        page.click('#homeStart')
         assert page.is_visible('#player')
         page.frame_locator('#frame').locator('#tiles').wait_for(state='attached')
         assert page.locator('#frame').get_attribute('src').endswith('/jeux/2048/index.html')

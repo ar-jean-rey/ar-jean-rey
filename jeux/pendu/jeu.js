@@ -107,7 +107,7 @@
   }
   document.addEventListener("keydown", function (e) {
     if (e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1) return;
-    var l = e.key.toUpperCase();
+    var l = e.key.normalize("NFD")[0].toUpperCase();
     if (l < "A" || l > "Z") return;
     var b = kb.querySelector('[data-l="' + l + '"]');
     if (b) guess(l, b);

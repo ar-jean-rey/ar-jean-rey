@@ -59,10 +59,27 @@
     });
     return bm;
   }
+  function caseLabel(i) {
+    return "Ligne " + (Math.floor(i / 3) + 1) + ", colonne " + (i % 3 + 1) + ", " + (b[i] || "vide");
+  }
+  g.addEventListener("keydown", (event) => {
+    const index = Array.from(g.children).indexOf(event.target);
+    if (index < 0) return;
+    const steps = {
+      ArrowLeft: index % 3 ? -1 : 0,
+      ArrowRight: index % 3 === 2 ? 0 : 1,
+      ArrowUp: -3,
+      ArrowDown: 3,
+    };
+    if (!Object.hasOwn(steps, event.key)) return;
+    event.preventDefault();
+    g.children[index + steps[event.key]]?.focus();
+  });
   function draw(res) {
     for (var i = 0; i < 9; i++) {
       var e = g.children[i];
       e.textContent = b[i];
+      e.setAttribute("aria-label", caseLabel(i));
       e.className = "c " + b[i].toLowerCase();
       if (res && res.l && res.l.indexOf(i) >= 0) e.className += " w";
     }
@@ -83,7 +100,7 @@
     if (r.w === "D") h.textContent = "Match nul.";
     else if (mode === "ai")
       h.textContent =
-        r.w === "X" ? "Bravo, tu as gagné !" : "le bot gagne cheh.";
+        r.w === "X" ? "Bravo, tu as gagné !" : "Le bot remporte cette manche.";
     else h.textContent = "Le joueur " + r.w + " gagne !";
     draw(r);
   }
@@ -131,6 +148,7 @@
         var e = document.createElement("button");
         e.type = "button";
         e.className = "c";
+        e.setAttribute("aria-label", caseLabel(i));
         e.onclick = function () {
           play(i);
         };

@@ -841,3 +841,53 @@ body:not([data-season="classic"]) .game:not(:hover) {
     display: none;
   }
 }
+
+#gameHome {
+  width: min(440px, 94vw);
+  padding: clamp(18px, 5vw, 32px);
+  text-align: center;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#homeArt, #loadingArt {
+  display: grid;
+  place-items: center;
+  height: clamp(66px, 19dvh, 156px);
+  color: var(--ton);
+  background: repeating-radial-gradient(circle, transparent 0 23px,
+    color-mix(in srgb, currentColor 19%, transparent) 24px, transparent 25px 32px);
+  mask-image: radial-gradient(ellipse closest-side, black 50%, transparent);
+}
+:is(#homeArt, #loadingArt) svg {
+  height: 60%;
+  max-width: 100%;
+  aspect-ratio: 1;
+  background: var(--bg);
+  stroke: color-mix(in srgb, var(--ink) 70%, var(--text));
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  stroke-width: 1.45;
+}
+#gameHome h2, #loadingTitle {
+  font-size: clamp(1.6rem, 6vw, 2.3rem);
+  line-height: 1.12;
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+#gameHome p { line-height: 1.55; margin: 12px auto; max-width: 36ch; }
+#gameHome details { text-align: left; border-block: 1px solid var(--line); }
+#gameHome summary { cursor: pointer; padding: 14px 0; font-weight: 600; }
+#gameHome details p { margin: 0 0 16px; }
+.homeActions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.homeActions button { min-height: 46px; flex: 1 auto; }
+#homeStart { background: var(--ton); color: #101520; font-weight: 750; flex-grow: 3; }
+#gameLoading { overflow: auto; justify-content: safe center; }
+#loadingArt { width: min(320px, 95%); flex-shrink: 0; }
+#gameLoading .track { flex-shrink: 0; }
+#gameLoading .track:after { background: var(--ton); }
+#gameLoading:has(#retryGame:not([hidden])) .track { display: none; }
+#retryGame { margin-bottom: 8px; }
+@media (prefers-reduced-motion: reduce) {
+  #gameLoading .track:after { animation: none; width: 100%; }
+}
