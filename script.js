@@ -207,9 +207,6 @@ function record() {
 }
 function openGame(g) {
   if (!g) return toast("Aucun jeu disponible");
-  accueilJeu(g);
-}
-function lancerJeu(g) {
   if (current) {
     if (!confirm("Quitter la partie actuelle ?")) return;
     record();
@@ -251,9 +248,7 @@ function loadFrame() {
   const frame = $("frame");
   frame.title = current.name;
   frame.inert = true;
-  const art = iconeJeu(current);
-  $("loadingArt").replaceChildren(art);
-  $("gameLoading").style.setProperty("--ton", art.style.getPropertyValue("--ink"));
+  frame.dataset.season = document.body.dataset.season;
   $("loadingText").textContent = "Chargement du jeu…";
   $("retryGame").hidden = true;
   $("dismissLoad").hidden = true;

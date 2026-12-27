@@ -70,9 +70,15 @@
   };
   themes.sport = Array.from("⚽🏀🏈⚾🎾🏐🎱🏉🥏🏓🥊🥅");
   themes.voyage = Array.from("🚗🚀🚂🚲🚁🛸🚤🚋🚕🛶🚚🚜");
+  themes.noel = Array.from("🎄🎁⛄🧤🦌🔔🛷🍪⭐🧣🎅🕯");
+  themes.halloween = Array.from("🎃👻🦇🐈🕸🕷🧙🍬🌙💀🦉🧹");
   const themePicker = document.getElementById("memTheme");
   themePicker.add(new Option("Sport", "sport"));
   themePicker.add(new Option("Voyage", "voyage"));
+  themePicker.add(new Option("Noël", "noel"));
+  themePicker.add(new Option("Halloween", "halloween"));
+  if (hiverJeu) themePicker.value = "noel";
+  if (halloweenJeu) themePicker.value = "halloween";
   setInterval(() => {
     if (!done && started)
       document.getElementById("memTime").textContent =

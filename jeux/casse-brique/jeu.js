@@ -34,8 +34,20 @@
       "B3....3B",
     ],
   );
+  const sapin = ["...BB...", "...11...", "..1111..", "...11...", ".111111.", "..1111..", "11111111", "...22..."];
+  const citrouille = ["....2...", "..1111..", ".111111.", "11.11.11", "11111111", "1.1111.1", ".1....1.", "..1BB1.."];
+  const special = hiverJeu ? sapin : halloweenJeu ? citrouille : null;
+  const mode = document.getElementById("parcours");
+  if (special) {
+    mode.hidden = false;
+    mode.add(new Option(hiverJeu ? "Sapin enneigé" : "Citrouille", "fete"));
+    mode.add(new Option("Classique", "classic"));
+    mode.onchange = () => { build(); draw(); };
+  }
   t.textContent = LV.length + " niveaux à terminer";
   var HP = { 1: "#60a5fa", 2: "#a78bfa", 3: "#f472b6" };
+  if (hiverJeu) HP = { 1: "#99e4dc", 2: "#429bcf", 3: "#db5471" };
+  if (halloweenJeu) HP = { 1: "#ff913e", 2: "#96c354", 3: "#b592ff" };
   var PU = {
     E: { c: "#38bdf8", n: "Raquette large !" },
     M: { c: "#4ade80", n: "Multi-balles !" },
@@ -70,7 +82,8 @@
   }
   function build() {
     bricks = [];
-    LV[level - 1].forEach(function (row, r) {
+    const plan = level === 1 && mode.value === "fete" ? special : LV[level - 1];
+    plan.forEach(function (row, r) {
       for (var c = 0; c < 8; c++) {
         var ch = row.charAt(c);
         if (ch === ".") continue;
@@ -275,7 +288,7 @@
     }
   }
   function draw() {
-    x.fillStyle = "#17171b";
+    x.fillStyle = hiverJeu ? "#10293d" : halloweenJeu ? "#261635" : "#17171b";
     x.fillRect(0, 0, W, H);
     bricks.forEach(function (b) {
       if (b.hp <= 0) return;

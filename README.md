@@ -8,15 +8,16 @@
 | --- | --- |
 | Les règles, les niveaux ou les personnages d’un jeu | [jeux/](jeux/) contient les 31 jeux hébergés ici. Ouvre le dossier du jeu puis son fichier JavaScript. |
 | Le nom, la catégorie ou le lien d’un jeu | [jeux.js](jeux.js) contient le catalogue de départ. Le champ `dossier` indique où trouver le jeu. |
-| Les objectifs, les conseils et le menu avant chaque partie | [accueil-jeux.js](accueil-jeux.js) associe chaque guide au nom du dossier du jeu. |
+| Les objectifs et les commandes dans « Comment jouer ? » | [accueil-jeux.js](accueil-jeux.js) associe chaque guide au nom du dossier du jeu. |
 | Les boutons et les fenêtres de l’accueil | [index.html](index.html) |
 | Les couleurs, les tailles et la grille sur téléphone | [style.css](style.css) |
 | La recherche, les favoris, le tri ou le lancement des jeux | [script.js](script.js) |
 | Les dessins des jeux | [interface.js](interface.js) |
+| Les dates et les couleurs des fêtes | [calendrier.js](jeux/commun/calendrier.js) est partagé par le site et les jeux. |
 | Les fêtes et les décorations flottantes | [saisons.js](saisons.js) |
 | Les commandes réservées à l’admin | [administration.js](administration.js) |
 | La progression affichée par le site | [progression.js](progression.js) |
-| Les trois commandes du bouton Options | [jeux/commun/outils.js](jeux/commun/outils.js) |
+| Le menu Options et son aide | [jeux/commun/outils.js](jeux/commun/outils.js) |
 | Les skins et les records dans les jeux | [jeux/commun/progression.js](jeux/commun/progression.js) et [themes.css](jeux/commun/themes.css) |
 | L’installation du site et le cache | [manifest.json](manifest.json) et [sw.js](sw.js) |
 
@@ -32,7 +33,8 @@ Pour les tests automatiques, installe Playwright avec `python -m pip install pla
 
 | Commande | Vérification |
 | --- | --- |
-| `python test_accueil.py` | Menus des 31 jeux, aide, chargement, retour et nouvelle tentative après une erreur |
+| `python test_saisons.py` | Terrains, décors et cartes de Noël et Halloween, puis retour au circuit habituel |
+| `python test_accueil.py` | Lancement direct des 31 jeux, aide, chargement, retour et nouvelle tentative après une erreur |
 | `python test_portail.py` | Accueil, recherche, favoris et affichage à quatre largeurs |
 | `python test_jeux.py` | Ouverture, menu Options et skins des jeux locaux |
 | `python test_parties.py` | Parties ciblées et droits admin simulés |

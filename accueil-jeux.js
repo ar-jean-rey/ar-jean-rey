@@ -31,21 +31,3 @@ const guidesJeux = {
   diepio: ["Détruis des formes et améliore ton véhicule.", "Déplace-toi avec les flèches et vise avec la souris."],
   doodle: ["Monte de plateforme en plateforme pour battre ton record.", "Utilise les flèches gauche et droite pour te diriger."],
 };
-
-function accueilJeu(game) {
-  const guide = guidesJeux[dossierJeu(game.url)];
-  if (!guide) return lancerJeu(game);
-  const menu = $("gameHome");
-  const art = iconeJeu(game);
-  menu.style.setProperty("--ton", art.style.getPropertyValue("--ink"));
-  $("homeArt").replaceChildren(art);
-  $("homeTitle").textContent = game.name;
-  $("homeGoal").textContent = guide[0];
-  $("homeTip").textContent = guide[1];
-  $("homeTip").parentElement.open = false;
-  $("homeStart").onclick = () => {
-    menu.close();
-    lancerJeu(game);
-  };
-  menu.showModal();
-}

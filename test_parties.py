@@ -121,7 +121,6 @@ def role_tests(page):
     page.goto(ORIGIN)
     page.fill('#search','2048')
     page.click('#games .play')
-    page.click('#homeStart')
     page.wait_for_function("localStorage.getItem('math.v71.progress')?.includes('2048')")
     admin=page.locator('#jeuxDiagnostic')
     expect(admin).to_be_hidden()

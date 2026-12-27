@@ -112,16 +112,16 @@
       } else end();
     }
   }
-  let scenery = 0;
+  let scenery = hiverJeu ? 4 : halloweenJeu ? 5 : 0;
   function draw() {
     ctx.clearRect(0, 0, W, H);
     var g = ctx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, ["#26262e", "#15334e", "#0c463d", "#8c3852"][scenery]);
+    g.addColorStop(0, ["#26262e", "#15334e", "#0c463d", "#8c3852", "#205377", "#48244e"][scenery]);
     g.addColorStop(1, "#111116");
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H);
     var zone = scenery === 0 ? Math.floor(score / 5) % 3 : scenery - 1;
-    ctx.fillStyle = ["#675889", "#467b89", "#986782"][zone];
+    ctx.fillStyle = ["#675889", "#467b89", "#986782", "#739db9", "#301832"][zone];
     for (var i = 0; i < 6; i++) {
       var bx = ((((i * 90 - frame * 0.25) % 540) + 540) % 540) - 90;
       ctx.beginPath();
@@ -130,14 +130,38 @@
       ctx.lineTo(bx + 100, H - 20);
       ctx.fill();
     }
-    ctx.fillStyle = "#8b5cf6";
+    if (scenery === 4) {
+      ctx.fillStyle = "#e9faff";
+      for (let i = 0; i < 44; i++) {
+        const y = (i * 73 + frame * 0.6) % H;
+        ctx.fillRect((i * 83 + Math.sin(y / 42) * 7 + W) % W, y, 2, 2);
+      }
+    } else if (scenery === 5) {
+      ctx.fillStyle = "#ffcc7b";
+      ctx.beginPath();
+      ctx.arc(W * 0.75, 72, 32, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#1c1027";
+      ctx.lineWidth = 3;
+      for (let i = 0; i < 4; i++) {
+        const x = W - (frame * 0.26 + 53 * i) % W;
+        const y = 52 + i * 19;
+        ctx.beginPath();
+        ctx.moveTo(x - 11, y - 4);
+        ctx.quadraticCurveTo(x - 4, y - 6, x, y + 3);
+        ctx.quadraticCurveTo(x + 4, y - 6, x + 11, y - 4);
+        ctx.stroke();
+      }
+    }
+    const pipeColor = scenery === 4 ? "#57abc6" : scenery === 5 ? "#d46220" : "#8b5cf6";
+    ctx.fillStyle = pipeColor;
     pipes.forEach(function (p) {
       ctx.fillRect(p.x, 0, PW, p.top);
       ctx.fillRect(p.x, p.top + p.gap, PW, H - p.top - p.gap);
-      ctx.fillStyle = "#a78bfa";
+      ctx.fillStyle = scenery === 4 ? "#e2faff" : scenery === 5 ? "#ffa845" : "#a78bfa";
       ctx.fillRect(p.x - 4, p.top - 16, PW + 8, 16);
       ctx.fillRect(p.x - 4, p.top + p.gap, PW + 8, 16);
-      ctx.fillStyle = "#8b5cf6";
+      ctx.fillStyle = pipeColor;
     });
     ctx.fillStyle = "#3b3b46";
     ctx.fillRect(0, H - 20, W, 20);
@@ -230,8 +254,8 @@
   );
   MathV7.choice(
     "Paysage",
-    ["Voyage", "Nuit", "Lagune", "Crépuscule"],
-    0,
+    ["Voyage", "Nuit", "Lagune", "Crépuscule", "Neige", "Pleine lune"],
+    scenery,
     (index) => {
       scenery = index;
       draw();

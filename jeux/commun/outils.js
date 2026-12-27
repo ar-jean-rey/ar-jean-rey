@@ -1,3 +1,12 @@
+const saisonJeu = window.frameElement?.dataset.season || automaticSeason();
+const hiverJeu = saisonJeu === "christmas" || saisonJeu === "newyear";
+const halloweenJeu = saisonJeu === "halloween";
+document.documentElement.dataset.season = saisonJeu;
+if (saisonJeu !== "classic") {
+  for (const prop of ["bg", "panel", "accent", "line"]) {
+    document.documentElement.style.setProperty("--fete-" + prop, SEASONS[saisonJeu][prop]);
+  }
+}
 window.gameMenu ??= [];
 window.addEventListener(
   "game:notice",
@@ -50,26 +59,34 @@ window.addEventListener(
       "position:fixed;right:8px;bottom:8px;z-index:2147483647";
     const root = host.attachShadow({ mode: "open" });
     root.innerHTML = `<style>
-:host{color-scheme:dark;--accent:var(--math-accent,#9b8cff);font:14px/1.4 system-ui;text-align:left;letter-spacing:normal}
-button,select{box-sizing:border-box;font:600 14px system-ui;color:#f5f7ff;background:#262a39;border:1px solid #414657;border-radius:9px;padding:10px 13px;cursor:pointer}
+:host{color-scheme:dark;--accent:var(--fete-accent,var(--math-accent,#9b8cff));font:14px/1.4 system-ui;text-align:left;letter-spacing:normal}
+button,select{box-sizing:border-box;font:600 14px system-ui;color:#f5f7ff;background:var(--fete-panel,#262a39);border:1px solid #414657;border-radius:9px;padding:10px 13px;cursor:pointer}
 button:hover,select:hover,button:focus-visible,select:focus-visible{border-color:var(--accent);outline:2px solid var(--accent);outline-offset:-2px}
-#open[hidden]{display:none}#open:not([hidden]){display:flex;align-items:center;gap:8px;margin-left:auto;background:#151925;border-color:#646a81}
+#open[hidden]{display:none}#open:not([hidden]){display:flex;align-items:center;gap:8px;margin-left:auto;background:var(--fete-bg,#151925);border-color:#646a81}
 #launchers{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
 #launchers[hidden],button[hidden]{display:none}
 #open svg{stroke:var(--accent);stroke-width:2;fill:none}
-section{box-sizing:border-box;display:grid;gap:7px;width:min(302px,90vw);max-height:80dvh;overflow:auto;overscroll-behavior:contain;background:#151925;color:#f5f7ff;padding:13px;border:1px solid #454b62;border-radius:14px}
+section{box-sizing:border-box;display:grid;gap:7px;width:min(302px,90vw);max-height:80dvh;overflow:auto;overscroll-behavior:contain;background:var(--fete-bg,#151925);color:#f5f7ff;padding:13px;border:1px solid #454b62;border-radius:14px}
 section[hidden]{display:none}
+summary{cursor:pointer;padding:11px 12px;border:1px solid var(--fete-line,#414657);border-radius:9px;font-weight:600;background:var(--fete-panel,#262a39)}
+details p{margin:10px 4px;line-height:1.5}
 section button,select{width:100%;white-space:normal}
 label{display:grid;gap:5px;color:#c5cce2}
 #close{background:color-mix(in srgb,var(--accent) 65%,white);color:#111522}
 output{border-radius:8px;margin-bottom:6px}
-</style><div id="launchers"><button id="personalize">Personnaliser</button><button id="open" aria-expanded="false"> <svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><path d="M1 6h4m5 0h9M1 14h10m5 0h3"/><circle cx="7.5" cy="6" r="2.5"/><circle cx="13.5" cy="14" r="2.5"/></svg>Options</button></div><section id="settings" hidden><button id="done">Fermer</button></section><section id="options" hidden><button id="full">Plein écran</button><button id="reload">Recommencer</button><button id="close">Fermer</button></section>`;
+</style><div id="launchers"><button id="personalize">Personnaliser</button><button id="open" aria-expanded="false"> <svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><path d="M1 6h4m5 0h9M1 14h10m5 0h3"/><circle cx="7.5" cy="6" r="2.5"/><circle cx="13.5" cy="14" r="2.5"/></svg>Options</button></div><section id="settings" hidden><button id="done">Fermer</button></section><section id="options" hidden><button id="full">Plein écran</button><button id="reload">Recommencer</button><details id="aide"><summary>Comment jouer ?</summary><p id="objectif"></p><p id="commandes"></p></details><button id="close">Fermer</button></section>`;
     const q = (selector) => root.querySelector(selector);
     const settings = q("#settings");
     const options = q("#options");
+    const guide = guidesJeux[document.documentElement.dataset.mathGame];
+    if (guide) {
+      q("#objectif").textContent = guide[0];
+      q("#commandes").textContent = guide[1];
+    } else q("#aide").hidden = true;
     q("#personalize").hidden = window.parent !== window;
 
     function showPanel(panel) {
+      q("#aide").open = false;
       settings.hidden = panel !== settings;
       options.hidden = panel !== options;
       q("#launchers").hidden = Boolean(panel);

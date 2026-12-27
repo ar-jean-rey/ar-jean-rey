@@ -252,3 +252,21 @@ html:is(
   color: #101321;
   border-color: transparent;
 }
+
+html[data-season]:not([data-season="classic"]) body {
+  background-color: var(--fete-bg);
+}
+html[data-season]:not([data-season="classic"]) :is(#menu, #welcome, .welcome-box, .menu-card, .modal-card, .modal-box) {
+  background: var(--fete-panel);
+  border-color: var(--fete-line);
+  color: #f4f4f8;
+}
+html[data-season]:not([data-season="classic"]) :is(#menu, #welcome, .welcome-box, .menu-card) :is(h1,h2,h3) {
+  color: var(--fete-accent);
+  text-shadow: none;
+}
+html[data-season]:not([data-season="classic"]) :is(#menu, #welcome) :is(button.on, button[data-s="go"], #startBtn, .playButton) {
+  background: var(--fete-accent);
+  color: #12151b;
+  border-color: transparent;
+}

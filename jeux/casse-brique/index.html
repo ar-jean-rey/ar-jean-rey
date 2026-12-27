@@ -8,6 +8,8 @@
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
     <link rel="stylesheet" href="jeu.css">
+  <script src="../commun/calendrier.js"></script>
+  <script src="../../accueil-jeux.js"></script>
   <script src="../commun/outils.js"></script>
 <link rel="stylesheet" href="../commun/themes.css">
 <script src="../commun/progression.js"></script></head>
@@ -23,6 +25,7 @@
       <canvas id="c" width="360" height="480" aria-label="Zone de jeu"></canvas>
       <div id="msg">
         <p id="t">Casse toutes les briques</p>
+        <select id="parcours" aria-label="Premier terrain" hidden></select>
         <button id="go" type="button">Jouer</button>
       </div>
     </div>

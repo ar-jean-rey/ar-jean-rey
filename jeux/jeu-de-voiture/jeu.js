@@ -123,6 +123,16 @@ const CIRCUITS = [
     "gem",
     [115, 85, 138, 118, 88, 149, 106, 82, 135, 130],
   ],
+  [
+    "Col des sapins",
+    0x739ab9, 0xe3f4ff, 0x115452, "snow",
+    [148, 127, 85, 122, 156, 100, 91, 150, 114, 94],
+  ],
+  [
+    "Vallée des citrouilles",
+    0x382344, 0x442d49, 0x251936, "pumpkin",
+    [96, 142, 113, 78, 140, 148, 96, 112, 160, 122],
+  ],
 ].forEach(([n, sky, g, t, d, r]) =>
   CIRCUITS.push({
     n,
@@ -206,9 +216,13 @@ try {
 } catch (problem) {
   MathV7.notice(problem.message || "Action impossible dans ce navigateur.");
 }
+const pisteFete = hiverJeu ? "snow" : halloweenJeu ? "pumpkin" : "";
+const pisteNormale = S.c;
+if (pisteFete) S.c = CIRCUITS.findIndex((circuit) => circuit.d === pisteFete);
+let choixCircuit = pisteNormale;
 const save = () => {
   try {
-    localStorage.setItem("kart3d-v2", JSON.stringify(S));
+    localStorage.setItem("kart3d-v2", JSON.stringify({ ...S, c: choixCircuit }));
   } catch (problem) {
     MathV7.notice(problem.message || "Action impossible dans ce navigateur.");
   }
@@ -425,7 +439,19 @@ function load() {
     n++;
     const h = rnd(1, 2),
       d = C.d;
-    if (d == "rock") {
+    if (d === "snow") {
+      P(world, "y", 0x56372e, x, h, z, 0.35, 2 * h, 0.35);
+      P(world, "c", C.t, x, 3 * h, z, 2 * h, 4 * h, 2 * h);
+      P(world, "c", 0xf6fdff, x, 4.3 * h, z, 1.5 * h, 3.2 * h, 1.5 * h);
+    } else if (d === "pumpkin") {
+      if (n % 3 === 0) {
+        P(world, "s", 0xff7518, x, h, z, 1.5 * h, h, 1.5 * h);
+        P(world, "y", 0x63814d, x, 2 * h, z, 0.23, h, 0.23);
+      } else {
+        P(world, "y", C.t, x, 3 * h, z, 0.5, 6 * h, 0.5);
+        P(world, "b", C.t, x, 4 * h, z, 5, 0.5, 0.5).rotation.z = 0.5;
+      }
+    } else if (d == "rock") {
       P(world, "c", C.t, x, 3 * h, z, 3 * h, 6 * h, 3 * h);
       if (n % 5 == 0) P(world, "s", 0xff5a00, x, 0.3, z, 4, 0.4, 4);
     } else if (d == "palm") {
@@ -781,6 +807,7 @@ $("menu").onclick = (e) => {
     k = S.k,
     top = $("menu").scrollTop;
   if (a == "k" || a == "c" || a == "d" || a == "m") S[a] = i;
+  if (a === "c") choixCircuit = i;
   if (a == "up") {
     const l = S.up[k][i],
       cost = (l + 1) * 60;

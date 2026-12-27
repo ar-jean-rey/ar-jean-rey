@@ -1,7 +1,7 @@
 from pathlib import Path
 import asyncio,os
 from playwright.async_api import async_playwright
-root=Path(__file__).parent/'jeux'
+root=Path(__file__).parent
 async def serve(route):
     url=route.request.url.split('?')[0]
     if not url.startswith('https://jeux.test/'):return await route.abort()
@@ -22,13 +22,15 @@ async def main():
       page.on('response',lambda r:errors.append(r.url) if r.status==404 else None)
       await page.route('**/*',serve)
       try:
-       await page.goto('https://jeux.test/'+game+'/',timeout=50000)
+       await page.goto('https://jeux.test/jeux/'+game+'/',timeout=50000)
        await page.wait_for_timeout(450)
        if game=="morpion":assert await page.locator("select[aria-label=Difficulté]").input_value()=="0.25"
        menu=page.locator('div').locator('button#open').last
        assert await page.evaluate("document.documentElement.dataset.mathGame")==game,game+" identifiant"
        await menu.click()
        assert await page.locator('#options > button').all_text_contents()==['Plein écran','Recommencer','Fermer']
+       await page.locator('#aide summary').click()
+       assert await page.locator('#commandes').inner_text()
        await page.locator('button#close').last.click()
        await page.locator('button#personalize').click()
        skins=page.get_by_label('Skin de ce jeu',exact=False)
@@ -47,7 +49,7 @@ async def main():
        errors.append(str(exc)[:480]);print(game,errors,flush=True)
       finally:await page.close()
       return errors
-    results=await asyncio.gather(*(run(p.parent.name) for p in sorted(root.glob('*/index.html'))))
+    results=await asyncio.gather(*(run(p.parent.name) for p in sorted(root.glob('jeux/*/index.html'))))
     await browser.close()
     assert len(results)==31 and not any(results)
 if __name__=='__main__':asyncio.run(main())

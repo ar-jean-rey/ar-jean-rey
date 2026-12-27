@@ -39,3 +39,17 @@ La colonne **Règles** ouvre le code du jeu. **Écran** contient les éléments 
 | Traîneau de Noël | [traineau-du-pere-noel](traineau-du-pere-noel/) | [jeu.js](traineau-du-pere-noel/jeu.js) | [index.html](traineau-du-pere-noel/index.html) | [jeu.css](traineau-du-pere-noel/jeu.css) |
 
 Les échecs ont aussi un [moteur de jeu](echecs/chess-engine.js). Le dossier [commun](commun/) regroupe les menus, les thèmes, la progression et la bibliothèque 3D Three.js. Subway Surfers reste un lien externe.
+
+## Événements dans les jeux
+
+Le [calendrier](commun/calendrier.js) définit les dates et les couleurs. Les jeux ouverts sur le site reprennent la saison du portail au lancement. Les liens directs utilisent la date de l’appareil.
+
+| Jeu | En décembre et du 1er au 7 janvier | En octobre |
+| --- | --- | --- |
+| [Karting](jeu-de-voiture/jeu.js) | Col des sapins | Vallée des citrouilles |
+| [Snake](snake/jeu.js) | Flocons | Ailes de chauve-souris |
+| [Casse-brique](casse-brique/jeu.js) | Sapin enneigé | Citrouille |
+| [Flappy Bird](flappy-birth/jeu.js) | Neige | Pleine lune |
+| [Memory](memory/jeu.js) | Paires de Noël | Paires d’Halloween |
+
+Dans chaque jeu, ouvre **Options**, puis **Comment jouer ?** pour consulter les [commandes](../accueil-jeux.js).

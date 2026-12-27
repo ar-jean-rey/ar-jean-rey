@@ -91,11 +91,34 @@ document.querySelectorAll(".skinBtn").forEach((btn) => {
 });
 
 const arena = document.getElementById("arena");
+arena.add(new Option("Flocons", "snow"));
+arena.add(new Option("Ailes de chauve-souris", "bat"));
+if (hiverJeu) arena.value = "snow";
+if (halloweenJeu) arena.value = "bat";
 const walls = new Set();
 let paused = false;
 const cellId = (x, y) => y * tileCount + x;
 function buildArena() {
   walls.clear();
+  if (arena.value === "snow") {
+    for (const x of [6, 18]) {
+      for (const y of [5, 18]) {
+        for (let k = -2; k <= 2; k++) {
+          walls.add(cellId(x + k, y + k));
+          walls.add(cellId(x + k, y - k));
+        }
+      }
+    }
+  }
+  if (arena.value === "bat") {
+    const wing = [[2, 4], [3, 5], [4, 6], [5, 6], [6, 5], [7, 5], [8, 6], [9, 7], [10, 7]];
+    for (const [x, y] of wing) {
+      for (const col of [x, 24 - x]) {
+        walls.add(cellId(col, y));
+        walls.add(cellId(col, 24 - y));
+      }
+    }
+  }
   for (let i = 4; i <= 20; i++) {
     if (arena.value === "bridges" && (i < 10 || i > 14)) {
       walls.add(cellId(i, 6));
@@ -221,7 +244,9 @@ function segmentColor(index, total) {
 }
 
 function draw() {
-  ctx.fillStyle = "#0b0d10";
+  const ice = arena.value === "snow";
+  const bat = arena.value === "bat";
+  ctx.fillStyle = ice ? "#11304a" : bat ? "#241530" : "#0b0d10";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
   ctx.strokeStyle = "rgba(148, 163, 184, 0.06)";
@@ -241,9 +266,9 @@ function draw() {
   for (const id of walls) {
     const x = (id % tileCount) * gridSize,
       y = Math.floor(id / tileCount) * gridSize;
-    ctx.fillStyle = "#426784";
+    ctx.fillStyle = ice ? "#9ccfe7" : bat ? "#a85324" : "#426784";
     ctx.fillRect(x + 1, y + 1, 18, 18);
-    ctx.fillStyle = "#9fcef5";
+    ctx.fillStyle = ice ? "#ffffff" : bat ? "#ffae55" : "#9fcef5";
     ctx.fillRect(x + 2, y + 2, 16, 3);
   }
   ctx.fillStyle = "#facc15";
