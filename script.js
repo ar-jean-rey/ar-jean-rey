@@ -208,7 +208,7 @@ function openGame(g) {
     record();
   }
   current = g;
-  ancienneVersion = false;
+  versionGitHub = false;
   started = Date.now();
   stats[g.url] ??= { plays: 0, seconds: 0 };
   stats[g.url].plays++;
@@ -223,11 +223,11 @@ function openGame(g) {
   loadFrame();
   render();
 }
-let ancienneVersion = false;
+let versionGitHub = false;
 $("version").onclick = () => {
   if (!current || !dossierJeu(current.url)) return;
   if (!confirm("Changer de version ferme la partie. Les sauvegardes locales restent séparées entre ce site et CodeSandbox. Continuer ?")) return;
-  ancienneVersion = !ancienneVersion;
+  versionGitHub = !versionGitHub;
   loadFrame();
 };
 function loadFrame() {
@@ -242,8 +242,8 @@ function loadFrame() {
   };
   const dossier = dossierJeu(current.url);
   $("version").hidden = !dossier;
-  $("version").textContent = ancienneVersion ? "Version du site" : "Version CodeSandbox";
-  $("frame").src = dossier && !ancienneVersion ? new URL("jeux/" + dossier + "/index.html", document.baseURI).href : current.url;
+  $("version").textContent = versionGitHub ? "Version CodeSandbox" : "Version GitHub";
+  $("frame").src = dossier && versionGitHub ? new URL("jeux/" + dossier + "/index.html", document.baseURI).href : current.url;
   timer = setTimeout(() => {
     $("loadingText").textContent =
       "Le chargement prend du temps. Vérifie ta connexion.";

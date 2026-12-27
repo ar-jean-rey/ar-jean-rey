@@ -30,14 +30,15 @@ with sync_playwright() as pw:
         page.fill('#search','2048')
         page.click('#games .play')
         assert page.is_visible('#player')
+        assert page.locator('#frame').get_attribute('src')=='https://kwc2yw.csb.app/'
+        assert page.inner_text('#version')=='Version GitHub'
+        page.once('dialog', lambda dialog: dialog.accept())
+        page.click('#version')
         page.frame_locator('#frame').locator('#tiles').wait_for(state='attached')
         assert page.locator('#frame').get_attribute('src').endswith('/jeux/2048/index.html')
         page.once('dialog', lambda dialog: dialog.accept())
         page.click('#version')
         assert page.locator('#frame').get_attribute('src')=='https://kwc2yw.csb.app/'
-        page.once('dialog', lambda dialog: dialog.accept())
-        page.click('#version')
-        page.frame_locator('#frame').locator('#tiles').wait_for(state='attached')
         page.once("dialog", lambda dialog: dialog.accept())
         page.click('#back')
         assert not page.is_visible('#player')
