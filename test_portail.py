@@ -20,6 +20,10 @@ with sync_playwright() as pw:
         print(width,errors, page.locator('#games .play').count(),flush=True)
         assert page.locator('#games .play').count()==32
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        columns = page.locator('#games').evaluate("grid => getComputedStyle(grid).gridTemplateColumns.split(' ').length")
+        print("colonnes",columns)
+        assert columns == (2 if width <= 650 else int((page.locator("#games").bounding_box()["width"]+10)//215))
+        assert page.evaluate("GAMES.filter(game => dossierJeu(game.url)).length") == 31
         page.fill('#search','2048')
         assert page.inner_text('#count')=='1 jeu'
         page.click('#games .fav')
@@ -30,15 +34,15 @@ with sync_playwright() as pw:
         page.fill('#search','2048')
         page.click('#games .play')
         assert page.is_visible('#player')
+        page.frame_locator('#frame').locator('#tiles').wait_for(state='attached')
+        assert page.locator('#frame').get_attribute('src').endswith('/jeux/2048/index.html')
+        assert page.inner_text('#version')=='Version CodeSandbox'
+        page.once('dialog', lambda dialog: dialog.accept())
+        page.click('#version')
         assert page.locator('#frame').get_attribute('src')=='https://kwc2yw.csb.app/'
-        assert page.inner_text('#version')=='Version GitHub'
         page.once('dialog', lambda dialog: dialog.accept())
         page.click('#version')
         page.frame_locator('#frame').locator('#tiles').wait_for(state='attached')
-        assert page.locator('#frame').get_attribute('src').endswith('/jeux/2048/index.html')
-        page.once('dialog', lambda dialog: dialog.accept())
-        page.click('#version')
-        assert page.locator('#frame').get_attribute('src')=='https://kwc2yw.csb.app/'
         page.once("dialog", lambda dialog: dialog.accept())
         page.click('#back')
         assert not page.is_visible('#player')

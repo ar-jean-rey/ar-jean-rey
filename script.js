@@ -208,7 +208,7 @@ function openGame(g) {
     record();
   }
   current = g;
-  versionGitHub = false;
+  versionGitHub = true;
   started = Date.now();
   stats[g.url] ??= { plays: 0, seconds: 0 };
   stats[g.url].plays++;
@@ -223,7 +223,7 @@ function openGame(g) {
   loadFrame();
   render();
 }
-let versionGitHub = false;
+let versionGitHub = true;
 $("version").onclick = () => {
   if (!current || !dossierJeu(current.url)) return;
   if (!confirm("Changer de version ferme la partie. Les sauvegardes locales restent séparées entre ce site et CodeSandbox. Continuer ?")) return;

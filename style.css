@@ -130,7 +130,9 @@ footer,
   min-width: 160px;
 }
 .grid {
-  display: block;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(205px, 1fr));
+  gap: 10px;
 }
 .play {
   flex: 1;
@@ -556,17 +558,14 @@ main {
 .game {
   display: flex;
   align-items: center;
-  border-bottom: 1px solid var(--line);
+  min-height: 84px;
+  overflow: hidden;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
 }
 .game:hover {
-  background: var(--panel);
-}
-.play {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
+  border-color: var(--accent);
 }
 #category {
   margin: 12px 0;
