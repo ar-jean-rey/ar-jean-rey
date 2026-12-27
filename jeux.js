@@ -207,7 +207,7 @@ const GAMES = [
     isnew: true,
   },
   {
-    name: "chp",
+    name: "Gère ton village",
     url: "https://gmvlw8.csb.app/",
     dossier: "gere-ton-village",
     cls: "chp",

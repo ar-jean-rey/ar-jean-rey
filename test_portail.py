@@ -43,21 +43,27 @@ with sync_playwright() as pw:
         page.click('#games .fav')
         page.reload()
         assert page.locator('#games .fav.on').count()==1
+        for query in ['ping-pong', 'cassebrique', 'echecs', 'village']:
+            page.fill('#search',query)
+            assert page.inner_text('#count')=='1 jeu', query
         page.fill('#search','xxxxxxxxxx')
         assert page.is_visible('#empty')
         page.fill('#search','2048')
-        page.click('#games .play')
+        page.press('#search', 'Enter')
         assert page.is_visible('#player')
         page.frame_locator('#frame').locator('#tiles').wait_for(state='attached')
         assert page.locator('#frame').get_attribute('src').endswith('/jeux/2048/index.html')
         game = page.frame_locator('#frame')
         assert not page.is_visible('#jeuxDiagnostic')
-        assert not game.locator('button#open').is_visible()
+        game.locator('button#open').click()
+        assert game.locator('#options > button').all_text_contents() == ['Plein écran', 'Recommencer', 'Fermer']
+        assert not game.get_by_label('Skin de ce jeu').is_visible()
+        game.locator('button#close').click()
         page.wait_for_function("localStorage.getItem('math.v71.progress')?.includes('2048')")
         page.click('#customize')
         game.get_by_label("Skin de ce jeu").select_option(label="Récif corail")
         assert game.locator("html").get_attribute("data-math-skin")=="corail"
-        game.locator('button#close').click()
+        game.locator('button#done').click()
         page.once("dialog", lambda dialog: dialog.accept())
         page.click('#back')
         assert not page.is_visible('#player')

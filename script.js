@@ -76,8 +76,9 @@ function toast(s) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => ($("toast").hidden = true), 2500);
 }
+const searchKey = (text) => norm(text).replace(/[^a-z0-9]+/g, "");
 function filtered() {
-  let q = norm($("search").value.trim()),
+  let q = searchKey($("search").value),
     a = games.filter(
       (g) =>
         !g.hidden &&
@@ -90,7 +91,7 @@ function filtered() {
           g.cat === cat ||
           g.device === cat ||
           (["desktop", "mobile"].includes(cat) && g.device === "both")) &&
-        norm(g.name + " " + g.cat).includes(q),
+        searchKey(g.name + " " + g.cat + " " + (dossierJeu(g.url) || "")).includes(q),
     );
   if (tri === "az") a.sort((a, b) => a.name.localeCompare(b.name, "fr"));
   if (tri === "popular")
@@ -288,6 +289,12 @@ function closeGame() {
   render();
 }
 $("search").oninput = render;
+$("search").onkeydown = (event) => {
+  if (event.key === "Enter" && !event.isComposing && !event.repeat) {
+    const matches = filtered();
+    if (matches.length === 1) openGame(matches[0]);
+  }
+};
 
 $("home").onclick = (e) => {
   e.preventDefault();
@@ -347,7 +354,6 @@ function applyPrefs() {
   const compact = !prefs.showControls;
 
   document.body.classList.toggle("compact", compact);
-  $("frame").toggleAttribute("data-compact", compact);
   save("jeux_prefs", prefs);
   applySeason();
 }

@@ -28,13 +28,16 @@ async def main():
        menu=page.locator('div').locator('button#open').last
        assert await page.evaluate("document.documentElement.dataset.mathGame")==game,game+" identifiant"
        await menu.click()
+       assert await page.locator('#options > button').all_text_contents()==['Plein écran','Recommencer','Fermer']
+       await page.locator('button#close').last.click()
+       await page.locator('button#personalize').click()
        skins=page.get_by_label('Skin de ce jeu',exact=False)
        assert await skins.count()==1, game+" menu"
        await skins.select_option(label="Aurore boréale")
        assert await page.evaluate("document.documentElement.dataset.mathSkin")=="aurore"
        assert await page.evaluate("game=>JSON.parse(localStorage.getItem('jeux.skin.'+game))",game)=="aurore"
-       assert await page.locator("button#close").last.is_visible()
-       await page.locator('button#close').last.click()
+       assert await page.locator("button#done").last.is_visible()
+       await page.locator('button#done').last.click()
        for w in (960,390):
         await page.set_viewport_size(dict(width=w,height=600))
         await page.wait_for_timeout(200)

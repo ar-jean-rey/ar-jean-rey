@@ -1,0 +1,36 @@
+# Jeux de Jean Rey
+
+[Jouer sur le site](https://ar-jean-rey.github.io/ar-jean-rey/) · [Trouver le code d’un jeu](jeux/README.md)
+
+## Quel fichier modifier ?
+
+| Je veux modifier… | Où aller |
+| --- | --- |
+| Les règles, les niveaux ou les personnages d’un jeu | [jeux/](jeux/) contient les 31 jeux hébergés ici. Ouvre le dossier du jeu puis son fichier JavaScript. |
+| Le nom, la catégorie ou le lien d’un jeu | [jeux.js](jeux.js) contient le catalogue de départ. Le champ `dossier` indique où trouver le jeu. |
+| Les boutons et les fenêtres de l’accueil | [index.html](index.html) |
+| Les couleurs, les tailles et la grille sur téléphone | [style.css](style.css) |
+| La recherche, les favoris, le tri ou le lancement des jeux | [script.js](script.js) |
+| Les dessins des jeux | [interface.js](interface.js) |
+| Les fêtes et les décorations flottantes | [saisons.js](saisons.js) |
+| Les commandes réservées à l’admin | [administration.js](administration.js) |
+| La progression affichée par le site | [progression.js](progression.js) |
+| Les trois commandes du bouton Options | [jeux/commun/outils.js](jeux/commun/outils.js) |
+| Les skins et les records dans les jeux | [jeux/commun/progression.js](jeux/commun/progression.js) et [themes.css](jeux/commun/themes.css) |
+| L’installation du site et le cache | [manifest.json](manifest.json) et [sw.js](sw.js) |
+
+Par exemple, pour modifier Snake, ouvre [ses règles](jeux/snake/jeu.js), [son écran](jeux/snake/index.html) ou [son apparence](jeux/snake/jeu.css). Une modification dans [commun](jeux/commun/) peut toucher les 31 jeux.
+
+Les scripts [initial](supabase-initial.sql), [v5](supabase-v5.sql) et [v71](supabase-v71.sql) concernent la base Supabase. Modifier ces fichiers sur GitHub ne change pas automatiquement la base en ligne.
+
+## Tester sur ton ordinateur
+
+Depuis la racine du dépôt, lance `python -m http.server 8000` puis ouvre [le site local](http://localhost:8000/). Dans la recherche, tape le nom du jeu et appuie sur Entrée quand il reste un seul résultat.
+
+Pour les tests automatiques, installe Playwright avec `python -m pip install playwright` puis `python -m playwright install chromium`.
+
+| Commande | Vérification |
+| --- | --- |
+| `python test_portail.py` | Accueil, recherche, favoris et affichage à quatre largeurs |
+| `python test_jeux.py` | Ouverture, menu Options et skins des jeux locaux |
+| `python test_parties.py` | Parties ciblées et droits admin simulés |
