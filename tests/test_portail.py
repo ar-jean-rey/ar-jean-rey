@@ -17,6 +17,13 @@ with sync_playwright() as pw:
         page.on('pageerror', lambda error: errors.append(str(error)))
         page.route('**/*',serve)
         page.goto('https://portail.test/')
+        assert not page.is_visible("main")
+        page.keyboard.press("Escape")
+        page.fill("#monPseudo","   ")
+        page.click("#profilSauver")
+        assert not page.is_visible("main")
+        page.fill("#monPseudo","Test")
+        page.click("#profilSauver")
         print(width,errors, page.locator('#games .play').count(),flush=True)
         assert page.locator('#games .play').count()==32
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
@@ -42,6 +49,7 @@ with sync_playwright() as pw:
         assert page.inner_text('#count')=='1 jeu'
         page.click('#games .fav')
         page.reload()
+        page.click("#profilSauver")
         assert page.locator('#games .fav.on').count()==1
         for query in ['ping-pong', 'cassebrique', 'echecs', 'village']:
             page.fill('#search',query)

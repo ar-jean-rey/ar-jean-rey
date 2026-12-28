@@ -1036,3 +1036,48 @@ body:not([data-season="classic"]) #listTitle::before {
   #ouvrirMenu {min-height:44px;gap:5px;padding:6px 9px}
 }
 @media(max-width:335px){#nav{grid-template-columns:repeat(2,1fr)}main{padding-bottom:130px}}
+
+/* Classements */
+#classements {width:min(94vw,520px);padding:clamp(14px,4vw,24px);overflow:auto}
+#classements select, #classements input {width:100%;min-width:0}
+#palmaresModes {display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--panel);margin:12px 0}
+#palmaresModes button {flex:1;background:transparent;font-size:clamp(12px,3vw,14px);padding:10px 3px;border:0}
+#palmaresModes [aria-pressed=true] {color:#111421;font-weight:750;background:color-mix(in srgb,var(--accent) 62%,white)}
+#palmaresEntete,#quitterTop {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:14px 0 8px}
+#actualiserTop,#retraitTop {padding:7px 12px;font-size:13px}
+#palmaresListe {padding:0;list-style:none;max-height:36dvh;overflow-y:auto;margin:8px 0}
+#palmaresListe li {display:grid;grid-template-columns:3em 1fr auto;align-items:center;gap:6px;padding:12px 8px;border-bottom:1px solid var(--line);font-size:14px;font-variant-numeric:tabular-nums}
+#palmaresListe span,#aliasTop {overflow-wrap:anywhere}
+#palmaresListe strong {text-align:right}
+#palmaresListe b {color:var(--muted)}
+#palmaresListe li:is([data-place="1"],[data-place="2"],[data-place="3"]) b {background:#ffe5a0;color:#422b06;border-radius:7px;text-align:center;padding:4px 0}
+#palmaresListe li[data-place="2"] b {background:#dce1ec;color:#252836}
+#palmaresListe li[data-place="3"] b {background:#eebd9d}
+#monRang,#palmaresListe .monScore {border-radius:10px;background:color-mix(in srgb,var(--accent) 16%,var(--panel))}
+#monRang {padding:10px 12px;font-weight:650;font-size:14px}
+#classements p,#classements small {font-size:13px;color:var(--muted);margin:6px 0}
+#classements p:empty {display:none}
+#rejoindreTop {border-top:1px solid var(--line);margin-top:14px;padding-top:14px;gap:6px}
+#rejoindreTop button,#connexionTop {width:100%;font-weight:700}
+#classementJeu {padding:8px 10px}
+@media(max-width:480px){.playerbar #classementJeu{font-size:12px;padding:8px 6px}}
+
+/* Le catalogue reste masqué jusqu'au choix du profil. */
+body.avantProfil > :is(main,aside,#player),
+.avantProfil #fiche :is([data-close],#voirCompte,#resumeProfil),
+.avantProfil #mathProgressDialog > :not(#compte,#mathProgressClose),
+body:not(.avantProfil) .marqueEntree {display:none!important}
+.avantProfil #fiche::backdrop {
+  background:radial-gradient(ellipse at 50% 10%,color-mix(in srgb,var(--accent) 23%,var(--bg)),var(--bg) 75%);
+}
+.avantProfil #fiche {padding:clamp(16px,4vw,27px);max-height:94dvh;border-radius:22px}
+.marqueEntree {font-size:23px;font-weight:850;letter-spacing:-1px;margin-bottom:8px}
+.marqueEntree span {color:var(--accent)}
+.avantProfil #titreProfil {font-size:27px;letter-spacing:-.7px}
+.avantProfil #carteProfil {padding:10px 14px;min-height:82px}
+.avantProfil #carteProfil :is(canvas,img) {grid-row:auto}
+.avantProfil #nomProfil {font-size:18px}
+.avantProfil #compteEntree {width:100%}
+.avantProfil #profilSauver {min-height:46px}
+.avantProfil #etatLocal:empty {display:none}
+.avantProfil #mathProgressDialog #compte {margin:0 0 16px}

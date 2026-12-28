@@ -9,13 +9,15 @@ def verifier(page):
     def lancer(label):
         page.evaluate("label=>gameMenu.find(x=>x.label===label).run()",label)
     page.goto(ORIGIN)
+    page.fill("#monPseudo","Test")
+    page.click("#profilSauver")
     for bouton, cible in [
-        ("#ouvrirProfil", "#fiche"), ("#mathProgressHome", "#mathProgressDialog"),
+        ("#ouvrirClassements", "#classements"), ("#ouvrirProfil", "#fiche"), ("#mathProgressHome", "#mathProgressDialog"),
         ("[data-dialog=settings]", "#settings"), ("[data-dialog=updates]", "#updates"),
         ("[data-dialog=idea]", "#idea")
     ]:
         page.click("#ouvrirMenu")
-        assert page.locator("#liensMenu button").count()==5
+        assert page.locator("#liensMenu button").count()==6
         page.click("#liensMenu " + bouton)
         assert page.is_visible(cible) and not page.is_visible("#menuPrincipal")
         page.keyboard.press("Escape")
@@ -26,9 +28,11 @@ def verifier(page):
        sessionStorage.setItem('arcade.actif','second')
     }""")
     page.reload()
+    page.click('#profilSauver')
     assert page.evaluate("stockageJeux.getItem('jeux_favs')") is None
     page.evaluate("sessionStorage.removeItem('arcade.actif')")
     page.reload()
+    page.click('#profilSauver')
     assert page.evaluate("stockageJeux.getItem('jeux_favs')")=='["favori"]'
     print('Menu et profils OK',flush=True)
     jeu('morpion')

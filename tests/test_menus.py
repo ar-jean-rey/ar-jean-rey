@@ -25,6 +25,7 @@ if __name__ == '__main__':
                                 service_workers='block')
         page.set_default_timeout(90000)
         page.route('**/*', serve)
+        page.add_init_script("""if (location.pathname.includes('/jeux/') && !localStorage.getItem('profilPublic')) localStorage.setItem('profilPublic',JSON.stringify({pseudo:'Test'}))""")
         page.clock.set_fixed_time('2026-07-14T12:00:00Z')
         verifier_commandes(page, 'jeu-de-voiture', '#pad')
         verifier_commandes(page, 'traineau-du-pere-noel', '#jump')

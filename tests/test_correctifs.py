@@ -74,6 +74,8 @@ def compte(page):
       localStorage.setItem('arcade.compte.joueur.math.v71.progress',JSON.stringify({2048:{best:512,seconds:600,ach:[],step:128,metric:'Tuile maximale'}}));
     })()""")
     page.goto(ORIGIN)
+    page.fill("#monPseudo","Test")
+    page.click("#profilSauver")
     page.click('#ouvrirMenu')
     page.click('#mathProgressHome')
     expect(page.locator('#mathProgressList details')).to_have_count(31)
@@ -107,6 +109,7 @@ if __name__=='__main__':
         page=browser.new_page(service_workers='block')
         page.set_default_timeout(45000)
         page.route('**/*',serve)
+        page.add_init_script("""if (location.pathname.includes('/jeux/') && !localStorage.getItem('profilPublic')) localStorage.setItem('profilPublic',JSON.stringify({pseudo:'Test'}))""")
         erreurs=[]
         page.on('pageerror',lambda e:erreurs.append(str(e)))
         compte(page)

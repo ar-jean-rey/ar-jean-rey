@@ -209,6 +209,7 @@ function record() {
   save("jeux_stats", stats);
 }
 function openGame(g) {
+  if (document.body.classList.contains("avantProfil")) return;
   if (!g) return toast("Aucun jeu disponible");
   if (current) {
     if (!confirm("Quitter la partie ?")) return;
@@ -250,6 +251,7 @@ function loadFrame() {
   $("loadingTitle").textContent = current.name;
   const dossier = dossierJeu(current.url);
   const local = dossier && versionGitHub;
+  $("classementJeu").hidden = !local;
   const frame = $("frame");
   frame.title = current.name;
   frame.inert = true;
@@ -357,7 +359,7 @@ $("report").onclick = () => {
   $("ideaForm").elements.message.value =
     "Jeu : " +
     current.name +
-    " — version 91, " +
+    " — version 92, " +
     innerWidth +
     " × " +
     innerHeight +

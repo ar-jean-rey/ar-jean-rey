@@ -4,6 +4,8 @@ import os
 
 def verifier(page):
     page.goto(ORIGIN)
+    page.fill("#monPseudo","Test")
+    page.click("#profilSauver")
     jeux = page.evaluate("GAMES.filter(g => g.dossier).map(g => g.dossier)")
     assert len(jeux) == 31
     saisons = ['winter','spring','summer','autumn','christmas','halloween','newyear','valentine','easter','classic']

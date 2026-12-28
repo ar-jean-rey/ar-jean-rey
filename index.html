@@ -8,26 +8,27 @@
     />
     <meta name="theme-color" content="#101016" />
     <title>jeux.</title>
-    <link rel="stylesheet" href="style.css?v=91" />
+    <link rel="stylesheet" href="style.css?v=92" />
     <link rel="manifest" href="manifest.json" />
     <script
       defer
       src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
     ></script>
-    <script defer src="jeux.js?v=91"></script>
-    <script defer src="interface.js?v=91"></script>
-    <script defer src="jeux/commun/calendrier.js?v=91"></script>
-    <script defer src="profils.js?v=91"></script>
-    <script defer src="script.js?v=91"></script>
-    <script defer src="administration.js?v=91"></script>
-    <script defer src="saisons.js?v=91"></script>
-    <script defer src="jeux/commun/paliers.js?v=91"></script>
-    <script defer src="jeux/commun/trophees.js?v=91"></script>
-    <script defer src="compte.js?v=91"></script>
-    <script defer src="progression.js?v=91"></script>
-    <script defer src="joueurs.js?v=91"></script>
+    <script defer src="jeux.js?v=92"></script>
+    <script defer src="interface.js?v=92"></script>
+    <script defer src="jeux/commun/calendrier.js?v=92"></script>
+    <script defer src="profils.js?v=92"></script>
+    <script defer src="script.js?v=92"></script>
+    <script defer src="administration.js?v=92"></script>
+    <script defer src="saisons.js?v=92"></script>
+    <script defer src="jeux/commun/paliers.js?v=92"></script>
+    <script defer src="jeux/commun/trophees.js?v=92"></script>
+    <script defer src="compte.js?v=92"></script>
+    <script defer src="progression.js?v=92"></script>
+    <script defer src="classements.js?v=92"></script>
+    <script defer src="joueurs.js?v=92"></script>
   </head>
-  <body>
+  <body class="avantProfil">
     <div id="seasonDecor" aria-hidden="true"></div>
     <div id="boot" class="loading" role="status">
       <h1>jeux<span>.</span></h1>
@@ -49,6 +50,7 @@
       <div id="liensMenu">
         <button id="ouvrirProfil">Profil</button>
         <button id="mathProgressHome">Trophées</button>
+        <button id="ouvrirClassements">Classements</button>
         <button data-dialog="settings">Réglages</button>
         <button data-dialog="updates">Mises à jour</button>
         <button data-dialog="idea">Idées et bugs</button>
@@ -116,6 +118,7 @@
     <section id="player" hidden>
       <div class="playerbar">
         <button id="back">Retour</button><strong id="gameTitle"></strong>
+        <button id="classementJeu" hidden>Classement</button>
         <button id="jeuxDiagnostic" type="button" hidden>Mode admin</button>
         <div>
           <button id="version" hidden>Version CodeSandbox</button>
@@ -170,16 +173,19 @@
     </dialog>
     <dialog id="updates">
       <h2>Mises à jour</h2>
+      <h3>Profil</h3><p>Choisis ton profil au démarrage pour retrouver tes parties.</p>
+      <h3>Classements</h3><p>Compare tes trophées, ton temps de jeu et tes records dans Menu → Classements.</p>
       <h3>Menu</h3><p>Profil, trophées et réglages sont réunis dans Menu.</p>
       <h3>Photo de profil</h3><p>Choisis ta photo dans Profil, puis appuie sur Enregistrer.</p>
       <h3>Multijoueur</h3><p>Invite un ami avec un code à 6 caractères dans Morpion ou Puissance 4.</p>
       <button data-close>Fermer</button>
     </dialog>
     <dialog id="fiche" aria-labelledby="titreProfil">
-      <h2 id="titreProfil">Profil</h2>
+      <div class="marqueEntree">jeux<span>.</span></div>
+      <h2 id="titreProfil">Qui joue ?</h2>
       <div id="carteProfil"><img id="imageProfil" width="72" height="72" hidden alt="Aperçu de la photo de profil"><canvas id="portrait" width="72" height="72" aria-hidden="true"></canvas><strong id="nomProfil"></strong><p id="resumeProfil"></p><button id="voirCompte">Compte et trophées</button></div>
-      <label>Profil local<select id="joueurLocal"></select></label><button id="nouveauJoueur">Créer un profil</button>
-      <label>Pseudo<input id="monPseudo" maxlength="24"></label>
+      <label id="choixLocal">Profil local<select id="joueurLocal"></select></label><button id="nouveauJoueur">Créer un profil</button>
+      <label>Pseudo<input id="monPseudo" maxlength="24" autocomplete="nickname" placeholder="Ton pseudo" required></label>
       <label>Avatar<select id="avatar"><option>Renard</option><option>Hibou</option><option>Loutre</option><option>Dragon</option></select></label>
       <div id="actionsPhoto">
         <input hidden type="file" id="photoAvatar" accept="image/jpeg,image/png,image/webp">
@@ -187,7 +193,8 @@
         <button type="button" id="retirerPhoto" hidden>Retirer la photo</button>
       </div>
       <small id="aidePhoto">JPG, PNG ou WebP · 10 Mo max.</small>
-      <button type="button" id="profilSauver">Enregistrer</button>
+      <button type="button" id="profilSauver">Jouer</button>
+      <button id="compteEntree" type="button">Se connecter</button>
       <p role="status" id="etatLocal"></p>
       <button data-close>Fermer</button>
     </dialog>
@@ -312,6 +319,35 @@
       <button data-close>Fermer</button>
     </dialog>
     <div id="toast" role="status" hidden></div>
+    <dialog id="classements" aria-labelledby="titreClassements">
+      <div class="enteteMenu">
+        <h2 id="titreClassements">Classements</h2>
+        <button data-close aria-label="Fermer">×</button>
+      </div>
+      <select id="palmaresJeu" aria-label="Choisir un jeu"></select>
+      <div id="palmaresModes" role="group" aria-label="Classer par">
+        <button data-mode="trophees">Trophées</button>
+        <button data-mode="temps">Temps de jeu</button>
+        <button data-mode="record">Records</button>
+      </div>
+      <select id="palmaresRecord" aria-label="Type de record" hidden></select>
+      <div id="palmaresEntete"><strong>Top 50</strong><button id="actualiserTop">Actualiser</button></div>
+      <p role="status" id="palmaresEtat"></p>
+      <div id="monRang" hidden></div>
+      <ol aria-label="Classement des joueurs" id="palmaresListe"></ol>
+      <p id="palmaresAide">Le temps inclut les menus du jeu. Les scores viennent des sauvegardes des joueurs.</p>
+      <button id="connexionTop" hidden>Se connecter pour participer</button>
+      <form id="rejoindreTop" hidden>
+        <label>Pseudo de classement<input id="pseudoTop" minlength="3" maxlength="18" pattern="[a-zA-Z0-9_\-]{3,18}" required autocomplete="off" placeholder="Ex. Panda42"></label>
+        <small>3 à 18 lettres sans accent, chiffres, tirets ou _. Évite ton vrai nom.</small>
+        <p>En participant, tu rends publics ce pseudo, tes records, tes trophées et ton temps de jeu.</p>
+        <button>Participer</button>
+      </form>
+      <div id="quitterTop" hidden>
+        <span id="aliasTop"></span><button id="retraitTop">Quitter le classement</button>
+      </div>
+      <p id="statutTop" role="status"></p>
+    </dialog>
     <dialog id="mathProgressDialog">
       <h2>Trophées</h2>
       <p id="bilan"></p><ul id="vitrine"></ul>
@@ -330,7 +366,7 @@
       </details>
       <div class="rechercheTrophees">
         <input id="rechercheTrophees" type="search" aria-label="Rechercher un jeu dans les trophées" placeholder="Rechercher un jeu">
-        <label><input id="aGagner" type="checkbox"> À débloquer</label>
+        <label><input id="aGagner" type="checkbox"> Masquer les trophées gagnés</label>
       </div>
       <p id="aucunTrophee" hidden>Aucun jeu trouvé.</p>
       <div id="mathProgressList"></div>

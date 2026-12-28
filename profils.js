@@ -98,3 +98,16 @@ const stockageJeux = (() => {
     },
   };
 })();
+
+// Un lien direct vers un jeu revient au choix du profil lors de la première visite.
+if (typeof document !== "undefined" && window.top === window) {
+  const match = location.pathname.match(/\/jeux\/([a-z0-9-]+)\/(?:index\.html)?$/);
+  if (match) {
+    let pseudo = "";
+    try { pseudo = JSON.parse(stockageJeux.getItem("profilPublic"))?.pseudo?.trim(); } catch {}
+    if (!pseudo) {
+      document.documentElement.hidden = true;
+      location.replace(new URL("../../?jeu=" + match[1], location.href));
+    }
+  }
+}
