@@ -44,6 +44,7 @@ Les objectifs sont décrits dans [trophees.js](jeux/commun/trophees.js). Les qua
 | Le profil et la photo | [profils.js](profils.js) et [joueurs.js](joueurs.js) |
 | Le pavé tactile, la manette et le son | [confort.js](jeux/commun/confort.js) |
 | Les objectifs de chaque jeu | [trophees.js](jeux/commun/trophees.js) définit les seuils de bronze, argent, or et platine. |
+| Les classements | [classements.js](classements.js) et [supabase-v92.sql](supabase/supabase-v92.sql). Seuls les comptes qui participent apparaissent. |
 | La progression affichée par le site | [progression.js](progression.js) |
 | Le menu Options et son aide | [jeux/commun/outils.js](jeux/commun/outils.js) |
 | Les skins et les records dans les jeux | [jeux/commun/progression.js](jeux/commun/progression.js) et [themes.css](jeux/commun/themes.css) |
@@ -51,7 +52,7 @@ Les objectifs sont décrits dans [trophees.js](jeux/commun/trophees.js). Les qua
 
 Par exemple, pour modifier Snake, ouvre [ses règles](jeux/snake/jeu.js), [son écran](jeux/snake/index.html) ou [son apparence](jeux/snake/jeu.css). Une modification dans [commun](jeux/commun/) peut toucher les 31 jeux.
 
-Les scripts [initial](supabase/supabase-initial.sql), [v5](supabase/supabase-v5.sql), [v71](supabase/supabase-v71.sql) et [v88](supabase/supabase-v88.sql) concernent la base Supabase. Modifier ces fichiers sur GitHub ne change pas automatiquement la base en ligne.
+Les scripts [initial](supabase/supabase-initial.sql), [v5](supabase/supabase-v5.sql), [v71](supabase/supabase-v71.sql), [v88](supabase/supabase-v88.sql) et [v92](supabase/supabase-v92.sql) concernent la base Supabase. Modifier ces fichiers sur GitHub ne change pas automatiquement la base en ligne.
 
 ## Tester sur ton ordinateur
 
@@ -66,6 +67,7 @@ Pour les tests automatiques, installe Playwright avec `python -m pip install pla
 | `python tests/test_correctifs.py` | Compte simulé, trophées, sélection des tours, dessin du Pendu, Slither, tailles des plateaux et menus |
 | `python tests/test_nouveautes.py` | Menu, profils, duels et événements |
 | `RAPPORT=controles.json CAPTURES=../captures python tests/test_jeux.py` | Régénération des résultats administrateur et des captures sur trois tailles |
+| `node tests/test_v92.cjs` | Classements, participation et cohérence des seuils SQL |
 | `node tests/test_trophees.cjs` | Seuils et conditions du platine pour les 31 jeux, conservation des anciens platines (Node 20 ou plus récent) |
 | `python tests/test_menus.py` | Position des boutons tactiles et contenu des menus en été |
 | `python tests/test_saisons.py` | Calendrier, skins disponibles, parcours, collections et circuit enregistré |

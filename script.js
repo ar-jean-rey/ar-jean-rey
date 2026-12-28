@@ -250,6 +250,7 @@ function loadFrame() {
   $("loadingTitle").textContent = current.name;
   const dossier = dossierJeu(current.url);
   const local = dossier && versionGitHub;
+  $("classementJeu").hidden = !local;
   const frame = $("frame");
   frame.title = current.name;
   frame.inert = true;
@@ -357,7 +358,7 @@ $("report").onclick = () => {
   $("ideaForm").elements.message.value =
     "Jeu : " +
     current.name +
-    " — version 91, " +
+    " — version 92, " +
     innerWidth +
     " × " +
     innerHeight +

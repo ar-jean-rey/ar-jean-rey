@@ -570,10 +570,21 @@
     addEventListener("visibilitychange",()=>{ if(document.hidden && frame.contentDocument) sauverPartie(); });
     addEventListener("online", reprendre);
   }
-  let enCours = false;
+  let enCours;
   async function sync(compte) {
-    if (enCours) return;
-    enCours = true;
+    if (enCours) return enCours;
+    enCours = synchroniser(compte);
+    try { return await enCours; } finally { enCours = null; }
+  }
+  window.actualiserRecords = async () => {
+    if (!uid || !db || !jeuxChoisis.length || !navigator.onLine) return false;
+    if (enCours) await enCours;
+    const jeu = versionGitHub && frame.contentDocument && frame.contentWindow?.MathV7;
+    const id = frame.contentDocument?.documentElement.dataset.mathGame;
+    if (jeu && ids.includes(id) && !jeu.isTest()) merge(id, jeu.terminer());
+    return sync(uid);
+  };
+  async function synchroniser(compte) {
     try {
       const uid = await cloudUser();
       if (compte && compte !== uid)
@@ -602,10 +613,9 @@
       if (peer && history[peer.game])
         send("math:v71:restore", { progress: history[peer.game] });
       showProgress();
+      return true;
     } catch {
-      // La progression locale reste disponible pour la prochaine synchronisation.
-    } finally {
-      enCours = false;
+      return false;
     }
   }
 

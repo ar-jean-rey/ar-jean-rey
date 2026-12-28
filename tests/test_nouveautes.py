@@ -10,12 +10,12 @@ def verifier(page):
         page.evaluate("label=>gameMenu.find(x=>x.label===label).run()",label)
     page.goto(ORIGIN)
     for bouton, cible in [
-        ("#ouvrirProfil", "#fiche"), ("#mathProgressHome", "#mathProgressDialog"),
+        ("#ouvrirClassements", "#classements"), ("#ouvrirProfil", "#fiche"), ("#mathProgressHome", "#mathProgressDialog"),
         ("[data-dialog=settings]", "#settings"), ("[data-dialog=updates]", "#updates"),
         ("[data-dialog=idea]", "#idea")
     ]:
         page.click("#ouvrirMenu")
-        assert page.locator("#liensMenu button").count()==5
+        assert page.locator("#liensMenu button").count()==6
         page.click("#liensMenu " + bouton)
         assert page.is_visible(cible) and not page.is_visible("#menuPrincipal")
         page.keyboard.press("Escape")
