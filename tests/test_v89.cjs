@@ -22,7 +22,7 @@ function mount(){
   const table = {select(){return this},eq(){return this},maybeSingle:async()=>({data:remote}),upsert:async row=>{assert.equal(row.at(-1).snapshot.compte,true);if(row.length===2) remote=row[0];return {}}};
   vm.runInNewContext(readSource("joueurs.js"),{
     $:id=>nodes[id],read:(k,d)=>saved[k]??d,save:(k,v)=>{saved[k]=v;return true},
-    window:{},db:{from:()=>table},stockageJeux:{uid:"test",profils:[]},GAMES:[],bilanLocal:()=>"",Option:class {},
+    window:{},db:{from:()=>table},stockageJeux:{uid:"test",profils:[],getItem:()=>null},GAMES:[],bilanLocal:()=>"",Option:class {},
     setTimeout,clearTimeout,location:{href:"https://example.test/"},URL:class extends URL {static createObjectURL(){return "blob:test"} static revokeObjectURL(){}},
     Image:class {naturalWidth=600;naturalHeight=400;async decode(){}},
     document:{body:{classList:{contains:()=>gate,remove:()=>{gate=false}}},createElement:()=>({getContext:()=>ctx,toDataURL:()=>jpg})}

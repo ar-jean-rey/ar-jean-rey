@@ -24,6 +24,8 @@ for(let tier=0;tier<4;tier++){
  assert(mine.s.bag[tier]>=6);move("Space");
 }
 assert(mine.s.won===1);
+mine.s.stone=4;mine.press("KeyL");assert.equal(mine.s.lights.length,1);
+mine.press("KeyL");assert.equal(mine.s.stone,4);
 const night=model("veille");
 const rows=JSON.parse(read("jeux/veille/jeu.js").match(/const map=(.*);/)[1]);
 const seen=new Set(["1,1"]);

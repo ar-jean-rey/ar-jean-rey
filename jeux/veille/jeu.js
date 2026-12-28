@@ -1,4 +1,4 @@
-aventure("veille",{floor:0,x:1.5,y:1.5,a:0,found:[],steps:0},{ArrowLeft:"↶",ArrowUp:"↑",ArrowDown:"↓",ArrowRight:"↷",Space:"Cache"},({s,c,sky,dot,text,rect,msg,keys,end,save})=>{
+aventure("veille",{floor:0,x:1.5,y:1.5,a:0,found:[],steps:0},{ArrowLeft:"↶",ArrowUp:"↑",ArrowDown:"↓",ArrowRight:"↷",Space:"Se cacher"},({s,c,sky,dot,text,rect,msg,keys,end,save})=>{
  const map=["###############","#.............#","#.###.###.###.#","#...#...#...#.#","###.#.#.###.#.#","#...#.#.....#.#","#.###.###.###.#","#.....#.......#","#.###.#.#####.#","#...#...#.....#","###.#####.###.#","#.............#","###############"];
  const sets=[[[5,1],[1,7],[13,3]],[[3,3],[7,9],[9,1]],[[11,5],[1,9],[5,11]]];
  const wall=(x,y)=>map[Math.floor(y)]?.[Math.floor(x)]!=="." ;

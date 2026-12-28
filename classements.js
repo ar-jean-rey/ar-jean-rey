@@ -8,7 +8,7 @@
   const nombre = new Intl.NumberFormat("fr-FR");
   const tous = new Option("Tous les jeux", "tous");
   choix.add(tous);
-  for (const jeu of GAMES.filter(g => g.dossier).sort((a,b)=>a.name.localeCompare(b.name,"fr")))
+  for (const jeu of GAMES.filter(g => g.dossier && objectifsJeux[g.dossier] && paliersJeux[g.dossier]).sort((a,b)=>a.name.localeCompare(b.name,"fr")))
     choix.add(new Option(jeu.name.charAt(0).toUpperCase()+jeu.name.slice(1), jeu.dossier));
 
   function duree(n) {
