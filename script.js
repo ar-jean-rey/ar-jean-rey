@@ -310,7 +310,7 @@ function loadFrame() {
     if (current !== lancement || frame.dataset.lancement !== numero) return;
     $("frame").src =
     dossier
-      ? new URL("jeux/" + dossier + "/index.html", document.baseURI).href
+      ? new URL("jeux/" + dossier + "/index.html?v=101", document.baseURI).href
       : current.url;
   };
   if (local && window.restaurerJeu) window.restaurerJeu(dossier).finally(charger);
@@ -424,13 +424,15 @@ function applyPrefs() {
   $("theme").value = prefs.theme;
   $("accent").value = prefs.accent;
   $("motion").checked = prefs.motion;
+  $("formatJeu").value=prefs.formatJeu||"auto";
+  $("player").dataset.format=$("formatJeu").value;
   const compact = prefs.showControls===false;
 
   document.body.classList.toggle("compact", compact);
   save("jeux_prefs", prefs);
   applySeason();
 }
-for (let id of ["theme", "accent", "motion"])
+for (let id of ["theme", "accent", "motion","formatJeu"])
   $(id).onchange = () => {
     prefs[id] = $(id).type === "checkbox" ? $(id).checked : $(id).value;
     applyPrefs();
@@ -481,14 +483,14 @@ $("ideaForm").onsubmit = async (e) => {
 };
 
 function barreReduite(active){
- document.body.classList.toggle("compact",active);
+ document.body.classList.toggle("railFerme",active);
  $("replier").textContent=active?"›":"‹";
  $("replier").setAttribute("aria-expanded",String(!active));
  $("replier").setAttribute("aria-label",active?"Afficher la barre latérale":"Replier la barre latérale");
 }
 barreReduite(read("jeux.compact",false));
 $("replier").onclick=()=>{
- const active=!document.body.classList.contains("compact");
+ const active=!document.body.classList.contains("railFerme");
  barreReduite(active);save("jeux.compact",active);
 };
 
