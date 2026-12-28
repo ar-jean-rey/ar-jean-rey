@@ -53,10 +53,10 @@ const SEASONS = {
     name: "Noël",
     icon: "🎄",
     title: "Joyeuses fêtes !",
-    accent: "#83dfb1",
-    bg: "#0c1916",
-    panel: "#172620",
-    line: "#30483c",
+    accent: "#a5edb8",
+    bg: "#0e1518",
+    panel: "#172125",
+    line: "#263438",
     emoji: ["❄️", "🎄", "🎁", "⭐", "☃️"],
   },
   halloween: {
@@ -119,7 +119,7 @@ function easterDate(y) {
 function automaticSeason(date = new Date()) {
   let m = date.getMonth() + 1,
     d = date.getDate();
-  if (m === 12) return "christmas";
+  if (m === 12 || (m === 1 && d <= 6)) return "christmas";
   if (m === 10) return "halloween";
   if (m === 1 && d <= 7) return "newyear";
   if (m === 2 && d >= 10 && d <= 14) return "valentine";

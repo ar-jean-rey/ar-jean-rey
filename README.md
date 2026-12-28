@@ -4,6 +4,14 @@
 
 [Suivre les 100 demandes](AVANCEMENT.md) ou [relire les idées](IDEES.md)
 
+## Accueil et assistance
+
+La recherche, les favoris et les fiches sont accessibles sans compte. Morpion conserve les coups, les scores, la difficulté et le tour des parties locales. Les salons en ligne restent séparés. Le village utilise une vue 2D quand WebGL est indisponible.
+
+**Mot de passe oublié** crée une demande dans **Administration → Mots de passe**. L’admin peut lancer la récupération ou classer une demande. Seul le joueur reçoit le lien de récupération et définit son mot de passe.
+
+Déployer [la migration](supabase/supabase-v96.sql) puis [le service public de demande](supabase/functions/arcade-aide/index.ts). Pour les alertes, configurer le secret Supabase RESEND_API_KEY et, pour un domaine vérifié, ARCADE_FROM. L’expéditeur de test nécessite que le destinataire soit le propriétaire du compte Resend. Le destinataire est l’adresse vérifiée de l’admin. Le service ne renvoie aucune adresse au navigateur.
+
 ## Cadeaux et récupération
 
 Dans **Administration → Profils → Cadeaux et compte**, choisis le jeu, le cadeau et un message facultatif. Vérifie le pseudo et l’identifiant avant de confirmer. Les thèmes s’appliquent à la récupération. Le joueur peut les changer ensuite. Les envois en attente peuvent être annulés. Le joueur retrouve sa boîte dans **Profil → Mes cadeaux**. Pour Clash Royale, il doit avoir créé son profil dans le jeu.
@@ -20,7 +28,7 @@ Dans **Profil**, utilise **Changer mon mot de passe** avec un compte en ligne. E
 
 ## Entrée et classements
 
-Choisis un pseudo pour ouvrir le catalogue. Le profil local fonctionne sans compte. Connecte-toi pour retrouver ta progression sur plusieurs appareils. Le choix du profil est une étape de l’interface et ne protège pas les fichiers publics de GitHub Pages.
+Le catalogue est accessible en invité. Les comptes connectés confirment leur pseudo avant de jouer. Le profil local fonctionne sans compte. Connecte-toi pour retrouver ta progression sur plusieurs appareils. Le choix du profil est une étape de l’interface et ne protège pas les fichiers publics de GitHub Pages.
 
 Dans **Menu → Classements**, choisis le type puis consulte les pseudos des comptes. Chaque compte participe dès que le joueur appuie sur Jouer après avoir vu l’avis du profil. Les résultats proviennent des sauvegardes des joueurs. Le temps inclut les menus du jeu. Les records conservent les maximums, y compris pour l’or. Les profils locaux restent privés.
 

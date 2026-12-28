@@ -71,10 +71,10 @@ window.addEventListener(
     const root = host.attachShadow({ mode: "open" });
     root.innerHTML = `<style>
 :host{color-scheme:dark;--accent:var(--fete-accent,var(--math-accent,#9b8cff));font:14px/1.4 system-ui;text-align:left;letter-spacing:normal}
-button,select{box-sizing:border-box;font:600 14px system-ui;color:#f5f7ff;background:var(--fete-panel,#262a39);border:1px solid #414657;border-radius:9px;padding:10px 13px;cursor:pointer}
+button,select{box-sizing:border-box;font:600 14px system-ui;color:#f5f7ff;background:var(--math-panel,var(--fete-panel,#1b1525));border:1px solid var(--math-line,#30263e);border-radius:9px;padding:10px 13px;cursor:pointer}
 button:hover,select:hover,button:focus-visible,select:focus-visible{border-color:var(--accent);outline:2px solid var(--accent);outline-offset:-2px}
 #open[hidden]{display:none}#open:not([hidden]){display:flex;align-items:center;gap:8px;margin-left:auto;background:var(--fete-bg,#151925);border-color:#646a81}
-#ouvrir{padding:5px 9px;background:var(--fete-bg,#171b26);font-size:17px}
+#ouvrir{padding:5px 9px;background:var(--math-bg,var(--fete-bg,#100d17));font-size:17px}
 #launchers{margin-top:4px;display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
 #launchers[hidden],button[hidden]{display:none}
 #open::before{content:"";width:20px;height:20px;background:var(--motif) center/contain no-repeat;display:var(--insigne,none)}
@@ -88,7 +88,7 @@ section button,select{width:100%;white-space:normal}
 label{display:grid;gap:5px;color:#c5cce2}
 #close{background:color-mix(in srgb,var(--accent) 65%,white);color:#111522}
 output{border-radius:8px;margin-bottom:6px}
-</style><button id="ouvrir" aria-label="Menu du jeu" aria-expanded="false">Menu</button><div id="launchers" hidden><button id="personalize">Modes et skins</button><button id="open" aria-expanded="false"> <svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><path d="M1 6h4m5 0h9M1 14h10m5 0h3"/><circle cx="7.5" cy="6" r="2.5"/><circle cx="13.5" cy="14" r="2.5"/></svg>Options</button></div><section id="settings" hidden><button id="done">Fermer</button></section><section id="options" hidden><button id="full">Plein écran</button><button id="reload">Recommencer</button><details id="aide"><summary>Comment jouer ?</summary><p id="objectif"></p><p id="commandes"></p></details><button id="close">Fermer</button></section>`;
+</style><button id="ouvrir" aria-label="Menu du jeu" aria-expanded="false">Menu</button><div id="launchers" hidden><button id="personalize">Modes et skins</button><button id="open" aria-expanded="false"> <svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><path d="M1 6h4m5 0h9M1 14h10m5 0h3"/><circle cx="7.5" cy="6" r="2.5"/><circle cx="13.5" cy="14" r="2.5"/></svg>Options</button></div><section id="settings" hidden><button id="done">Fermer</button></section><section id="options" hidden><button id="pausePartie">Pause</button><button id="full">Plein écran</button><button id="reload">Recommencer</button><details id="aide"><summary>Comment jouer ?</summary><p id="objectif"></p><p id="commandes"></p></details><button id="close">Fermer</button></section>`;
     const q = (selector) => root.querySelector(selector);
     if (racineJeu.dataset.mathGame === "memory")
       q("#personalize").textContent = "Modes et thèmes";
@@ -151,9 +151,12 @@ output{border-radius:8px;margin-bottom:6px}
     q("#open").onclick = () => showPanel(options);
     q("#done").onclick = q("#close").onclick = () => showPanel(null);
     q("#reload").onclick = () => {
-      if (confirm("Relancer le jeu ? La partie en cours peut être perdue."))
-        location.reload();
+      if (!confirm("Recommencer ?")) return;
+      showPanel(null);
+      if(window.recommencerManche) window.recommencerManche();
+      else location.reload();
     };
+    q("#pausePartie").onclick=()=>{showPanel(null);confortJeu.suspendre()};
     q("#full").onclick = async () => {
       try {
         if (document.fullscreenElement) await document.exitFullscreen();

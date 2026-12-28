@@ -36,15 +36,15 @@ const $ = (id) => document.getElementById(id),
   };
 let games = GAMES.map((g) => ({
     ...g,
-    name: g.name.replace(/^./, (c) => c.toUpperCase()),
+    name: g.name,
     device: "unknown",
   })),
   favs = read("jeux_favs", []),
-  recent = read("jeux_recent", []),
+  recent = read("jeux_recent", []).slice(0,8),
   stats = read("jeux_stats", {}),
   prefs = read("jeux_prefs", {
     theme: "dark",
-    accent: "#8b5cf6",
+    accent: "#bb9cff",
     motion: false,
   }),
   page = "Accueil",
@@ -84,6 +84,7 @@ function filtered() {
         !g.hidden &&
         !g.deleted_at &&
         norm(g.name) !== "simon" &&
+        (page !== "Multijoueur" || ["agario","slitherio","diepio","morpion","puissance-4"].includes(g.dossier)) &&
         (page !== "Favoris" || favs.includes(g.url)) &&
         (page !== "Récents" || recent.includes(g.url)) &&
         (page !== "Nouveautés" || fresh(g)) &&
@@ -104,42 +105,44 @@ function filtered() {
   return a;
 }
 function fresh(g) {
-  return (
-    !!(g.fresh ?? g.isnew) &&
-    Date.now() - new Date(g.created_at || "2026-12-25").getTime() <
-      30 * 86400000
-  );
+  return !!g.isnew || !!g.fresh;
 }
-function card(g) {
-  let a = el("article", "", "game"),
-    p = button("", () => openGame(g));
-  p.className = "play";
-  p.append(iconeJeu(g));
-  const titre = el("span", "", "titreJeu");
-  titre.append(
-    el("strong", g.name),
-    el(
-      "small",
-      g.cat +
-        (g.device === "unknown"
-          ? ""
-          : ", " +
-            ({ desktop: "PC", mobile: "Mobile", both: "PC / Mobile" }[
-              g.device
-            ] || "")),
-    ),
-  );
-  if (fresh(g)) titre.append(el("small", "Nouveau", "nouveau"));
+function presenter(g){
+  if(!g) return toast("Aucun jeu disponible");
+  const guide=guidesJeux[g.dossier]||[g.controls||"Ouvre le jeu pour découvrir les commandes.",""];
+  $("titreJeu").textContent=g.name;
+  $("typeJeu").textContent=g.cat;
+  $("butJeu").textContent=guide[0];
+  $("commandesJeu").textContent=guide[1];
+  if(["morpion","puissance-4"].includes(g.dossier))
+    $("commandesJeu").textContent+=" En ligne, ouvre Menu → Modes et skins → Multijoueur.";
+  else if(["agario","slitherio","diepio"].includes(g.dossier))
+    $("commandesJeu").textContent+=" Jeu contre des bots, sans salon privé.";
+  const favori=$("favoriJeu");
+  const label=()=>favori.textContent=favs.includes(g.url)?"♥ Retirer des favoris":"♡ Ajouter aux favoris";
+  label();
+  favori.onclick=()=>{basculerFavori(g);label()};
+  $("lancerJeu").textContent=partieExistante(g)?"Reprendre":"Jouer";
+  $("lancerJeu").onclick=()=>{$("presentation").close();openGame(g)};
+  $("presentation").showModal();
+}
+function partieExistante(g){
+  const cle={morpion:"math.morpion.partie","2048":"math.v7.2048","gere-ton-village":"ferme1"}[g.dossier];
+  return cle && read(cle,null);
+}
+function basculerFavori(g){
+  const existe=favs.includes(g.url);
+  const next=existe?favs.filter(u=>u!==g.url):[...favs,g.url];
+  if(save("jeux_favs",next)){favs=next;render();toast(existe?"Retiré des favoris":"Ajouté aux favoris");}
+}
+function card(g,rapide=false) {
+  const a=el("article","","game"),p=button("",()=>rapide?openGame(g):presenter(g));
+  p.className="play";
+  const titre=el("span","","titreJeu");
+  titre.append(el("strong",g.name),el("small",rapide && partieExistante(g)?"Reprendre":g.cat));
+  if(fresh(g) && !rapide) titre.append(el("small","Nouveau","nouveau"));
   p.append(titre);
-  let f = button(favs.includes(g.url) ? "★" : "☆", () => {
-    const next = favs.includes(g.url)
-      ? favs.filter((x) => x !== g.url)
-      : [...favs, g.url];
-    if (!save("jeux_favs", next)) return;
-    favs = next;
-    render();
-    toast("Favoris mis à jour");
-  });
+  const f=button(favs.includes(g.url)?"♥":"♡",()=>basculerFavori(g));
   f.className = "fav" + (favs.includes(g.url) ? " on" : "");
   f.setAttribute("aria-label", "Favori : " + g.name);
   f.setAttribute("aria-pressed", favs.includes(g.url));
@@ -154,9 +157,10 @@ function navigate(p) {
 }
 function render() {
   $("heading").textContent = page;
-  $("nav").replaceChildren(
-    ...["Accueil", "Favoris", "Récents", "Nouveautés"].map((p) => {
-      let b = button(p, () => navigate(p));
+  for(const zone of ["nav","navMobile"]) $(zone).replaceChildren(
+    ...["Accueil","Favoris","Récents","Nouveautés","Multijoueur"].map((p,i) => {
+      let b = button(p, () => {if($("menuPrincipal").open)$("menuPrincipal").close();navigate(p)});
+      b.dataset.icone=["⌂","♡","◷","✦","♧"][i];
       b.classList.toggle("active", p === page);
       b.setAttribute("aria-pressed", p === page);
       return b;
@@ -184,20 +188,27 @@ function render() {
     (value) => (tri = value),
   );
   let a = filtered();
-  $("games").replaceChildren(...a.map(card));
+  $("filtres").replaceChildren(...["Tous",...categories].map(c=>{
+    const b=button(c,()=>{cat=c;render()});
+    b.setAttribute("aria-pressed",String(c===cat));
+    return b;
+  }));
+  $("seasonBanner").hidden=page!=="Accueil" || !!$("search").value || cat!=="Tous";
+  $("seasonSubtitle").textContent=games.filter(g=>!g.hidden&&!g.deleted_at).length+" jeux à découvrir";
+  $("games").replaceChildren(...a.map(g=>card(g)));
   $("count").textContent = a.length + (a.length === 1 ? " jeu" : " jeux");
   $("listTitle").textContent = page === "Accueil" ? "Tous les jeux" : page;
   $("empty").hidden = !!a.length;
   $("recent").replaceChildren();
   if (page === "Accueil" && cat === "Tous" && !$("search").value) {
     let r = recent
-      .slice(0, 4)
+      .slice(0, 3)
       .map((u) => games.find((g) => g.url === u && !g.hidden && !g.deleted_at))
       .filter(Boolean);
     if (r.length) {
       let grid = el("div", "", "grid");
-      grid.append(...r.map(card));
-      $("recent").append(el("h2", "Reprendre"), grid);
+      grid.append(...r.map(g=>card(g,true)));
+      $("recent").append(el("h2", "Récents"), grid);
     }
   }
 }
@@ -208,11 +219,16 @@ function record() {
   stats[current.url].seconds += (Date.now() - started) / 1000;
   save("jeux_stats", stats);
 }
+function sortieConfirmee(){
+  const doc=$("frame").contentDocument;
+  if(!doc || $("gameLoading").hidden===false || doc.documentElement.dataset.joue!=="1") return true;
+  return confirm("Quitter cette partie ?");
+}
 function openGame(g) {
   if (document.body.classList.contains("avantProfil")) return;
   if (!g) return toast("Aucun jeu disponible");
   if (current) {
-    if (!confirm("Quitter la partie ?")) return;
+    if (!sortieConfirmee()) return;
     record();
   }
   current = g;
@@ -224,7 +240,7 @@ function openGame(g) {
   stats[g.url] ??= { plays: 0, seconds: 0 };
   stats[g.url].plays++;
   save("jeux_stats", stats);
-  recent = [g.url, ...recent.filter((u) => u !== g.url)].slice(0, 20);
+  recent = [g.url, ...recent.filter((u) => u !== g.url)].slice(0, 8);
   save("jeux_recent", recent);
   $("player").hidden = false;
   document.body.style.overflow = "hidden";
@@ -276,6 +292,14 @@ function loadFrame() {
       $("retryGame").hidden = false;
       return;
     }
+    if(local){
+      const doc=frame.contentDocument;
+      const marquer=()=>doc.documentElement.dataset.joue="1";
+      if(dossier!=="morpion"){
+        doc.addEventListener("pointerdown",e=>{if(!e.target.closest("button,select,input,dialog")) marquer()},true);
+        doc.addEventListener("keydown",e=>{if(!e.repeat && e.key!=="Escape")marquer()},true);
+      }
+    }
     afficherPartie();
   };
   $("version").hidden = !dossier;
@@ -301,9 +325,10 @@ function loadFrame() {
   }, 12000);
 }
 function closeGame() {
-  if (!current || !confirm("Quitter cette partie ?")) return;
+  if (!current || !sortieConfirmee()) return;
   record();
   current = null;
+  delete $("frame").dataset.salon;
   stockageJeux.removeItem("reprise.derniere");
   $("rouvrir")?.remove();
   clearTimeout(timer);
@@ -332,13 +357,21 @@ $("home").onclick = (e) => {
   e.preventDefault();
   navigate("Accueil");
 };
-$("random").onclick = $("next").onclick = () => {
+$("decouvrir").onclick=()=>$("listTitle").scrollIntoView({block:"start"});
+$("profilHaut").onclick=()=>$("ouvrirProfil").click();
+$("mobileMenu").onclick=()=>$("ouvrirMenu").click();
+$("random").onclick=()=>{
+  const a=filtered();presenter(a[Math.floor(Math.random()*a.length)]);
+};
+$("next").onclick = () => {
   let a = filtered().filter((g) => g !== current);
   openGame(a[Math.floor(Math.random() * a.length)]);
 };
 $("back").onclick = closeGame;
 $("reload").onclick = () => {
-  if (confirm("Relancer le jeu ?")) loadFrame();
+  if (!confirm("Recommencer ?")) return;
+  const relancer=$("frame").contentDocument && $("frame").contentWindow.recommencerManche;
+  if(relancer) relancer(); else loadFrame();
 };
 function afficherPartie() {
   $("gameLoading").hidden = true;
@@ -360,13 +393,18 @@ $("report").onclick = () => {
   $("ideaForm").elements.message.value =
     "Jeu : " +
     current.name +
-    " — version 95, " +
+    " — version 96, " +
     innerWidth +
     " × " +
     innerHeight +
     "\n";
   $("idea").showModal();
 };
+[...$("liensMenu").children].forEach((source,i)=>{
+  const b=button(source.textContent,()=>source.click());
+  b.dataset.icone=["◎","♕","▥","⚙","↻","✉"][i];
+  $("raccourcis").append(b);
+});
 const menuPrincipal = $("menuPrincipal");
 $("ouvrirMenu").onclick = () => {
   fermerChoix();
@@ -409,7 +447,7 @@ function applyPrefs() {
   $("theme").value = prefs.theme;
   $("accent").value = prefs.accent;
   $("motion").checked = prefs.motion;
-  const compact = !prefs.showControls;
+  const compact = prefs.showControls===false;
 
   document.body.classList.toggle("compact", compact);
   save("jeux_prefs", prefs);

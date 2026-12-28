@@ -14,13 +14,13 @@ async function fetchGames() {
     if (c.error) throw c.error;
     if (c.data?.ready) {
       catalogReady = true;
-      games = data.filter((g) => !g.hidden && !g.deleted_at);
+      games = data.filter((g) => !g.hidden && !g.deleted_at).map(jeuCatalogue);
       render();
     } else {
       catalogReady = false;
       let by = new Map(GAMES.map((g) => [g.url, g]));
       data.forEach((g) => by.set(g.url, { ...by.get(g.url), ...g }));
-      games = [...by.values()];
+      games = [...by.values()].map(jeuCatalogue);
       render();
     }
   } catch {
@@ -139,6 +139,7 @@ async function refreshAdmin() {
   $("inbox").hidden = !allowed;
   if (!allowed) basculerLibre(false);
   if (!allowed) return adminStatus(data.user ? "Compte non autorisé" : "");
+  chargerAide();
   let c = await db
     .from("catalog_config")
     .select("ready")
@@ -336,3 +337,42 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   };
 }, {once:true});
+
+async function chargerAide(){
+  const zone=$("demandesAide"), statut=$("statutAide");
+  const {data,error}=await db.from("arcade_aide").select("*").is("traite",null).order("cree",{ascending:false});
+  if(error){statut.textContent="Demandes indisponibles.";return;}
+  $("titreAide").textContent="Mots de passe · "+data.length+" en attente";
+  zone.replaceChildren();
+  if(!data.length){statut.textContent="Aucune demande en attente.";return;}
+  $("aideAdmin").open=true;
+  const {data:profils}=await db.rpc("arcade_profils");
+  const selection=new URL(location.href).searchParams.get("aide");
+  statut.textContent="";
+  for(const d of data.sort((a,b)=>Number(b.id===selection)-Number(a.id===selection))){
+    const nom=profils?.find(p=>p.joueur===d.joueur)?.pseudo || "Sans pseudo";
+    const carte=el("article","","adminItem");
+    const titre=nom+" · "+d.joueur.slice(0,8);
+    const message=el("small",new Date(d.cree).toLocaleString("fr-FR")+" · "+
+      ({envoyee:"Alerte envoyée",erreur:"Échec de l’alerte",inactif:"Alerte e-mail non configurée"}[d.alerte]||"En attente"));
+    const action=async envoyer=>{
+      if(!confirm((envoyer?"Envoyer un lien de réinitialisation à ":"Classer la demande de ")+titre+" ?")) return;
+      lien.disabled=fin.disabled=true;
+      try {
+        if(envoyer){
+          const {data,error}=await db.functions.invoke("arcade-reinitialiser",{body:{joueur:d.joueur}});
+          if(error || !data?.ok) throw Error("Envoi impossible. Réessaie plus tard.");
+        }
+        const {error}=await db.rpc("arcade_terminer_aide",{demande:d.id});
+        if(error) throw Error(envoyer?"Lien demandé. Classe la demande manuellement.":"Impossible de classer la demande.");
+        await chargerAide();
+        statut.textContent=envoyer?"Lien demandé pour "+titre+".":"Demande classée.";
+      }catch(e){message.textContent=e.message;}
+      finally {lien.disabled=fin.disabled=false;}
+    };
+    const lien=button("Envoyer le lien",()=>action(true)),fin=button("Classer",()=>action(false));
+    carte.append(el("strong",titre),message,lien,fin);
+    zone.append(carte);
+  }
+}
+$("majAide").onclick=chargerAide;

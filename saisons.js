@@ -1,10 +1,18 @@
 let lastDecor = "";
+if(prefs.accent==="#8b5cf6") prefs.accent="#bb9cff";
 let apercuSaison = "auto";
-delete prefs.season;
+$("ambiance").value=prefs.ambiance||"auto";
+$("ambiance").onchange=()=>{
+  prefs.ambiance=$("ambiance").value;
+  apercuSaison="auto";
+  save("jeux_prefs",prefs);
+  applySeason();
+};
 function applySeason() {
   let mode = apercuSaison;
   if (mode !== "auto" && !SEASONS[mode]) mode = "auto";
-  let key = mode === "auto" ? automaticSeason() : mode,
+  const choix=prefs.ambiance||"auto";
+  let key = mode !== "auto" ? mode : choix==="christmas" || (choix==="auto" && automaticSeason()==="christmas") ? "christmas" : "classic",
     t = SEASONS[key],
     active = key !== "classic",
     decor = t.emoji.length > 0;
@@ -22,10 +30,11 @@ function applySeason() {
 
   $("adminSeason").value = mode;
 
-  $("seasonBanner").hidden = !decor;
-  $("seasonTitle").textContent = t.title;
-  $("seasonSubtitle").textContent = "À toi de jouer !";
-  $("seasonIcon").textContent = decor ? t.icon : "";
+  $("seasonBanner").hidden = page!=="Accueil" || !!$("search").value || cat!=="Tous";
+  $("seasonTitle").textContent = t.title || "À toi de jouer.";
+  $("seasonSubtitle").textContent = games.length+" jeux à découvrir";
+  $("seasonIcon").textContent = decor ? "🎄🎁" : "";
+  $("manette").style.display=decor?"none":"";
   $("seasonLogo").textContent = decor ? t.icon : "";
   document
     .querySelectorAll(".season-mark")
@@ -38,8 +47,8 @@ function applySeason() {
     lastDecor = signature;
     $("seasonDecor").replaceChildren();
     if (active && decor) {
-      for (let i = 0; i < 8; i++) {
-        let p = el("span", t.emoji[i % t.emoji.length], "season-particle");
+      for (let i = 0; i < 24; i++) {
+        let p = el("span", i<6?t.emoji[i%t.emoji.length]:"❄", "season-particle");
         p.style.setProperty("--x", ((i * 37 + 3) % 96) + "%");
         p.style.setProperty("--y", ((i * 23 + 5) % 94) + "%");
         p.style.setProperty("--size", 15 + (i % 5) * 8 + "px");

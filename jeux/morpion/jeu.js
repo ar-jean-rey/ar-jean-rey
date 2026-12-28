@@ -82,7 +82,17 @@
     event.preventDefault();
     g.children[index + steps[event.key]]?.focus();
   });
+  let initialisation = true;
+  function conserver(){
+    if(initialisation || MathV7.isTest()) return;
+    try {
+      stockageJeux.setItem("math.morpion.partie",JSON.stringify({
+        b,turn,starter,mode,sc,difficulty,mathHistory,message:h.textContent
+      }));
+    }catch(e){MathV7.storageError(e,"write");}
+  }
   function draw(res) {
+    conserver();
     for (var i = 0; i < 9; i++) {
       var e = g.children[i];
       e.textContent = b[i];
@@ -126,6 +136,7 @@
   }
   function play(i) {
     if (over || b[i]) return;
+    document.documentElement.dataset.joue="1";
     mathHistory.push({ b: b.slice(), turn, starter });
     var r;
     if (mode === "ai") {
@@ -154,6 +165,7 @@
     draw();
   }
   function start() {
+    document.documentElement.dataset.joue="0";
     mathHistory = [];
     b = ["", "", "", "", "", "", "", "", ""];
     over = false;
@@ -175,6 +187,7 @@
         g.appendChild(e);
       })(i);
     }
+    conserver();
   }
   function setMode(m) {
     mode = m;
@@ -209,9 +222,27 @@
   difficultySelect.value = String(difficulty);
   difficultySelect.onchange = () => {
     difficulty = Number(difficultySelect.value);
+    conserver();
   };
   document.getElementById("m1").after(difficultySelect);
-  setMode("ai");
+  try {
+    const p=JSON.parse(stockageJeux.getItem("math.morpion.partie"));
+    const grille=a=>Array.isArray(a)&&a.length===9&&a.every(x=>["","X","O"].includes(x));
+    if(p && grille(p.b) && ["ai","local"].includes(p.mode) &&
+      ["X","O"].includes(p.starter) && ["X","O"].includes(p.turn) &&
+      ["X","O","D"].every(k=>Number.isSafeInteger(p.sc?.[k])) && [0,0.25,1].includes(p.difficulty)){
+      setMode(p.mode);
+      ({b,turn,starter,sc,difficulty}=p);
+      difficultySelect.value=String(difficulty);
+      mathHistory=Array.isArray(p.mathHistory)?p.mathHistory.filter(x=>grille(x?.b)).slice(-9):[];
+      const fin=result(b);
+      over=!!fin;
+      scores();draw(fin);turnText();
+      if(fin) h.textContent=p.message;
+    } else setMode("ai");
+  } catch(e){setMode("ai"); MathV7.storageError(e,"read");}
+  initialisation=false;
+  window.recommencerManche=start;
 
   /* math. V7.1 — liaison au portail et progression */
   MathV7.register(

@@ -1106,3 +1106,88 @@ body:not(.avantProfil) .marqueEntree {display:none!important}
 #historiqueCadeaux article {display:grid;gap:6px;border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--panel)}
 #historiqueCadeaux article.attente {border-left:4px solid var(--accent)}
 #retourCadeau:not(:empty) {padding:10px;background:var(--panel);border-radius:10px}
+
+/* Accueil */
+:root{--bg:#100d17;--panel:#1b1525;--line:#30263e;--text:#f6f1ff;--muted:#ada4bc;--rail:#15101d}
+body[data-season=christmas]:not(.light){--rail:#121c20;--text:#f0f7f5;--muted:#a6bbb9}
+body.light{--rail:var(--panel)}
+body>aside{width:228px;background:var(--rail);max-height:100dvh}
+main{margin-left:228px;padding:26px clamp(22px,3vw,54px) 48px;max-width:1800px}
+#nav,#raccourcis,#navMobile{display:grid;gap:6px}
+#raccourcis{border-top:1px solid var(--line);margin:24px 0;padding-top:20px}
+:is(#nav,#raccourcis,#navMobile) button{display:flex;align-items:center;gap:12px;background:none;border:0;text-align:left;color:var(--muted);font-weight:550;padding:11px 14px}
+:is(#nav,#raccourcis,#navMobile) button::before{content:attr(data-icone);font-size:21px;width:23px;line-height:1;text-align:center}
+:is(#nav,#raccourcis,#navMobile) button:is(:hover,.active){color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+#navMobile{margin-bottom:14px}
+#mobileMenu,.bottom{display:none}
+header{margin-bottom:24px;gap:12px}
+#search{flex:1;min-width:0;margin-right:auto;max-width:600px;padding:13px 18px;border-radius:16px}
+#ambiance,#profilHaut{border-radius:16px;height:50px}
+#profilHaut{display:flex;align-items:center;gap:9px;min-width:0;max-width:200px}
+#avatarHaut{font-size:22px}#avatarHaut img{display:block;border-radius:50%}
+#pseudoHaut{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#seasonBanner{isolation:isolate;min-height:296px;border-radius:26px;padding:clamp(22px,4vw,60px);background:radial-gradient(ellipse at 82% 50%,#7751cf77,transparent 58%),linear-gradient(112deg,#261841,#41266b);color:#faf5ff}
+#seasonBanner:before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-radial-gradient(circle at 79% 50%,transparent 0 42px,#ffffff0b 43px 44px)}
+#seasonBanner h2{color:inherit;font-size:clamp(32px,4.2vw,66px);letter-spacing:-.06em;line-height:1.04}
+#seasonBanner p{color:#ece5f8;margin:14px 0 24px;font-size:16px}
+#seasonBanner button,#lancerJeu{border-radius:13px;font-weight:720;padding:12px 17px;margin:3px 4px 3px 0}
+#decouvrir,#lancerJeu{background:var(--accent);border:1px solid transparent;color:#130e1d}
+#seasonBanner #random,#seasonBanner #rouvrir{background:#ffffff10;color:white;border:1px solid #ffffff50}
+#seasonBanner #random:hover,#seasonBanner #rouvrir:hover{background:#ffffff25}
+#manette,#seasonIcon{position:absolute;width:37%;max-width:395px;right:4%;top:50%;transform:translateY(-50%);filter:drop-shadow(0 18px 16px #0f053860);pointer-events:none}
+#seasonIcon{font-size:clamp(52px,8vw,130px);letter-spacing:-.26em;text-align:center;padding-right:.28em}
+#seasonBanner>div{max-width:62%}
+body[data-season=christmas] #seasonBanner{background:radial-gradient(ellipse at 80% 47%,#34745977,transparent 56%),linear-gradient(114deg,#15302b,#1d5140)}
+body[data-season=christmas] #seasonBanner:after{content:"";position:absolute;inset:-1px 0 auto;height:19px;background:radial-gradient(circle,#ffe49f 3px,#ffd15a33 5px,transparent 10px) 0 0/42px 18px;pointer-events:none}
+#seasonDecor .season-particle:nth-child(n+7){display:block;font-size:14px;animation:neiger 16s linear var(--delay) infinite}
+@keyframes neiger{from{top:-3%;transform:translateX(-12px)}to{top:103%;transform:translateX(26px)}}
+#category{display:none}
+.recherche{float:right;position:relative;margin:5px 0;z-index:2}
+.search{display:flex}
+#sortPanel{position:absolute;right:0;top:100%;width:210px;padding:10px;border:1px solid var(--line);border-radius:15px;background:var(--panel)}
+.sectionhead{justify-content:flex-start;min-height:55px;gap:12px}
+#listTitle{scroll-margin:20px 0}
+#filtres{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0 19px;clear:both}
+#filtres button{padding:7px 13px;border-radius:99px;font-size:13px}
+#filtres [aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#130e1d;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+body #games .game,body #recent .game{background:var(--panel);border-radius:17px;min-height:106px;transition:transform .18s,border-color .18s}
+body .grid .game:hover{transform:translateY(-3px);border-color:var(--accent)}
+.play{padding:18px 0 18px 18px}
+.titreJeu strong{font-size:16px;letter-spacing:-.025em}
+.titreJeu small{font-size:13px;color:var(--muted)}
+.titreJeu .nouveau{display:inline-block;font-size:11px;color:var(--accent);font-weight:690}
+.fav{font-size:24px;align-self:center;line-height:1.1;min-height:44px}
+.fav:is(.on,:hover){color:var(--accent)}
+#presentation{width:min(440px,93vw);padding:25px;border-radius:22px}
+#presentation h2{font-size:30px;margin:0}
+#commandesJeu{color:var(--muted)}
+dialog::backdrop{background:#05040bbe;backdrop-filter:blur(6px)}
+#aideAdmin{margin-top:16px;padding:14px;border:1px solid var(--line);border-radius:16px}
+#aideAdmin summary{cursor:pointer;font-weight:700}
+#demandesAide article{display:grid;gap:8px;grid-template-columns:1fr auto}
+#demandesAide :is(strong,small){grid-column:1/-1}
+@media(min-width:1550px){.grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:1150px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}#seasonBanner>div{max-width:65%}}
+@media(max-width:950px){body>aside{display:none}main{margin:0;padding:16px}#mobileMenu{display:block}#seasonBanner{min-height:235px}}
+@media(max-width:675px){
+  header{gap:6px;flex-wrap:wrap;margin-bottom:15px}
+  #search{order:5;flex-basis:100%;max-width:none}
+  #mobileMenu{margin-right:auto}#ambiance,#profilHaut{padding:8px;height:44px;max-width:38vw}
+  #seasonBanner{min-height:215px;padding:22px 16px}#seasonBanner>div{max-width:100%}
+  #seasonBanner h2{max-width:69%;font-size:34px}#seasonBanner p{font-size:13px;margin:10px 0 18px}
+  #seasonBanner button{font-size:13px;padding:10px}
+  #manette,#seasonIcon{width:32%;top:35%;right:2%;font-size:10vw}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .play{padding:12px 0 12px 12px;justify-content:center;align-items:start}
+  .titreJeu strong{font-size:14px}.fav{padding:8px;min-width:38px}
+  body #games .game,body #recent .game{min-height:94px}
+  #filtres{flex-wrap:nowrap;overflow-x:auto;padding:3px 0 8px}#filtres button{white-space:nowrap}
+  #sort{font-size:12px;max-width:110px;padding:6px}
+  #count{font-size:11px}.sectionhead{gap:6px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media(prefers-reduced-motion:no-preference){html:has(body:not(.reduce)){scroll-behavior:smooth}}
+
+#mathProgressList progress{display:block;width:100%;height:7px;accent-color:var(--accent);margin-bottom:10px}
+#mathProgressList .gagne strong{font-size:12px}

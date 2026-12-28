@@ -310,6 +310,7 @@
       saveGame();
     } else start();
   };
+  window.recommencerManche=start;
   if (!restoreGame()) start();
 
   /* math. V7.1 — liaison au portail et progression */

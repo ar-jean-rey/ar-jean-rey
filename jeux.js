@@ -10,10 +10,10 @@ const GAMES = [
     url: "https://rr7ws3.csb.app/",
     dossier: "agario",
     cls: "agar",
-    cat: "io",
+    cat: "Multijoueur",
   },
   {
-    name: "snake",
+    name: "Snake",
     url: "https://sqr498.csb.app/",
     dossier: "snake",
     cls: "snake",
@@ -24,31 +24,31 @@ const GAMES = [
     url: "https://chtqfz.csb.app/",
     dossier: "slitherio",
     cls: "slither",
-    cat: "io",
+    cat: "Multijoueur",
   },
   {
-    name: "candy crush",
+    name: "Candy Crush",
     url: "https://t6n2qv.csb.app/",
     dossier: "candy-crush",
     cls: "candy",
     cat: "Puzzle",
   },
   {
-    name: "block blast",
+    name: "Block Blast",
     url: "https://h968r6.csb.app/",
     dossier: "block-blast",
     cls: "block",
     cat: "Puzzle",
   },
   {
-    name: "Geometry dash",
+    name: "Geometry Dash",
     url: "https://fjr3xp.csb.app/",
     dossier: "geometry-dash",
     cls: "Geometry",
     cat: "Rythme",
   },
   {
-    name: "sudoku",
+    name: "Sudoku",
     url: "https://25clyz.csb.app/",
     dossier: "sudoku",
     cls: "sudoku",
@@ -76,91 +76,91 @@ const GAMES = [
     cat: "Puzzle",
   },
   {
-    name: "flappy bird",
+    name: "Flappy Bird",
     url: "https://sp9fhx.csb.app/",
     dossier: "flappy-birth",
     cls: "flappy",
     cat: "Arcade",
   },
   {
-    name: "puzzle",
+    name: "Puzzle",
     url: "https://34d7pm.csb.app/",
     dossier: "puzzle",
     cls: "puzzle",
     cat: "Puzzle",
   },
   {
-    name: "tetris",
+    name: "Tetris",
     url: "https://mj2mq4.csb.app/",
     dossier: "tetris",
     cls: "tetris",
     cat: "Puzzle",
   },
   {
-    name: "morpion",
+    name: "Morpion",
     url: "https://43j9yf.csb.app/",
     dossier: "morpion",
     cls: "morpion",
     cat: "Réflexion",
   },
   {
-    name: "ping pong",
+    name: "Ping-pong",
     url: "https://2hrfwv.csb.app/",
     dossier: "ping-pong",
     cls: "ping",
     cat: "Sport",
   },
   {
-    name: "memory",
+    name: "Memory",
     url: "https://t894wl.csb.app/",
     dossier: "memory",
     cls: "memory",
     cat: "Réflexion",
   },
   {
-    name: "casse brique",
+    name: "Casse-briques",
     url: "https://khrrj8.csb.app/",
     dossier: "casse-brique",
     cls: "casse",
     cat: "Arcade",
   },
   {
-    name: "invasion",
+    name: "Invasion",
     url: "https://fvc9kr.csb.app/",
     dossier: "invasion",
     cls: "invasion",
     cat: "Action",
   },
   {
-    name: "taupe",
+    name: "Taupe",
     url: "https://wh4qlg.csb.app/",
     dossier: "taupe",
     cls: "taupe",
     cat: "Arcade",
   },
   {
-    name: "pendu",
+    name: "Pendu",
     url: "https://7df255.csb.app/",
     dossier: "pendu",
     cls: "pendu",
     cat: "Réflexion",
   },
   {
-    name: "clicker",
+    name: "Clicker",
     url: "https://43vhr8.csb.app/",
     dossier: "clickers",
     cls: "clicker",
     cat: "Stratégie",
   },
   {
-    name: "dino",
+    name: "Dino",
     url: "https://hgp95w.csb.app/",
     dossier: "dino",
     cls: "dino",
     cat: "Arcade",
   },
   {
-    name: "puissance 4",
+    name: "Puissance 4",
     url: "https://34dgry.csb.app/",
     dossier: "puissance-4",
     cls: "puissance",
@@ -175,7 +175,7 @@ const GAMES = [
     isupdate: true,
   },
   {
-    name: "karting",
+    name: "Karting",
     url: "https://m7stzw.csb.app/",
     dossier: "jeu-de-voiture",
     cls: "karting",
@@ -191,7 +191,7 @@ const GAMES = [
     isnew: true,
   },
   {
-    name: "tower defense",
+    name: "Tower Defense",
     url: "https://jfdfgt.csb.app/",
     dossier: "tower-defence",
     cls: "tower",
@@ -199,7 +199,7 @@ const GAMES = [
     isnew: true,
   },
   {
-    name: "fish",
+    name: "Fish",
     url: "https://5d3sgy.csb.app/",
     dossier: "fish",
     cls: "fish",
@@ -211,7 +211,7 @@ const GAMES = [
     url: "https://gmvlw8.csb.app/",
     dossier: "gere-ton-village",
     cls: "chp",
-    cat: "Arcade",
+    cat: "Stratégie",
     isnew: true,
   },
   {
@@ -219,7 +219,7 @@ const GAMES = [
     url: "https://wmqzvk.csb.app/",
     dossier: "diepio",
     cls: "diep",
-    cat: "io",
+    cat: "Multijoueur",
     isnew: true,
   },
   {
@@ -236,4 +236,10 @@ const GAMES = [
 const dossiers = new Map(GAMES.filter(game => game.dossier).map(game => [game.url, game.dossier]));
 function dossierJeu(url) {
   return dossiers.get(url.endsWith("/") ? url : url + "/");
+}
+
+function jeuCatalogue(g) {
+  const origine=GAMES.find(j=>j.url===g.url || (j.dossier && j.dossier===dossierJeu(g.url)) ||
+    (j.cls==="chp" && (g.cls==="chp" || g.name.toLowerCase()==="chp")));
+  return origine ? {...g,url:origine.url,name:origine.name,cat:origine.cat,dossier:origine.dossier,isnew:origine.isnew} : g;
 }
