@@ -1,4 +1,4 @@
-const CACHE = "jeux-v5-104-minuit";
+const CACHE = "jeux-v5-105-maree";
 self.addEventListener("install", (e) =>
   e.waitUntil(
     caches
@@ -7,22 +7,22 @@ self.addEventListener("install", (e) =>
         c.addAll([
           "./",
           "./index.html",
-          "./style.css?v=104",
-          "./jeux.js?v=104",
-          "./interface.js?v=104",
-          "./jeux/commun/calendrier.js?v=104",
-          "./accueil-jeux.js?v=104",
-          "./script.js?v=104",
-          "./administration.js?v=104",
-          "./saisons.js?v=104",
-          "./jeux/commun/trophees.js?v=104",
-          "./compte.js?v=104",
-          "./progression.js?v=104",
-          "./profils.js?v=104",
-          "./jeux/commun/paliers.js?v=104",
-          "./joueurs.js?v=104",
-          "./cadeaux.js?v=104",
-          "./classements.js?v=104",
+          "./style.css?v=105",
+          "./jeux.js?v=105",
+          "./interface.js?v=105",
+          "./jeux/commun/calendrier.js?v=105",
+          "./accueil-jeux.js?v=105",
+          "./script.js?v=105",
+          "./administration.js?v=105",
+          "./saisons.js?v=105",
+          "./jeux/commun/trophees.js?v=105",
+          "./compte.js?v=105",
+          "./progression.js?v=105",
+          "./profils.js?v=105",
+          "./jeux/commun/paliers.js?v=105",
+          "./joueurs.js?v=105",
+          "./cadeaux.js?v=105",
+          "./classements.js?v=105",
           "./manifest.json",
         ]),
       )
@@ -50,7 +50,7 @@ self.addEventListener("fetch", (e) => {
     return;
   const url = new URL(e.request.url);
   const actualiser = /\/jeux\/(commun\/(outils|progression|confort|paliers|trophees|calendrier)\.js|commun\/themes\.css|[^/]+\/jeu\.js)$/.test(url.pathname);
-  if (!url.searchParams.has("v") && (actualiser || /\/(accueil-jeux|profils)\.js$/.test(url.pathname))) url.searchParams.set("v", "104");
+  if (!url.searchParams.has("v") && (actualiser || /\/(accueil-jeux|profils)\.js$/.test(url.pathname))) url.searchParams.set("v", "105");
   e.respondWith(
     fetch(url.href !== e.request.url ? url.href : e.request).catch(() =>
       caches
