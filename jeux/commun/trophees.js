@@ -480,6 +480,10 @@ function tropheesJeu(id, p, actions = []) {
       ]);
     });
   });
+  if ((typeof modeLibre !== "undefined" && modeLibre) ||
+      (typeof stockageJeux !== "undefined" && stockageJeux.libre)) {
+    for (const t of liste) t[3] = true;
+  }
   const complet = liste.every((t) => t[3]);
   liste.push([
     "Platine",

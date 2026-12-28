@@ -1063,6 +1063,13 @@ async function loadProfile(name) {
   }
   P = Object.assign(defP(), d || {});
   P.name = name;
+  if (stockageJeux.libre) {
+    P.owned = [...new Set([...P.owned, ...Object.keys(CARDS), ...SHOP.map(([id])=>id)])];
+    P.gold = 1000000;
+    P.trophies = Math.max(P.trophies, ...ARENAS.map(a=>a.t));
+    P.best = Math.max(P.best,P.trophies);
+    P.level = Math.max(P.level,15);
+  }
   P.deck = P.deck.filter((k) => CARDS[k] && P.owned.includes(k));
   try {
     stockageJeux.setItem("ra_pseudo", name);

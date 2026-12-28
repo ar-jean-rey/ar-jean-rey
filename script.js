@@ -217,6 +217,7 @@ function openGame(g) {
   }
   current = g;
   save("reprise.derniere", dossierJeu(g.url) || null);
+  $("frame").dataset.libre = modeLibre ? "1" : "0";
   $("frame").dataset.profil = stockageJeux.actif;
   versionGitHub = true;
   started = Date.now();
@@ -227,7 +228,7 @@ function openGame(g) {
   save("jeux_recent", recent);
   $("player").hidden = false;
   document.body.style.overflow = "hidden";
-  $("gameTitle").textContent = g.name;
+  $("gameTitle").textContent = (modeLibre ? "Libre · " : "") + g.name;
   $("gameInfo").textContent =
     g.controls || "Consulte l’aide du jeu.";
   loadFrame();
@@ -359,7 +360,7 @@ $("report").onclick = () => {
   $("ideaForm").elements.message.value =
     "Jeu : " +
     current.name +
-    " — version 93, " +
+    " — version 94, " +
     innerWidth +
     " × " +
     innerHeight +

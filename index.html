@@ -8,25 +8,25 @@
     />
     <meta name="theme-color" content="#101016" />
     <title>jeux.</title>
-    <link rel="stylesheet" href="style.css?v=93" />
+    <link rel="stylesheet" href="style.css?v=94" />
     <link rel="manifest" href="manifest.json" />
     <script
       defer
       src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
     ></script>
-    <script defer src="jeux.js?v=93"></script>
-    <script defer src="interface.js?v=93"></script>
-    <script defer src="jeux/commun/calendrier.js?v=93"></script>
-    <script defer src="profils.js?v=93"></script>
-    <script defer src="script.js?v=93"></script>
-    <script defer src="administration.js?v=93"></script>
-    <script defer src="saisons.js?v=93"></script>
-    <script defer src="jeux/commun/paliers.js?v=93"></script>
-    <script defer src="jeux/commun/trophees.js?v=93"></script>
-    <script defer src="compte.js?v=93"></script>
-    <script defer src="progression.js?v=93"></script>
-    <script defer src="classements.js?v=93"></script>
-    <script defer src="joueurs.js?v=93"></script>
+    <script defer src="jeux.js?v=94"></script>
+    <script defer src="interface.js?v=94"></script>
+    <script defer src="jeux/commun/calendrier.js?v=94"></script>
+    <script defer src="profils.js?v=94"></script>
+    <script defer src="script.js?v=94"></script>
+    <script defer src="administration.js?v=94"></script>
+    <script defer src="saisons.js?v=94"></script>
+    <script defer src="jeux/commun/paliers.js?v=94"></script>
+    <script defer src="jeux/commun/trophees.js?v=94"></script>
+    <script defer src="compte.js?v=94"></script>
+    <script defer src="progression.js?v=94"></script>
+    <script defer src="classements.js?v=94"></script>
+    <script defer src="joueurs.js?v=94"></script>
   </head>
   <body class="avantProfil">
     <div id="seasonDecor" aria-hidden="true"></div>
@@ -57,6 +57,7 @@
       </div>
     </dialog>
     <main>
+      <button id="quitterLibre" hidden>Mode libre · Revenir à ma partie</button>
       <header>
         <div>
           <h1 id="heading">Accueil</h1>
@@ -195,6 +196,7 @@
       <small id="aidePhoto">JPG, PNG ou WebP · 10 Mo max.</small>
       <small id="infoClassement" hidden>En jouant, tu rejoins les classements. Les joueurs connectés verront ton pseudo, tes trophées, ton temps de jeu et tes records. Évite ton vrai nom.</small>
       <button type="button" id="profilSauver">Jouer</button>
+      <button id="secretProfil" hidden type="button">Changer mon mot de passe</button>
       <button id="compteEntree" type="button">Se connecter</button>
       <p role="status" id="etatLocal"></p>
       <button data-close>Fermer</button>
@@ -237,6 +239,10 @@
           ><button data-tab="catalog">Jeux</button
           ><button data-tab="profilsAdmin">Profils</button><button data-tab="messages">Suggestions</button
           ><button data-tab="options">Réglages</button>
+        </div>
+        <div class="modeLibre">
+          <button type="button" id="toutOuvrir" aria-pressed="false">Tout débloquer</button>
+          <small>Trophées et équipement pour cette session. Les parties et les classements restent intacts.</small>
         </div>
         <section id="profilsAdmin" hidden><h3>Profils</h3>
           <input type="search" id="filtreProfil" placeholder="Pseudo ou identifiant" aria-label="Rechercher un profil">
@@ -352,7 +358,14 @@
           <button value="inscription">Créer un compte</button>
         </form>
         <button id="oubli" type="button">Mot de passe oublié</button>
-        <form id="modifierSecret" hidden><label>Nouveau mot de passe<input type="password" minlength="8" autocomplete="new-password" required></label><button>Enregistrer</button></form>
+        <button id="changerSecret" type="button" hidden>Changer mon mot de passe</button>
+        <form id="modifierSecret" hidden>
+          <label id="champActuel">Mot de passe actuel<input name="actuel" type="password" autocomplete="current-password" required></label>
+          <label>Nouveau mot de passe<input name="nouveau" type="password" minlength="8" autocomplete="new-password" placeholder="8 caractères minimum" required></label>
+          <label>Confirme ton mot de passe<input name="confirmation" type="password" minlength="8" autocomplete="new-password" required></label>
+          <button type="submit">Enregistrer</button>
+          <button type="button" id="annulerSecret">Annuler</button>
+        </form>
         <button id="deconnexion" hidden>Se déconnecter</button>
         <p id="etatCompte" role="status"></p>
       </details>

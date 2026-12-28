@@ -2,7 +2,32 @@
   const formulaire = $("connexion");
   const quitter = $("deconnexion");
   const etat = $("etatCompte");
+  const secret = $("modifierSecret"), changer = $("changerSecret");
+  let utilisateur, recuperation = false;
+  function edition(active, oubli = false) {
+    recuperation = active && oubli;
+    secret.reset();
+    secret.hidden = !active;
+    secret.elements.actuel.disabled = $("champActuel").hidden = recuperation;
+    changer.hidden = !utilisateur || active;
+    if (active) {
+      $("compte").open = true;
+      if (!$("mathProgressDialog").open) $("mathProgressDialog").showModal();
+      (recuperation ? secret.elements.nouveau : secret.elements.actuel).focus();
+    }
+  }
+  changer.onclick = () => edition(true);
+  $("secretProfil").onclick = () => {
+    $("fiche").close();
+    edition(true);
+  };
+  $("annulerSecret").onclick = () => edition(false);
+  $("mathProgressDialog").addEventListener("close",()=>edition(false));
   function afficher(session) {
+    utilisateur = session?.user;
+    $("secretProfil").hidden = !utilisateur;
+    changer.hidden = !utilisateur || !secret.hidden;
+    if (!utilisateur) edition(false);
     formulaire.hidden = Boolean(session);
     quitter.hidden = !session;
     etat.textContent = session ? "Connecté avec " + session.user.email : "";
@@ -16,7 +41,7 @@
   }
   db.auth.onAuthStateChange((event, session) => {
     if ((session?.user?.id || "") !== stockageJeux.uid) {
-      if (event !== "PASSWORD_RECOVERY") {
+      if (!recuperation && event !== "PASSWORD_RECOVERY") {
         setTimeout(() => location.reload(), 10);
         return;
       }
@@ -24,9 +49,7 @@
     afficher(session);
     $("oubli").hidden = !!session;
     if (event === "PASSWORD_RECOVERY") {
-      $("modifierSecret").hidden = false;
-      $("compte").open = true;
-      $("mathProgressDialog").showModal();
+      edition(true, true);
     }
   });
   $("oubli").onclick = async () => {
@@ -44,20 +67,43 @@
       etat.textContent = "Envoi impossible. " + e.message;
     }
   };
-  $("modifierSecret").onsubmit = async (e) => {
+  secret.onsubmit = async (e) => {
     e.preventDefault();
-    const form = e.currentTarget;
-    try {
-      const { error } = await db.auth.updateUser({
-        password: form.querySelector("input").value,
-      });
-      if (error) throw error;
-      form.reset();
-      form.hidden = true;
-      etat.textContent = "Mot de passe modifié.";
-    } catch (err) {
-      etat.textContent = "Modification impossible. " + err.message;
+    const champs = secret.elements, compte = utilisateur;
+    const password = champs.nouveau.value;
+    if (!compte || secret.hidden) return;
+    if (password !== champs.confirmation.value) {
+      etat.textContent = "Les mots de passe ne correspondent pas.";
+      champs.confirmation.focus();
+      return;
     }
+    const boutons = secret.querySelectorAll("button");
+    boutons.forEach(b => b.disabled = true);
+    try {
+      if (!recuperation) {
+        const {data,error} = await db.auth.signInWithPassword({
+          email:compte.email, password:champs.actuel.value
+        });
+        if (error || data?.user?.id !== compte.id) {
+          etat.textContent = error?.code === "invalid_credentials"
+            ? "Mot de passe actuel incorrect." : "Vérification impossible. Réessaie.";
+          return;
+        }
+      }
+      if (secret.hidden || utilisateur?.id !== compte.id) return;
+      const {error} = await db.auth.updateUser({password});
+      if (error) {
+        etat.textContent = error.code === "same_password" ? "Choisis un mot de passe différent."
+          : error.code === "weak_password" ? "Choisis un mot de passe plus fort."
+          : "Modification impossible. Demande un nouveau lien de réinitialisation.";
+        return;
+      }
+      edition(false);
+      etat.textContent = "Mot de passe modifié.";
+      if (compte.id !== stockageJeux.uid) setTimeout(()=>location.reload(),1500);
+    } catch {
+      etat.textContent = "Connexion impossible. Réessaie.";
+    } finally { boutons.forEach(b => b.disabled = false); }
   };
   async function envoyer(action) {
     const boutons = document.querySelectorAll("#compte button");

@@ -1484,6 +1484,11 @@ MathV7.register(
       hud();
     },
     unlock: (v) => {
+      if (stockageJeux.libre) {
+        S.stock = BAITS.map(()=>999);
+        for (const lac of LAKES) for (const [nom] of lac.fish)
+          S.album[nom] ??= {n:0,kg:0};
+      }
       S.rods = RODS.map((_, i) => i);
       S.lakes = LAKES.map((_, i) => i);
       save();
