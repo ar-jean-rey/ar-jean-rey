@@ -46,7 +46,7 @@ const stockageJeux = (() => {
   };
   const autres = {
     agario:["agarCustomBotNames"], "candy-crush":["candyScores"], "casse-brique":["jeux.briquesPlan"],
-    "geometry-dash":["jeux.geometry.records"], morpion:["bilan.serie.morpion"]
+    "geometry-dash":["jeux.geometry.records"], morpion:["bilan.serie.morpion","math.morpion.partie"]
   };
   function accepte(id,k) {
     return [...(backupKeys[id]||[]), ...(autres[id]||[]), "math.v71.progress."+id,

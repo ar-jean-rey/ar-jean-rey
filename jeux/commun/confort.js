@@ -97,8 +97,8 @@ const confortJeu = (() => {
       if (!pause) fn(...args);
     }, delai);
   }
-  function interrompre() {
-    if (enAttente || pause || !racine || !reg.pauseAuto) return;
+  function interrompre(manuel=false) {
+    if (enAttente || pause || !racine || (manuel!==true && !reg.pauseAuto)) return;
     pause = true;
     reprise.showModal();
   }
@@ -380,6 +380,7 @@ const confortJeu = (() => {
     audio,
     installer,
     objectif,
+    suspendre:()=>interrompre(true),
     get pause() {
       return pause;
     },

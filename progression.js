@@ -180,7 +180,11 @@
           acquis + "/" + liste.length + (liste.at(-1)[3] ? "  Platine" : ""),
         ),
       );
-      jeu.append(resume);
+      const barre=el("progress");
+      barre.max=liste.length;
+      barre.value=acquis;
+      barre.setAttribute("aria-label","Trophées de "+nom);
+      jeu.append(resume,barre);
       jeu.dataset.nom = searchKey(nom);
       jeu.dataset.complet = String(acquis === liste.length);
       const prochain = liste.find((t) => !t[3]);
@@ -214,7 +218,7 @@
       for (const [metal, cle, critere, ok, n, max] of liste) {
         const ligne = el("p", "", ok ? "gagne" : "verrouille");
         ligne.append(
-          el("strong", metal),
+          el("strong", ({Bronze:"🥉",Argent:"🥈",Or:"🥇",Platine:"🏆"}[metal]||"")+" "+metal),
           el("span", critere),
           el("small", ok ? "Obtenu" : "À gagner"),
         );

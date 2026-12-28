@@ -349,9 +349,7 @@ html[data-costume]
   background-color: var(--math-panel);
   border-color: var(--math-line);
 }
-html[data-costume][data-math-game="memory"] #g .card:not(.on, .ok),
-html[data-costume][data-math-game="morpion"] #g .c:empty,
-html[data-costume][data-math-game="2048"] .cell {
+html[data-costume][data-math-game="memory"] #g .card:not(.on, .ok) {
   background: var(--motif) center/36% no-repeat var(--math-panel);
 }
 html[data-costume][data-math-game="clickers"] #gem {
@@ -527,4 +525,14 @@ html.gauche #pad {
   min-width: 0;
   aspect-ratio: 1;
   font-size: 18px;
+}
+
+html[data-math-game="morpion"] :is(button.mode,select,#n),
+html[data-math-game="2048"] :is(button,select),
+html[data-math-game="gere-ton-village"] :is(#acts,#seeds,#menu) button{
+ color:#f6f1ff;background:var(--math-panel,#1b1525);border:1px solid var(--math-line,#30263e);text-shadow:none;box-shadow:none
+}
+html[data-math-game="morpion"] button.mode.sel,
+html[data-math-game="gere-ton-village"] :is(#acts,#seeds,#menu) button.on{
+ background:var(--math-accent,#bb9cff);color:#110f19
 }

@@ -27,7 +27,7 @@ const guidesJeux = {
   "survit-au-zombit": ["Survis aux vagues de zombies.", "Bouge avec les flèches. Le tir est automatique."],
   "tower-defence": ["Bloque les ennemis.", "Choisis une tour, puis place-la sur le terrain."],
   fish: ["Attrape de nouvelles espèces.", "Lance ta ligne. Quand ça mord, ferre puis ramène le poisson."],
-  "gere-ton-village": ["Agrandis ton village.", "Choisis un terrain pour construire."],
+  "gere-ton-village": ["Agrandis ton village.", "Choisis une graine, puis touche une parcelle pour planter, arroser et récolter."],
   diepio: ["Détruis les formes et améliore ton véhicule.", "Bouge avec les flèches et vise à la souris."],
   doodle: ["Monte le plus haut possible.", "← et → pour te déplacer."],
 };

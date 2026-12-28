@@ -48,11 +48,28 @@
     }
     afficher(session);
     $("oubli").hidden = !!session;
+    if(session) $("lienDirect").hidden=true;
     if (event === "PASSWORD_RECOVERY") {
       edition(true, true);
     }
   });
   $("oubli").onclick = async () => {
+    const email=formulaire.elements.email;
+    if (!email.reportValidity()) return;
+    if (!confirm("Demander à l’admin de réinitialiser ton mot de passe ?")) return;
+    $("oubli").disabled=true;
+    try {
+      const {error}=await db.functions.invoke("arcade-aide",{body:{email:email.value.trim()}});
+      if(error) throw error;
+      etat.textContent="Si ce compte est vérifié, l’admin recevra ta demande. Surveille tes e-mails.";
+    } catch {
+      etat.textContent="Demande impossible. Essaie le lien direct.";
+    } finally {
+      $("oubli").disabled=false;
+      $("lienDirect").hidden=false;
+    }
+  };
+  $("lienDirect").onclick = async () => {
     const email = formulaire.elements.email;
     if (!email.reportValidity()) return;
     try {

@@ -92,7 +92,42 @@ const scene = new T.Scene();
 scene.background = new T.Color(0x8fd3ff);
 scene.fog = new T.Fog(0x8fd3ff, 45, 90);
 const cam = new T.PerspectiveCamera(45, 1, 0.1, 200),
-  ren = new T.WebGLRenderer({ antialias: true });
+  ren = (() => {
+    try {return new T.WebGLRenderer({antialias:true});}
+    catch {
+      const domElement=document.createElement("canvas"),ctx=domElement.getContext("2d");
+      let x=0,y=0,pas=1,dernier=-Infinity;
+      const symboles=["🌾","🥕","🍅","🌽","🍓","🍆","🎃","🌻","🍉","🌹"];
+      return {
+        domElement,shadowMap:{},setPixelRatio(){},
+        setSize(w,h){domElement.width=w;domElement.height=h;dernier=-Infinity;},
+        case(xp,yp){return [Math.floor((xp-x)/pas),Math.floor((yp-y)/pas)]},
+        render(){
+          if(time-dernier<0.1) return;
+          dernier=time;
+          const w=domElement.width,h=domElement.height;
+          const haut=$("top").getBoundingClientRect().bottom+8;
+          const bas=$("bar").getBoundingClientRect().top-8;
+          pas=Math.max(1,Math.min((w-16)/8,(bas-haut)/8));
+          x=w/2-4*pas;y=haut+(bas-haut)/2-4*pas;
+          ctx.fillStyle="#285e46";ctx.fillRect(0,0,w,h);
+          ctx.textAlign="center";ctx.textBaseline="middle";
+          for(const t of tiles){
+            const a=x+t.c*pas,b=y+t.r*pas,p=S.plots[t.id],ouvert=open_(t.c,t.r);
+            ctx.fillStyle=ouvert?p?.w?"#76472c":"#a56438":(t.c+t.r)%2?"#438158":"#3f7954";
+            ctx.fillRect(a+1,b+1,pas-2,pas-2);
+            ctx.font=pas*.5+"px system-ui";
+            ctx.fillStyle="#f6da99";
+            ctx.fillText(p?symboles[p.c]:ouvert?"+":S.b[t.r]&&t.c===0?"🏠":"",a+pas/2,b+pas*.46);
+            if(p){
+              ctx.fillStyle=prog(p)>=1?"#bbff7a":"#9ce4ff";
+              ctx.fillRect(a+3,b+pas-6,Math.max(1,(pas-6)*prog(p)),3);
+            }
+          }
+        }
+      };
+    }
+  })();
 ren.setPixelRatio(Math.min(devicePixelRatio, confortJeu.reg.pixels));
 ren.shadowMap.enabled = true;
 document.body.prepend(ren.domElement);
@@ -471,6 +506,7 @@ function say(t, d = 2) {
   note = d;
 }
 function burst(x, z, col, n) {
+  if(ren.case) return;
   for (let i = 0; i < n; i++) {
     const m = P(scene, "s", col, x, 0.6, z, rnd(0.05, 0.12));
     parts.push({
@@ -483,6 +519,7 @@ function burst(x, z, col, n) {
   }
 }
 function pop(x, z, t) {
+  if(ren.case) return say(t);
   const v = new T.Vector3(x, 0.8, z).project(cam),
     d = document.createElement("div");
   d.className = "pop";
@@ -902,6 +939,11 @@ const ray = new T.Raycaster(),
   hit = new T.Vector3();
 let down = false;
 function point(e) {
+  if(ren.case){
+    const [c,r]=ren.case(e.clientX,e.clientY);
+    if(c>=0 && c<N && r>=0 && r<N) touch(tiles[r*N+c]);
+    return;
+  }
   ray.setFromCamera(
     {
       x: (e.clientX / innerWidth) * 2 - 1,
@@ -950,6 +992,7 @@ let tick = 0;
     save();
     hud();
   }
+  if(ren.case){ ren.render(); return; }
   tiles.forEach((t) => {
     const p = S.plots[t.id];
     if (!p) {

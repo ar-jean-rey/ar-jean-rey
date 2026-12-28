@@ -8,14 +8,24 @@
     panneau.close();
     $("titreProfil").textContent = "Profil";
     $("profilSauver").textContent = "Enregistrer";
-    $("compteEntree").hidden = true;
+    $("compteEntree").hidden = !!s.uid || !db;
     if (!s.uid) {
       $("choixLocal").hidden = false;
       $("nouveauJoueur").hidden = false;
     }
     const url = new URL(location.href);
+    if (url.searchParams.has("aide") && s.uid===ADMIN_ID) {
+      $("admin").showModal();
+      $("aideAdmin").open=true;
+      refreshAdmin();
+      return;
+    }
     const id = url.searchParams.get("jeu");
     if (id) {
+      const salon=url.searchParams.get("salon")||"";
+      if(["morpion","puissance-4"].includes(id)&&/^[a-f0-9]{6}$/i.test(salon))
+        $("frame").dataset.salon=salon;
+      url.searchParams.delete("salon");
       url.searchParams.delete("jeu");
       history.replaceState(null,"",url);
       const cible = games.find(g => !g.hidden && !g.deleted_at && dossierJeu(g.url) === id);
@@ -75,6 +85,18 @@
     $("nouveauJoueur").hidden = !profil.pseudo && !s.profils.length;
   }
   function resume(){
+    if($("pseudoHaut")){
+      const publicProfile=read("profilPublic",{})||{};
+      $("pseudoHaut").textContent=publicProfile.pseudo||"Invité";
+      $("avatarHaut").textContent=({Renard:"🦊",Hibou:"🦉",Loutre:"🦦",Dragon:"🐉"})[publicProfile.avatar]||"🦊";
+      if(/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(publicProfile.photo||"") && $("avatarHaut").replaceChildren){
+        const vignette=document.createElement("img");
+        vignette.src=publicProfile.photo;
+        vignette.alt="";
+        vignette.width=vignette.height=30;
+        $("avatarHaut").replaceChildren(vignette);
+      }
+    }
     $("nomProfil").textContent=$("monPseudo").value.trim() || (s.uid?"Joueur connecté":options.selectedOptions[0]?.textContent);
     if (typeof modeLibre !== "undefined" && modeLibre) {
       const ids = Object.keys(objectifsJeux);
@@ -125,6 +147,7 @@
         afficherProfil(data.snapshot);
         profilDistant = JSON.stringify(fiche());
         save("profilPublic",fiche());
+        resume();
       }
     } catch {
       if (!modification) etat.textContent = "Profil local affiché. Synchronisation indisponible.";
@@ -161,6 +184,7 @@
     rond(36, 47, 4, "#142031");
   };
   afficherProfil(profil);
+  if (entree() && !s.uid) entrer();
   if (entree()) {
     panneau.showModal();
     if (profil.pseudo) $("profilSauver").focus({preventScroll:true});

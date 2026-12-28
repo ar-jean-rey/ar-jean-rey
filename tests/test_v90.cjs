@@ -15,7 +15,7 @@ for (const id of ["choixSync","autoSync","syncAttente","mathNativeSave","mathNat
 for(const nom of ["Profil","Trophées","Classements","Réglages","Mises à jour","Idées et bugs"])
   assert(menu.includes(">"+nom+"</button>"));
 for(const [,file] of html.matchAll(/(?:src|href)="([^"?]+)(?:\?[^"]*)?"/g))
-  if (!file.startsWith("https:") && file!=="#") assert(fs.existsSync(file),file);
+  if (!file.startsWith("https:") && !file.startsWith("#")) assert(fs.existsSync(file),file);
 for(const [,file] of read("sw.js").matchAll(/"\.\/([^"?]+)(?:\?[^"]*)?"/g))
   assert(fs.existsSync(file),file);
 const jeux = vm.runInNewContext(read("jeux.js")+";GAMES.filter(g=>g.dossier).map(g=>g.dossier)");
