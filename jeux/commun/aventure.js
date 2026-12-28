@@ -11,7 +11,8 @@ function aventure(id,init,labels,build){
   running=false;s.won++;save();const panel=get("depart");panel.querySelector("h1").textContent="Mission accomplie";
   panel.querySelector("p").textContent=msg;get("partir").textContent="Rejouer";panel.hidden=false;
  }
- window.recommencerManche=()=>{if(dirty)save();location.reload()};
+ const saveBonus=minuit(id,s,save);
+ window.recommencerManche=()=>{saveBonus();if(dirty)save();location.reload()};
  const g=build({s,c,rect,dot,text,sky,end,save,keys,msg:m=>get("mission").textContent=m});
  MathV7.register({id,...objectifsJeux[id],actions:[],defis:g.defis,mesures:()=>s.stats},()=>s.stats[0],{});
  function press(k,v){if(!running||confortJeu.pause)v=false;if(v&&!keys[k])g.press?.(k);keys[k]=v}
@@ -27,7 +28,7 @@ function aventure(id,init,labels,build){
   if(!running||!Object.hasOwn(labels,e.code)||e.target.matches?.("input,select"))return;
   e.preventDefault();press(e.code,evt==="keydown")
  });
- addEventListener("pagehide",clear);window.sauverAventure=()=>{if(dirty)save()};
+ addEventListener("pagehide",clear);window.sauverAventure=()=>{saveBonus();if(dirty)save()};
  document.addEventListener("visibilitychange",()=>{if(document.hidden)clear()});
  addEventListener("blur",()=>{clear();if(dirty)save()});addEventListener("pagehide",()=>{if(dirty)save()});
  get("partir").onclick=()=>{get("depart").hidden=true;clear();running=true;canvas.focus();g.start?.();save()};
