@@ -135,6 +135,7 @@ async function refreshAdmin() {
   if (error) return adminStatus(error.message);
   $("suggestions").replaceChildren(
     ...items
+      .map(x=>x.type==="Bug" && x.message.startsWith("[Compte] ") ? {...x,type:"Bug de compte",message:x.message.slice(9)} : x)
       .filter(
         (x) => !$("adminFilter").value || x.type === $("adminFilter").value,
       )
@@ -172,8 +173,9 @@ async function refreshAdmin() {
 document.querySelectorAll("[data-tab]").forEach(
   (b) =>
     (b.onclick = () => {
-      for (let id of ["catalog", "messages", "options"])
+      for (let id of ["catalog", "messages", "options", "profilsAdmin"])
         $(id).hidden = id !== b.dataset.tab;
+      if(b.dataset.tab==="profilsAdmin") chargerProfils();
     }),
 );
 $("adminSearch").oninput = renderAdminGames;
@@ -228,3 +230,35 @@ $("gameForm").onsubmit = async (e) => {
   adminStatus("Jeu enregistré");
 };
 
+
+async function chargerProfils(){
+  const zone=$("listeProfils");
+  zone.textContent="Chargement…";
+  const {data,error}=await db.rpc("arcade_profils");
+  if(error) {zone.textContent="Gestion indisponible. Vérifie la migration supabase-v88.sql.";return;}
+  function afficher(){
+    const filtre=norm($("filtreProfil").value);
+    zone.replaceChildren();
+    for(const ligne of data){
+      if(!norm(ligne.pseudo+" "+ligne.joueur).includes(filtre)) continue;
+      const carte=el("article","","adminItem"), nom=document.createElement("input"), avatar=document.createElement("select");
+      nom.maxLength=24; nom.value=ligne.pseudo;
+      nom.placeholder="Pseudo"; nom.setAttribute("aria-label","Pseudo");
+      avatar.setAttribute("aria-label","Avatar");
+      for(const choix of $("avatar").options) avatar.add(new Option(choix.value,choix.value,false,choix.value===ligne.avatar));
+      const valider=button("Enregistrer",async()=>{
+        valider.disabled=true;
+        const {error}=await db.rpc("arcade_modifier_profil",{joueur:ligne.joueur,pseudo:nom.value.trim(),avatar:avatar.value});
+        valider.disabled=false;
+        if(error) return adminStatus(error.message);
+        ligne.pseudo=nom.value.trim(); ligne.avatar=avatar.value;
+        adminStatus("Profil mis à jour.");
+      });
+      carte.append(el("small",ligne.joueur),nom,avatar,valider);
+      zone.append(carte);
+    }
+    if(!zone.children.length) zone.textContent="Aucun profil trouvé.";
+  }
+  $("filtreProfil").oninput=afficher;
+  afficher();
+}

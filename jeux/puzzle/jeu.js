@@ -84,46 +84,6 @@ var IMGS = [
     IMGS.push({ s: illustrationSaison, w: 800, h: 480 });
     N.push(3);
   }
-  const perso = IMGS.length;
-  const fichier = document.createElement("input");
-  fichier.type = "file";
-  fichier.accept = "image/png,image/jpeg,image/webp";
-  const choisirPhoto = document.createElement("button");
-  choisirPhoto.textContent = "Jouer avec ma photo";
-  choisirPhoto.onclick = () => fichier.click();
-  document.getElementById("menu").append(choisirPhoto);
-  fichier.onchange = async () => {
-    const f = fichier.files[0];
-    if (!f) return;
-    try {
-      if (f.size > 10000000) throw Error("Photo trop lourde (10 Mo maximum).");
-      const image = await createImageBitmap(f);
-      const canvas = document.createElement("canvas"),
-        dim = Math.min(1200, image.width, image.height);
-      canvas.width = canvas.height = dim;
-      const m = Math.min(image.width, image.height);
-      canvas
-        .getContext("2d")
-        .drawImage(
-          image,
-          (image.width - m) / 2,
-          (image.height - m) / 2,
-          m,
-          m,
-          0,
-          0,
-          dim,
-          dim,
-        );
-      image.close();
-      IMGS[perso] = { s: canvas.toDataURL("image/jpeg", 0.88), w: dim, h: dim };
-      N[perso] = 4;
-      start(perso);
-    } catch (e) {
-      MathV7.notice("Ouverture de la photo impossible. " + e.message);
-    }
-    fichier.value = "";
-  };
   var mathAll = false;
   var best = [],
     cur = 0,
@@ -163,7 +123,6 @@ var IMGS = [
     lv.innerHTML = "";
     var d = 0;
     IMGS.forEach(function (im, i) {
-      if (i === perso) return;
       var b = document.createElement("button");
       b.type = "button";
       b.className = "lvl";
@@ -311,9 +270,7 @@ var IMGS = [
     MathV7.verifier();
     clearInterval(timer);
     const index =
-      cur === perso
-        ? null
-        : cur === premierBonus
+      cur === premierBonus
           ? cur + ordreUnivers.indexOf(saisonJeu)
           : cur;
     if (index !== null && (!(best[index] > 0) || moves < best[index]))

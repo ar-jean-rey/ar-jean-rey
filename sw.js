@@ -1,4 +1,4 @@
-const CACHE = "jeux-v5-87-parcours";
+const CACHE = "jeux-v5-88-parcours";
 self.addEventListener("install", (e) =>
   e.waitUntil(
     caches
@@ -7,22 +7,21 @@ self.addEventListener("install", (e) =>
         c.addAll([
           "./",
           "./index.html",
-          "./style.css?v=87",
-          "./jeux.js?v=87",
-          "./interface.js?v=87",
-          "./jeux/commun/calendrier.js?v=87",
-          "./script.js?v=87",
-          "./administration.js?v=87",
-          "./saisons.js?v=87",
-          "./jeux/commun/trophees.js?v=87",
-          "./compte.js?v=87",
-          "./progression.js?v=87",
-          "./profils.js?v=87",
-          "./jeux/commun/paliers.js?v=87",
-          "./carnet.js?v=87",
-          "./joueurs.js?v=87",
-          "./hors-ligne.js?v=87",
-          "./fichiers.json?v=87",
+          "./style.css?v=88",
+          "./jeux.js?v=88",
+          "./interface.js?v=88",
+          "./jeux/commun/calendrier.js?v=88",
+          "./script.js?v=88",
+          "./administration.js?v=88",
+          "./saisons.js?v=88",
+          "./jeux/commun/trophees.js?v=88",
+          "./compte.js?v=88",
+          "./progression.js?v=88",
+          "./profils.js?v=88",
+          "./jeux/commun/paliers.js?v=88",
+          "./carnet.js?v=88",
+          "./joueurs.js?v=88",
+          "./fichiers.json?v=88",
           "./manifest.json",
         ]),
       )

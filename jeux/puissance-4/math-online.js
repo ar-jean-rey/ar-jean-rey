@@ -39,6 +39,7 @@
     busy = false;
     grid.replaceChildren();
     invite.value = "";
+    dialog.firstChild.shadowRoot.querySelector("#copy").textContent="Copier le code";
     show("Crée un salon et partage uniquement son code avec un ami.");
     create.disabled = join.disabled = false;
   }
@@ -114,15 +115,15 @@
     create.disabled = join.disabled = true;
     try {
       const c = code.value.trim().toLowerCase();
-      if (!make && !/^[a-f0-9]{32}$/.test(c))
-        throw Error("Le code du salon doit contenir 32 caractères.");
+      if (!make && !/^(?:[a-f0-9]{6}|[a-f0-9]{32})$/.test(c))
+        throw Error("Le code du salon doit contenir 6 caractères.");
       const next = await rpc(
         make ? "create" : "join",
         make ? { p_game: game } : { p_game: game, p_code: c },
       );
       if (!dialog.open) return;
       session = next;
-      invite.value = next.code;
+      invite.value = next.code.toUpperCase();
       active = true;
       busy = false;
       await sync();
@@ -143,7 +144,7 @@
       const host = document.createElement("div");
       dialog.append(host);
       const root = host.attachShadow({ mode: "open" });
-      root.innerHTML = `<style>*{box-sizing:border-box}section{display:grid;gap:10px;font:14px system-ui}button,input{font:inherit;background:#302744;color:#fff;border:1px solid #8270a8;border-radius:8px;padding:9px}button:disabled{opacity:.5;cursor:default}#board{display:grid;grid-template-columns:repeat(${w},minmax(0,1fr));gap:4px}#board .cell{padding:0;aspect-ratio:1;font-size:clamp(16px,5vw,28px)}#board .p1{color:#c4b5fd}#board .p2{color:#fbbf24}label{display:grid;gap:4px}h2{margin:0}p{margin:0;color:#ddd}</style><section><h2>Défi privé – ${game === "morpion" ? "Morpion" : "Puissance 4"}</h2><p>Deux joueurs, sans chat. Le salon expire après deux heures.</p><button id="create">Créer un salon</button><label>Code reçu<input id="code" maxlength="32" autocomplete="off" spellcheck="false"></label><button id="join">Rejoindre</button><label>Code à partager<input id="invite" readonly></label><div id="board" aria-label="Plateau"></div><p id="status" role="status"></p><button id="new">Nouveau salon</button><button id="close">Fermer</button></section>`;
+      root.innerHTML = `<style>*{box-sizing:border-box}section{display:grid;gap:10px;font:14px system-ui}button,input{font:inherit;background:#302744;color:#fff;border:1px solid #8270a8;border-radius:8px;padding:9px}button:disabled{opacity:.5;cursor:default}#board{display:grid;grid-template-columns:repeat(${w},minmax(0,1fr));gap:4px}#board .cell{padding:0;aspect-ratio:1;font-size:clamp(16px,5vw,28px)}#board .p1{color:#c4b5fd}#board .p2{color:#fbbf24}label{display:grid;gap:4px}h2{margin:0}p{margin:0;color:#ddd}</style><section><h2>Multijoueur · ${game === "morpion" ? "Morpion" : "Puissance 4"}</h2><p>Deux joueurs, sans chat. Le salon expire après deux heures.</p><button id="create">Créer un salon</button><label>Code reçu<input id="code" placeholder="Ex. A5F902" maxlength="32" autocomplete="off" spellcheck="false"></label><button id="join">Rejoindre</button><label>Code à partager<input id="invite" readonly></label><button id="copy">Copier le code</button><div id="board" aria-label="Plateau"></div><p id="status" role="status"></p><button id="new">Nouveau salon</button><button id="close">Fermer</button></section>`;
       const q = (s) => root.querySelector(s);
       grid = q("#board");
       status = q("#status");
@@ -151,6 +152,12 @@
       code = q("#code");
       create = q("#create");
       join = q("#join");
+      q("#copy").onclick = async () => {
+        if (!invite.value) return show("Crée d’abord un salon.");
+        try { await navigator.clipboard.writeText(invite.value); q("#copy").textContent="Copié !"; }
+        catch { invite.select(); }
+      };
+      invite.onfocus = () => invite.select();
       create.onclick = () => connect(true);
       join.onclick = () => connect(false);
       q("#new").onclick = reset;
@@ -161,5 +168,5 @@
     reset();
     dialog.showModal();
   }
-  MathV7.option("Multijoueur privé en ligne", open);
+  MathV7.option("Multijoueur", open);
 })();

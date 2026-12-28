@@ -480,6 +480,7 @@
     const { data, error } = await db.auth.getUser();
     if (error || !data.user)
       throw Error("Ouvre « Mon compte » et connecte-toi pour synchroniser.");
+    if (data.user.id !== stockageJeux.uid) throw Error("Compte modifié, recharge la page.");
     return data.user.id;
   }
   const selection = $("choixSync");
@@ -496,10 +497,10 @@
   const selectionIds = () =>
     Array.from(selection.selectedOptions, (o) => o.value);
   const automatic = $("autoSync");
-  automatic.checked = !!config;
+  automatic.checked = !!stockageJeux.uid && config !== false;
   automatic.onchange = async () => {
     if (!automatic.checked) {
-      save("jeux.sync", null);
+      save("jeux.sync", false);
       return;
     }
     try {
@@ -513,8 +514,7 @@
     if (automatic.checked) automatic.onchange();
   };
   const auto = () => {
-    const reglage = read("jeux.sync", null);
-    if (reglage?.uid && navigator.onLine) sync(reglage.uid);
+    if (automatic.checked && stockageJeux.uid && navigator.onLine) sync(stockageJeux.uid);
   };
   addEventListener("jeu:sortie", () => {
     if (!versionGitHub || !frame.contentDocument) return;
@@ -522,9 +522,94 @@
     const id = frame.contentDocument.documentElement.dataset.mathGame;
     if (!jeu || jeu.isTest() || !ids.includes(id)) return;
     merge(id, jeu.terminer());
+    envoyerJeu(id);
     setTimeout(auto, 100);
   });
-  addEventListener("online", auto);
+  const s = stockageJeux, uid = s.uid, envoi = new Map();
+  const etat = message => $("etatSauvegarde").textContent = message;
+  const autorise = id => uid && automatic.checked && selectionIds().includes(id);
+  const cle = id => "math.v88.sync."+id;
+  function local(id) {
+    const snapshot=s.donnees(id);
+    return JSON.stringify(snapshot,Object.keys(snapshot).sort());
+  }
+  async function distant(id) {
+    const {data,error}=await db.from("math_v71_saves").select("snapshot,updated_at")
+      .eq("user_id",uid).eq("game",id).maybeSingle();
+    if(error) throw error;
+    return data;
+  }
+  function appliquer(id,row) {
+    const valeurs = Object.entries(row.snapshot);
+    if(valeurs.some(([k,v])=>!s.accepte(id,k)||typeof v!=="string")) throw Error("Format inconnu");
+    for(const [k,v] of valeurs) s.setItem(k,v);
+    save(cle(id),{date:row.updated_at});
+  }
+  window.restaurerJeu = async id => {
+    if(!autorise(id)||!db||!navigator.onLine) return;
+    try {
+      await envoi.get(id);
+      const meta=read(cle(id),{});
+      if(meta.attente) return;
+      const row=await distant(id);
+      if(!row || (!meta.conflit && meta.date===row.updated_at)) return;
+      if((meta.conflit || !meta.date) && local(id)!=="{}") {
+        if(!confirm("Une sauvegarde en ligne existe aussi pour ce jeu. La charger ? Annuler conserve la copie locale et suspend son envoi.")){
+          save(cle(id),{conflit:true}); return;
+        }
+      }
+      appliquer(id,row);
+      etat("Sauvegarde chargée · "+id);
+    } catch { etat("Lecture en ligne indisponible. Partie locale conservée."); }
+  };
+  function envoyerJeu(id) {
+    if(!autorise(id)||!db) return;
+    const donnees=local(id);
+    if(donnees==="{}") return;
+    const meta=read(cle(id),{});
+    if(meta.conflit) return etat("Deux sauvegardes pour "+id+" · choisis la copie à restaurer.");
+    save(cle(id),{...meta,attente:true});
+    if(!navigator.onLine || envoi.has(id)) return;
+    const travail=(async()=>{
+      try{
+        const date=new Date().toISOString();
+        const ligne={user_id:uid,game:id,updated_at:date,snapshot:JSON.parse(donnees)};
+        const table=db.from("math_v71_saves");
+        const requete=meta.date ? table.update(ligne).eq("user_id",uid).eq("game",id).eq("updated_at",meta.date) : table.insert(ligne);
+        const {data,error}=await requete.select("updated_at").maybeSingle();
+        if(error && error.code!=="23505") throw error;
+        if(!data) {
+          save(cle(id),{...meta,conflit:true,attente:false});
+          return etat("Sauvegarde modifiée ailleurs · rouvre "+id+" pour la vérifier.");
+        }
+        const attente=local(id)!==donnees;
+        save(cle(id),{date:data.updated_at,attente});
+        etat("Sauvegardé · "+id+" · "+new Date().toLocaleTimeString("fr-BE"));
+        if(attente) setTimeout(()=>envoyerJeu(id),500);
+      } catch { etat("Copie locale conservée · nouvel essai automatique."); }
+      finally { envoi.delete(id); }
+    })();
+    envoi.set(id,travail);
+  }
+  function sauverPartie() {
+    const jeu=frame.contentWindow?.MathV7;
+    const id=frame.contentDocument?.documentElement.dataset.mathGame;
+    if(id && ids.includes(id) && jeu && !jeu.isTest()) envoyerJeu(id);
+  }
+  function reprendre() {
+    auto();
+    for(const id of ids) if(read(cle(id),{}).attente) envoyerJeu(id);
+  }
+  if(uid && db){
+    etat(automatic.checked?"Sauvegarde automatique activée":"Sauvegarde automatique désactivée");
+    setTimeout(reprendre,250);
+    setInterval(()=>{ if(navigator.onLine && !document.hidden)
+      for(const id of ids) if(read(cle(id),{}).attente) envoyerJeu(id);
+    },60000);
+    setInterval(()=>{ if(versionGitHub && frame.contentDocument) sauverPartie(); },15000);
+    addEventListener("visibilitychange",()=>{ if(document.hidden && frame.contentDocument) sauverPartie(); });
+    addEventListener("online", reprendre);
+  }
   $("mathCloudSync").onclick = () => sync();
   let enCours = false;
   async function sync(compte) {
@@ -650,6 +735,7 @@
       backupInfo(e.message || "Sauvegarde indisponible");
     }
   }
+  const distantManuel = distant;
   async function finishBackup(d) {
     if (!backupPending || d.request !== backupPending.request) return;
     const p = backupPending;
@@ -708,6 +794,8 @@
           { onConflict: "user_id,game" },
         );
         if (error) throw error;
+        const copie=await distantManuel(p.game);
+        if(copie) save(cle(p.game),{date:copie.updated_at});
         return backupInfo("Sauvegarde locale et cloud enregistrée.");
       } catch (e) {
         return backupInfo(
