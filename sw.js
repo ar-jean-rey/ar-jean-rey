@@ -1,4 +1,4 @@
-const CACHE = "jeux-v5-99-parcours";
+const CACHE = "jeux-v5-100-parcours";
 self.addEventListener("install", (e) =>
   e.waitUntil(
     caches
@@ -7,22 +7,22 @@ self.addEventListener("install", (e) =>
         c.addAll([
           "./",
           "./index.html",
-          "./style.css?v=99",
-          "./jeux.js?v=99",
-          "./interface.js?v=99",
-          "./jeux/commun/calendrier.js?v=99",
-          "./accueil-jeux.js?v=99",
-          "./script.js?v=99",
-          "./administration.js?v=99",
-          "./saisons.js?v=99",
-          "./jeux/commun/trophees.js?v=99",
-          "./compte.js?v=99",
-          "./progression.js?v=99",
-          "./profils.js?v=99",
-          "./jeux/commun/paliers.js?v=99",
-          "./joueurs.js?v=99",
-          "./cadeaux.js?v=99",
-          "./classements.js?v=99",
+          "./style.css?v=100",
+          "./jeux.js?v=100",
+          "./interface.js?v=100",
+          "./jeux/commun/calendrier.js?v=100",
+          "./accueil-jeux.js?v=100",
+          "./script.js?v=100",
+          "./administration.js?v=100",
+          "./saisons.js?v=100",
+          "./jeux/commun/trophees.js?v=100",
+          "./compte.js?v=100",
+          "./progression.js?v=100",
+          "./profils.js?v=100",
+          "./jeux/commun/paliers.js?v=100",
+          "./joueurs.js?v=100",
+          "./cadeaux.js?v=100",
+          "./classements.js?v=100",
           "./manifest.json",
         ]),
       )
@@ -50,7 +50,7 @@ self.addEventListener("fetch", (e) => {
     return;
   const url = new URL(e.request.url);
   const actualiser = /\/jeux\/(commun\/(outils|progression|confort|paliers|trophees|calendrier)\.js|commun\/themes\.css|[^/]+\/jeu\.js)$/.test(url.pathname);
-  if (actualiser || /\/(accueil-jeux|profils)\.js$/.test(url.pathname)) url.searchParams.set("v", "99");
+  if (!url.searchParams.has("v") && (actualiser || /\/(accueil-jeux|profils)\.js$/.test(url.pathname))) url.searchParams.set("v", "100");
   e.respondWith(
     fetch(url.href !== e.request.url ? url.href : e.request).catch(() =>
       caches

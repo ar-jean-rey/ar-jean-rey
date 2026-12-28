@@ -107,6 +107,13 @@
     const listes=records.map(([id,r])=>tropheesJeu(id,r));
     const n=listes.flat().filter(t=>t[3]).length,m=listes.filter(l=>l.every(t=>t[3])).length;
     $("resumeProfil").textContent=records.length+(records.length===1?" jeu":" jeux")+" · "+n+(n===1?" trophée":" trophées")+"\nSur cet appareil · "+bilanLocal();
+    const identifiant=s.getItem("ra_pseudo");
+    const combats=identifiant && read("ra_p_"+identifiant.toLowerCase().replace(/[^a-z0-9]+/g,"_"),null);
+    $("combatsProfil").hidden=!combats;
+    if(combats){
+      const v=Number(combats.wins)||0,d=Number(combats.losses)||0;
+      $("combatsProfil").textContent="Clash Royale · "+v+(v===1?" victoire":" victoires")+" · "+d+(d===1?" défaite":" défaites");
+    }
     $("carteProfil").dataset.cadre=n>=100?"or":n>=30?"argent":n>=10?"bronze":"";
     $("palierProfil").textContent="Niveau "+(1+Math.floor(n/10))+" · "+(n>=100?"Légende":n>=30?"Expert":n>=10?"Explorateur":"Recrue")+" · "+m+(m===1?" jeu maîtrisé":" jeux maîtrisés");
   }

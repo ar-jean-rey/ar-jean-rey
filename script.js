@@ -109,6 +109,8 @@ function fresh(g) {
 }
 function presenter(g){
   if(!g) return toast("Aucun jeu disponible");
+  if(g.dossier && (!objectifsJeux[g.dossier] || !paliersJeux[g.dossier]))
+    return toast("Mise à jour des trophées en cours. Recharge la page dans un instant.");
   const guide=guidesJeux[g.dossier]||[g.controls||"Ouvre le jeu pour découvrir les commandes.",""];
   $("titreJeu").textContent=g.name;
   $("typeJeu").textContent=g.cat;

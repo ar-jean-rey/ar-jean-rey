@@ -27,10 +27,12 @@ function aventure(id,init,labels,build){
   e.preventDefault();press(e.code,evt==="keydown")
  });
  addEventListener("pagehide",clear);window.sauverAventure=()=>{if(dirty)save()};
+ document.addEventListener("visibilitychange",()=>{if(document.hidden)clear()});
  addEventListener("blur",()=>{clear();if(dirty)save()});addEventListener("pagehide",()=>{if(dirty)save()});
  get("partir").onclick=()=>{get("depart").hidden=true;clear();running=true;canvas.focus();g.start?.();save()};
  let last=0,acc=0;
  function loop(now){
+  if(now-last>200)clear();
   acc+=Math.min(80,now-last);last=now;
   while(acc>=1000/60){acc-=1000/60;if(running){dirty=true;g.tick(++t);if(t%90===0)save()}}
   if(confortJeu.pause)clear();

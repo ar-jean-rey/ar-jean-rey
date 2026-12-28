@@ -7,7 +7,16 @@
     controls = $("mathAdminControls"),
     progressDialog = $("mathProgressDialog"),
     progressList = $("mathProgressList");
-  const ids = [...dossiers.values()];
+  const ids = [...dossiers.values()].filter(id=>objectifsJeux[id]&&paliersJeux[id]);
+  // Les anciens service workers imposaient leur version aux scripts de trophées.
+  if(ids.length!==dossiers.size && navigator.serviceWorker){
+    const relancer=()=>{
+      if(!current && !document.querySelector("dialog[open]")) location.reload();
+      else toast("Mise à jour prête. Recharge le site après ta partie.");
+    };
+    navigator.serviceWorker.addEventListener("controllerchange",relancer,{once:true});
+    navigator.serviceWorker.ready.then(reg=>reg.update()).catch(()=>{});
+  }
   const alias = {
     "agar.io": "agario",
     snake: "snake",
