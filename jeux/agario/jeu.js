@@ -55,7 +55,7 @@ const PALETTE = [
 ];
 
 let playing = false;
-let playerName = "Joueur";
+const playerName = stockageJeux.pseudo;
 let playerColor = "#8b5cf6";
 let playerCells = [];
 let bots = [];
@@ -129,8 +129,6 @@ MathV7.option("Atelier de division", () => {
   });
 });
 function startGame() {
-  const rawName = (document.getElementById("nameInput").value || "").trim();
-  playerName = rawName || "Joueur";
   playerColor = document.getElementById("colorInput").value || "#8b5cf6";
 
   playerCells = [

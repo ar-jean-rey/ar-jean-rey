@@ -39,11 +39,7 @@ function startGame() {
   mathBoosters = 0;
   mathMoves = 0;
   mathCascade = 0;
-  const pseudo = document.getElementById("pseudo").value.trim();
-  if (!pseudo) {
-    alert("Entrez un pseudo !");
-    return;
-  }
+  const pseudo = stockageJeux.pseudo;
   document.getElementById("player-name").textContent = pseudo;
   document.getElementById("welcome").style.display = "none";
   document.getElementById("leaderboard").style.display = "none";
@@ -461,7 +457,7 @@ function resetGame() {
   document.getElementById("game").style.display = "none";
   document.getElementById("leaderboard").style.display = "none";
   document.getElementById("welcome").style.display = "flex";
-  document.getElementById("pseudo").value = "";
+  document.getElementById("player-name").textContent = "";
   setBanner("");
 }
 

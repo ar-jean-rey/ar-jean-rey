@@ -987,7 +987,6 @@ const SHOP = [
   ["💀", 200],
 ];
 let P = null,
-  DB = null,
   GR = ARENAS[0].g,
   diff = 1,
   TB = "play",
@@ -1002,7 +1001,7 @@ const mult = (t) =>
     : 1;
 const slug = (n) => "p_" + n.toLowerCase().replace(/[^a-z0-9]+/g, "_");
 const show = (id) =>
-  ["ld", "login", "lobby", "res"].forEach((k) =>
+  ["ld", "lobby", "res"].forEach((k) =>
     $(k).classList.toggle("hide", k !== id),
   );
 const defP = () => ({
@@ -1033,36 +1032,18 @@ const offers = () => {
     .slice(0, 6)
     .map((a) => a[1]);
 };
-const dbp = (async () => {
-  try {
-    DB = window.claude?.use ? await window.claude.use("db") : null;
-  } catch (e) {
-    DB = null;
-  }
-  $("st").textContent = DB
-    ? "☁️ Sauvegarde en ligne"
-    : "💾 Sauvegarde locale (ce navigateur)";
-})();
-async function loadProfile(name) {
-  await dbp;
+// Conserver la clé historique des cartes, decks et cadeaux dans le compte actif.
+let profilJeu = "compte";
+function loadProfile() {
   let d = null;
-  if (DB) {
-    try {
-      const r = await DB.doc("players/" + slug(name)).get();
-      if (r.exists) d = JSON.parse(JSON.stringify(r.data()));
-    } catch (problem) {
-      MathV7.storageError(problem, "read");
-    }
-  }
-  if (!d) {
-    try {
-      d = JSON.parse(stockageJeux.getItem("ra_" + slug(name)));
-    } catch (problem) {
-      MathV7.storageError(problem, "read");
-    }
+  try {
+    profilJeu = stockageJeux.getItem("ra_pseudo") || "compte";
+    d = JSON.parse(stockageJeux.getItem("ra_" + slug(profilJeu)));
+  } catch (problem) {
+    MathV7.storageError(problem, "read");
   }
   P = Object.assign(defP(), d || {});
-  P.name = name;
+  P.name = stockageJeux.pseudo;
   if (stockageJeux.libre) {
     P.owned = [...new Set([...P.owned, ...Object.keys(CARDS), ...SHOP.map(([id])=>id)])];
     P.gold = 1000000;
@@ -1071,28 +1052,17 @@ async function loadProfile(name) {
     P.level = Math.max(P.level,15);
   }
   P.deck = P.deck.filter((k) => CARDS[k] && P.owned.includes(k));
-  try {
-    stockageJeux.setItem("ra_pseudo", name);
-  } catch (problem) {
-    MathV7.storageError(problem, "write");
-  }
+  if (!d) saveProfile();
   showLobby();
 }
-async function saveProfile() {
+function saveProfile() {
   if (window.MathV7?.isTest()) return;
   const o = Object.assign({}, P, { ts: Date.now() });
   try {
-    stockageJeux.setItem("ra_" + slug(P.name), JSON.stringify(o));
+    stockageJeux.setItem("ra_pseudo", profilJeu);
+    stockageJeux.setItem("ra_" + slug(profilJeu), JSON.stringify(o));
   } catch (problem) {
     MathV7.storageError(problem, "write");
-  }
-  if (DB) {
-    try {
-      await DB.doc("players/" + slug(P.name)).set(o);
-    } catch (e) {
-      $("st").textContent =
-        "⚠️ Sauvegarde en ligne impossible (locale uniquement)";
-    }
   }
 }
 function reward(w) {
@@ -1222,7 +1192,7 @@ function tab(t) {
       P.wins
     } V / ${P.losses} D${
       n ? ` (${Math.round((P.wins / n) * 100)} %)` : ""
-    }</div><button class="lnk" data-a="top">Classements</button><button class="lnk" data-a="sw">Changer de joueur</button>`;
+    }</div><button class="lnk" data-a="top">Classements</button>`;
     $("pn").textContent = P.name;
 
   }
@@ -1245,7 +1215,7 @@ const msg2 = (t) => {
   $("st").textContent = t;
 };
 let essaiDeck = false;
-const cleDeck = (i) => "jeux.deck." + slug(P.name) + "." + i;
+const cleDeck = (i) => "jeux.deck." + slug(profilJeu) + "." + i;
 const ACT = {
   top: () => {
     if (parent !== window) parent.postMessage("arcade:classements",location.origin);
@@ -1308,10 +1278,6 @@ const ACT = {
   ch(i) {
     chestTap(+i);
   },
-  sw() {
-    show("login");
-    $("pi").value = "";
-  },
 };
 $("pane").onclick = (e) => {
   const b = e.target.closest("[data-a]");
@@ -1337,13 +1303,6 @@ function buildEmotes() {
   b.classList.add("hide");
 }
 $("eb0").onclick = () => $("eb").classList.toggle("hide");
-$("pb").onclick = () => {
-  const n = $("pi").value.trim();
-  if (n) loadProfile(n);
-};
-$("pi").onkeydown = (e) => {
-  if (e.key === "Enter") $("pb").click();
-};
 $("go").onclick = newGame;
 $("bk").onclick = showLobby;
 /* ---------- coffres ---------- */
@@ -1484,15 +1443,7 @@ const iv = confortJeu.intervalle(async () => {
   $("lt").textContent = TIPS[Math.floor(Math.min(pg, 99) / 20)];
   if (pg >= 100) {
     clearInterval(iv);
-    await dbp;
-    let sv = "";
-    try {
-      sv = stockageJeux.getItem("ra_pseudo") || "";
-    } catch (problem) {
-      MathV7.storageError(problem, "read");
-    }
-    if (sv) loadProfile(sv);
-    else show("login");
+    loadProfile();
   }
 }, 90);
 
@@ -1551,6 +1502,6 @@ MathV7.register(
 MathV7.option("Sauvegarde locale du profil", () => {
   if (!P) throw Error("Connecte ton profil de jeu");
   if (MathV7.isTest()) throw Error("Profil de test : sauvegarde désactivée");
-  stockageJeux.setItem("ra_" + slug(P.name), JSON.stringify(P));
+  stockageJeux.setItem("ra_" + slug(profilJeu), JSON.stringify(P));
   MathV7.notice("Profil sauvegardé sur cet appareil");
 });

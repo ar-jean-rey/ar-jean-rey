@@ -11,6 +11,45 @@ def serve(route):
     else:
         route.abort()
 
+def profile_tests(page):
+    def game(name):
+        page.goto(ORIGIN+'jeux/'+name+'/index.html')
+        expect(page.locator('input[placeholder*="pseudo" i]')).to_have_count(0)
+    game('agario')
+    page.click('.playButton')
+    assert page.evaluate('playerName') == 'Test'
+    game('slitherio')
+    expect(page.locator('#playerName')).to_have_text('Test')
+    page.click('#startBtn')
+    expect(page.locator('#gameCanvas')).to_be_visible()
+    game('geometry-dash')
+    expect(page.locator('#levelButtons button')).to_have_count(25)
+    page.locator('#levelButtons button').first.click()
+    assert page.evaluate('playerName') == 'Test'
+    game('sudoku')
+    page.click('#start-btn')
+    expect(page.locator('#pseudo-name')).to_have_text('Test')
+    game('candy-crush')
+    page.click('button[onclick="startGame()"]')
+    expect(page.locator('#player-name')).to_have_text('Test')
+    page.evaluate("""() => {
+      localStorage.ra_pseudo = 'Ancien';
+      localStorage.ra_p_ancien = JSON.stringify({gold:765});
+      localStorage['jeux.deck.p_ancien.1'] = '[]';
+      localStorage.profilPublic = JSON.stringify({pseudo:'Nouveau'});
+    }""")
+    game('clash-royal')
+    expect(page.locator('#ln')).to_have_text('Nouveau')
+    assert page.evaluate("P.gold === 765 && stockageJeux.getItem(cleDeck(1)) === '[]'")
+    page.evaluate("""() => {
+      localStorage['arcade.profils'] = JSON.stringify([{id:'b',nom:'Autre'}]);
+      sessionStorage['arcade.actif'] = 'b';
+      localStorage['arcade.b.profilPublic'] = JSON.stringify({pseudo:'Autre'});
+    }""")
+    page.reload()
+    expect(page.locator('#ln')).to_have_text('Autre')
+    assert page.evaluate("P.gold !== 765 && !stockageJeux.getItem(cleDeck(1))")
+
 def player_tests(page):
     def game(name):
         page.goto(ORIGIN+'jeux/'+name+'/index.html')
@@ -31,7 +70,7 @@ def player_tests(page):
     page.click('#playBtn')
     assert page.evaluate('board.flat().filter(Boolean).length===4 && hasAnyValidMove()')
     game('candy-crush')
-    page.fill('#pseudo','Test')
+    expect(page.locator('#pseudo')).to_have_count(0)
     page.click('button[onclick="startGame()"]')
     expect(page.locator('#board .candy')).to_have_count(64)
     assert page.evaluate('fruits.length === 6 && fruits.every(f=>symbolesSaison[saisonJeu].includes(f))')
@@ -200,7 +239,7 @@ def role_tests(page):
 if __name__=="__main__":
     with sync_playwright() as pw:
         browser=pw.chromium.launch(executable_path=os.getenv("CHROMIUM"))
-        for test in (player_tests,platinum_test,role_tests):
+        for test in (profile_tests,player_tests,platinum_test,role_tests):
             page=browser.new_page(viewport=dict(width=390,height=800),service_workers="block")
             page.set_default_timeout(7000)
             errors=[]
