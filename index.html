@@ -28,7 +28,7 @@
     <script defer src="classements.js?v=92"></script>
     <script defer src="joueurs.js?v=92"></script>
   </head>
-  <body>
+  <body class="avantProfil">
     <div id="seasonDecor" aria-hidden="true"></div>
     <div id="boot" class="loading" role="status">
       <h1>jeux<span>.</span></h1>
@@ -173,6 +173,7 @@
     </dialog>
     <dialog id="updates">
       <h2>Mises à jour</h2>
+      <h3>Profil</h3><p>Choisis ton profil au démarrage pour retrouver tes parties.</p>
       <h3>Classements</h3><p>Compare tes trophées, ton temps de jeu et tes records dans Menu → Classements.</p>
       <h3>Menu</h3><p>Profil, trophées et réglages sont réunis dans Menu.</p>
       <h3>Photo de profil</h3><p>Choisis ta photo dans Profil, puis appuie sur Enregistrer.</p>
@@ -180,10 +181,11 @@
       <button data-close>Fermer</button>
     </dialog>
     <dialog id="fiche" aria-labelledby="titreProfil">
-      <h2 id="titreProfil">Profil</h2>
+      <div class="marqueEntree">jeux<span>.</span></div>
+      <h2 id="titreProfil">Qui joue ?</h2>
       <div id="carteProfil"><img id="imageProfil" width="72" height="72" hidden alt="Aperçu de la photo de profil"><canvas id="portrait" width="72" height="72" aria-hidden="true"></canvas><strong id="nomProfil"></strong><p id="resumeProfil"></p><button id="voirCompte">Compte et trophées</button></div>
-      <label>Profil local<select id="joueurLocal"></select></label><button id="nouveauJoueur">Créer un profil</button>
-      <label>Pseudo<input id="monPseudo" maxlength="24"></label>
+      <label id="choixLocal">Profil local<select id="joueurLocal"></select></label><button id="nouveauJoueur">Créer un profil</button>
+      <label>Pseudo<input id="monPseudo" maxlength="24" autocomplete="nickname" placeholder="Ton pseudo" required></label>
       <label>Avatar<select id="avatar"><option>Renard</option><option>Hibou</option><option>Loutre</option><option>Dragon</option></select></label>
       <div id="actionsPhoto">
         <input hidden type="file" id="photoAvatar" accept="image/jpeg,image/png,image/webp">
@@ -191,7 +193,8 @@
         <button type="button" id="retirerPhoto" hidden>Retirer la photo</button>
       </div>
       <small id="aidePhoto">JPG, PNG ou WebP · 10 Mo max.</small>
-      <button type="button" id="profilSauver">Enregistrer</button>
+      <button type="button" id="profilSauver">Jouer</button>
+      <button id="compteEntree" type="button">Se connecter</button>
       <p role="status" id="etatLocal"></p>
       <button data-close>Fermer</button>
     </dialog>

@@ -1,6 +1,41 @@
 (() => {
   const s = stockageJeux;
   const options = $("joueurLocal");
+  const entree = () => document.body.classList.contains("avantProfil");
+  const panneau = $("fiche");
+  function entrer() {
+    document.body.classList.remove("avantProfil");
+    panneau.close();
+    $("titreProfil").textContent = "Profil";
+    $("profilSauver").textContent = "Enregistrer";
+    $("compteEntree").hidden = true;
+    if (!s.uid) {
+      $("choixLocal").hidden = false;
+      $("nouveauJoueur").hidden = false;
+    }
+    const url = new URL(location.href);
+    const id = url.searchParams.get("jeu");
+    if (id) {
+      url.searchParams.delete("jeu");
+      history.replaceState(null,"",url);
+      const cible = games.find(g => !g.hidden && !g.deleted_at && dossierJeu(g.url) === id);
+      if (cible) openGame(cible);
+    }
+  }
+  panneau.addEventListener("cancel", e => { if (entree()) e.preventDefault(); });
+  panneau.addEventListener("close", () => { if (entree() && !panneau.open) panneau.showModal(); });
+  $("compteEntree").hidden = !db;
+  $("compteEntree").textContent = s.uid ? "Changer de compte" : "Se connecter";
+  $("compteEntree").onclick = () => {
+    $("compte").open = true;
+    $("mathProgressDialog").showModal();
+  };
+  $("monPseudo").addEventListener("keydown", e => {
+    if (e.key === "Enter" && !e.isComposing) {
+      e.preventDefault();
+      $("profilSauver").click();
+    }
+  });
   options.add(new Option("Profil principal", ""));
   for (const p of s.profils) options.add(new Option(p.nom, p.id));
   options.value = s.actif;
@@ -30,7 +65,14 @@
     $("compte").open=true;
     $("mathProgressHome").click();
   };
-  const profil = read("profilPublic", {});
+  const profil = read("profilPublic", {}) || {};
+  if (!s.uid) {
+    const local = s.profils.find(p => p.id === s.actif);
+    if (!profil.pseudo && local) profil.pseudo = local.nom;
+    if (profil.pseudo) options.selectedOptions[0].textContent = profil.pseudo;
+    $("choixLocal").hidden = !s.profils.length;
+    $("nouveauJoueur").hidden = !profil.pseudo && !s.profils.length;
+  }
   function resume(){
     $("nomProfil").textContent=$("monPseudo").value.trim() || (s.uid?"Joueur connecté":options.selectedOptions[0]?.textContent);
     const records=Object.values(read("math.v71.progress",{}));
@@ -44,7 +86,7 @@
   $("aidePhoto").textContent = messagePhoto + (s.uid
     ? "Enregistre pour synchroniser la photo."
     : "Sur cet appareil uniquement.");
-  let photo = "", modification = 0;
+  let photo = "", modification = 0, importEnCours = false;
   function montrerPhoto(valeur) {
     photo = typeof valeur === "string" && valeur.length < 180000 &&
       /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(valeur) ? valeur : "";
@@ -111,10 +153,22 @@
     rond(36, 47, 4, "#142031");
   };
   afficherProfil(profil);
-  chargerProfil();
+  if (entree()) {
+    panneau.showModal();
+    if (profil.pseudo) $("profilSauver").focus({preventScroll:true});
+    else $("monPseudo").focus({preventScroll:true});
+  }
+  let lecture = !!(s.uid && db);
+  $("profilSauver").disabled = lecture;
+  function pret() {
+    lecture = false;
+    if (!importEnCours) $("profilSauver").disabled = false;
+  }
+  const delai = lecture ? setTimeout(pret,5000) : null;
+  chargerProfil().finally(() => { clearTimeout(delai); pret(); });
   function modifier() {
     modification++;
-    etat.textContent = "Modifications non enregistrées.";
+    etat.textContent = entree() ? "" : "Modifications non enregistrées.";
   }
   $("monPseudo").addEventListener("input",modifier);
   $("avatar").onchange = () => { montrerPhoto(""); dessiner(); modifier(); };
@@ -124,6 +178,7 @@
     const source = fichier.files[0];
     fichier.value = "";
     if (!source) return;
+    importEnCours = true;
     const controles = [$("avatar"),$("choisirPhoto"),$("retirerPhoto"),$("profilSauver")];
     controles.forEach(b => b.disabled = true);
     const url = URL.createObjectURL(source);
@@ -147,16 +202,30 @@
     } catch (e) {
       etat.textContent = e.name === "Error" ? e.message : "Image illisible. Essaie une autre photo.";
     } finally {
+      importEnCours = false;
       URL.revokeObjectURL(url);
       controles.forEach(b => b.disabled = false);
+      $("profilSauver").disabled = lecture;
     }
   };
   $("profilSauver").onclick = async () => {
-    const version = ++modification;
     const snapshot = fiche();
+    if (!snapshot.pseudo.replace(/[\u200B-\u200F\u2060\uFEFF]/g,"").trim()) {
+      etat.textContent = "Choisis un pseudo pour jouer.";
+      $("monPseudo").focus();
+      return;
+    }
+    const version = ++modification;
+    const precedent = read("profilPublic", {});
+    if (entree() && JSON.stringify(precedent) === JSON.stringify(snapshot)) {
+      entrer();
+      return;
+    }
     const local = save("profilPublic",snapshot);
     etat.textContent = local ? "Profil enregistré ici." : "Enregistrement local impossible.";
     resume();
+    if (local && !s.uid) options.selectedOptions[0].textContent = snapshot.pseudo;
+    if (local && entree()) entrer();
     if (!db || !s.uid) return;
     $("profilSauver").disabled = $("choisirPhoto").disabled = true;
     try {
@@ -164,7 +233,10 @@
         user_id:s.uid,game:"profil",snapshot,updated_at:new Date().toISOString()
       },{onConflict:"user_id,game"});
       if (error) throw error;
-      if (version === modification) etat.textContent = "Profil enregistré.";
+      if (version === modification) {
+        etat.textContent = "Profil enregistré.";
+        if (entree()) entrer();
+      }
     } catch {
       if (version === modification) etat.textContent += " Synchronisation impossible. Réessaie une fois connecté.";
     } finally {

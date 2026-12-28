@@ -129,6 +129,8 @@ def player_tests(page):
 
 def platinum_test(page):
     page.goto(ORIGIN)
+    page.fill("#monPseudo","Test")
+    page.click("#profilSauver")
     page.evaluate("""localStorage.setItem("math.v71.progress.snake",JSON.stringify({
       best:100,seconds:600,ach:[],edition:2
     }))""")
@@ -146,6 +148,7 @@ def platinum_test(page):
     page.once('dialog',lambda dialog:dialog.accept())
     page.click('#back')
     page.reload()
+    page.click('#profilSauver')
     page.click('#ouvrirMenu')
     page.click('#mathProgressHome')
     expect(page.locator('#trophees-snake summary')).to_contain_text('31/31')
@@ -163,6 +166,8 @@ def role_tests(page):
       })};
     })()''')
     page.goto(ORIGIN)
+    page.fill("#monPseudo","Test")
+    page.click("#profilSauver")
     page.fill('#search','2048')
     page.click('#games .play')
     page.wait_for_function("localStorage.getItem('math.v71.progress')?.includes('2048')")
@@ -201,6 +206,7 @@ if __name__=="__main__":
             errors=[]
             page.on('pageerror',lambda error:errors.append(str(error)))
             page.route('**/*',serve)
+            page.add_init_script("""if (location.pathname.includes('/jeux/') && !localStorage.getItem('profilPublic')) localStorage.setItem('profilPublic',JSON.stringify({pseudo:'Test'}))""")
             test(page)
             assert not errors,errors
             print(test.__name__,'OK',flush=True)

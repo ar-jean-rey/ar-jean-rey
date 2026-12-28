@@ -1061,3 +1061,23 @@ body:not([data-season="classic"]) #listTitle::before {
 #rejoindreTop button,#connexionTop {width:100%;font-weight:700}
 #classementJeu {padding:8px 10px}
 @media(max-width:480px){.playerbar #classementJeu{font-size:12px;padding:8px 6px}}
+
+/* Le catalogue reste masqué jusqu'au choix du profil. */
+body.avantProfil > :is(main,aside,#player),
+.avantProfil #fiche :is([data-close],#voirCompte,#resumeProfil),
+.avantProfil #mathProgressDialog > :not(#compte,#mathProgressClose),
+body:not(.avantProfil) .marqueEntree {display:none!important}
+.avantProfil #fiche::backdrop {
+  background:radial-gradient(ellipse at 50% 10%,color-mix(in srgb,var(--accent) 23%,var(--bg)),var(--bg) 75%);
+}
+.avantProfil #fiche {padding:clamp(16px,4vw,27px);max-height:94dvh;border-radius:22px}
+.marqueEntree {font-size:23px;font-weight:850;letter-spacing:-1px;margin-bottom:8px}
+.marqueEntree span {color:var(--accent)}
+.avantProfil #titreProfil {font-size:27px;letter-spacing:-.7px}
+.avantProfil #carteProfil {padding:10px 14px;min-height:82px}
+.avantProfil #carteProfil :is(canvas,img) {grid-row:auto}
+.avantProfil #nomProfil {font-size:18px}
+.avantProfil #compteEntree {width:100%}
+.avantProfil #profilSauver {min-height:46px}
+.avantProfil #etatLocal:empty {display:none}
+.avantProfil #mathProgressDialog #compte {margin:0 0 16px}

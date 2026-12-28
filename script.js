@@ -209,6 +209,7 @@ function record() {
   save("jeux_stats", stats);
 }
 function openGame(g) {
+  if (document.body.classList.contains("avantProfil")) return;
   if (!g) return toast("Aucun jeu disponible");
   if (current) {
     if (!confirm("Quitter la partie ?")) return;

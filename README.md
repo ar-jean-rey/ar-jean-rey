@@ -4,6 +4,12 @@
 
 [Suivre les 100 demandes](AVANCEMENT.md) ou [relire les idées](IDEES.md)
 
+## Entrée et classements
+
+Choisis un pseudo pour ouvrir le catalogue. Le profil local fonctionne sans compte. Connecte-toi pour retrouver ta progression sur plusieurs appareils. Le choix du profil est une étape de l’interface et ne protège pas les fichiers publics de GitHub Pages.
+
+Dans **Menu → Classements**, choisis un pseudo de classement pour participer. Les résultats proviennent des sauvegardes des joueurs. Le temps inclut les menus du jeu. Quitter les classements conserve les parties.
+
 ## Trophées
 
 Les 31 jeux hébergés dans ce dépôt proposent 1 122 objectifs et 31 platines. Les trophées de bronze, d’argent et d’or du jeu débloquent ensemble son platine. Aucun événement temporaire ni compte en ligne n’est obligatoire.

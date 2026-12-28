@@ -16,20 +16,27 @@ let saved={},remote=null,draw;
 const jpg="data:image/jpeg;base64,QUJD";
 function mount(){
   const nodes = {};
+  let gate=true;
   const ctx = {beginPath(){},fill(){},clearRect(){},arc(){},moveTo(){},lineTo(){},fillRect(){},drawImage(_, ...args){draw=args}};
-  for(const [,id] of html.matchAll(/ id="([^"]+)"/g)) nodes[id]={value:"",selectedOptions:[],add(){},addEventListener(){},getContext:()=>ctx,closest(){return this},removeAttribute(k){delete this[k]}};
+  for(const [,id] of html.matchAll(/ id="([^"]+)"/g)) nodes[id]={value:"",selectedOptions:[{}],focus(){},showModal(){this.open=true},close(){this.open=false},add(){},addEventListener(){},getContext:()=>ctx,closest(){return this},removeAttribute(k){delete this[k]}};
   const table = {select(){return this},eq(){return this},maybeSingle:async()=>({data:remote}),upsert:async row=>{remote=row;return {}}};
   vm.runInNewContext(readSource("joueurs.js"),{
     $:id=>nodes[id],read:(k,d)=>saved[k]??d,save:(k,v)=>{saved[k]=v;return true},
     db:{from:()=>table},stockageJeux:{uid:"test",profils:[]},GAMES:[],Option:class {},
-    URL:{createObjectURL:()=>"blob:test",revokeObjectURL(){}},
+    setTimeout,clearTimeout,location:{href:"https://example.test/"},URL:class extends URL {static createObjectURL(){return "blob:test"} static revokeObjectURL(){}},
     Image:class {naturalWidth=600;naturalHeight=400;async decode(){}},
-    document:{createElement:()=>({getContext:()=>ctx,toDataURL:()=>jpg})}
+    document:{body:{classList:{contains:()=>gate,remove:()=>{gate=false}}},createElement:()=>({getContext:()=>ctx,toDataURL:()=>jpg})}
   });
   return nodes;
 }
 (async()=>{
   let ui=mount();
+  assert(ui.fiche.open);
+  ui.monPseudo.value="    ";
+  await ui.profilSauver.onclick();
+  assert(ui.fiche.open);
+  assert.equal(remote,null);
+  ui.monPseudo.value="Panda";
   ui.photoAvatar.files=[{type:"image/png",size:500}];
   await ui.photoAvatar.onchange();
   assert.deepEqual(draw,[100,0,400,400,0,0,256,256]);
@@ -37,8 +44,11 @@ function mount(){
   assert.equal(remote,null);
   await ui.profilSauver.onclick();
   assert.equal(remote.snapshot.photo,jpg);
+  assert.equal(ui.fiche.open,false);
   saved={};ui=mount();await new Promise(r=>setImmediate(r));
   assert.equal(ui.imageProfil.src,jpg);
+  assert.equal(ui.monPseudo.value,"Panda");
+  await ui.profilSauver.onclick();
   ui.photoAvatar.files=[{type:"text/html",size:2}];
   await ui.photoAvatar.onchange();
   assert.equal(ui.imageProfil.src,jpg);
