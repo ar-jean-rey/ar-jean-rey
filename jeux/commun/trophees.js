@@ -1,4 +1,7 @@
 const objectifsJeux = {
+  veille: {"metric": "Fusibles récupérés", "debut": 1, "step": 3, "gold": 9, "defis": ["Trouver un fusible", "Réunir trois fusibles", "Atteindre le sas", "Survivre aux trois étages"]},
+  geode: {"metric": "Blocs brisés", "debut": 5, "step": 30, "gold": 65, "defis": ["Extraire du cuivre", "Fabriquer la pioche de fer", "Atteindre les filons bleus", "Forger le cœur"]},
+  brise: {"metric": "Éclats réunis", "debut": 1, "step": 8, "gold": 24, "defis": ["Ramasser un éclat", "Atteindre un phare", "Traverser trois îles", "Rallumer les six phares"]},
   2048: {
     debut: 16,
     defis: [

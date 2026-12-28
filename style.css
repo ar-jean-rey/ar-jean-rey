@@ -1215,3 +1215,55 @@ dialog::backdrop{background:#05040bbe;backdrop-filter:blur(6px)}
 #prochains progress{margin-top:3px}
 #mathProgressDialog:not(.avantProfil *)>details{border-top:1px solid var(--line)}
 @media(max-width:425px){#medailles small{font-size:11px}.objectifTrophee{grid-template-columns:34px minmax(0,1fr) auto;gap:7px}#bilan{font-size:13px}}
+
+/* Fiches, navigation et progression */
+#seasonBanner{min-height:226px;padding:clamp(20px,3vw,40px)}
+#seasonBanner h2{font-size:clamp(30px,3.8vw,56px)}
+#seasonBanner p{margin:10px 0 16px}
+#infosJeu{display:grid;gap:8px;padding:16px 0;border-block:1px solid var(--line);font-size:14px}
+#infosJeu>div:before{display:inline-block;width:25px;color:var(--accent);content:"◇"}
+#infosJeu>div:nth-child(3):before{content:"☆"}
+#lancerJeu{width:100%;margin:12px 0}
+#favoriJeu,#ouvrirSalon{width:100%}
+#presentation h3{margin-bottom:5px;font-size:15px}
+#commandesJeu{margin-top:0}
+.game:has(.fav.on){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--panel))}
+.game .fav.on{font-size:24px;color:#ffbd66}
+#palmaresModes button[aria-pressed=true],#palmaresRecord button[aria-pressed=true],dialog button[aria-pressed=true],#filtres button[aria-pressed=true],#nav button.active{
+ background:#a6f0c4!important;color:#10271c!important;border-color:#a6f0c4!important;text-shadow:none}
+#nav button:before,#raccourcis button:before{display:inline-block;min-width:28px;font-size:18px;line-height:1;text-align:center;margin-right:6px;content:"◇"/""}
+#nav button:first-child:before{content:"⌂"/""}
+#nav button:nth-child(2):before{content:"♡"/""}
+#nav button:nth-child(3):before{content:"◷"/""}
+#nav button:nth-child(4):before{content:"✧"/""}
+#nav button:nth-child(5):before{content:"⚭"/""}
+#raccourcis button:nth-child(2):before{content:"☆"/""}
+ #raccourcis button:nth-child(3):before{content:"♧"/""}
+#raccourcis button:nth-child(4):before{content:"≣"/""}
+#raccourcis button:nth-child(5):before{content:"⚙"/""}
+#raccourcis button:nth-child(6):before{content:"↻"/""}#raccourcis button:nth-child(7):before{content:"?"/""}
+#replier{padding:4px 11px;font-size:24px}
+body.compact>aside{display:none}body.compact main{margin-left:0}body.compact #mobileMenu{display:block}
+#carteProfil{background:linear-gradient(125deg,#39336f,#202637);color:white}
+#carteProfil[data-fond=ocean]{background:linear-gradient(125deg,#126072,#152440)}
+#carteProfil[data-fond=braise]{background:linear-gradient(125deg,#8c4135,#401e39)}
+#resumeProfil{white-space:pre-line;color:white}
+#palierProfil{grid-column:1/-1;color:#e3f9ff}
+body:not(.avantProfil) #mathProgressDialog{width:min(94vw,1060px);height:94dvh;max-height:94dvh;overflow:auto}
+#mathProgressDialog .enteteMenu{position:sticky;top:0;z-index:3;background:var(--bg);padding:10px;border-radius:12px}
+#rarete,#periode{margin-block:10px;width:100%}
+#recentsT p{font-size:14px}
+#amisListe>div{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+#amisListe span{overflow-wrap:anywhere;flex:1}
+#amis input{width:100%;margin-block:10px}
+@media(min-width:850px){#resumeTrophees{display:grid;grid-template-columns:1fr 1fr;column-gap:30px}#resumeTrophees>*{grid-column:1}#resumeTrophees>h3:last-of-type{grid-column:2;grid-row:1}#resumeTrophees #prochains{grid-column:2;grid-row:2/6}}
+@media(max-width:950px){#replier{display:none}#seasonBanner{min-height:185px;padding:18px}}
+#carteProfil[data-cadre=bronze]{--cadre:#f3a277}
+#carteProfil[data-cadre=argent]{--cadre:#c7e9ff}
+#carteProfil[data-cadre=or]{--cadre:#ffcf61}
+#carteProfil :is(canvas,img){box-shadow:0 0 0 3px var(--cadre,#ffffff26)}
+#choixPrive:not([hidden]){display:flex;align-items:center;gap:8px}
+#choixPrive input{width:auto}
+#fiche [hidden],#presentation [hidden],#classements [hidden],#mathProgressDialog [hidden]{display:none!important}
+#carteProfil #voirCompte{color:var(--text);background:var(--panel)}
+#nav,#raccourcis{flex-shrink:0}body>aside{overflow:auto}

@@ -15,6 +15,8 @@ async function fetchGames() {
     if (c.data?.ready) {
       catalogReady = true;
       games = data.filter((g) => !g.hidden && !g.deleted_at).map(jeuCatalogue);
+      for(const g of GAMES.filter(g=>["brise","geode","veille"].includes(g.dossier)))
+        if(!data.some(row=>row.url===g.url)) games.push({...g,device:"both"});
       render();
     } else {
       catalogReady = false;

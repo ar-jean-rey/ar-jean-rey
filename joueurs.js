@@ -88,7 +88,7 @@
     if($("pseudoHaut")){
       const publicProfile=read("profilPublic",{})||{};
       $("pseudoHaut").textContent=publicProfile.pseudo||"Invité";
-      $("avatarHaut").textContent=({Renard:"🦊",Hibou:"🦉",Loutre:"🦦",Dragon:"🐉"})[publicProfile.avatar]||"🦊";
+      $("avatarHaut").textContent=({Renard:"🦊",Hibou:"🦉",Loutre:"🦦",Dragon:"🐉",Panda:"🐼",Lynx:"🐱",Ours:"🐻"})[publicProfile.avatar]||"🦊";
       if(/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(publicProfile.photo||"") && $("avatarHaut").replaceChildren){
         const vignette=document.createElement("img");
         vignette.src=publicProfile.photo;
@@ -103,8 +103,12 @@
       $("resumeProfil").textContent = "Mode libre · "+ids.reduce((n,id)=>n+tropheesJeu(id).length,0)+" trophées";
       return;
     }
-    const records=Object.values(read("math.v71.progress",{}));
-    $("resumeProfil").textContent=records.length+" jeux · "+records.reduce((n,r)=>n+(r.ach?.length||0),0)+" trophées · "+Math.floor(records.reduce((n,r)=>n+(r.seconds||0),0)/60)+" min";
+    const records=Object.entries(read("math.v71.progress",{})).filter(([id])=>Object.hasOwn(objectifsJeux,id));
+    const listes=records.map(([id,r])=>tropheesJeu(id,r));
+    const n=listes.flat().filter(t=>t[3]).length,m=listes.filter(l=>l.every(t=>t[3])).length;
+    $("resumeProfil").textContent=records.length+(records.length===1?" jeu":" jeux")+" · "+n+(n===1?" trophée":" trophées")+"\nSur cet appareil · "+bilanLocal();
+    $("carteProfil").dataset.cadre=n>=100?"or":n>=30?"argent":n>=10?"bronze":"";
+    $("palierProfil").textContent="Niveau "+(1+Math.floor(n/10))+" · "+(n>=100?"Légende":n>=30?"Expert":n>=10?"Explorateur":"Recrue")+" · "+m+(m===1?" jeu maîtrisé":" jeux maîtrisés");
   }
   $("monPseudo").oninput=resume;
   const etat = $("etatLocal");
@@ -125,13 +129,18 @@
     else image.removeAttribute("src");
   }
   function fiche() {
-    return {pseudo: $("monPseudo").value.trim(), avatar: $("avatar").value,
+    return {prive:!!$("prive").checked,banniere:$("banniere").value,pseudo: $("monPseudo").value.trim(), avatar: $("avatar").value,
       ...(photo ? {photo} : {})};
   }
   function afficherProfil(data) {
     $("monPseudo").value = String(data?.pseudo || "").slice(0,24);
     $("avatar").value = data?.avatar || "Renard";
     if (!$("avatar").value) $("avatar").value = "Renard";
+    $("choixPrive").hidden=!s.uid;
+    $("prive").checked=data?.prive===true;
+    $("banniere").value=data?.banniere||"aurore";
+    $("banniere").onchange=()=>$("carteProfil").dataset.fond=$("banniere").value;
+    $("banniere").onchange();
     montrerPhoto(data?.photo);
     dessiner();
     resume();
@@ -163,9 +172,9 @@
       c.arc(x, y, r, 0, Math.PI * 2);
       c.fill();
     }
-    const couleur = ["#f78a4c", "#a798ee", "#b98869", "#55ceb0"][i];
+    const couleur = ["#f78a4c", "#a798ee", "#b98869", "#55ceb0","#dce4ef","#eab15d","#9f6849"][i];
     for (const x of [18, 54]) {
-      if (i === 2) rond(x, 20, 10, couleur);
+      if ([2,4,6].includes(i)) rond(x, 20, 10, couleur);
       else {
         c.fillStyle = couleur;
         c.beginPath();
@@ -202,6 +211,8 @@
     modification++;
     etat.textContent = entree() ? "" : "Modifications non enregistrées.";
   }
+  $("prive").addEventListener("change",modifier);
+  $("banniere").addEventListener("change",modifier);
   $("monPseudo").addEventListener("input",modifier);
   $("avatar").onchange = () => { montrerPhoto(""); dessiner(); modifier(); };
   $("retirerPhoto").onclick = () => { montrerPhoto(""); dessiner(); modifier(); };
@@ -264,7 +275,7 @@
       const base = {user_id:s.uid,updated_at:new Date().toISOString()};
       const lignes = [
         {...base,game:"profil",snapshot},
-        {...base,game:"classement",snapshot:{compte:true}}
+        {...base,game:"classement",snapshot:{compte:!snapshot.prive}}
       ];
       if (profilDistant === JSON.stringify(snapshot)) lignes.shift();
       window.inscriptionClassement = Promise.resolve(db.from("math_v71_saves")

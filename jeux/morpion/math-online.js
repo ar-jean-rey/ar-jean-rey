@@ -178,7 +178,8 @@
   }
   MathV7.option("Multijoueur", open);
   const salon=window.frameElement?.dataset.salon;
-  if(salon && /^[a-f0-9]{6}$/i.test(salon)){
+  if(salon==="ouvrir"){delete window.frameElement.dataset.salon;open();}
+  else if(salon && /^[a-f0-9]{6}$/i.test(salon)){
     delete window.frameElement.dataset.salon;
     open();
     code.value=salon;

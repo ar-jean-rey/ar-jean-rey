@@ -8,27 +8,27 @@
     />
     <meta name="theme-color" content="#101016" />
     <title>jeux.</title>
-    <link rel="stylesheet" href="style.css?v=98" />
+    <link rel="stylesheet" href="style.css?v=99" />
     <link rel="manifest" href="manifest.json" />
     <script
       defer
       src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
     ></script>
-    <script defer src="jeux.js?v=98"></script>
-    <script defer src="interface.js?v=98"></script>
-    <script defer src="jeux/commun/calendrier.js?v=98"></script>
-    <script defer src="profils.js?v=98"></script>
-    <script defer src="accueil-jeux.js?v=98"></script>
-    <script defer src="script.js?v=98"></script>
-    <script defer src="administration.js?v=98"></script>
-    <script defer src="saisons.js?v=98"></script>
-    <script defer src="jeux/commun/paliers.js?v=98"></script>
-    <script defer src="jeux/commun/trophees.js?v=98"></script>
-    <script defer src="compte.js?v=98"></script>
-    <script defer src="progression.js?v=98"></script>
-    <script defer src="classements.js?v=98"></script>
-    <script defer src="joueurs.js?v=98"></script>
-    <script defer src="cadeaux.js?v=98"></script>
+    <script defer src="jeux.js?v=99"></script>
+    <script defer src="interface.js?v=99"></script>
+    <script defer src="jeux/commun/calendrier.js?v=99"></script>
+    <script defer src="profils.js?v=99"></script>
+    <script defer src="accueil-jeux.js?v=99"></script>
+    <script defer src="script.js?v=99"></script>
+    <script defer src="administration.js?v=99"></script>
+    <script defer src="saisons.js?v=99"></script>
+    <script defer src="jeux/commun/paliers.js?v=99"></script>
+    <script defer src="jeux/commun/trophees.js?v=99"></script>
+    <script defer src="compte.js?v=99"></script>
+    <script defer src="progression.js?v=99"></script>
+    <script defer src="classements.js?v=99"></script>
+    <script defer src="joueurs.js?v=99"></script>
+    <script defer src="cadeaux.js?v=99"></script>
   </head>
   <body class="avantProfil">
     <div id="seasonDecor" aria-hidden="true"></div>
@@ -54,6 +54,7 @@
       <div id="liensMenu">
         <button id="ouvrirProfil">Profil</button>
         <button id="mathProgressHome">Trophées</button>
+        <button data-dialog="amis">Amis</button>
         <button id="ouvrirClassements">Classements</button>
         <button data-dialog="settings">Réglages</button>
         <button data-dialog="updates">Mises à jour</button>
@@ -65,7 +66,7 @@
       <button id="quitterLibre" hidden>Mode libre · Revenir à ma partie</button>
       <header>
         <button id="mobileMenu" aria-label="Menu">☰</button>
-        <h1 id="heading">Accueil</h1>
+        <button id="replier" aria-label="Replier la barre latérale" aria-expanded="true">‹</button><h1 id="heading">Accueil</h1>
         <input id="search" type="search" placeholder="Rechercher un jeu…" aria-label="Rechercher un jeu">
         <button id="profilHaut"><span id="avatarHaut">🦊</span><span id="pseudoHaut">Invité</span></button>
       </header>
@@ -181,27 +182,26 @@
     </dialog>
     <dialog id="updates">
       <h2>Mises à jour</h2>
-      <h3>Accueil</h3><p>Explore les jeux en invité, puis connecte-toi pour retrouver tes parties.</p><h3>Morpion</h3><p>Reprends ta manche en solo ou à deux. Partage un lien pour jouer en ligne.</p>
-      <h3>Classements</h3><p>Compare tes trophées, ton temps de jeu et tes records dans Menu → Classements.</p>
-      <h3>Menu</h3><p>Profil, trophées et réglages sont réunis dans Menu.</p>
-      <h3>Photo de profil</h3><p>Choisis ta photo dans Profil, puis appuie sur Enregistrer.</p>
-      <h3>Multijoueur</h3><p>Invite un ami avec un code à 6 caractères dans Morpion ou Puissance 4.</p>
+      <h3>v99 · 28 décembre 2026</h3><p>Trois aventures, salons privés depuis les fiches, trophées par rareté et nouveaux décors dans Réglages.</p>
+      <h3>v98 · 28 décembre 2026</h3><p>Ton pseudo te suit dans les jeux intégrés.</p>
+      <h3>v97 · 28 décembre 2026</h3><p>Ouvre Trophées pour voir tes médailles et tes prochains objectifs.</p>
       <button data-close>Fermer</button>
     </dialog>
     <dialog id="fiche" aria-labelledby="titreProfil">
       <div class="marqueEntree">jeux<span>.</span></div>
       <h2 id="titreProfil">Qui joue ?</h2>
-      <div id="carteProfil"><img id="imageProfil" width="72" height="72" hidden alt="Aperçu de la photo de profil"><canvas id="portrait" width="72" height="72" aria-hidden="true"></canvas><strong id="nomProfil"></strong><p id="resumeProfil"></p><button id="voirCompte">Compte et trophées</button></div>
+      <div id="carteProfil"><img id="imageProfil" width="72" height="72" hidden alt="Aperçu de la photo de profil"><canvas id="portrait" width="72" height="72" aria-hidden="true"></canvas><strong id="nomProfil"></strong><p id="resumeProfil"></p><small id="palierProfil"></small><button id="voirCompte">Compte et trophées</button></div>
       <label id="choixLocal">Profil local<select id="joueurLocal"></select></label><button id="nouveauJoueur">Créer un profil</button>
       <label>Pseudo<input id="monPseudo" maxlength="20" autocomplete="nickname" placeholder="Ton pseudo" required></label>
-      <label>Avatar<select id="avatar"><option>Renard</option><option>Hibou</option><option>Loutre</option><option>Dragon</option></select></label>
+      <label>Bannière<select id="banniere"><option value="aurore">Aurore</option><option value="ocean">Océan</option><option value="braise">Braise</option></select></label><label>Avatar<select id="avatar"><option>Renard</option><option>Hibou</option><option>Loutre</option><option>Dragon</option><option>Panda</option><option>Lynx</option><option>Ours</option></select></label>
       <div id="actionsPhoto">
         <input hidden type="file" id="photoAvatar" accept="image/jpeg,image/png,image/webp">
         <button type="button" id="choisirPhoto">Importer une photo</button>
         <button type="button" id="retirerPhoto" hidden>Retirer la photo</button>
       </div>
       <small id="aidePhoto">JPG, PNG ou WebP · 10 Mo max.</small>
-      <small id="infoClassement" hidden>En jouant, tu rejoins les classements. Les joueurs connectés verront ton pseudo, tes trophées, ton temps de jeu et tes records. Évite ton vrai nom.</small>
+      <label id="choixPrive" hidden><input type="checkbox" id="prive"> Masquer mon profil dans les classements</label>
+      <small id="infoClassement" hidden>Si tu participes aux classements, les joueurs connectés verront ton pseudo, tes trophées, ton temps de jeu et tes records. Évite ton vrai nom.</small>
       <button type="button" id="profilSauver">Jouer</button>
       <button id="mesCadeaux" hidden>Mes cadeaux</button>
       <button id="secretProfil" hidden type="button">Changer mon mot de passe</button>
@@ -211,7 +211,7 @@
     </dialog>
     <dialog id="settings">
       <h2>Réglages</h2>
-      <label>Décor<select id="ambiance"><option value="auto">Automatique</option><option value="classic">Classique</option><option value="christmas">Noël</option></select></label>
+      <label>Décor<select id="ambiance"><option value="auto">Automatique</option><option value="classic">Classique</option><option value="spring">Printemps</option><option value="summer">Été</option><option value="autumn">Automne</option><option value="winter">Hiver</option><option value="halloween">Halloween</option><option value="christmas">Noël</option></select></label>
       <label
         >Thème<select id="theme">
           <option value="dark">Sombre</option>
@@ -236,8 +236,8 @@
     </dialog>
     <dialog id="presentation" aria-labelledby="titreJeu">
       <div class="enteteMenu"><small id="typeJeu"></small><button data-close aria-label="Fermer">×</button></div>
-      <h2 id="titreJeu"></h2><p id="butJeu"></p><p id="commandesJeu"></p>
-      <button id="lancerJeu">Jouer</button><button id="favoriJeu"></button>
+      <h2 id="titreJeu"></h2><p id="butJeu"></p><div id="infosJeu"></div><h3>Commandes</h3><p id="commandesJeu"></p>
+      <button id="ouvrirSalon" hidden>Salon privé</button><button id="lancerJeu">Jouer</button><button id="favoriJeu"></button>
     </dialog>
     <dialog id="coffre" aria-labelledby="titreCoffre">
       <div class="enteteMenu"><h2 id="titreCoffre">Mes cadeaux</h2><button data-close aria-label="Fermer">×</button></div>
@@ -314,7 +314,7 @@
               <option value="autumn">Automne</option>
               <option value="winter">Hiver</option>
               <option value="classic">Classique</option>
-              <option value="christmas">Noël</option>
+              <option value="spring">Printemps</option><option value="summer">Été</option><option value="autumn">Automne</option><option value="winter">Hiver</option><option value="halloween">Halloween</option><option value="christmas">Noël</option>
               <option value="halloween">Halloween</option>
               <option value="newyear">Nouvel An</option>
               <option value="valentine">Saint-Valentin</option>
@@ -364,6 +364,13 @@
       <button data-close>Fermer</button>
     </dialog>
     <div id="toast" role="status" hidden></div>
+    <dialog id="amis" aria-labelledby="titreAmis">
+      <div class="enteteMenu"><h2 id="titreAmis">Amis</h2><button data-close aria-label="Fermer">×</button></div>
+      <p id="etatAmis" role="status"></p><div id="club" hidden>
+      <strong id="codeAmi"></strong><p>Partage ce code avec un ami. Il verra ton pseudo.</p>
+      <form id="demande"><input required maxlength="12" pattern="[0-9a-fA-F]{12}" placeholder="Code ami" aria-label="Code ami"><button>Inviter</button></form>
+      <div id="amisListe"></div><button id="relireAmis">Actualiser</button></div>
+    </dialog>
     <dialog id="classements" aria-labelledby="titreClassements">
       <div class="enteteMenu">
         <h2 id="titreClassements">Classements</h2>
@@ -374,6 +381,7 @@
         <button data-mode="temps">Temps de jeu</button>
         <button data-mode="record">Par jeu</button>
       </div>
+      <select id="periode" aria-label="Période des trophées"><option value="trophees">Depuis le début</option><option value="semaine">7 derniers jours</option><option value="mois">30 derniers jours</option></select>
       <select id="palmaresJeu" aria-label="Choisir un jeu"></select>
       <div id="palmaresRecord" role="group" aria-label="Type de record" hidden></div>
       <div id="colonnesTop"><span>Rang</span><span>Pseudo</span><strong id="mesureTop"></strong></div>
@@ -382,7 +390,7 @@
       <div id="monRang" hidden></div>
       <button id="connexionTop" hidden>Se connecter</button>
       <div id="palmaresEntete"><strong>Top 50</strong><button id="actualiserTop">Actualiser</button></div>
-      <p id="palmaresAide"></p>
+      <p id="palmaresAide"></p><small>Subway Surfers est externe. Ses résultats ne sont pas transmis au site.</small>
     </dialog>
     <dialog id="mathProgressDialog" aria-labelledby="titreTrophees">
       <div class="enteteMenu"><h2 id="titreTrophees">Mes trophées</h2><button data-close aria-label="Fermer">×</button></div>
@@ -416,9 +424,9 @@
         <button id="deconnexion" hidden>Se déconnecter</button>
         <p id="etatCompte" role="status"></p>
       </details>
-      <details id="tousTrophees"><summary>Tous les trophées par jeu</summary>
+      <section id="recentsT"></section><small>Subway Surfers est externe. Ses résultats ne sont pas transmis au site.</small><details open id="tousTrophees"><summary>Tous les trophées par jeu</summary>
       <div class="rechercheTrophees">
-        <input id="rechercheTrophees" type="search" aria-label="Rechercher un jeu dans les trophées" placeholder="Rechercher un jeu">
+        <select id="rarete" aria-label="Rareté"><option value="">Tous les métaux</option><option>Bronze</option><option>Argent</option><option>Or</option><option>Platine</option></select><input id="rechercheTrophees" type="search" aria-label="Rechercher un jeu dans les trophées" placeholder="Rechercher un jeu">
         <label><input id="aGagner" type="checkbox"> Masquer les trophées gagnés</label>
       </div>
       <p id="aucunTrophee" hidden>Aucun jeu trouvé.</p>

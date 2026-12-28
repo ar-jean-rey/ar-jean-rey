@@ -22,6 +22,9 @@ const stockageJeux = (() => {
   if (uid) actif = "";
   const prefix = uid ? "arcade.compte."+uid+"." : actif ? "arcade." + actif + "." : "";
   const backupKeys = {
+    veille: ["jeux.aventure.veille"],
+    geode: ["jeux.aventure.geode"],
+    brise: ["jeux.aventure.brise"],
     echecs: ["math.v71.chess"],
     2048: ["2048best", "math.v7.2048"],
     "block-blast": ["blockBlastVioletBest"],

@@ -69,6 +69,7 @@
 
       b.setAttribute("aria-pressed", String(b.dataset.mode === mode));
     }
+    $("periode").hidden=mode!=="trophees";
     record.hidden = mode !== "record";
     for (const b of record.children) b.setAttribute("aria-pressed",String(b.dataset.id === mesure));
     $("mesureTop").textContent = mode === "record" ? titre : mode === "temps" ? "Temps de jeu" : "Trophées";
@@ -84,13 +85,13 @@
     $("palmaresAide").textContent = mode === "temps"
       ? "Le temps inclut les menus ouverts dans le jeu."
       : mode === "record" ? "Meilleur résultat enregistré sur ton compte."
-      : "Chaque trophée compte une fois, platines inclus.";
+      : $("periode").value==="trophees" ? "Chaque trophée compte une fois, platines inclus." : "Trophées datés obtenus pendant cette période.";
     try {
       if (!db || !navigator.onLine) throw Error();
       const inscription = await window.inscriptionClassement;
       const aJour = actualiser && uid ? await window.actualiserRecords() : true;
       if (numero !== requete) return;
-      const {data,error} = await db.rpc("arcade_classement",{p_jeu:jeu,p_mesure:mesure});
+      const {data,error} = await db.rpc("arcade_classement",{p_jeu:jeu,p_mesure:mode==="trophees" ? $("periode").value||mesure : mesure});
       if (numero !== requete) return;
       if (error || !Array.isArray(data)) throw Error();
       const moi = data.find(row=>row.moi);
@@ -107,6 +108,7 @@
       if (numero === requete) etat.textContent = "Classement indisponible. Réessaie plus tard.";
     }
   }
+  $("periode").onchange=()=>afficher();
   function ouvrir(jeu) {
     choix.value = jeu || "tous";
     mode = jeu ? "record" : "trophees";

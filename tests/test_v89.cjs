@@ -18,11 +18,11 @@ function mount(){
   const nodes = {};
   let gate=true;
   const ctx = {beginPath(){},fill(){},clearRect(){},arc(){},moveTo(){},lineTo(){},fillRect(){},drawImage(_, ...args){draw=args}};
-  for(const [,id] of html.matchAll(/ id="([^"]+)"/g)) nodes[id]={value:"",selectedOptions:[{}],focus(){},showModal(){this.open=true},close(){this.open=false},add(){},addEventListener(){},getContext:()=>ctx,closest(){return this},removeAttribute(k){delete this[k]}};
+  for(const [,id] of html.matchAll(/ id="([^"]+)"/g)) nodes[id]={dataset:{},value:"",selectedOptions:[{}],focus(){},showModal(){this.open=true},close(){this.open=false},add(){},addEventListener(){},getContext:()=>ctx,closest(){return this},removeAttribute(k){delete this[k]}};
   const table = {select(){return this},eq(){return this},maybeSingle:async()=>({data:remote}),upsert:async row=>{assert.equal(row.at(-1).snapshot.compte,true);if(row.length===2) remote=row[0];return {}}};
   vm.runInNewContext(readSource("joueurs.js"),{
     $:id=>nodes[id],read:(k,d)=>saved[k]??d,save:(k,v)=>{saved[k]=v;return true},
-    window:{},db:{from:()=>table},stockageJeux:{uid:"test",profils:[]},GAMES:[],Option:class {},
+    window:{},db:{from:()=>table},stockageJeux:{uid:"test",profils:[]},GAMES:[],bilanLocal:()=>"",Option:class {},
     setTimeout,clearTimeout,location:{href:"https://example.test/"},URL:class extends URL {static createObjectURL(){return "blob:test"} static revokeObjectURL(){}},
     Image:class {naturalWidth=600;naturalHeight=400;async decode(){}},
     document:{body:{classList:{contains:()=>gate,remove:()=>{gate=false}}},createElement:()=>({getContext:()=>ctx,toDataURL:()=>jpg})}

@@ -151,7 +151,7 @@
     if (progressDialog.open) showProgress();
   }
   const pictos = {
-    snake:"🐍",echecs:"♟️","jeu-de-voiture":"🏎️",fish:"🐟",morpion:"❌",
+    brise:"🏝️",geode:"⛏️",veille:"🔦",snake:"🐍",echecs:"♟️","jeu-de-voiture":"🏎️",fish:"🐟",morpion:"❌",
     "2048":"🔢","gere-ton-village":"🌾",tetris:"🧱",dino:"🦖",agario:"🫧",
     slitherio:"🐛","block-blast":"🟪","candy-crush":"🍬","casse-brique":"🏓",
     "clash-royal":"👑",clickers:"💎",diepio:"🎯",doodle:"🚀","flappy-birth":"🐤",
@@ -205,6 +205,7 @@
     const ouverts = new Set(
       [...progressList.querySelectorAll("details[open]")].map((d) => d.id),
     );
+    const dates=[];
     const lignes = document.createDocumentFragment();
     const medailles={Bronze:0,Argent:0,Or:0,Platine:0},suite=[];
     let total=0,possibles=0;
@@ -266,13 +267,16 @@
       vue.append(titre);
       jeu.append(vue);
       for (const [metal, cle, critere, ok, n, max] of liste) {
+        const secret = !ok && cle==="Expertise" && ["brise","geode","veille"].includes(id);
         const ligne = el("p", "", ok ? "gagne" : "verrouille");
         ligne.append(
           el("strong", ({Bronze:"🥉",Argent:"🥈",Or:"🥇",Platine:"🏆"}[metal]||"")+" "+metal),
-          el("span", critere),
+          el("span",secret?"Secret · Termine l’aventure pour le découvrir":critere),
           el("small", ok ? "Obtenu" : "À gagner"),
         );
+        ligne.dataset.metal=metal;
         const date = p?.dates?.[cle];
+        if(ok && date) dates.push([date,nom+" · "+critere]);
         if (ok && date)
           ligne.lastChild.textContent = new Date(date).toLocaleDateString(
             "fr-BE",
@@ -321,6 +325,7 @@
         );
       }),
     );
+    $("recentsT").replaceChildren(...(dates.length?[el("h3","Derniers trophées"),...dates.sort((a,b)=>b[0]-a[0]).slice(0,4).map(([d,t])=>el("p",new Date(d).toLocaleDateString("fr-BE")+" · "+t))]:[]));
     progressList.replaceChildren(lignes);
     filtrerTrophees();
   }
@@ -332,13 +337,19 @@
       jeu.hidden =
         !jeu.dataset.nom.includes(recherche) ||
         (restants && jeu.dataset.complet === "true");
+      const metal=$("rarete").value;
+      let nb=0;
+      for(const ligne of jeu.querySelectorAll("[data-metal]")){
+        ligne.hidden=(restants && ligne.classList.contains("gagne")) || (!!metal && ligne.dataset.metal!==metal);
+        if(!ligne.hidden) nb++;
+      }
+      if(!nb) jeu.hidden=true;
       if (!jeu.hidden) visibles++;
-      for (const ligne of jeu.querySelectorAll(".gagne"))
-        ligne.hidden = restants;
     }
     $("aucunTrophee").hidden = visibles > 0;
   }
   $("rechercheTrophees").oninput = filtrerTrophees;
+  $("rarete").onchange=filtrerTrophees;
   $("aGagner").onchange = filtrerTrophees;
   function renderCommands() {
     controls.replaceChildren();
@@ -535,6 +546,7 @@
     const jeu = frame.contentWindow.MathV7;
     const id = frame.contentDocument.documentElement.dataset.mathGame;
     if (!jeu || jeu.isTest() || !ids.includes(id)) return;
+    frame.contentWindow.sauverAventure?.();
     merge(id, jeu.terminer());
     envoyerJeu(id);
     setTimeout(auto, 100);
