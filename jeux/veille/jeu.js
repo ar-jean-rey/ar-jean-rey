@@ -37,11 +37,13 @@ aventure("veille",{floor:0,x:1.5,y:1.5,a:0,found:[],steps:0},{ArrowLeft:"↶",Ar
  }
  function reset(){entry="";alarm=noise=decoy=0;way=[];s.x=s.y=1.5;s.a=0;gx=13.5;gy=1.5;target=1}
  const items=()=>sets[s.floor].map(([x,y],i)=>[x+.5,y+.5,i]).filter(o=>!s.found.includes(o[2]));
+ const sewer=typeof egouts==="function"?egouts(window.THREE,c,s,save,msg,keys,sound):null;
  let render3D;
  try{if(window.THREE)render3D=manoir3D(window.THREE,map,c,furniture,partitions)}catch{render3D=null}
  return {defis:()=>[s.stats[0]>0,s.stats[0]>=3,s.stats[2]>0,s.won>0],
  start(){try{audio??=new window.AudioContext();audio.resume()}catch{}},
  press(k){
+  if(sewer?.active)return;
   if(k==="KeyD"&&!decoy){
    let r=.1;
    while(r<6&&!wall(s.x+r*Math.cos(s.a),s.y+r*Math.sin(s.a)))r+=.1;
@@ -55,6 +57,7 @@ aventure("veille",{floor:0,x:1.5,y:1.5,a:0,found:[],steps:0},{ArrowLeft:"↶",Ar
   }
  },
  tick(t){
+  if(sewer?.active)return sewer.tick();
   age++;if(decoy)decoy--;if(alarm)alarm--;if(noise)noise--;
   stealth=!!keys.Space&&!!hideout();quiet=!!keys.Space&&!stealth;
   s.a+=(!!keys.ArrowRight-!!keys.ArrowLeft)*.044;
@@ -85,6 +88,7 @@ aventure("veille",{floor:0,x:1.5,y:1.5,a:0,found:[],steps:0},{ArrowLeft:"↶",Ar
   msg(rooms[s.floor]+" · "+(warn-->0?"Repéré ! Clés conservées":stealth?"Caché · Relâche pour sortir":hideout()?"Maintiens Espace pour te cacher":s.found.length<3?"Clés "+s.found.length+"/3 · Cachettes en bleu":"Rejoins la porte verte"))
  },
  draw(t){
+  if(sewer?.active)return sewer.draw();
   const things=[...items(),[13.5,11.5,3],[gx,gy,4]].sort((a,b)=>dist(...b)-dist(...a));
   if(render3D)render3D(s,things,t);
   else {
