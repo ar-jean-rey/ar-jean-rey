@@ -6,7 +6,7 @@
   options.value = s.actif;
   options.onchange = () => s.choisir(options.value);
   $("nouveauJoueur").onclick = () => {
-    const nom = prompt("Nom du profil sur cet appareil")?.trim().slice(0, 24);
+    const nom = prompt("Nom du profil")?.trim().slice(0, 24);
     if (!nom) return;
     if (s.profils.some((p) => p.nom === nom))
       return toast("Ce nom est déjà utilisé.");
@@ -22,12 +22,11 @@
     $("nouveauJoueur").hidden=true;
   }
   $("ouvrirProfil").onclick=()=>{
-    $("settings").showModal();
-    $("fiche").open=true;
-    $("fiche").scrollIntoView({block:"start"});
+    resume();
+    $("fiche").showModal();
   };
   $("voirCompte").onclick=()=>{
-    $("settings").close();
+    $("fiche").close();
     $("compte").open=true;
     $("mathProgressHome").click();
   };
@@ -37,15 +36,14 @@
     const records=Object.values(read("math.v71.progress",{}));
     $("resumeProfil").textContent=records.length+" jeux · "+records.reduce((n,r)=>n+(r.ach?.length||0),0)+" trophées · "+Math.floor(records.reduce((n,r)=>n+(r.seconds||0),0)/60)+" min";
   }
-  $("fiche").addEventListener("toggle",resume);
   $("monPseudo").oninput=resume;
   const etat = $("etatLocal");
   const fichier = $("photoAvatar");
   const image = $("imageProfil");
-  const messagePhoto = "JPG, PNG ou WebP · 10 Mo maximum. Recadrage au centre. ";
+  const messagePhoto = "JPG, PNG ou WebP · 10 Mo max. ";
   $("aidePhoto").textContent = messagePhoto + (s.uid
-    ? "Enregistre ton profil pour synchroniser la miniature avec ton compte."
-    : "Enregistre ton profil pour conserver la miniature sur cet appareil.");
+    ? "Enregistre pour synchroniser la photo."
+    : "Sur cet appareil uniquement.");
   let photo = "", modification = 0;
   function montrerPhoto(valeur) {
     photo = typeof valeur === "string" && valeur.length < 180000 &&
@@ -116,7 +114,7 @@
   chargerProfil();
   function modifier() {
     modification++;
-    etat.textContent = "Enregistre ton profil pour garder les changements.";
+    etat.textContent = "Modifications non enregistrées.";
   }
   $("monPseudo").addEventListener("input",modifier);
   $("avatar").onchange = () => { montrerPhoto(""); dessiner(); modifier(); };
@@ -147,7 +145,7 @@
       montrerPhoto(miniature.toDataURL("image/jpeg",0.85));
       modifier();
     } catch (e) {
-      etat.textContent = e.name === "Error" ? e.message : "Impossible de lire cette image. Essaie une autre photo.";
+      etat.textContent = e.name === "Error" ? e.message : "Image illisible. Essaie une autre photo.";
     } finally {
       URL.revokeObjectURL(url);
       controles.forEach(b => b.disabled = false);
@@ -157,7 +155,7 @@
     const version = ++modification;
     const snapshot = fiche();
     const local = save("profilPublic",snapshot);
-    etat.textContent = local ? "Profil enregistré sur cet appareil." : "Enregistrement local impossible.";
+    etat.textContent = local ? "Profil enregistré ici." : "Enregistrement local impossible.";
     resume();
     if (!db || !s.uid) return;
     $("profilSauver").disabled = $("choisirPhoto").disabled = true;
@@ -166,7 +164,7 @@
         user_id:s.uid,game:"profil",snapshot,updated_at:new Date().toISOString()
       },{onConflict:"user_id,game"});
       if (error) throw error;
-      if (version === modification) etat.textContent = "Profil enregistré sur ton compte.";
+      if (version === modification) etat.textContent = "Profil enregistré.";
     } catch {
       if (version === modification) etat.textContent += " Synchronisation impossible. Réessaie une fois connecté.";
     } finally {

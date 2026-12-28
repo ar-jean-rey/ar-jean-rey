@@ -12,7 +12,7 @@
     $("oubli").hidden = true;
     formulaire.hidden = true;
     etat.textContent =
-      "Connexion indisponible. Tes records restent sur cet appareil.";
+      "Hors connexion. Records gardés ici.";
     return;
   }
   db.auth.onAuthStateChange((event, session) => {
@@ -70,11 +70,11 @@
       afficher(data?.session);
       if (data?.user && !data.session)
         etat.textContent =
-          "Vérifie ta boîte mail pour confirmer ton inscription.";
+          "Confirme ton inscription par e-mail.";
     } catch (e) {
       etat.textContent =
         e.code === "invalid_credentials"
-          ? "Adresse ou mot de passe incorrect."
+          ? "E-mail ou mot de passe incorrect."
           : e.code === "email_not_confirmed"
             ? "Confirme ton adresse e-mail avant de te connecter."
             : "La demande a échoué. " + e.message;

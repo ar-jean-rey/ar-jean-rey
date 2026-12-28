@@ -8,32 +8,31 @@
     />
     <meta name="theme-color" content="#101016" />
     <title>jeux.</title>
-    <link rel="stylesheet" href="style.css?v=89" />
+    <link rel="stylesheet" href="style.css?v=90" />
     <link rel="manifest" href="manifest.json" />
     <script
       defer
       src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
     ></script>
-    <script defer src="jeux.js?v=89"></script>
-    <script defer src="interface.js?v=89"></script>
-    <script defer src="jeux/commun/calendrier.js?v=89"></script>
-    <script defer src="profils.js?v=89"></script>
-    <script defer src="script.js?v=89"></script>
-    <script defer src="administration.js?v=89"></script>
-    <script defer src="saisons.js?v=89"></script>
-    <script defer src="jeux/commun/paliers.js?v=89"></script>
-    <script defer src="jeux/commun/trophees.js?v=89"></script>
-    <script defer src="compte.js?v=89"></script>
-    <script defer src="progression.js?v=89"></script>
-    <script defer src="carnet.js?v=89"></script>
-    <script defer src="joueurs.js?v=89"></script>
+    <script defer src="jeux.js?v=90"></script>
+    <script defer src="interface.js?v=90"></script>
+    <script defer src="jeux/commun/calendrier.js?v=90"></script>
+    <script defer src="profils.js?v=90"></script>
+    <script defer src="script.js?v=90"></script>
+    <script defer src="administration.js?v=90"></script>
+    <script defer src="saisons.js?v=90"></script>
+    <script defer src="jeux/commun/paliers.js?v=90"></script>
+    <script defer src="jeux/commun/trophees.js?v=90"></script>
+    <script defer src="compte.js?v=90"></script>
+    <script defer src="progression.js?v=90"></script>
+    <script defer src="joueurs.js?v=90"></script>
   </head>
   <body>
     <div id="seasonDecor" aria-hidden="true"></div>
     <div id="boot" class="loading" role="status">
       <h1>jeux<span>.</span></h1>
       <div class="season-mark" aria-hidden="true"></div>
-      <p id="bootMessage">Préparation de votre espace de jeux</p>
+      <p id="bootMessage">Chargement…</p>
       <div class="track"></div>
     </div>
     <aside>
@@ -42,12 +41,22 @@
       ></a>
       <nav id="nav"></nav>
       <div class="bottom">
-        <button id="ouvrirProfil">Mon profil</button><button data-dialog="idea">Suggestions et bugs</button
-        ><button data-dialog="updates">Mises à jour</button
-        ><button id="mathProgressHome" type="button">Trophées</button
-        ><button data-dialog="settings">Paramètres</button>
+        <button id="ouvrirMenu" aria-haspopup="dialog" aria-controls="menuPrincipal">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+          Menu
+        </button>
       </div>
     </aside>
+    <dialog id="menuPrincipal" aria-labelledby="titreMenu">
+      <div class="enteteMenu"><h2 id="titreMenu">Menu</h2><button data-close aria-label="Fermer">×</button></div>
+      <div id="liensMenu">
+        <button id="ouvrirProfil"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21a8 7 0 0 1 16 0"/></svg>Profil</button>
+        <button id="mathProgressHome"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h12v5a6 6 0 0 1-12 0zM6 5H2q0 7 6 7m10-7h4q0 7-6 7m-4 2v6m-5 1h10"/></svg>Trophées</button>
+        <button data-dialog="settings"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h3m6 0h9M3 17h9m6 0h3M12 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0M18 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg>Réglages</button>
+        <button data-dialog="updates"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5a10 10 0 0 1 15 6v8H6a3 3 0 0 1-3-3V5h2ZM8 10h7m-7 4h5"/></svg>Mises à jour</button>
+        <button data-dialog="idea"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5q0-2 2-2h14q2 0 2 2v10q0 2-2 2h-9l-6 4v-4q-1 0-1-2zM8 8h8m-8 4h5"/></svg>Idées et bugs</button>
+      </div>
+    </dialog>
     <main>
       <header>
         <div>
@@ -67,7 +76,7 @@
           <input
             id="search"
             type="search"
-            placeholder="Rechercher un jeu…"
+            placeholder="Chercher un jeu"
             aria-label="Rechercher un jeu"
           />
           <button
@@ -128,10 +137,10 @@
         ></iframe>
         <div id="gameLoading" class="loading">
           <h2 id="loadingTitle"></h2>
-          <p id="loadingText" role="status">Connexion au jeu…</p>
+          <p id="loadingText" role="status">Chargement…</p>
           <div class="track"></div>
           <button id="retryGame" hidden>Réessayer</button>
-          <button id="dismissLoad" hidden>Afficher quand même</button>
+          <button id="dismissLoad" hidden>Ouvrir le jeu</button>
         </div>
       </div>
       <p id="gameInfo"></p>
@@ -143,7 +152,7 @@
     </section>
     <dialog id="idea">
       <form id="ideaForm">
-        <h2>Suggestions et bugs</h2>
+        <h2>Idées et bugs</h2>
         <label>Pseudo (facultatif)<input name="pseudo" maxlength="30" /></label
         ><label
           >Type<select name="type">
@@ -164,72 +173,49 @@
     </dialog>
     <dialog id="updates">
       <h2>Mises à jour</h2>
-      <h3>Les parcours de maîtrise</h3><p>De 24 à 48 défis selon le jeu. Suis ton prochain objectif et expose tes trois trophées préférés.</p>
-      <h3>La chasse au platine</h3>
-      <p>Chaque jeu propose quatre bronzes, trois argents et deux ors. Obtiens-les tous pour débloquer le platine. Les anciens platines restent acquis.</p>
-      <h3>Trophées et menus de jeu</h3>
-      <p>Ouvre Trophées pour voir tes objectifs et synchroniser tes records.
-      Dans chaque jeu, le menu en haut à gauche regroupe les options et les apparences.</p>
-      <p>Les jeux de karting, de pêche et de survie ont de nouveaux menus.
-      Le clic sur les tours et le départ de Slither ont été corrigés.</p>
-      <h3>V7.1</h3>
-      <p>
-        Progression commune, sauvegardes et mode admin par jeu. Le menu flottant
-        Extras a été retiré.
-      </p>
-      <h3>V5.2</h3>
-      <p>
-        Thèmes festifs automatiques, décorations et chargements personnalisés.
-      </p>
-      <h3>V5.1</h3>
-      <p>Administration, corbeille et gestion du catalogue.</p>
-      <h3>V5</h3>
-      <p>
-        Nouvelle interface, lecteur, recherche, statistiques locales et
-        paramètres.
-      </p>
-      <h3>V4 — 25/12/2026</h3>
-      <p>
-        Filtres, boîte à idées, nouveaux jeux et mise à jour du traîneau de
-        Noël.
-      </p>
+      <h3>Menu</h3><p>Profil, trophées et réglages sont réunis dans Menu.</p>
+      <h3>Photo de profil</h3><p>Choisis ta photo dans Profil, puis appuie sur Enregistrer.</p>
+      <h3>Multijoueur</h3><p>Invite un ami avec un code à 6 caractères dans Morpion ou Puissance 4.</p>
       <button data-close>Fermer</button>
     </dialog>
-    <dialog id="settings">
-      <h2>Paramètres</h2>
-      <label
-        >Thème<select id="theme">
-          <option value="dark">Sombre</option>
-          <option value="light">Clair</option>
-        </select></label
-      ><label
-        >Couleur principale<input
-          type="color"
-          id="accent"
-          value="#8b5cf6" /></label
-      ><label
-        ><input type="checkbox" id="motion" /> Réduire les animations</label
-      >
-      <details id="fiche"><summary>Mon profil</summary>
-      <div id="carteProfil"><img id="imageProfil" width="72" height="72" hidden alt="Aperçu de la photo de profil"><canvas id="portrait" width="72" height="72" aria-hidden="true"></canvas><strong id="nomProfil"></strong><p id="resumeProfil"></p><button id="voirCompte">Mon compte et mes trophées</button></div>
+    <dialog id="fiche" aria-labelledby="titreProfil">
+      <h2 id="titreProfil">Profil</h2>
+      <div id="carteProfil"><img id="imageProfil" width="72" height="72" hidden alt="Aperçu de la photo de profil"><canvas id="portrait" width="72" height="72" aria-hidden="true"></canvas><strong id="nomProfil"></strong><p id="resumeProfil"></p><button id="voirCompte">Compte et trophées</button></div>
       <label>Profil local<select id="joueurLocal"></select></label><button id="nouveauJoueur">Créer un profil</button>
-      <label>Pseudo privé<input id="monPseudo" maxlength="24"></label>
+      <label>Pseudo<input id="monPseudo" maxlength="24"></label>
       <label>Avatar<select id="avatar"><option>Renard</option><option>Hibou</option><option>Loutre</option><option>Dragon</option></select></label>
       <div id="actionsPhoto">
         <input hidden type="file" id="photoAvatar" accept="image/jpeg,image/png,image/webp">
         <button type="button" id="choisirPhoto">Importer une photo</button>
         <button type="button" id="retirerPhoto" hidden>Retirer la photo</button>
       </div>
-      <small id="aidePhoto">JPG, PNG ou WebP · 10 Mo maximum. La photo sera recadrée au centre.</small>
-      <button type="button" id="profilSauver">Enregistrer mon profil</button>
+      <small id="aidePhoto">JPG, PNG ou WebP · 10 Mo max.</small>
+      <button type="button" id="profilSauver">Enregistrer</button>
       <p role="status" id="etatLocal"></p>
-      </details>
+      <button data-close>Fermer</button>
+    </dialog>
+    <dialog id="settings">
+      <h2>Réglages</h2>
+      <label
+        >Thème<select id="theme">
+          <option value="dark">Sombre</option>
+          <option value="light">Clair</option>
+        </select></label
+      ><label
+        >Couleur<input
+          type="color"
+          id="accent"
+          value="#8b5cf6" /></label
+      ><label
+        ><input type="checkbox" id="motion" /> Réduire les animations</label
+      >
 
-      <h3>Mes statistiques</h3>
+
+      <h3>Statistiques</h3>
       <p id="stats"></p>
       <button id="clearHistory">
-        Effacer mon historique et mes statistiques</button
-      ><button id="install" hidden>Installer l’application</button
+        Effacer l’historique et les stats</button
+      ><button id="install" hidden>Installer</button
       ><button data-close>Fermer</button>
     </dialog>
     <dialog id="admin">
@@ -245,9 +231,9 @@
           <button id="logout">Déconnexion</button
           ><button data-tab="catalog">Jeux</button
           ><button data-tab="profilsAdmin">Profils</button><button data-tab="messages">Suggestions</button
-          ><button data-tab="options">Paramètres</button>
+          ><button data-tab="options">Réglages</button>
         </div>
-        <section id="profilsAdmin" hidden><h3>Profils des joueurs</h3>
+        <section id="profilsAdmin" hidden><h3>Profils</h3>
           <input type="search" id="filtreProfil" placeholder="Pseudo ou identifiant" aria-label="Rechercher un profil">
           <div id="listeProfils"></div></section>
         <section id="messages" hidden>
@@ -260,21 +246,20 @@
           <div id="suggestions"></div>
         </section>
         <section id="options" hidden>
-          <details id="controle"><summary>Contrôles des jeux</summary>
+          <details id="controle"><summary>Tests</summary>
           <label>Date à simuler<input type="date" id="essaiDate"></label>
           <p id="transition"></p>
           <select id="jeuEssai" aria-label="Jeu à tester"></select>
           <select id="defiEssai" aria-label="Trophée à tester"></select>
-          <button id="essaiNotification">Prévisualiser la notification</button>
+          <button id="essaiNotification">Tester la notification</button>
           <div id="testsRecents"></div></details>
           <p>
-            Catalogue synchronisé avec Supabase. Les jeux supprimés sont
-            restaurables depuis la corbeille.
+            Tu peux restaurer les jeux depuis la corbeille.
           </p>
-          <h3>Thèmes saisonniers</h3>
+          <h3>Saisons</h3>
           <label
-            >Aperçu sur cet appareil<select id="adminSeason">
-              <option value="auto">Automatique selon la date</option>
+            >Aperçu<select id="adminSeason">
+              <option value="auto">Automatique</option>
               <option value="spring">Printemps</option>
               <option value="summer">Été</option>
               <option value="autumn">Automne</option>
@@ -288,12 +273,11 @@
             </select></label
           >
           <p>
-            Cet aperçu reste sur cet appareil. Les fêtes sont automatiques pour
-            les visiteurs.
+            Seul ton écran change.
           </p>
         </section>
         <section id="catalog">
-          <h3>Gestion des jeux</h3>
+          <h3>Jeux</h3>
           <p id="adminCounts"></p>
           <div class="adminToolbar">
             <input
@@ -332,10 +316,10 @@
     </dialog>
     <div id="toast" role="status" hidden></div>
     <dialog id="mathProgressDialog">
-      <h2>Mes trophées</h2>
+      <h2>Trophées</h2>
       <p id="bilan"></p><ul id="vitrine"></ul>
       <details id="compte">
-        <summary>Mon compte</summary>
+        <summary>Compte</summary>
         <form id="connexion">
           <label>Adresse e-mail <input type="email" name="email" autocomplete="username" required></label>
           <label>Mot de passe <input type="password" name="password" autocomplete="current-password" minlength="8" required></label>
@@ -343,28 +327,28 @@
           <button value="inscription">Créer un compte</button>
         </form>
         <button id="oubli" type="button">Mot de passe oublié</button>
-        <form id="modifierSecret" hidden><label>Nouveau mot de passe<input type="password" minlength="8" autocomplete="new-password" required></label><button>Enregistrer le mot de passe</button></form>
+        <form id="modifierSecret" hidden><label>Nouveau mot de passe<input type="password" minlength="8" autocomplete="new-password" required></label><button>Enregistrer</button></form>
         <button id="deconnexion" hidden>Se déconnecter</button>
         <p id="etatCompte" role="status"></p>
       </details>
-      <p id="etatSauvegarde" role="status">Connecte-toi pour sauvegarder tes jeux automatiquement en ligne.</p>
-      <details><summary>Synchronisation des records</summary>
-      <label>Jeux à fusionner<select id="choixSync" multiple size="5" aria-label="Jeux à synchroniser"></select></label>
-      <label><input id="autoSync" type="checkbox"> Synchroniser automatiquement les records et données de jeu</label>
+      <p id="etatSauvegarde" role="status">Connecte-toi pour sauvegarder en ligne.</p>
+      <details><summary>Sauvegardes</summary>
+      <label>Jeux à synchroniser<select id="choixSync" multiple size="5" aria-label="Jeux à synchroniser"></select></label>
+      <label><input id="autoSync" type="checkbox"> Sauvegarde auto</label>
       <p id="syncAttente"></p></details>
       <div class="rechercheTrophees">
         <input id="rechercheTrophees" type="search" aria-label="Rechercher un jeu dans les trophées" placeholder="Rechercher un jeu">
-        <label><input id="aGagner" type="checkbox"> À gagner uniquement</label>
+        <label><input id="aGagner" type="checkbox"> À débloquer</label>
       </div>
-      <p id="aucunTrophee" hidden>Aucun jeu ne correspond aux filtres.</p>
+      <p id="aucunTrophee" hidden>Aucun jeu trouvé.</p>
       <div id="mathProgressList"></div>
       <button id="mathNativeSave" disabled>
-        Sauvegarder les données du jeu</button
+        Sauvegarder</button
       ><button id="mathNativeRestore" disabled>
-        Restaurer les données du jeu</button
+        Restaurer</button
       ><small id="mathNativeMessage" role="status"
-        >Les données disponibles varient selon le jeu. Certains conservent uniquement les records et les trophées.</small
-      ><button id="mathCloudSync">Synchroniser avec mon compte</button>
+        >Certains jeux gardent seulement les records et les trophées.</small
+      ><button id="mathCloudSync">Synchroniser</button>
       <p id="mathCloudInfo" role="status"></p>
       <button id="mathProgressClose">Fermer</button>
     </dialog>

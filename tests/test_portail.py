@@ -1,7 +1,7 @@
 import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-root = Path(__file__).parent
+root = Path(__file__).resolve().parents[1]
 def serve(route):
     url = route.request.url.split('?')[0]
     if url.startswith('https://portail.test/'):

@@ -9,17 +9,19 @@ def verifier(page):
     def lancer(label):
         page.evaluate("label=>gameMenu.find(x=>x.label===label).run()",label)
     page.goto(ORIGIN)
-    assert page.locator('#choixCarnet option').count()==31
-    page.evaluate("""() => {
-        $('participants').value='Ada\\nLéo\\nAlex'
-        $('tournoi').click()
-        $('duels').querySelector('button').click()
-        $('duels').querySelector('button').click()
-    }""")
-    assert 'Victoire' in page.locator('#duels').text_content()
+    for bouton, cible in [
+        ("#ouvrirProfil", "#fiche"), ("#mathProgressHome", "#mathProgressDialog"),
+        ("[data-dialog=settings]", "#settings"), ("[data-dialog=updates]", "#updates"),
+        ("[data-dialog=idea]", "#idea")
+    ]:
+        page.click("#ouvrirMenu")
+        assert page.locator("#liensMenu button").count()==5
+        page.click("#liensMenu " + bouton)
+        assert page.is_visible(cible) and not page.is_visible("#menuPrincipal")
+        page.keyboard.press("Escape")
+    assert not page.locator("#tournoi, #choixCarnet, #horsLigne").count()
     page.evaluate("""() => {
        stockageJeux.setItem('jeux_favs','["favori"]')
-       stockageJeux.archiver()
        localStorage.setItem('arcade.profils',JSON.stringify([{id:'second',nom:'Autre'}]))
        sessionStorage.setItem('arcade.actif','second')
     }""")
@@ -27,8 +29,8 @@ def verifier(page):
     assert page.evaluate("stockageJeux.getItem('jeux_favs')") is None
     page.evaluate("sessionStorage.removeItem('arcade.actif')")
     page.reload()
-    assert page.evaluate("stockageJeux.archives()[0].data.jeux_favs")=='["favori"]'
-    print('Profils, archives, tournoi OK',flush=True)
+    assert page.evaluate("stockageJeux.getItem('jeux_favs')")=='["favori"]'
+    print('Menu et profils OK',flush=True)
     jeu('morpion')
     page.keyboard.press('F2')
     page.get_by_text('Morpion à neuf grilles',exact=True).click()
@@ -45,31 +47,9 @@ def verifier(page):
     page.wait_for_timeout(200)
     page.locator('.atelierJeu button').first.click()
     print('Deux duels OK',flush=True)
-    jeu('2048')
-    essais=[]
-    for _ in range(2):
-        page.once('dialog',lambda d:d.accept('12345'))
-        lancer('Défi par code')
-        for k in ['Left','Up','Right','Down']*4:
-            page.keyboard.press('Arrow'+k)
-        essais.append(page.evaluate("JSON.parse(localStorage.getItem('math.v7.2048')).grid.map(row=>row.map(t=>t?.v))"))
-    assert essais[0]==essais[1]
-    page.evaluate('MathV7.verifier()')
-    jeu('candy-crush')
-    assert page.evaluate("JSON.parse(localStorage.getItem('bilan.2048')).records['Grille 12345']")>0
-    lancer('Gravité alternée')
-    assert page.evaluate('embranchements')
-    jeu('agario')
-    lancer('Atelier de division')
-    assert page.evaluate('MathV7.isTest()')
-    print('2048, bilan, gravité et entraînement OK',flush=True)
-    jeu('survit-au-zombit')
-    lancer('Escorter le convoi')
-    page.wait_for_function('convoi.temps<60')
-    jeu('traineau-du-pere-noel')
-    page.once('dialog',lambda d:d.accept())
-    lancer('Tournée de livraison')
-    assert page.evaluate('livraison.droite')
+    for nom, retire in [("2048","Défi par code"),("candy-crush","Gravité alternée"),("agario","Atelier de division"),("survit-au-zombit","Escorter le convoi"),("traineau-du-pere-noel","Tournée de livraison")]:
+        jeu(nom)
+        assert not page.evaluate("label=>gameMenu.some(x=>x.label===label)", retire)
     page.clock.set_fixed_time('2026-07-12T12:00:00Z')
     jeu('jeu-de-voiture')
     assert page.evaluate('!!pontEte')
@@ -77,7 +57,7 @@ def verifier(page):
     jeu('fish')
     page.get_by_label('Trouver l’œuf de Pâques').click()
     assert page.evaluate("JSON.parse(localStorage.getItem('jeux.oeufs.2026'))")==['fish']
-    print('Escorte, livraison, pont et album OK',flush=True)
+    print('Menus, pont et album OK',flush=True)
 
 if __name__=='__main__':
     with sync_playwright() as pw:

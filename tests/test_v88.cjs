@@ -10,7 +10,7 @@ function compte(id){
   return vm.runInNewContext(source("profils.js")+";stockageJeux",{window:{},localStorage:store,sessionStorage:store});
 }
 const a=compte("alice");
-for(const jeu of Object.keys(JSON.parse(source("fichiers.json")))){
+for(const jeu of fs.readdirSync("jeux").filter(id=>fs.existsSync("jeux/"+id+"/index.html"))){
   const key="math.v71.progress."+jeu;
   a.setItem(key,"{}");
   assert.equal(a.donnees(jeu)[key],"{}");

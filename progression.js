@@ -156,7 +156,7 @@
     }
     history[game] = v;
     if ($("autoSync").checked)
-      $("syncAttente").textContent = "Modifications locales en attente.";
+      $("syncAttente").textContent = "En attente de synchronisation.";
     save("math.v71.progress", history);
     if (progressDialog.open) showProgress();
   }
@@ -215,7 +215,7 @@
           : liste.length -
               acquis -
               Number(!liste.at(-1)[3]) +
-              " défis restants pour compléter la collection",
+              " défis restants",
       );
       vue.append(titre);
       jeu.append(vue);
@@ -249,7 +249,7 @@
           ligne.append(
             button(expose ? "Retirer" : "Exposer", () => {
               if (!expose && vitrine.length >= 3)
-                return toast("Retire d’abord un des trois trophées exposés.");
+                return toast("Vitrine pleine. Retire un trophée.");
               save(
                 "vitrine",
                 expose
@@ -266,9 +266,9 @@
     }
     $("bilan").textContent =
       total +
-      " trophées obtenus sur " +
+      " / " +
       possibles +
-      " — " +
+      " trophées · " +
       platines +
       " platine" +
       (platines > 1 ? "s" : "");
@@ -479,7 +479,7 @@
     if (!db) throw Error("Supabase indisponible");
     const { data, error } = await db.auth.getUser();
     if (error || !data.user)
-      throw Error("Ouvre « Mon compte » et connecte-toi pour synchroniser.");
+      throw Error("Connecte-toi dans Compte.");
     if (data.user.id !== stockageJeux.uid) throw Error("Compte modifié, recharge la page.");
     return data.user.id;
   }
@@ -601,7 +601,7 @@
     for(const id of ids) if(read(cle(id),{}).attente) envoyerJeu(id);
   }
   if(uid && db){
-    etat(automatic.checked?"Sauvegarde automatique activée":"Sauvegarde automatique désactivée");
+    etat(automatic.checked?"Sauvegarde auto activée":"Sauvegarde auto désactivée");
     setTimeout(reprendre,250);
     setInterval(()=>{ if(navigator.onLine && !document.hidden)
       for(const id of ids) if(read(cle(id),{}).attente) envoyerJeu(id);
@@ -624,7 +624,7 @@
     try {
       const uid = await cloudUser();
       if (compte && compte !== uid)
-        throw Error("Le compte associé à cette synchronisation a changé.");
+        throw Error("Compte modifié. Reconnecte-toi.");
       const { data, error } = await db
         .from("math_v71_progress")
         .select("game,progress")
@@ -649,9 +649,9 @@
       if (peer && history[peer.game])
         send("math:v71:restore", { progress: history[peer.game] });
       showProgress();
-      cloudInfo.textContent = "Progression commune synchronisée.";
+      cloudInfo.textContent = "Progression synchronisée.";
       $("syncAttente").textContent =
-        "Dernière synchronisation à " + new Date().toLocaleTimeString("fr-BE");
+        "Synchronisé à " + new Date().toLocaleTimeString("fr-BE");
     } catch (e) {
       cloudInfo.textContent =
         "Synchronisation indisponible : " + (e.message || "erreur");
@@ -673,7 +673,7 @@
       uid = await cloudUser();
     } catch {
       return backupInfo(
-        "Connexion au compte impossible. Réessaie avant de synchroniser.",
+        "Connexion impossible. Réessaie.",
       );
     }
     if (peer !== snap) return;
@@ -716,7 +716,7 @@
             } else data = res.data.snapshot;
           }
         }
-        if (!data) throw Error("Aucune sauvegarde disponible");
+        if (!data) throw Error("Aucune sauvegarde");
       }
       backupPending = { request, game: snap.game, uid, restore };
       progressDialog.close();
@@ -796,7 +796,7 @@
         if (error) throw error;
         const copie=await distantManuel(p.game);
         if(copie) save(cle(p.game),{date:copie.updated_at});
-        return backupInfo("Sauvegarde locale et cloud enregistrée.");
+        return backupInfo("Sauvegardé ici et en ligne.");
       } catch (e) {
         return backupInfo(
           "Sauvegarde locale uniquement : " +

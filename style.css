@@ -765,7 +765,7 @@ nav button {
     max-width: 65vw;
   }
   main {
-    padding-bottom: 185px;
+    padding-bottom: calc(90px + env(safe-area-inset-bottom));
   }
   aside {
     max-height: 32dvh;
@@ -1005,3 +1005,42 @@ body:not([data-season="classic"]) #listTitle::before {
 #aidePhoto {display:block;line-height:1.55;margin:5px 0 12px}
 #fiche #profilSauver {width:100%;margin:8px 0;background:var(--accent,#8b5cf6);color:white}
 #etatLocal {overflow-wrap:anywhere}
+
+/* Navigation et menu du joueur */
+#ouvrirMenu, #liensMenu button {
+  display:flex; align-items:center; gap:12px; min-height:46px;
+  font-weight:650; color:var(--text); text-align:left;
+}
+#ouvrirMenu {
+  background:color-mix(in srgb,var(--accent) 12%,var(--panel));
+  border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));
+  justify-content:center;
+}
+#ouvrirMenu svg, #liensMenu svg {
+  width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.8;
+  stroke-linejoin:round; stroke-linecap:round;
+}
+#menuPrincipal {width:min(360px,94vw);padding:18px}
+.enteteMenu {display:flex;align-items:center;justify-content:space-between;margin:0 0 14px}
+.enteteMenu h2, #fiche h2 {margin:0}
+.enteteMenu button {width:40px;height:40px;padding:0;line-height:1;font-size:25px}
+#liensMenu {display:grid;gap:7px}
+#liensMenu button {min-height:52px}
+#liensMenu button::after {content:"";width:7px;height:7px;transform:rotate(45deg);border:solid var(--muted);border-width:2px 2px 0 0;margin-left:auto}
+#liensMenu svg {color:color-mix(in srgb,var(--accent) 75%,var(--text))}
+#ouvrirMenu:hover, #liensMenu button:hover {border-color:var(--accent);background:color-mix(in srgb,var(--accent) 18%,var(--panel))}
+#fiche {width:min(460px,94vw);overflow:auto}
+#fiche label, #carteProfil, #nouveauJoueur {margin-top:12px}
+#fiche input, #fiche select {min-width:0;width:100%}
+#fiche #profilSauver {background:color-mix(in srgb,var(--accent) 60%,white);color:#101016;font-weight:700}
+#fiche [data-close] {width:100%}
+@media(max-width:650px){
+  body > aside {flex-direction:row;align-items:center;gap:4px;padding-inline:6px;max-height:40dvh}
+  #nav {flex:1;display:grid;grid-template-columns:repeat(4,auto);gap:1px;justify-content:stretch}
+  #nav button {padding:6px 2px;text-align:center;min-height:44px;font-size:clamp(11px,3vw,13px)}
+  .bottom {margin-top:0}
+  #ouvrirMenu {min-height:44px;gap:5px;padding:6px 9px}
+  #ouvrirMenu svg {width:17px;height:17px}
+}
+@media(max-width:390px){#ouvrirMenu svg{display:none}}
+@media(max-width:335px){#nav{grid-template-columns:repeat(2,1fr)}main{padding-bottom:130px}}

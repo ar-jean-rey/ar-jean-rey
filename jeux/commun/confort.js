@@ -111,28 +111,28 @@ const confortJeu = (() => {
     const q = (s) => root.querySelector(s);
     const panneau = document.createElement("dialog");
     panneau.innerHTML = `<style>dialog{box-sizing:border-box;max-width:min(94vw,480px);max-height:88dvh;overflow:auto;color:white;background:var(--fete-panel,#171b26);border:1px solid #8993ad;border-radius:12px;padding:18px}dialog::backdrop{background:#050a14aa}dialog label{margin:8px 0}dialog input:not([type=checkbox]){max-width:100%}dialog fieldset{margin:12px 0;border:1px solid #677285}dialog button{margin:4px}</style>
-    <button id="quitterConfort">Retour au jeu</button><h2>Mon jeu</h2><p id="objectifSuivi"></p>
-    <details open><summary>Commandes</summary><p>Choisis les touches de direction, puis personnalise chaque action.</p>
+    <button id="quitterConfort">Reprendre</button><h2>Réglages</h2><p id="objectifSuivi"></p>
+    <details open><summary>Commandes</summary><p>Choisis tes touches.</p>
     <button data-clavier="zqsd">AZERTY</button><button data-clavier="wasd">QWERTY</button><button data-clavier="">Par défaut</button>
     <div id="actionsTouches"></div><output role="status"></output>
-    <label><span><input type="checkbox" data-reg="pad"> Afficher les commandes tactiles</span></label>
+    <label><span><input type="checkbox" data-reg="pad"> Boutons tactiles</span></label>
     <label><span><input type="checkbox" data-reg="gauche"> Mode gaucher</span></label>
     <label>Taille des boutons<input type="range" min="36" max="72" data-reg="taillePad"></label>
     <p id="manette"></p></details>
     <details><summary>Affichage et son</summary>
-    <label>Volume des effets<input type="range" data-reg="volume"></label>
-    <label>Ambiance du jeu<input type="range" data-reg="ambiance"></label>
-    <label><span><input type="checkbox" data-reg="avis"> Notifications des trophées</span></label>
+    <label>Effets sonores<input type="range" data-reg="volume"></label>
+    <label>Ambiance<input type="range" data-reg="ambiance"></label>
+    <label><span><input type="checkbox" data-reg="avis"> Alertes de trophées</span></label>
     <label><span><input type="checkbox" data-reg="repos"> Réduire les mouvements</span></label>
-    <label><span><input type="checkbox" data-reg="motifs"> Distinguer les couleurs par des motifs</span></label>
+    <label><span><input type="checkbox" data-reg="motifs"> Motifs de couleur</span></label>
     <label>Taille des menus<input type="range" min="90" max="135" data-reg="taille"></label>
-    <label>Qualité 3D au prochain démarrage<select data-reg="pixels"><option value="0.75">Économie</option><option value="1.25">Équilibrée</option><option value="2">Élevée</option></select></label>
+    <label>Qualité 3D au redémarrage<select data-reg="pixels"><option value="0.75">Économie</option><option value="1.25">Équilibrée</option><option value="2">Élevée</option></select></label>
     <label>Couleur du jeu<input type="color" data-reg="couleur"></label><p id="contraste"></p></details>
-    <label><span><input type="checkbox" data-reg="pauseAuto"> Suspendre les animations en quittant l’onglet</span></label>
-    <button id="ralenti">Entraînement ralenti sans sauvegarde</button>`;
+    <label><span><input type="checkbox" data-reg="pauseAuto"> Pause en arrière-plan</span></label>
+    <button id="ralenti">Ralenti sans sauvegarde</button>`;
     root.append(panneau);
     const commandes = document.createElement("button");
-    commandes.textContent = "Confort";
+    commandes.textContent = "Réglages";
     commandes.id = "confort";
     q("#launchers").append(commandes);
     const fermer = () => {
@@ -153,12 +153,12 @@ const confortJeu = (() => {
       stockageJeux.isoler();
       panneau.close();
       MathV7.notice(
-        "Entraînement actif. Relance le jeu pour revenir au mode normal.",
+        "Relance le jeu pour quitter le ralenti.",
       );
     };
     reprise = document.createElement("dialog");
     reprise.innerHTML =
-      "<p>Animations suspendues</p><button>Reprendre</button>";
+      "<p>Pause</p><button>Reprendre</button>";
     root.append(reprise);
     reprise.oncancel = (e) => e.preventDefault();
     reprise.querySelector("button").onclick = (e) => {

@@ -59,6 +59,8 @@ def controles(page):
 
 def compte(page):
     page.add_init_script("""(() => {
+      localStorage.setItem('sb-woxljspqzqtzzkkypxdd-auth-token',JSON.stringify({user:{id:"joueur"}}));
+      localStorage.setItem('arcade.compte.joueur.jeux.sync','false');
       window.supabase={createClient:()=>({
         auth:{
           getUser:async()=>({data:{user:window.sessionUser}}),
@@ -67,16 +69,17 @@ def compte(page):
           signInWithPassword:async({email})=>({data:{session:{user:window.sessionUser={id:'joueur',email}}}}),
           signOut:async()=>{window.sessionUser=null;return {}}
         },
-        from:()=>({select:()=>({eq:()=>({maybeSingle:async()=>({data:null}),data:[]}),data:[]}),
+        from:()=>({select(){return this},eq(){return this},maybeSingle:async()=>({data:null}),data:[],
           upsert:async rows=>{window.rows=rows;return {}}})
       })};
-      localStorage.setItem('math.v71.progress',JSON.stringify({2048:{best:512,seconds:600,ach:[],step:128,metric:'Tuile maximale'}}));
+      localStorage.setItem('arcade.compte.joueur.math.v71.progress',JSON.stringify({2048:{best:512,seconds:600,ach:[],step:128,metric:'Tuile maximale'}}));
     })()""")
     page.goto(ORIGIN)
+    page.click('#ouvrirMenu')
     page.click('#mathProgressHome')
     expect(page.locator('#mathProgressList details')).to_have_count(31)
     expect(page.locator('#trophees-2048 .gagne')).to_have_count(6)
-    expect(page.locator('#bilan')).to_contain_text('6 trophées obtenus sur 1153')
+    expect(page.locator('#bilan')).to_contain_text('6 / 1153 trophées')
     page.fill("#rechercheTrophees","echecs")
     expect(page.locator("#mathProgressList details:visible")).to_have_count(1)
     page.fill("#rechercheTrophees","2048")
@@ -89,7 +92,7 @@ def compte(page):
         page.fill('#connexion input[type=email]','test@example.invalid')
         page.fill('#connexion input[type=password]','test-local')
         page.click('#connexion '+selector)
-        expect(page.locator('#etatCompte')).to_contain_text('Vérifie' if 'inscription' in selector else 'Connecté')
+        expect(page.locator('#etatCompte')).to_contain_text('Confirme' if 'inscription' in selector else 'Connecté')
     page.click('#mathCloudSync')
     expect(page.locator('#mathCloudInfo')).to_contain_text('synchronisée')
     assert page.evaluate("rows.length===1 && rows[0].user_id==='joueur'")

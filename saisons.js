@@ -24,7 +24,7 @@ function applySeason() {
 
   $("seasonBanner").hidden = !decor;
   $("seasonTitle").textContent = t.title;
-  $("seasonSubtitle").textContent = "Retrouve tous tes jeux préférés.";
+  $("seasonSubtitle").textContent = "À toi de jouer !";
   $("seasonIcon").textContent = decor ? t.icon : "";
   $("seasonLogo").textContent = decor ? t.icon : "";
   document
@@ -32,7 +32,7 @@ function applySeason() {
     .forEach((e) => (e.textContent = decor ? t.icon : ""));
   $("bootMessage").textContent = active
     ? t.title
-    : "Préparation de votre espace de jeux";
+    : "Chargement…";
   let signature = key + decor;
   if (lastDecor !== signature) {
     lastDecor = signature;
@@ -76,7 +76,7 @@ $("install").onclick = async () => {
 if ("serviceWorker" in navigator && location.protocol.startsWith("http"))
   navigator.serviceWorker
     .register("./sw.js")
-    .catch(() => toast("Le portail ne sera pas disponible hors connexion."));
+    .catch(() => toast("Connexion requise pour jouer."));
 applyPrefs();
 render();
 $("boot").hidden = true;
