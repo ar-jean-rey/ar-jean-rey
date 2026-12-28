@@ -13,7 +13,7 @@ const db = supabaseReady
 const $ = (id) => document.getElementById(id),
   read = (k, d) => {
     try {
-      return JSON.parse(localStorage.getItem(k)) ?? d;
+      return JSON.parse(stockageJeux.getItem(k)) ?? d;
     } catch {
       queueMicrotask(() =>
         toast(
@@ -25,7 +25,7 @@ const $ = (id) => document.getElementById(id),
   },
   save = (k, v) => {
     try {
-      localStorage.setItem(k, JSON.stringify(v));
+      stockageJeux.setItem(k, JSON.stringify(v));
       return true;
     } catch {
       toast(
@@ -91,7 +91,9 @@ function filtered() {
           g.cat === cat ||
           g.device === cat ||
           (["desktop", "mobile"].includes(cat) && g.device === "both")) &&
-        searchKey(g.name + " " + g.cat + " " + (dossierJeu(g.url) || "")).includes(q),
+        searchKey(
+          g.name + " " + g.cat + " " + (dossierJeu(g.url) || ""),
+        ).includes(q),
     );
   if (tri === "az") a.sort((a, b) => a.name.localeCompare(b.name, "fr"));
   if (tri === "popular")
@@ -201,6 +203,7 @@ function render() {
 }
 function record() {
   if (!current) return;
+  window.dispatchEvent(new Event("jeu:sortie"));
   stats[current.url] ??= { plays: 0, seconds: 0 };
   stats[current.url].seconds += (Date.now() - started) / 1000;
   save("jeux_stats", stats);
@@ -211,7 +214,14 @@ function openGame(g) {
     if (!confirm("Quitter la partie actuelle ?")) return;
     record();
   }
+  try {
+    stockageJeux.archiver();
+  } catch (e) {
+    toast("Archive locale impossible. " + e.message);
+  }
   current = g;
+  save("reprise.derniere", dossierJeu(g.url) || null);
+  $("frame").dataset.profil = stockageJeux.actif;
   versionGitHub = true;
   started = Date.now();
   stats[g.url] ??= { plays: 0, seconds: 0 };
@@ -255,8 +265,16 @@ function loadFrame() {
   frame.onload = () => {
     if (local && frame.contentDocument?.URL === "about:blank") return;
     clearTimeout(timer);
-    if (local && frame.contentDocument?.documentElement.dataset.mathGame !== dossier) {
-      $("loadingText").textContent = "Le jeu n’a pas pu démarrer. Vérifie ta connexion et réessaie.";
+    if (
+      local &&
+      frame.contentDocument?.documentElement.dataset.mathGame !== dossier
+    ) {
+      $("loadingText").textContent = !navigator.onLine
+        ? "Jeu indisponible hors ligne. Télécharge-le dans Paramètres."
+        : frame.contentDocument?.querySelector("canvas") &&
+            !document.createElement("canvas").getContext("webgl2")
+          ? "Accélération WebGL indisponible sur cet appareil."
+          : "Le fichier du jeu est absent ou son démarrage a échoué.";
       $("retryGame").hidden = false;
       return;
     }
@@ -281,6 +299,8 @@ function closeGame() {
   if (!current || !confirm("Quitter cette partie ?")) return;
   record();
   current = null;
+  stockageJeux.removeItem("reprise.derniere");
+  $("rouvrir")?.remove();
   clearTimeout(timer);
   $("frame").onload = null;
   $("frame").src = "about:blank";
@@ -332,7 +352,14 @@ $("full").onclick = async () => {
 };
 $("report").onclick = () => {
   $("ideaForm").elements.type.value = "Bug";
-  $("ideaForm").elements.message.value = "Jeu : " + current.name + "\n";
+  $("ideaForm").elements.message.value =
+    "Jeu : " +
+    current.name +
+    " — version 87, " +
+    innerWidth +
+    " × " +
+    innerHeight +
+    "\n";
   $("idea").showModal();
 };
 document.querySelectorAll("[data-dialog]").forEach(

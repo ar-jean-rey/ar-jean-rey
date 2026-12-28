@@ -79,7 +79,7 @@ let P = {
   progress: {},
 };
 try {
-  Object.assign(P, JSON.parse(localStorage.getItem("overdriveProfile")) || {});
+  Object.assign(P, JSON.parse(stockageJeux.getItem("overdriveProfile")) || {});
 } catch (problem) {
   MathV7.storageError(problem, "read");
 }
@@ -98,7 +98,7 @@ if (terrainJeu) {
 }
 const save = () => {
   try {
-    localStorage.setItem(
+    stockageJeux.setItem(
       "overdriveProfile",
       JSON.stringify({ ...P, map: P.map === "saison" ? carteSauvee : P.map }),
     );
@@ -202,7 +202,7 @@ function beep(f, d = 0.08) {
     o.frequency.value = f;
     v.gain.setValueAtTime(0.06, ac.currentTime);
     v.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + d);
-    o.connect(v).connect(ac.destination);
+    o.connect(v).connect(confortJeu.audio(ac));
     o.start();
     o.stop(ac.currentTime + d);
   } catch (problem) {
@@ -1400,13 +1400,13 @@ const nd = { x: 0.4, y: 0 },
   hit = new THREE.Vector3();
 let last = 0,
   acc = 0;
-requestAnimationFrame(function loop(now) {
+confortJeu.animer(function loop(now) {
   acc += Math.min(100, now - last);
   last = now;
   for (; acc >= 16.6; acc -= 16.6) if (run && !paused) step();
   pauseMenu(run && paused && $("adm").hidden);
   if (run) draw();
-  requestAnimationFrame(loop);
+  confortJeu.animer(loop);
 });
 const map = {
   ArrowUp: "up",
@@ -1528,10 +1528,19 @@ $("quit").onclick = () => end();
 menu();
 
 /* math. V7.1 — liaison au portail et progression */
+MathV7.option("Terrain d’essai", () => {
+  stockageJeux.isoler();
+  start();
+  xp(2400);
+  MathV7.notice(
+    "Points d’essai disponibles. Relance le jeu pour retrouver ton profil.",
+  );
+});
 MathV7.register(
   {
     id: "diepio",
     ...objectifsJeux["diepio"],
+    mesures: (valeur) => [valeur, G?.lv, P.kills, P.coins],
     defis: () => [G?.lv >= 2, G?.kills >= 1, G?.lv >= 5, G?.kills >= 5],
     actions: [
       {

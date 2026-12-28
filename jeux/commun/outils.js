@@ -88,10 +88,10 @@ section button,select{width:100%;white-space:normal}
 label{display:grid;gap:5px;color:#c5cce2}
 #close{background:color-mix(in srgb,var(--accent) 65%,white);color:#111522}
 output{border-radius:8px;margin-bottom:6px}
-</style><button id="ouvrir" aria-label="Menu du jeu" aria-expanded="false">☰</button><div id="launchers" hidden><button id="personalize">Skins</button><button id="open" aria-expanded="false"> <svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><path d="M1 6h4m5 0h9M1 14h10m5 0h3"/><circle cx="7.5" cy="6" r="2.5"/><circle cx="13.5" cy="14" r="2.5"/></svg>Options</button></div><section id="settings" hidden><button id="done">Fermer</button></section><section id="options" hidden><button id="full">Plein écran</button><button id="reload">Recommencer</button><details id="aide"><summary>Comment jouer ?</summary><p id="objectif"></p><p id="commandes"></p></details><button id="close">Fermer</button></section>`;
+</style><button id="ouvrir" aria-label="Menu du jeu" aria-expanded="false">☰</button><div id="launchers" hidden><button id="personalize">Modes et skins</button><button id="open" aria-expanded="false"> <svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><path d="M1 6h4m5 0h9M1 14h10m5 0h3"/><circle cx="7.5" cy="6" r="2.5"/><circle cx="13.5" cy="14" r="2.5"/></svg>Options</button></div><section id="settings" hidden><button id="done">Fermer</button></section><section id="options" hidden><button id="full">Plein écran</button><button id="reload">Recommencer</button><details id="aide"><summary>Comment jouer ?</summary><p id="objectif"></p><p id="commandes"></p></details><button id="close">Fermer</button></section>`;
     const q = (selector) => root.querySelector(selector);
     if (racineJeu.dataset.mathGame === "memory")
-      q("#personalize").textContent = "Thème";
+      q("#personalize").textContent = "Modes et thèmes";
     const settings = q("#settings");
     const options = q("#options");
     const guide = guidesJeux[document.documentElement.dataset.mathGame];
@@ -121,7 +121,8 @@ output{border-radius:8px;margin-bottom:6px}
         panel.scrollTop = 0;
         panel.querySelector("select,button").focus();
       } else {
-        root.activeElement?.blur();
+        if (!document.querySelector("dialog[open]"))
+          q("#ouvrir").focus({ preventScroll: true });
         window.focus();
       }
     }
@@ -135,6 +136,11 @@ output{border-radius:8px;margin-bottom:6px}
       }
     });
     q("#ouvrir").onclick = () => {
+      if (
+        q("#launchers").hidden &&
+        stockageJeux.getItem("suivi." + confortJeu.id)
+      )
+        announce(confortJeu.objectif());
       q("#launchers").hidden = !q("#launchers").hidden;
       q("#ouvrir").setAttribute(
         "aria-expanded",
@@ -198,9 +204,61 @@ output{border-radius:8px;margin-bottom:6px}
         }
       });
       row.append(control);
+      if (item.preview) {
+        const exemple = document.createElement("div");
+        exemple.style.cssText =
+          "width:28px;height:28px;border-radius:50%;margin:6px 0;background:var(--motif,none) center/cover,linear-gradient(120deg,transparent 35%,#fff5 36% 49%,transparent 50%)";
+        const apercu = () => {
+          exemple.style.backgroundColor = MathV7.color("#596478");
+        };
+        apercu();
+        control.addEventListener("change", apercu);
+        row.append(exemple);
+        if (
+          !racineJeu.classList.contains("repos") &&
+          !matchMedia("(prefers-reduced-motion: reduce)").matches
+        )
+          exemple.animate(
+            [
+              { transform: "translateX(0)" },
+              { transform: "translateX(92px) rotate(180deg)" },
+            ],
+            { duration: 1800, direction: "alternate", iterations: Infinity },
+          );
+      }
       settings.insertBefore(row, q("#done"));
     }
     document.body.append(host);
+    confortJeu.installer(root);
+    if (saisonJeu === "easter") {
+      const cle = "jeux.oeufs." + new Date().getFullYear();
+      const album = () => JSON.parse(stockageJeux.getItem(cle) || "[]");
+      const collecte = document.createElement("p");
+      const afficher = () =>
+        (collecte.textContent =
+          "Album de Pâques — " + album().length + " sur 31");
+      afficher();
+      settings.insertBefore(collecte, q("#done"));
+      const id = racineJeu.dataset.mathGame;
+      if (!album().includes(id)) {
+        const oeuf = document.createElement("button");
+        oeuf.setAttribute("aria-label", "Trouver l’œuf de Pâques");
+        oeuf.style.cssText =
+          "position:fixed;right:6px;top:" +
+          (18 + id.length * 3) +
+          "%;width:21px;height:28px;min-width:0;min-height:0;padding:0;border-radius:60% 60% 50% 50%;background:repeating-linear-gradient(45deg,#fbd570 0 5px,#da7fa7 5px 10px)";
+        oeuf.onclick = () => {
+          stockageJeux.setItem(
+            cle,
+            JSON.stringify([...new Set([...album(), id])]),
+          );
+          oeuf.remove();
+          afficher();
+          announce(collecte.textContent);
+        };
+        root.append(oeuf);
+      }
+    }
   }
   if (document.readyState === "loading")
     document.addEventListener("DOMContentLoaded", init, { once: true });

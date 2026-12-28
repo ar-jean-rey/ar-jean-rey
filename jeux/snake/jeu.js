@@ -30,7 +30,7 @@ let food = { x: 10, y: 10 };
 let score = 0;
 let highscore = 0;
 try {
-  highscore = Number(localStorage.getItem("snakeDeluxeHighscore")) || 0;
+  highscore = Number(stockageJeux.getItem("snakeDeluxeHighscore")) || 0;
 } catch {
   MathV7.notice("Lecture du record impossible.");
 }
@@ -52,7 +52,7 @@ function updateScoreUI() {
   if (!MathV7.isTest() && score > highscore) {
     highscore = score;
     try {
-      localStorage.setItem("snakeDeluxeHighscore", String(highscore));
+      stockageJeux.setItem("snakeDeluxeHighscore", String(highscore));
     } catch {
       MathV7.notice("Le record reste en mémoire pour cette session.");
     }
@@ -140,7 +140,7 @@ canvas.addEventListener("pointerup", (e) => {
 canvas.addEventListener("pointercancel", () => (origin = null));
 function startLoop() {
   if (loopId) clearInterval(loopId);
-  loopId = setInterval(
+  loopId = confortJeu.intervalle(
     tick,
     Math.max(
       50,
@@ -464,6 +464,12 @@ MathV7.register(
   {
     id: "snake",
     ...objectifsJeux["snake"],
+    modeBilan: () => selectedMode,
+    mesures: (valeur) => [
+      selectedMode === "classic" ? score : 0,
+      selectedMode === "fast" ? score : 0,
+      selectedMode === "insane" ? score : 0,
+    ],
     defis: () => [
       selectedMode === "classic" && score >= 20,
       selectedMode === "fast" && score >= 15,

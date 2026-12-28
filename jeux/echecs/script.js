@@ -32,7 +32,7 @@
   function store() {
     if (!active) return;
     try {
-      localStorage.setItem(
+      stockageJeux.setItem(
         "math.v71.chess",
         JSON.stringify({
           s,
@@ -67,6 +67,24 @@
         (8 - Math.floor(i / 8)) +
         " " +
         (s.board[i] || "vide");
+      b.setAttribute("role", "button");
+      b.tabIndex = i === Math.max(0, selected) ? 0 : -1;
+      b.onkeydown = (e) => {
+        const pas = { ArrowUp: -8, ArrowDown: 8, ArrowLeft: -1, ArrowRight: 1 }[
+          e.key
+        ];
+        if (pas) {
+          e.preventDefault();
+          ch.children[i + pas]?.focus();
+        }
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          click(i);
+          ch.children[i]?.focus();
+        }
+      };
+      if (valid.some((m) => m.to === i))
+        b.ariaLabel += ", destination possible";
       b.onclick = () => click(i);
       ch.append(b);
     }
@@ -135,7 +153,7 @@
     local = $("chessMode").value === "local";
     if (resume) {
       try {
-        const d = JSON.parse(localStorage.getItem("math.v71.chess"));
+        const d = JSON.parse(stockageJeux.getItem("math.v71.chess"));
         if (!d || !d.s || !Array.isArray(d.s.board) || d.s.board.length !== 64)
           throw Error();
         s = d.s;
@@ -175,10 +193,16 @@
       $("promotion").hidden = true;
       if (m) play(m);
     };
+  outilsEchecs(E, symbols, () => [...history.map((h) => h.s), s]);
   MathV7.register(
     {
       id: "echecs",
       ...objectifsJeux["echecs"],
+      mesures: (valeur) => [
+        history.length,
+        captures,
+        history.length && E.check(s) ? captures : 0,
+      ],
       defis: () => [
         history.length >= 6,
         history.length > 0 && E.check(s),

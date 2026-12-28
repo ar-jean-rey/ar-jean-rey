@@ -211,7 +211,7 @@ function newGame() {
   $("ov").classList.add("hide");
   run = true;
   last = performance.now();
-  requestAnimationFrame(loop);
+  confortJeu.animer(loop);
 }
 function buildHand() {
   const h = $("hand");
@@ -342,7 +342,9 @@ function end(w) {
   score();
   $("oh").textContent =
     w === "p" ? "Victoire !" : w === "e" ? "Défaite…" : "Égalité";
-  $("op").textContent = reward(w);
+  $("op").textContent = essaiDeck
+    ? "Entraînement terminé, classement inchangé."
+    : reward(w);
   show("res");
   $("ov").classList.remove("hide");
   if (w === "p") confetti();
@@ -529,7 +531,7 @@ function step(dt) {
   spells = spells.filter((s) => !s.gone);
   for (const f of fx) f.life -= dt;
   fx = fx.filter((f) => f.life > 0);
-  ai(dt);
+  if (!essaiDeck) ai(dt);
   msgT -= dt;
   shk = Math.max(0, shk - dt * 20);
 }
@@ -950,7 +952,7 @@ function loop(t) {
   step(dt);
   draw();
   hud();
-  if (run) requestAnimationFrame(loop);
+  if (run) confortJeu.animer(loop);
 }
 /* ---------- profil, boutique, deck ---------- */
 const ARENAS = [
@@ -1054,7 +1056,7 @@ async function loadProfile(name) {
   }
   if (!d) {
     try {
-      d = JSON.parse(localStorage.getItem("ra_" + slug(name)));
+      d = JSON.parse(stockageJeux.getItem("ra_" + slug(name)));
     } catch (problem) {
       MathV7.storageError(problem, "read");
     }
@@ -1063,7 +1065,7 @@ async function loadProfile(name) {
   P.name = name;
   P.deck = P.deck.filter((k) => CARDS[k] && P.owned.includes(k));
   try {
-    localStorage.setItem("ra_pseudo", name);
+    stockageJeux.setItem("ra_pseudo", name);
   } catch (problem) {
     MathV7.storageError(problem, "write");
   }
@@ -1073,7 +1075,7 @@ async function saveProfile() {
   if (window.MathV7?.isTest()) return;
   const o = Object.assign({}, P, { ts: Date.now() });
   try {
-    localStorage.setItem("ra_" + slug(P.name), JSON.stringify(o));
+    stockageJeux.setItem("ra_" + slug(P.name), JSON.stringify(o));
   } catch (problem) {
     MathV7.storageError(problem, "write");
   }
@@ -1133,6 +1135,7 @@ function head() {
   $("gd").textContent = `💰 ${P.gold}  🏆 ${P.trophies}`;
 }
 function showLobby() {
+  essaiDeck = false;
   show("lobby");
   $("ov").classList.remove("hide");
   tab(TB);
@@ -1165,7 +1168,9 @@ function tab(t) {
   } else if (t === "deck") {
     p.innerHTML = `<b>Deck ${
       P.deck.length
-    } / 8</b><div class="grid">${Object.keys(CARDS)
+    } / 8 — Élixir moyen ${(P.deck.reduce((s, k) => s + CARDS[k].c, 0) / (P.deck.length || 1)).toFixed(1)}</b><div>${[1, 2, 3].map((i) => `<button data-a="ranger" data-v="${i}">Sauver ${i}</button><button data-a="ouvrir" data-v="${i}">Deck ${i}</button>`).join("")}</div><button data-a="essai">Défense fixe</button><div class="grid">${Object.keys(
+      CARDS,
+    )
       .map((k) => {
         const D = CARDS[k],
           own = P.owned.includes(k);
@@ -1228,12 +1233,37 @@ function tick() {
     l / 6e4,
   )}:${String(Math.floor(l / 1e3) % 60).padStart(2, "0")}`;
 }
-setInterval(tick, 1000);
+confortJeu.intervalle(tick, 1000);
 const msg2 = (t) => {
   $("st").textContent = t;
 };
+let essaiDeck = false;
+const cleDeck = (i) => "jeux.deck." + slug(P.name) + "." + i;
 const ACT = {
+  ranger(i) {
+    if (P.deck.length !== 8) return msg2("Sélectionne huit cartes.");
+    stockageJeux.setItem(cleDeck(i), JSON.stringify(P.deck));
+    msg2("Deck " + i + " enregistré.");
+  },
+  ouvrir(i) {
+    const deck = JSON.parse(stockageJeux.getItem(cleDeck(i)) || "null");
+    if (
+      !Array.isArray(deck) ||
+      deck.length !== 8 ||
+      deck.some((k) => !P.owned.includes(k))
+    )
+      return msg2("Ce deck est vide ou indisponible.");
+    P.deck = deck;
+    saveProfile();
+    tab("deck");
+  },
+  essai() {
+    if (P.deck.length !== 8) return msg2("Sélectionne huit cartes.");
+    essaiDeck = true;
+    newGame();
+  },
   play() {
+    essaiDeck = false;
     if (P.deck.length !== 8) {
       msg2("Il te faut 8 cartes dans ton deck !");
       tab("deck");
@@ -1464,7 +1494,7 @@ const TIPS = [
   "Celui qui défend la veuve et l'opprimé.",
 ];
 let pg = 0;
-const iv = setInterval(async () => {
+const iv = confortJeu.intervalle(async () => {
   pg += Math.random() * 3 + 1.5;
   $("lf").style.width = Math.min(100, pg) + "%";
   $("lt").textContent = TIPS[Math.floor(Math.min(pg, 99) / 20)];
@@ -1473,7 +1503,7 @@ const iv = setInterval(async () => {
     await dbp;
     let sv = "";
     try {
-      sv = localStorage.getItem("ra_pseudo") || "";
+      sv = stockageJeux.getItem("ra_pseudo") || "";
     } catch (problem) {
       MathV7.storageError(problem, "read");
     }
@@ -1486,7 +1516,15 @@ const iv = setInterval(async () => {
 MathV7.register(
   {
     id: "clash-royal",
+    essai: () => essaiDeck,
     ...objectifsJeux["clash-royal"],
+    mesures: (valeur) => [
+      valeur,
+      P?.wins + P?.losses,
+      P?.wins,
+      P?.gold,
+      P?.level,
+    ],
     defis: () => [
       P?.wins + P?.losses >= 1,
       P?.wins >= 1,
@@ -1529,6 +1567,6 @@ MathV7.register(
 MathV7.option("Sauvegarde locale du profil", () => {
   if (!P) throw Error("Connecte ton profil de jeu");
   if (MathV7.isTest()) throw Error("Profil de test : sauvegarde désactivée");
-  localStorage.setItem("ra_" + slug(P.name), JSON.stringify(P));
+  stockageJeux.setItem("ra_" + slug(P.name), JSON.stringify(P));
   MathV7.notice("Profil sauvegardé sur cet appareil");
 });

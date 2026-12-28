@@ -60,7 +60,7 @@
     dernierProbleme = "";
   const safeGet = (k, d) => {
       try {
-        return JSON.parse(localStorage.getItem(k)) ?? d;
+        return JSON.parse(stockageJeux.getItem(k)) ?? d;
       } catch {
         notice("Lecture de la progression impossible.");
         return d;
@@ -68,7 +68,7 @@
     },
     safeSet = (k, v) => {
       try {
-        localStorage.setItem(k, JSON.stringify(v));
+        stockageJeux.setItem(k, JSON.stringify(v));
       } catch {
         notice(
           "Échec de la sauvegarde locale. Vérifie le stockage du navigateur.",
@@ -78,7 +78,7 @@
   let skin = safeGet("math.v71.skin", null);
   if (!skin) {
     try {
-      skin = localStorage.getItem("math.v7.skin") || "math";
+      skin = stockageJeux.getItem("math.v7.skin") || "math";
     } catch {
       notice("Ton skin précédent est inaccessible sur cet appareil.");
       skin = "math";
@@ -90,6 +90,11 @@
     skin = v;
     document.documentElement.dataset.mathSkin = v;
     habillerJeu(v);
+    if (confortJeu.reg.couleur)
+      document.documentElement.style.setProperty(
+        "--math-accent",
+        confortJeu.reg.couleur,
+      );
   }
   apply(skin);
 
@@ -167,7 +172,9 @@
       best: state.best,
       seconds: state.seconds,
       ach: state.ach.slice(),
-      edition: 2,
+      edition: 3,
+      paliers: state.paliers,
+      dates: state.dates,
       heritage: state.heritage,
       level,
       metric: conf.metric,
@@ -181,23 +188,63 @@
         peer.origin,
       );
   }
+  const sessions = new Map();
+  function noter(mesure, nouveaux) {
+    const mode = String(conf.modeBilan?.() || "Standard");
+    if (!sessions.has(mode)) sessions.set(mode, { mode, score: 0, defis: [] });
+    const s = sessions.get(mode);
+    s.score = Math.max(s.score, mesure);
+    s.defis.push(...nouveaux.map((t) => t[2]));
+  }
+  function bilan() {
+    if (!conf || conf.essai?.() || adminUsed || stockageJeux.isole) return;
+    verifier(true);
+    const cle = "bilan." + conf.id;
+    const livret = safeGet(cle, { records: {}, historique: [] });
+    for (const s of sessions.values()) {
+      if (!s.score && !s.defis.length) continue;
+      const avant = livret.records[s.mode] || 0;
+      livret.records[s.mode] = Math.max(avant, s.score);
+      livret.historique.unshift({
+        ...s,
+        avant,
+        date: Date.now(),
+        saison: saisonJeu,
+      });
+    }
+    livret.historique = livret.historique.slice(0, 10);
+    if (livret.historique.length) safeSet(cle, livret);
+    sessions.clear();
+  }
   function verifier(forcer = false) {
-    if (!conf || !state || adminUsed || (!forcer && document.hidden)) return;
+    if (
+      !conf ||
+      !state ||
+      conf.essai?.() ||
+      stockageJeux.isole ||
+      adminUsed ||
+      (!forcer && document.hidden)
+    )
+      return;
     try {
       const mesure = Math.min(1e9, Number(measure()) || 0);
       state.best = Math.max(state.best, mesure);
+      const mesures = conf.mesures(mesure);
+      state.paliers = state.paliers.map((n, i) =>
+        Math.max(n, Math.min(1e9, Math.floor(mesures[i]) || 0)),
+      );
       const nouveaux = tropheesJeu(conf.id, state, conf.defis()).filter(
         (t) => t[3] && !state.ach.includes(t[1]),
       );
+      noter(mesure, nouveaux);
       if (nouveaux.length) {
         state.ach.push(...nouveaux.map((t) => t[1]));
+        for (const [, cle] of nouveaux) state.dates[cle] = Date.now();
         const [metal, nom, critere] = nouveaux.at(-1);
-        notice(
-          "Trophée " +
-            metal +
-            " — " +
-            (nomsDefis.includes(nom) ? critere : nom),
-        );
+        if (confortJeu.reg.avis)
+          notice(
+            "Trophée " + metal + " — " + (nom === "Passionné" ? nom : critere),
+          );
       }
       if (forcer || nouveaux.length) {
         safeSet("math.v71.progress." + conf.id, state);
@@ -211,7 +258,16 @@
     }
   }
   function tick() {
-    if (!conf || !state || document.hidden || adminUsed) return;
+    if (
+      !conf ||
+      !state ||
+      conf.essai?.() ||
+      document.hidden ||
+      confortJeu.pause ||
+      stockageJeux.isole ||
+      adminUsed
+    )
+      return;
     state.seconds += 5;
     verifier(true);
   }
@@ -269,6 +325,7 @@
         Math.min(1e9, Math.max(0, p.seconds)),
       );
       migrerTrophees(conf.id, p);
+      reunirDefis(state, p);
       state.heritage ||= p.heritage;
       state.ach = [...new Set([...state.ach, ...p.ach])];
       safeSet("math.v71.progress." + conf.id, state);
@@ -288,7 +345,7 @@
           throw Error("Copie annulée");
         const data = {};
         for (const k of keys) {
-          const v = localStorage.getItem(k);
+          const v = stockageJeux.getItem(k);
           if (v !== null) data[k] = v;
         }
         if (JSON.stringify(data).length > 300000)
@@ -328,7 +385,7 @@
           )
         )
           throw Error("Restauration annulée");
-        for (const [k, v] of Object.entries(data)) localStorage.setItem(k, v);
+        for (const [k, v] of Object.entries(data)) stockageJeux.setItem(k, v);
         send("math:v71:backup-result", {
           request: d.request,
           ok: true,
@@ -376,6 +433,7 @@
       });
       if (!r.ok || (await r.json()) !== true)
         throw Error("Autorisation refusée ou expirée");
+      stockageJeux.isoler();
       adminUsed = true;
       const rapport = actions[spec.id](v);
       notice(
@@ -397,6 +455,10 @@
     }
   });
   window.MathV7 = Object.freeze({
+    terminer() {
+      verifier(true);
+      return progress();
+    },
     register,
     option,
     choice,
@@ -417,10 +479,10 @@
       }
     },
     verifier: () => verifier(),
-    isTest: () => adminUsed,
+    isTest: () => adminUsed || !!conf?.essai?.() || stockageJeux.isole,
     color: (fallback) => colors[skin] || fallback,
   });
   setInterval(tick, 5000);
   setInterval(() => verifier(), 250);
-  addEventListener("pagehide", () => verifier(true));
+  addEventListener("pagehide", bilan);
 })();

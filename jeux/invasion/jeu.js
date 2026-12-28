@@ -55,7 +55,7 @@
     firing = false,
     best = 0;
   try {
-    best = +localStorage.getItem("invbest") || 0;
+    best = +stockageJeux.getItem("invbest") || 0;
   } catch (problem) {
     MathV7.storageError(problem, "read");
   }
@@ -111,7 +111,7 @@
       best = score;
       document.getElementById("r").textContent = best;
       try {
-        localStorage.setItem("invbest", best);
+        stockageJeux.setItem("invbest", best);
       } catch (problem) {
         MathV7.storageError(problem, "write");
       }
@@ -225,6 +225,8 @@
     });
     if (boss) {
       var ratio = 1 - boss.hp / boss.max;
+      if (ratio > 0.33)
+        boss.y = 60 + Math.sin(boss.x / 36) * (ratio > 0.66 ? 36 : 20);
       boss.x += boss.dir * (1.5 + ratio * 1.8);
       if (boss.x < 4 || boss.x > W - 68) boss.dir = -boss.dir;
       if (--boss.cd <= 0) {
@@ -416,7 +418,7 @@
   function loop() {
     if (state === "play") update();
     draw();
-    if (state === "play") raf = requestAnimationFrame(loop);
+    if (state === "play") raf = confortJeu.animer(loop);
   }
   function mv(e) {
     var r = cv.getBoundingClientRect();
@@ -470,6 +472,11 @@
     {
       id: "invasion",
       ...objectifsJeux["invasion"],
+      mesures: (valeur) => [
+        valeur,
+        lives >= 2 ? score : 0,
+        level >= 2 ? score : 0,
+      ],
       defis: () => [
         score >= 100 && lives >= 3,
         level >= 2,

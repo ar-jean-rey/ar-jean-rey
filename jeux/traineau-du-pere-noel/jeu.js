@@ -18,8 +18,8 @@ let S = {
   done: [],
 };
 try {
-  Object.assign(S, JSON.parse(localStorage.getItem("noel3d-v2")));
-  S.best = S.best || +localStorage.getItem("noel3d") || 0;
+  Object.assign(S, JSON.parse(stockageJeux.getItem("noel3d-v2")));
+  S.best = S.best || +stockageJeux.getItem("noel3d") || 0;
 } catch (problem) {
   MathV7.storageError(problem, "read");
 }
@@ -30,7 +30,7 @@ if (S.day !== today) {
 }
 const save = () => {
   try {
-    localStorage.setItem("noel3d-v2", JSON.stringify(S));
+    stockageJeux.setItem("noel3d-v2", JSON.stringify(S));
   } catch (problem) {
     MathV7.storageError(problem, "write");
   }
@@ -159,7 +159,7 @@ scene.background = new T.Color(0x0b1030);
 scene.fog = new T.Fog(0x0b1030, 45, 175);
 const cam = new T.PerspectiveCamera(65, 1, 0.1, 500),
   ren = new T.WebGLRenderer({ antialias: true });
-ren.setPixelRatio(Math.min(devicePixelRatio, 1.25));
+ren.setPixelRatio(Math.min(devicePixelRatio, confortJeu.reg.pixels));
 document.body.prepend(ren.domElement);
 const resize = () => {
   ren.setSize(innerWidth, innerHeight);
@@ -1288,7 +1288,15 @@ function clearThings() {
   things.forEach((t) => scene.remove(t.g));
   things = [];
 }
+let livraison;
+MathV7.option("Tournée de livraison", () => {
+  if (playing) return MathV7.notice("Termine la descente avant la tournée.");
+  const droite = confirm("Commencer à droite ? Annuler pour partir à gauche.");
+  start();
+  livraison = { droite, prochain: 150, colis: 0 };
+});
 function start() {
+  livraison = null;
   clearThings();
   score =
     safe =
@@ -1571,7 +1579,7 @@ const clock = new T.Clock(),
 build();
 menu();
 (function loop() {
-  requestAnimationFrame(loop);
+  confortJeu.animer(loop);
   const dt = Math.min(clock.getDelta(), 0.05);
   if (paused) {
     ren.render(scene, cam);
@@ -1697,6 +1705,29 @@ menu();
     gTime -= dt;
     bTime -= dt;
     run += move / 3;
+    if (livraison) {
+      const l = livraison;
+      if (run >= l.prochain) {
+        const livre = l.droite ? s.x > 2 : s.x < -2;
+        if (livre) {
+          S.w += l.colis * 3;
+          score += l.colis * 3;
+          l.colis = 0;
+        }
+        say(livre ? "Dépôt atteint" : "Dépôt manqué");
+        l.droite = !l.droite;
+        l.prochain += 150;
+      } else if (l.prochain - run < 60)
+        say(
+          (l.droite ? "Droite" : "Gauche") +
+            " dans " +
+            Math.ceil(l.prochain - run) +
+            " m / " +
+            l.colis +
+            " colis",
+          0.2,
+        );
+    }
     acc += move / 3;
     if (acc >= 10) {
       S.st.run = Math.max(S.st.run || 0, run | 0);
@@ -1838,6 +1869,7 @@ menu();
           }
         } else if (dx < 1.8 && Math.abs(p.y - s.y - 1) < 2.2) {
           if (t.type == "gift") {
+            if (livraison) livraison.colis = Math.min(3, livraison.colis + 1);
             const n = ++combo > 4 ? 2 : 1;
             score += n;
             S.w += n;
@@ -1875,7 +1907,9 @@ menu();
   sled.visible = safe <= 0 || ((safe * 10) | 0) % 2 == 0;
   bubble.visible = playing && shield > 0;
   bubble.position.set(s.x, s.y + 1, -1);
-  shake = Math.max(0, shake - dt);
+  shake = document.documentElement.classList.contains("repos")
+    ? 0
+    : Math.max(0, shake - dt);
   if (playing) {
     cam.clearViewOffset();
     cam.position.set(
@@ -1905,6 +1939,8 @@ MathV7.register(
   {
     id: "traineau-du-pere-noel",
     ...objectifsJeux["traineau-du-pere-noel"],
+    modeBilan: () => (livraison ? "Tournée" : "Course"),
+    mesures: (valeur) => [valeur, S.st.g, S.st.j, S.st.gi],
     defis: () => [S.st.g >= 1, S.st.j >= 10, S.st.f >= 2, S.st.g >= 50],
     actions: [
       { id: "gifts", label: "Cadeaux", default: 10000, min: 0, max: 1000000 },

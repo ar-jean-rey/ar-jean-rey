@@ -20,13 +20,13 @@ const SKINS = [
 ];
 let S = { coins: 0, w: 0, s: 0, ow: [0], os: [0], best: 0 };
 try {
-  Object.assign(S, JSON.parse(localStorage.getItem("zombie1")));
+  Object.assign(S, JSON.parse(stockageJeux.getItem("zombie1")));
 } catch (problem) {
   MathV7.storageError(problem, "read");
 }
 const save = () => {
   try {
-    localStorage.setItem("zombie1", JSON.stringify(S));
+    stockageJeux.setItem("zombie1", JSON.stringify(S));
   } catch (problem) {
     MathV7.storageError(problem, "write");
   }
@@ -140,11 +140,11 @@ function audio() {
   if (!ac) {
     ac = new A();
     out = ac.createDynamicsCompressor();
-    out.connect(ac.destination);
+    out.connect(confortJeu.audio(ac));
     buf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
     const d = buf.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    setInterval(music, 230);
+    confortJeu.intervalle(music, 230);
   }
   ac.resume();
 }
@@ -212,7 +212,7 @@ scene.background = new T.Color(0x2a1a52);
 scene.fog = new T.Fog(0x2a1a52, 45, 90);
 const cam = new T.PerspectiveCamera(55, 1, 0.1, 200),
   ren = new T.WebGLRenderer({ antialias: true });
-ren.setPixelRatio(Math.min(devicePixelRatio, 1.25));
+ren.setPixelRatio(Math.min(devicePixelRatio, confortJeu.reg.pixels));
 document.body.prepend(ren.domElement);
 (onresize = () => {
   ren.setSize(innerWidth, innerHeight);
@@ -1365,6 +1365,16 @@ function reset() {
   if (pl) scene.remove(pl.g);
   pl = hero();
 }
+let convoi;
+MathV7.option("Escorter le convoi", () => {
+  if (playing)
+    return MathV7.notice("Termine la manche avant de lancer une escorte.");
+  start();
+  const camion = P(scene, "b", 0xf4af42, pl.x, 0.7, pl.z, 1.8, 1.3, 2.4);
+  P(camion, "b", 0x335273, 0, 0.6, -0.17, 0.8, 0.45, 0.45);
+  convoi = { camion, hp: 100, temps: 60 };
+  MathV7.notice("Protège le camion pendant une minute.");
+});
 function start() {
   audio();
   clearAll();
@@ -1405,6 +1415,10 @@ function start() {
   newWave();
 }
 function over() {
+  if (convoi) {
+    scene.remove(convoi.camion);
+    convoi = null;
+  }
   playing = false;
   S.coins += earned;
   S.best = Math.max(S.best, wave);
@@ -1710,12 +1724,40 @@ function update(dt) {
     spawn(queue.shift());
     spawnT = Math.max(0.25, 1.1 - wave * 0.06);
   }
+  if (convoi) {
+    const c = convoi.camion.position;
+    convoi.temps -= dt;
+    c.x += (pl.x - c.x) * dt * 0.8;
+    c.z += (pl.z + 2.5 - c.z) * dt * 0.8;
+    for (const z of zombies)
+      if (!z.dead && Math.hypot(z.x - c.x, z.z - c.z) < 2) convoi.hp -= dt * 12;
+    if (convoi.hp <= 0 || convoi.temps <= 0) {
+      const gagne = convoi.hp > 0;
+      if (gagne) earned += 50;
+      over();
+      MathV7.notice(
+        gagne
+          ? "Convoi à l’abri, 50 pièces gagnées"
+          : "Le convoi a été détruit",
+      );
+      return;
+    }
+    say(
+      "Convoi " +
+        Math.ceil(convoi.hp) +
+        " % / " +
+        Math.ceil(convoi.temps) +
+        " s",
+      0.15,
+    );
+  }
   /* zombies */
   let boss = null;
   zombies.forEach((o) => {
     if (o.dead) return;
-    const ex = pl.x - o.x,
-      ez = pl.z - o.z,
+    const cible = convoi && o.type === "mini" ? convoi.camion.position : pl;
+    const ex = cible.x - o.x,
+      ez = cible.z - o.z,
       d = Math.hypot(ex, ez) || 1;
     let sp = o.sp * (freeze > 0 ? 0.25 : o.slow > 0 ? 0.45 : 1),
       dir = Math.atan2(ex, ez);
@@ -1809,7 +1851,7 @@ function update(dt) {
         o.z += (qz / qd) * (m - qd) * 0.5;
       }
     });
-    if (d < o.r + 0.8) {
+    if (cible === pl && d < o.r + 0.8) {
       if (o.type == "boom") {
         o.dmg = 0;
         damage(o, 9999);
@@ -1909,7 +1951,7 @@ const clock = new T.Clock();
 reset();
 menu();
 (function loop() {
-  requestAnimationFrame(loop);
+  confortJeu.animer(loop);
   const dt = Math.min(clock.getDelta(), 0.05);
   if ((note -= dt) < 0) $("msg").textContent = "";
   if (!paused && !choosing) {
@@ -1929,7 +1971,9 @@ menu();
       return true;
     });
   }
-  shake = Math.max(0, shake - dt);
+  shake = document.documentElement.classList.contains("repos")
+    ? 0
+    : Math.max(0, shake - dt);
   if (playing)
     (cam.position.set(
       pl.x + rnd(-shake, shake),
@@ -1950,6 +1994,8 @@ MathV7.register(
   {
     id: "survit-au-zombit",
     ...objectifsJeux["survit-au-zombit"],
+    modeBilan: () => (convoi ? "Escorte" : "Survie"),
+    mesures: (valeur) => [kills, earned, wave, combo],
     defis: () => [kills >= 1, kills >= 10, S.ow.length >= 2, kills >= 100],
     actions: [
       { id: "coins", label: "Pièces", default: 10000, min: 0, max: 1000000 },

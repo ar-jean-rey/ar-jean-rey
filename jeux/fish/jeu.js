@@ -163,13 +163,13 @@ let S = {
   album: {},
 };
 try {
-  Object.assign(S, JSON.parse(localStorage.getItem("peche1")));
+  Object.assign(S, JSON.parse(stockageJeux.getItem("peche1")));
 } catch (problem) {
   MathV7.storageError(problem, "read");
 }
 const save = () => {
   try {
-    localStorage.setItem("peche1", JSON.stringify(S));
+    stockageJeux.setItem("peche1", JSON.stringify(S));
   } catch (problem) {
     MathV7.storageError(problem, "write");
   }
@@ -186,7 +186,7 @@ function tone(f, d, to = f, type = "sine", vol = 0.08) {
   g.gain.setValueAtTime(vol, t);
   g.gain.exponentialRampToValueAtTime(0.001, t + d);
   o.connect(g);
-  g.connect(ac.destination);
+  g.connect(confortJeu.audio(ac));
   o.start(t);
   o.stop(t + d);
 }
@@ -197,7 +197,7 @@ const cam = new T.PerspectiveCamera(55, 1, 0.1, 200),
   ren = new T.WebGLRenderer({ antialias: true });
 ren.shadowMap.enabled = true;
 ren.shadowMap.type = T.PCFSoftShadowMap;
-ren.setPixelRatio(Math.min(devicePixelRatio, 1.25));
+ren.setPixelRatio(Math.min(devicePixelRatio, confortJeu.reg.pixels));
 document.body.prepend(ren.domElement);
 (onresize = () => {
   ren.setSize(innerWidth, innerHeight);
@@ -560,6 +560,13 @@ const water = new T.Mesh(
   }),
 );
 scene.add(water);
+if (saisonJeu === "spring")
+  for (let i = 0; i < 32; i++) {
+    const x = (i % 2 ? 1 : -1) * (4 + Math.sin(i) * 1.5),
+      z = 2 - (i % 16) * 0.85;
+    P(scene, "s", i % 3 ? 0x459655 : 0x7dc86a, x, 0.13, z, 0.54, 0.045, 0.43);
+    if (i % 4 < 2) P(scene, "s", 0xffa4c4, x, 0.22, z, 0.15, 0.1, 0.15);
+  }
 water.receiveShadow = true;
 water.material.vertexColors = true;
 {
@@ -921,6 +928,10 @@ function hud() {
     S.bait ? " (" + S.stock[S.bait] + ")" : ""
   }</button><button data-a="accueil">Menu</button>`;
 }
+function periodePeche(poisson) {
+  const debut = (poisson[0].length % 4) * 6;
+  return { debut, active: Math.floor(new Date().getHours() / 6) * 6 === debut };
+}
 function pickFish() {
   const luck = RODS[S.rod][4] * (used == 1 ? 2 : 1) * (rain > 0 ? 1.5 : 1),
     w = CH.map((c, i) => (i ? c * luck : c));
@@ -928,7 +939,13 @@ function pickFish() {
     i = 0;
   while (r > w[i]) r -= w[i++];
   let pool;
-  while (!(pool = LAKES[S.lake].fish.filter((f) => f[4] == i)).length) i--;
+  while (
+    i >= 0 &&
+    !(pool = LAKES[S.lake].fish.filter((f) => f[4] === i)).length
+  )
+    i--;
+  if (!pool?.length) pool = LAKES[S.lake].fish;
+  pool = pool.concat(pool.filter((f) => periodePeche(f).active));
   const f = pool[(Math.random() * pool.length) | 0],
     shiny = Math.random() < (rain > 0 ? 0.08 : 0.04),
     k = Math.pow(Math.random(), 1.6);
@@ -1254,7 +1271,7 @@ hud();
 accueilPeche();
 say("Maintiens pour charger, relâche pour lancer.", 5);
 (function loop() {
-  requestAnimationFrame(loop);
+  confortJeu.animer(loop);
   const dt = Math.min(clock.getDelta(), 0.05);
   time += dt;
   t += dt;
@@ -1427,10 +1444,44 @@ say("Maintiens pour charger, relâche pour lancer.", 5);
 })();
 
 /* math. V7.1 — liaison au portail et progression */
+MathV7.option("Carnet des lacs", () => {
+  const d = fenetreJeu("Carnet des lacs");
+  for (const lac of LAKES) {
+    const h = document.createElement("h3");
+    h.textContent = lac.n;
+    d.append(h);
+    for (const f of lac.fish) {
+      const a = S.album[f[0]],
+        { debut, active } = periodePeche(f);
+      const p = document.createElement("p");
+      p.textContent =
+        f[0] +
+        " — plus fréquent de " +
+        debut +
+        " h à " +
+        (debut + 6) +
+        " h" +
+        (active ? " (maintenant)" : "") +
+        " — " +
+        (a
+          ? a.n + " prises, record " + Number(a.kg).toFixed(2) + " kg"
+          : "À découvrir");
+      d.append(p);
+    }
+  }
+});
 MathV7.register(
   {
     id: "fish",
     ...objectifsJeux["fish"],
+    modeBilan: () => LAKES[S.lake]?.n,
+    mesures: (valeur) => [
+      valeur,
+      Object.values(S.album).reduce((n, f) => n + f.n, 0),
+      S.streak,
+      S.done,
+      Object.keys(S.album).length,
+    ],
     defis: () => [
       Object.keys(S.album).length >= 1,
       S.done >= 1,

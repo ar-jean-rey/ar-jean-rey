@@ -135,6 +135,38 @@ function draw(last) {
     e.style.setProperty("--d", `-${(((i / 7) | 0) + 1) * 115}%`);
   });
 }
+MathV7.option("Analyser les trois derniers coups", () => {
+  if (!over) throw Error("Termine la manche pour voir la rediffusion.");
+  const d = fenetreJeu("Les trois derniers coups");
+  const grille = document.createElement("div");
+  grille.className = "atelierGrille";
+  grille.style.gridTemplateColumns = "repeat(7,1fr)";
+  d.append(grille);
+  const curseur = document.createElement("input");
+  curseur.type = "range";
+  curseur.min = Math.max(0, hist.length - 3);
+  curseur.max = hist.length;
+  curseur.value = hist.length;
+  d.append(curseur);
+  const texte = document.createElement("p");
+  d.append(texte);
+  curseur.oninput = () => {
+    const coups = hist.slice(0, +curseur.value);
+    grille.replaceChildren();
+    const ligne = winner(1) || winner(2) || [];
+    v.forEach((p, i) => {
+      const b = document.createElement("button");
+      b.textContent = coups.includes(i) ? (p === 1 ? "×" : "○") : "";
+      b.style.background = ligne.includes(i) ? "#22674b" : "#293047";
+      grille.append(b);
+    });
+    texte.textContent =
+      "Coup " +
+      coups.length +
+      (ligne.length ? " — alignement décisif en vert" : " — égalité");
+  };
+  curseur.oninput();
+});
 function reset() {
   clearTimeout(timer);
   v = Array(42).fill(0);
@@ -225,6 +257,8 @@ MathV7.register(
   {
     id: "puissance-4",
     ...objectifsJeux["puissance-4"],
+    modeBilan: () => (bot ? "Robot " + depth : "Duel"),
+    mesures: (valeur) => [score[1], score[2], hist?.length],
     defis: () => [
       score[1] >= 1,
       score[2] >= 1,

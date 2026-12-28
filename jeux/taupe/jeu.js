@@ -20,7 +20,7 @@
     tick,
     spawnT;
   try {
-    best = +localStorage.getItem("taupebest") || 0;
+    best = +stockageJeux.getItem("taupebest") || 0;
   } catch (problem) {
     MathV7.storageError(problem, "read");
   }
@@ -137,7 +137,7 @@
       best = score;
       document.getElementById("r").textContent = best;
       try {
-        localStorage.setItem("taupebest", best);
+        stockageJeux.setItem("taupebest", best);
       } catch (problem) {
         MathV7.storageError(problem, "write");
       }
@@ -164,7 +164,7 @@
     tEl.textContent = time;
     tEl.classList.remove("low");
     ov.classList.remove("show");
-    tick = setInterval(function () {
+    tick = confortJeu.intervalle(function () {
       time--;
       tEl.textContent = time;
       if (time <= 5) tEl.classList.add("low");
@@ -224,10 +224,61 @@
   goBtn.onclick = start;
 
   /* math. V7.1 — liaison au portail et progression */
+  MathV7.option("Suite à retenir", () => {
+    const d = fenetreJeu("Reproduis la suite");
+    const texte = document.createElement("p"),
+      g = document.createElement("div");
+    g.className = "atelierGrille";
+    g.style.gridTemplateColumns = "repeat(3,1fr)";
+    d.append(texte, g);
+    let suite = [],
+      position = 0,
+      pret = false;
+    const suivant = async () => {
+      pret = false;
+      position = 0;
+      suite.push(Math.floor(Math.random() * 9));
+      texte.textContent = "Observe les " + suite.length + " cases";
+      for (const i of suite) {
+        if (!d.open) return;
+        await new Promise((ok) => setTimeout(ok, 220));
+        g.children[i].textContent = "●";
+        await new Promise((ok) => setTimeout(ok, 450));
+        g.children[i].textContent = String(i + 1);
+      }
+      pret = true;
+      texte.textContent = "À toi";
+    };
+    for (let n = 0; n < 9; n++) {
+      const b = document.createElement("button");
+      b.textContent = n + 1;
+      b.onclick = () => {
+        if (!pret) return;
+        if (suite[position++] !== n) {
+          pret = false;
+          texte.textContent =
+            "Score " +
+            (suite.length - 1) +
+            ". La suite était " +
+            suite.map((i) => i + 1).join(", ");
+          return;
+        }
+        if (position === suite.length) suivant();
+      };
+      g.append(b);
+    }
+    suivant();
+  });
   MathV7.register(
     {
       id: "taupe",
       ...objectifsJeux["taupe"],
+      modeBilan: () => dureePartie + " s",
+      mesures: (valeur) => [
+        combo,
+        dureePartie === 20 ? score : 0,
+        dureePartie === 60 ? score : 0,
+      ],
       defis: () => [
         combo >= 2,
         combo >= 4,

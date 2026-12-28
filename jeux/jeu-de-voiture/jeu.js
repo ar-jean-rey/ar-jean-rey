@@ -241,7 +241,7 @@ let plen = 0,
     wins: [0, 0, 0],
   };
 try {
-  Object.assign(S, JSON.parse(localStorage.getItem("kart3d-v2")));
+  Object.assign(S, JSON.parse(stockageJeux.getItem("kart3d-v2")));
 } catch (problem) {
   MathV7.storageError(problem, "read");
 }
@@ -272,7 +272,7 @@ if (terrainJeu) S.c = CIRCUITS.findIndex((circuit) => circuit.d === pisteFete);
 let choixCircuit = pisteNormale;
 const save = () => {
   try {
-    localStorage.setItem(
+    stockageJeux.setItem(
       "kart3d-v2",
       JSON.stringify({ ...S, c: choixCircuit }),
     );
@@ -283,7 +283,7 @@ const save = () => {
 const scene = new T.Scene(),
   cam = new T.PerspectiveCamera(68, 1, 0.1, 600),
   ren = new T.WebGLRenderer({ antialias: true });
-ren.setPixelRatio(Math.min(devicePixelRatio, 1.25));
+ren.setPixelRatio(Math.min(devicePixelRatio, confortJeu.reg.pixels));
 document.body.prepend(ren.domElement);
 (onresize = () => {
   ren.setSize(innerWidth, innerHeight);
@@ -419,6 +419,7 @@ function at(i, off) {
   i = ((i % N) + N) % N;
   return { x: pts[i].x + tan[i].z * off, z: pts[i].z - tan[i].x * off };
 }
+let pontEte;
 function load() {
   scene.clear();
   world = new T.Group();
@@ -430,9 +431,22 @@ function load() {
     C.p.map(([x, z]) => new T.Vector3(x, 0, z)),
     true,
   );
+  pontEte = null;
   plen = curve.getLength();
   ghosts.clear();
   pts = curve.getSpacedPoints(N).slice(0, N);
+  if (C.d === "summer") {
+    const debut = pts[95],
+      fin = pts[121];
+    pontEte = new T.Group();
+    pontEte.position.copy(debut);
+    pontEte.lookAt(fin);
+    world.add(pontEte);
+    const longueur = debut.distanceTo(fin);
+    P(pontEte, "b", 0xb37a46, 0, 0.12, longueur / 2, 4, 0.2, longueur);
+    for (const bord of [-2, 2])
+      P(pontEte, "b", 0xffde89, bord, 0.4, longueur / 2, 0.12, 0.4, longueur);
+  }
   tan = pts.map((p, i) =>
     pts[(i + 1) % N]
       .clone()
@@ -918,10 +932,128 @@ const send = (o) => {
 };
 const friends = () =>
   room ? room.peers().filter((p) => !p.sameTab && p.kind == "viewer") : [];
+let chronoTour;
+function demarrerChrono() {
+  const cle = "fantome." + S.c;
+  const record = JSON.parse(stockageJeux.getItem(cle) || "null");
+  const copie = new T.Group();
+  world.add(copie);
+  if (record) {
+    car(copie, S.k, S.skin[S.k]);
+    copie.traverse((o) => {
+      if (o.isMesh) {
+        o.material = o.material.clone();
+        o.material.transparent = true;
+        o.material.opacity = 0.32;
+        o.material.depthWrite = false;
+      }
+    });
+  }
+  copie.visible = false;
+  let depart = 0,
+    tour = -1,
+    trace = [],
+    partiels = [],
+    prochaine = 0;
+  const neige = CIRCUITS[S.c].d === "snow" || saisonJeu === "winter";
+  const pistes = [];
+  return (me) => {
+    if (neige && !confortJeu.reg.repos && me.v > 8) {
+      if (!pistes.length || time - pistes.at(-1).temps > 0.085) {
+        const trait =
+          pistes.length >= 45
+            ? pistes.shift()
+            : {
+                objet: new T.Mesh(
+                  new T.PlaneGeometry(1.7, 2.4),
+                  new T.MeshBasicMaterial({
+                    color: 0x7291ac,
+                    transparent: true,
+                    depthWrite: false,
+                  }),
+                ),
+              };
+        trait.objet.position.set(me.x, 0.08, me.z);
+        trait.objet.rotation.order = "YXZ";
+        trait.objet.rotation.set(-Math.PI / 2, me.a, 0);
+        trait.temps = time;
+        world.add(trait.objet);
+        pistes.push(trait);
+      }
+    }
+    for (const p of pistes)
+      p.objet.material.opacity = Math.max(0, 0.27 - (time - p.temps) * 0.08);
+    if (S.m !== 2 || me.prog < 0) return;
+    if (tour < 0) {
+      tour = 0;
+      depart = time;
+    }
+    const ecoule = time - depart,
+      portion = me.prog / N - tour;
+    if (time >= prochaine && trace.length < 6000) {
+      trace.push([ecoule, me.x, me.z, me.a]);
+      prochaine = time + 0.08;
+    }
+    if (record && record.trace.length) {
+      let i = record.trace.findIndex((p) => p[0] >= ecoule);
+      copie.visible = i >= 0;
+      if (i >= 0) {
+        const b = record.trace[i],
+          a = record.trace[Math.max(0, i - 1)],
+          f = Math.max(0, (ecoule - a[0]) / (b[0] - a[0] || 1));
+        copie.position.set(
+          a[1] + (b[1] - a[1]) * f,
+          0,
+          a[2] + (b[2] - a[2]) * f,
+        );
+        copie.rotation.y = b[3];
+      }
+    }
+    if (portion >= (partiels.length + 1) / 3) {
+      const diff = record ? ecoule - record.partiels[partiels.length] : null;
+      partiels.push(ecoule);
+      say(
+        "Secteur " +
+          partiels.length +
+          " — " +
+          ecoule.toFixed(2) +
+          " s" +
+          (diff === null
+            ? ""
+            : " (" + (diff > 0 ? "+" : "") + diff.toFixed(2) + " s)"),
+        1.7,
+      );
+    }
+    if (portion >= 1 && partiels.length === 3) {
+      const avant = JSON.parse(stockageJeux.getItem(cle) || "null");
+      if (
+        !MathV7.isTest() &&
+        trace.length < 6000 &&
+        (!avant || avant.duree > ecoule)
+      ) {
+        try {
+          stockageJeux.setItem(
+            cle,
+            JSON.stringify({ duree: ecoule, partiels, trace }),
+          );
+          say("Meilleur tour — " + ecoule.toFixed(2) + " s", 2);
+        } catch (e) {
+          MathV7.storageError(e, "write");
+        }
+      }
+      depart = time;
+      tour++;
+      partiels = [];
+      trace = [];
+      copie.visible = false;
+    }
+  };
+}
 function go() {
   audio();
   mine = [];
   load();
+  chronoTour = demarrerChrono();
   racing = true;
   elimT = 20;
   count = 3.5;
@@ -1075,9 +1207,9 @@ function audio() {
     eng.type = "sawtooth";
     engG.gain.value = 0;
     eng.connect(engG);
-    engG.connect(ac.destination);
+    engG.connect(confortJeu.audio(ac, "ambiance"));
     eng.start();
-    setInterval(music, 210);
+    confortJeu.intervalle(music, 210);
   }
   ac.resume();
 }
@@ -1092,7 +1224,7 @@ function tone(f, d, type = "square", vol = 0.07, to = f) {
   g.gain.setValueAtTime(vol, t);
   g.gain.exponentialRampToValueAtTime(0.001, t + d);
   o.connect(g);
-  g.connect(ac.destination);
+  g.connect(confortJeu.audio(ac));
   o.start(t);
   o.stop(t + d);
 }
@@ -1439,6 +1571,26 @@ function step(k, dt) {
   if (dlt < -N / 2) dlt += N;
   k.i = best;
   k.prog += dlt;
+  if (pontEte) {
+    pontEte.rotation.order = "YXZ";
+    pontEte.rotation.x = -Math.max(0, Math.sin(time * 0.7)) * 1.15;
+    if (
+      k.me &&
+      k.i >= 94 &&
+      k.i <= 97 &&
+      Math.hypot(k.x - pts[95].x, k.z - pts[95].z) < 2.2 &&
+      pontEte.rotation.x === 0 &&
+      dlt > 0
+    ) {
+      k.prog += 121 - k.i;
+      k.i = 121;
+      k.x = pts[121].x;
+      k.z = pts[121].z;
+      k.a = Math.atan2(tan[121].x, tan[121].z);
+      k.boost = 1;
+      say("Raccourci du pont");
+    }
+  }
   const w = walls[k.i];
   if (w && segd(k.x, k.z) > 4.5) {
     const c = pts[k.i],
@@ -1550,7 +1702,7 @@ const clock = new T.Clock();
 load();
 menu();
 (function loop() {
-  requestAnimationFrame(loop);
+  confortJeu.animer(loop);
   const dt = Math.min(clock.getDelta(), 0.05);
   if ((note -= dt) < 0) $("msg").textContent = "";
   if (paused) {
@@ -1573,6 +1725,7 @@ menu();
         step(k, dt);
         if (!k.done && k.prog >= N * LAPS) k.done = time;
       });
+      chronoTour(me);
       collide();
       haz.forEach((h) => {
         const q = at(h.i, Math.sin(time * 1.3 + h.i) * 7.5);
@@ -1658,6 +1811,7 @@ menu();
         ).length;
     const ahead = [...ghosts.values()].filter((o) => o.p > me.prog).length;
     hud(me, rank + ahead);
+    if (me.done) MathV7.verifier();
     if (me.done) {
       racing = false;
       if (rank == 1 && S.m != 2) S.wins[S.c] = 1;
@@ -1688,6 +1842,43 @@ menu();
           `${rec ? "Nouveau record ! " : ""}${won}/4 défis, +${gain} 🪙`,
       );
       $("menu").style.display = "block";
+      if (saisonJeu === "newyear") {
+        const feu = document.createElement("div");
+        feu.style.cssText =
+          "position:fixed;inset:0;pointer-events:none;z-index:500;overflow:hidden";
+        document.body.append(feu);
+        for (let i = 0; i < 60; i++) {
+          const point = document.createElement("i"),
+            a = (i * Math.PI) / 10,
+            x = Math.cos(a) * 86,
+            y = Math.sin(a) * 86;
+          point.style.cssText =
+            "position:absolute;width:6px;height:6px;border-radius:50%;background:" +
+            ["#ffaf62", "#bfffea", "#fb82ad"][i % 3] +
+            ";top:" +
+            (20 + (Math.floor(i / 20) % 2) * 30) +
+            "%;left:" +
+            (22 + Math.floor(i / 20) * 28) +
+            "%;transform:translate(" +
+            x +
+            "px," +
+            y +
+            "px)";
+          feu.append(point);
+          if (
+            !document.documentElement.classList.contains("repos") &&
+            !matchMedia("(prefers-reduced-motion: reduce)").matches
+          )
+            point.animate(
+              [
+                { transform: "translate(0,0)" },
+                { transform: point.style.transform, opacity: 0 },
+              ],
+              { duration: 1200, delay: Math.floor(i / 20) * 270, fill: "both" },
+            );
+        }
+        setTimeout(() => feu.remove(), 2200);
+      }
       $("menu").scrollTop = 0;
       $("pad").style.display = "none";
     }
@@ -1731,6 +1922,14 @@ MathV7.register(
   {
     id: "jeu-de-voiture",
     ...objectifsJeux["jeu-de-voiture"],
+    modeBilan: () => [CIRCUITS[S.c].n, S.m, S.d].join(" / "),
+    mesures: (valeur) => [
+      karts[0]?.v * 4,
+      earned,
+      S.up.flat().reduce((a, b) => a + b, 0),
+      S.m === 2 ? (100 * karts[0]?.prog) / (N * LAPS) : 0,
+      S.d === 3 ? (100 * karts[0]?.prog) / (N * LAPS) : 0,
+    ],
     defis: () => [
       S.up.flat().some((v) => v > 0),
       S.best.some((v) => v > 0),

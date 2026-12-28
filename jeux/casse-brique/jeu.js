@@ -147,7 +147,7 @@
     raf,
     keys = {};
   try {
-    best = +localStorage.getItem("briques") || 0;
+    best = +stockageJeux.getItem("briques") || 0;
   } catch (problem) {
     MathV7.storageError(problem, "read");
   }
@@ -155,10 +155,15 @@
   function clamp(v, a, b) {
     return Math.max(a, Math.min(b, v));
   }
+  let creation = null;
   function build() {
     bricks = [];
     const plan =
-      level === 1 && plans[mode.value] ? plans[mode.value] : LV[level - 1];
+      level === 1 && creation
+        ? creation
+        : level === 1 && plans[mode.value]
+          ? plans[mode.value]
+          : LV[level - 1];
     plan.forEach(function (row, r) {
       for (var c = 0; c < 8; c++) {
         var ch = row.charAt(c);
@@ -204,7 +209,7 @@
       best = score;
       document.getElementById("r").textContent = best;
       try {
-        localStorage.setItem("briques", best);
+        stockageJeux.setItem("briques", best);
       } catch (problem) {
         MathV7.storageError(problem, "write");
       }
@@ -423,7 +428,7 @@
   function loop() {
     if (state === "play") update();
     draw();
-    if (state === "play") raf = requestAnimationFrame(loop);
+    if (state === "play") raf = confortJeu.animer(loop);
   }
   function mv(e) {
     var r = cv.getBoundingClientRect();
@@ -468,10 +473,59 @@
   draw();
 
   /* math. V7.1 — liaison au portail et progression */
+  MathV7.option("Dessiner un niveau", () => {
+    const d = fenetreJeu("Mon niveau");
+    const plan =
+      JSON.parse(stockageJeux.getItem("jeux.briquesPlan") || "null") ||
+      Array(6).fill("........");
+    const grille = document.createElement("div");
+    grille.className = "atelierGrille";
+    d.append("Clique pour changer la résistance. B donne un bonus.", grille);
+    for (let i = 0; i < 48; i++) {
+      const r = i >> 3,
+        c = i % 8,
+        b = document.createElement("button");
+      function peindre() {
+        b.textContent = plan[r][c];
+        b.style.background = {
+          ".": "#202737",
+          1: "#396490",
+          2: "#6c4caf",
+          3: "#8c334b",
+          B: "#136449",
+        }[plan[r][c]];
+      }
+      b.onclick = () => {
+        const ligne = [...plan[r]];
+        ligne[c] = ".123B"[(".123B".indexOf(ligne[c]) + 1) % 5];
+        plan[r] = ligne.join("");
+        peindre();
+      };
+      peindre();
+      grille.append(b);
+    }
+    const lancer = document.createElement("button");
+    lancer.textContent = "Sauver et tester";
+    lancer.onclick = () => {
+      if (!/[123B]/.test(plan.join("")))
+        return (lancer.textContent = "Ajoute une brique");
+      stockageJeux.setItem("jeux.briquesPlan", JSON.stringify(plan));
+      stockageJeux.isoler();
+      creation = plan;
+      d.close();
+      start();
+    };
+    d.append(lancer);
+  });
   MathV7.register(
     {
       id: "casse-brique",
       ...objectifsJeux["casse-brique"],
+      mesures: (valeur) => [
+        valeur,
+        balls?.length > 1 ? score : 0,
+        lives >= 2 ? score : 0,
+      ],
       defis: () => [
         balls?.length >= 2,
         score >= 100 && lives >= 3,

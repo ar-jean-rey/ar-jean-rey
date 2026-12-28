@@ -150,7 +150,62 @@ function drawSnake(arr, skin) {
   }
 }
 
+let porte = null,
+  passages = 0,
+  dernierePorte = 0,
+  seriePortes = 0;
+MathV7.option("Slalom", () => {
+  if (porte) {
+    porte = null;
+    return;
+  }
+  passages = 0;
+  seriePortes = dernierePorte = 0;
+  porte = { x: mapWidth / 2 + 130, y: mapHeight / 2 };
+});
 function drawFood() {
+  if (porte && snake.length) {
+    const dx = porte.x - camera.x,
+      dy = porte.y - camera.y;
+    ctx.fillStyle = "#ffd47a";
+    for (const y of [-45, 45]) ctx.fillRect(dx - 6, dy + y - 7, 12, 14);
+    ctx.font = "16px system-ui";
+    ctx.fillText(
+      "Portes " + passages + " — bonus de longueur +" + seriePortes,
+      52,
+      55,
+    );
+    ctx.beginPath();
+    ctx.arc(
+      Math.max(14, Math.min(canvas.width - 14, dx)),
+      Math.max(14, Math.min(canvas.height - 14, dy)),
+      6,
+      0,
+      Math.PI * 2,
+    );
+    ctx.strokeStyle = "#ffe090";
+    ctx.stroke();
+    if (
+      Math.abs(snake[0].x - porte.x) < 10 &&
+      Math.abs(snake[0].y - porte.y) < 40
+    ) {
+      passages++;
+      const maintenant = performance.now();
+      seriePortes =
+        maintenant - dernierePorte < 8000 ? Math.min(5, seriePortes + 1) : 1;
+      dernierePorte = maintenant;
+      porte.x = Math.max(
+        90,
+        Math.min(mapWidth - 90, porte.x + Math.cos(passages * 1.1) * 210),
+      );
+      porte.y = Math.max(
+        90,
+        Math.min(mapHeight - 90, porte.y + Math.sin(passages * 1.1) * 210),
+      );
+      for (let ajout = 0; ajout < seriePortes; ajout++)
+        snake.push({ ...snake.at(-1) });
+    }
+  }
   food.forEach((f) => {
     ctx.beginPath();
     ctx.fillStyle = "#ff4444";
@@ -310,7 +365,7 @@ function gameLoop(skin) {
 
   spawnFood();
 
-  requestAnimationFrame(() => gameLoop(skin));
+  confortJeu.animer(() => gameLoop(skin));
 }
 
 // =====================
@@ -365,6 +420,12 @@ MathV7.register(
   {
     id: "slitherio",
     ...objectifsJeux["slitherio"],
+    modeBilan: () => (porte ? "Slalom" : "Classique"),
+    mesures: (valeur) => [
+      valeur,
+      boost ? snake.length : 0,
+      sprint ? snake.length : 0,
+    ],
     defis: () => [
       boost && snake.length >= 15,
       sprint && snake.length >= 20,

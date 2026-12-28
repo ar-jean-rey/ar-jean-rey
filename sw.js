@@ -1,4 +1,4 @@
-const CACHE = "jeux-v5-86-platines";
+const CACHE = "jeux-v5-87-parcours";
 self.addEventListener("install", (e) =>
   e.waitUntil(
     caches
@@ -7,16 +7,22 @@ self.addEventListener("install", (e) =>
         c.addAll([
           "./",
           "./index.html",
-          "./style.css?v=86",
-          "./jeux.js?v=86",
-          "./interface.js?v=86",
-          "./jeux/commun/calendrier.js?v=86",
-          "./script.js?v=86",
-          "./administration.js?v=86",
-          "./saisons.js?v=86",
-          "./jeux/commun/trophees.js?v=86",
-          "./compte.js?v=86",
-          "./progression.js?v=86",
+          "./style.css?v=87",
+          "./jeux.js?v=87",
+          "./interface.js?v=87",
+          "./jeux/commun/calendrier.js?v=87",
+          "./script.js?v=87",
+          "./administration.js?v=87",
+          "./saisons.js?v=87",
+          "./jeux/commun/trophees.js?v=87",
+          "./compte.js?v=87",
+          "./progression.js?v=87",
+          "./profils.js?v=87",
+          "./jeux/commun/paliers.js?v=87",
+          "./carnet.js?v=87",
+          "./joueurs.js?v=87",
+          "./hors-ligne.js?v=87",
+          "./fichiers.json?v=87",
           "./manifest.json",
         ]),
       )
@@ -49,7 +55,8 @@ self.addEventListener("fetch", (e) => {
         .then(
           (r) =>
             r ||
-            (e.request.mode === "navigate"
+            (e.request.mode === "navigate" &&
+            !new URL(e.request.url).pathname.includes("/jeux/")
               ? caches.match("./index.html")
               : Response.error()),
         ),

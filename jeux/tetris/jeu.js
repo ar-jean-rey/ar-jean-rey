@@ -45,7 +45,7 @@
   ];
   var mathBest = 0;
   try {
-    mathBest = Number(localStorage.getItem("math.v71.tetris.best")) || 0;
+    mathBest = Number(stockageJeux.getItem("math.v71.tetris.best")) || 0;
   } catch (problem) {
     MathV7.storageError(problem, "read");
   }
@@ -158,6 +158,23 @@
     document.getElementById("l").textContent = lines;
     document.getElementById("lv").textContent = 1 + Math.floor(lines / 10);
     heldUsed = false;
+    if (sprint40 && lines >= (intermediaires.length + 1) * 10) {
+      intermediaires.push(
+        ((performance.now() - debutSprint) / 1000).toFixed(2),
+      );
+      MathV7.notice(lines + " lignes en " + intermediaires.at(-1) + " s");
+      if (lines >= 40) {
+        state = "over";
+        pauseButton.hidden = true;
+        msg.classList.remove("hide");
+        t.textContent =
+          "Temps aux 10, 20, 30 et 40 lignes en secondes — " +
+          intermediaires.join(" / ");
+        go.textContent = "Rejouer";
+        sprint40 = false;
+        return;
+      }
+    }
     spawn();
   }
   function down() {
@@ -197,7 +214,7 @@
       state = "play";
       pauseButton.textContent = "Pause";
       last = performance.now();
-      raf = requestAnimationFrame(loop);
+      raf = confortJeu.animer(loop);
     }
   }
   pauseButton.onclick = togglePause;
@@ -209,7 +226,7 @@
     if (!MathV7.isTest() && Number.isFinite(score) && score > mathBest) {
       mathBest = score;
       try {
-        localStorage.setItem("math.v71.tetris.best", String(mathBest));
+        stockageJeux.setItem("math.v71.tetris.best", String(mathBest));
       } catch (problem) {
         MathV7.storageError(problem, "write");
       }
@@ -251,9 +268,18 @@
       }
     }
     draw();
-    if (state === "play") raf = requestAnimationFrame(loop);
+    if (state === "play") raf = confortJeu.animer(loop);
   }
+  let sprint40 = false,
+    debutSprint,
+    intermediaires;
+  MathV7.option("Sprint de 40 lignes", () => {
+    sprint40 = true;
+    start();
+  });
   function start() {
+    debutSprint = performance.now();
+    intermediaires = [];
     pauseButton.hidden = false;
     pauseButton.textContent = "Pause";
     b = [];
@@ -274,7 +300,7 @@
     last = performance.now();
     acc = 0;
     cancelAnimationFrame(raf);
-    raf = requestAnimationFrame(loop);
+    raf = confortJeu.animer(loop);
   }
   document.addEventListener("keydown", function (e) {
     var k = e.key;
@@ -328,6 +354,8 @@
     {
       id: "tetris",
       ...objectifsJeux["tetris"],
+      modeBilan: () => (sprint40 ? "Sprint" : "Classique"),
+      mesures: (valeur) => [lines, score, held != null ? lines : 0],
       defis: () => [held != null, score >= 300, score >= 1500, score >= 6000],
       actions: [
         {

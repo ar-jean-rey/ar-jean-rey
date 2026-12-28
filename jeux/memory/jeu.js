@@ -78,7 +78,7 @@
     themePicker.add(new Option(SEASONS[id].name, id));
   }
   if (terrainJeu) themePicker.value = saisonJeu;
-  setInterval(() => {
+  confortJeu.intervalle(() => {
     if (!done && started)
       document.getElementById("memTime").textContent =
         Math.floor((Date.now() - started) / 1000) + " s";
@@ -127,11 +127,31 @@
       g.appendChild(b);
     });
   }
+  let sonMemoire = false,
+    synthe;
+  MathV7.option("Activer ou couper les paires sonores", () => {
+    sonMemoire = !sonMemoire;
+    MathV7.notice(sonMemoire ? "Sons activés" : "Sons coupés");
+  });
   function flip(b) {
     if (lock || b.classList.contains("on") || b.classList.contains("ok"))
       return;
     if (!started) started = Date.now();
     b.classList.add("on");
+    if (sonMemoire && window.AudioContext) {
+      synthe ??= new AudioContext();
+      const source = synthe.createOscillator(),
+        gain = synthe.createGain();
+      const indice = [
+        ...new Set([...g.children].map((c) => c.dataset.e)),
+      ].indexOf(b.dataset.e);
+      source.frequency.value = 230 + indice * 58;
+      gain.gain.setValueAtTime(0.12, synthe.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, synthe.currentTime + 0.32);
+      source.connect(gain).connect(confortJeu.audio(synthe));
+      source.start();
+      source.stop(synthe.currentTime + 0.34);
+    }
     if (!first) {
       first = b;
       return;
@@ -149,9 +169,9 @@
           key = "math.v7.memory." + total,
           record = false;
         try {
-          var best = Number(localStorage.getItem(key) || Infinity);
+          var best = Number(stockageJeux.getItem(key) || Infinity);
           if (!MathV7.isTest() && moves < best) {
-            localStorage.setItem(key, moves);
+            stockageJeux.setItem(key, moves);
             record = true;
           }
         } catch (problem) {
@@ -182,6 +202,12 @@
     {
       id: "memory",
       ...objectifsJeux["memory"],
+      modeBilan: () => total + " paires",
+      mesures: (valeur) => [
+        total === 12 ? pairs : 0,
+        total === 8 ? pairs : 0,
+        total === 6 ? pairs : 0,
+      ],
       defis: () => [
         moves >= 3,
         total === 8 && pairs >= 4,

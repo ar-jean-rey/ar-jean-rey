@@ -75,7 +75,18 @@ function generateSolvedBoard() {
   return board;
 }
 
+let candidats,
+  crayon = false;
+const crayonBtn = document.createElement("button");
+crayonBtn.textContent = "Notes au crayon";
+crayonBtn.onclick = () => {
+  crayon = !crayon;
+  crayonBtn.textContent = crayon ? "Revenir aux réponses" : "Notes au crayon";
+  crayonBtn.setAttribute("aria-pressed", crayon);
+};
+gridEl.before(crayonBtn);
 function buildLevel(lvl) {
+  candidats = Array.from({ length: 81 }, () => new Set());
   level = lvl;
   levelSolved = false;
   solution = generateSolvedBoard();
@@ -118,6 +129,24 @@ function renderGrid() {
       } else if (val !== 0) {
         cell.textContent = String(val);
       }
+      if (!val && candidats[idx].size) {
+        cell.textContent = [...candidats[idx]].sort().join(" ");
+        cell.style.cssText =
+          "font-size:10px;overflow-wrap:anywhere;line-height:1";
+      }
+      cell.tabIndex = 0;
+      cell.setAttribute(
+        "aria-label",
+        "Ligne " +
+          (r + 1) +
+          ", colonne " +
+          (c + 1) +
+          ", " +
+          (cell.textContent || "vide"),
+      );
+      cell.onkeydown = (e) => {
+        if (e.key === "Enter") cell.click();
+      };
       if (selectedIdx === idx) {
         cell.classList.add("selected");
       }
@@ -150,7 +179,27 @@ function placeNumber(num) {
   const r = Math.floor(selectedIdx / 9);
   const c = selectedIdx % 9;
   if (puzzle[r][c] !== 0) return;
+  const liste = candidats[selectedIdx];
+  if (crayon && num && !current[r][c]) {
+    if (liste.has(num)) liste.delete(num);
+    else liste.add(num);
+    renderGrid();
+    return;
+  }
+  liste.clear();
   current[r][c] = num;
+  if (num === solution[r][c])
+    candidats.forEach((s, i) => {
+      const y = Math.floor(i / 9),
+        x = i % 9;
+      if (
+        r === y ||
+        c === x ||
+        (Math.floor(r / 3) === Math.floor(y / 3) &&
+          Math.floor(c / 3) === Math.floor(x / 3))
+      )
+        s.delete(num);
+    });
   setStatus("");
   renderGrid();
 }
@@ -391,6 +440,16 @@ MathV7.register(
   {
     id: "sudoku",
     ...objectifsJeux["sudoku"],
+    modeBilan: () => "Niveau " + level,
+    mesures: (valeur) => [
+      current
+        .flat()
+        .filter((v, i) => v && !puzzle.flat()[i] && v === solution.flat()[i])
+        .length,
+      current.filter((r, i) => r.every((v, j) => v === solution[i][j])).length,
+      current.filter((_, i) => current.every((r, j) => r[i] === solution[j][i]))
+        .length,
+    ],
     defis: () => [
       current.some((r, i) =>
         r.some((v, j) => !puzzle[i][j] && v === solution[i][j]),

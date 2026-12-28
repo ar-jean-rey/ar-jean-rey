@@ -101,6 +101,19 @@
       mode === "ai" ? "À toi de jouer." : "Au tour de " + turn + ".";
   }
   function finish(r) {
+    if (mode === "ai" && !stockageJeux.isole) {
+      const cle = "bilan.serie.morpion",
+        suite = JSON.parse(
+          stockageJeux.getItem(cle) || '{"actuelle":0,"record":0}',
+        );
+      suite.actuelle = r.w === "X" ? suite.actuelle + 1 : 0;
+      suite.record = Math.max(suite.record, suite.actuelle);
+      stockageJeux.setItem(cle, JSON.stringify(suite));
+      if (suite.actuelle >= 2)
+        MathV7.notice(
+          suite.actuelle + " victoires consécutives, record " + suite.record,
+        );
+    }
     over = true;
     sc[r.w]++;
     scores();
@@ -205,6 +218,8 @@
     {
       id: "morpion",
       ...objectifsJeux["morpion"],
+      modeBilan: () => (mode === "ai" ? "Robot" : "Duel"),
+      mesures: (valeur) => [sc.X, sc.O, valeur],
       defis: () => [sc.X >= 1, sc.O >= 1, sc.D >= 1, sc.X >= 3 && sc.O >= 3],
       actions: [
         { id: "undo", label: "Annuler le dernier tour" },

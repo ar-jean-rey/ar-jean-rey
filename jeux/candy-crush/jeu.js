@@ -78,6 +78,15 @@ function createBoard() {
     const candy = document.createElement("div");
     const fruit = randomFruit();
     candy.classList.add("candy");
+    const marquer = () => {
+      candy.dataset.marque = candy.dataset.fruit
+        ? String(fruits.indexOf(candy.dataset.fruit) + 1)
+        : "";
+    };
+    new MutationObserver(marquer).observe(candy, {
+      attributes: true,
+      attributeFilter: ["data-fruit"],
+    });
     candy.setAttribute("data-id", i);
     candy.dataset.fruit = fruit;
     candy.textContent = fruit;
@@ -226,7 +235,28 @@ function checkMatches(fromCascade = true) {
   return false;
 }
 
+let embranchements = false;
+MathV7.option("Gravité alternée", () => {
+  embranchements = !embranchements;
+  MathV7.notice(
+    embranchements ? "Les fruits bifurquent au centre" : "Chute verticale",
+  );
+});
 function dropCandies() {
+  if (embranchements) {
+    for (let ligne = width - 1; ligne > 0; ligne--) {
+      const sens = ligne % 2 ? 1 : -1;
+      for (let col = 0; col < width; col++) {
+        const cible = board[ligne * width + col];
+        if (cible.dataset.fruit || col + sens < 0 || col + sens >= width)
+          continue;
+        const source = board[(ligne - 1) * width + col + sens];
+        if (!source.dataset.fruit) continue;
+        cible.textContent = cible.dataset.fruit = source.dataset.fruit;
+        source.textContent = source.dataset.fruit = "";
+      }
+    }
+  }
   for (let col = 0; col < width; col++) {
     for (let row = width - 1; row >= 0; row--) {
       const idx = row * width + col;
@@ -388,10 +418,10 @@ document.addEventListener("keydown", (e) => {
 
 function saveScore() {
   const pseudo = document.getElementById("player-name").textContent || "Joueur";
-  const scores = JSON.parse(localStorage.getItem("candyScores")) || [];
+  const scores = JSON.parse(stockageJeux.getItem("candyScores")) || [];
   scores.push({ name: pseudo, score: score });
   scores.sort((a, b) => b.score - a.score);
-  localStorage.setItem("candyScores", JSON.stringify(scores.slice(0, 10)));
+  stockageJeux.setItem("candyScores", JSON.stringify(scores.slice(0, 10)));
 }
 
 function showLeaderboard() {
@@ -400,7 +430,7 @@ function showLeaderboard() {
   document.getElementById("leaderboard").style.display = "flex";
   const scoresList = document.getElementById("scores-list");
   scoresList.innerHTML = "";
-  const scores = JSON.parse(localStorage.getItem("candyScores")) || [];
+  const scores = JSON.parse(stockageJeux.getItem("candyScores")) || [];
   if (scores.length === 0) {
     const li = document.createElement("li");
     li.innerHTML = "<span>Aucun score enregistré</span><span>—</span>";
@@ -440,6 +470,8 @@ MathV7.register(
   {
     id: "candy-crush",
     ...objectifsJeux["candy-crush"],
+    modeBilan: () => (embranchements ? "Bifurcations" : "Vertical"),
+    mesures: (valeur) => [valeur, mathMoves, mathCascade >= 2 ? score : 0],
     defis: () => [
       mathMoves >= 4,
       mathCascade >= 2,

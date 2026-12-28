@@ -117,14 +117,14 @@ const defaults = () => ({
 });
 let profile = defaults();
 try {
-  const p = JSON.parse(localStorage.getItem("Doodle Jump-v1") || "null");
+  const p = JSON.parse(stockageJeux.getItem("Doodle Jump-v1") || "null");
   if (p) profile = { ...profile, ...p };
 } catch (problem) {
   MathV7.storageError(problem, "read");
 }
 function save() {
   try {
-    localStorage.setItem("Doodle Jump-v1", JSON.stringify(profile));
+    stockageJeux.setItem("Doodle Jump-v1", JSON.stringify(profile));
   } catch (problem) {
     MathV7.storageError(problem, "write");
   }
@@ -709,7 +709,10 @@ function step() {
       p.vy = a.type === "boost" ? -17.2 : -11.8;
       g.bounces++;
       burst(p.x, a.y, platColors[a.type], 7);
-      if (a.type === "boost") g.boosts++;
+      if (a.type === "boost") {
+        g.boosts++;
+        p.vx = dir * 6;
+      }
       if (a.type === "fragile") {
         a.broken = true;
         burst(a.x, a.y, "#ffad72", 16);
@@ -1161,16 +1164,17 @@ function tick(now) {
     }
     draw();
   }
-  requestAnimationFrame(tick);
+  confortJeu.animer(tick);
 }
 renderMenu();
-requestAnimationFrame(tick);
+confortJeu.animer(tick);
 
 /* math. V7.1 — liaison au portail et progression */
 MathV7.register(
   {
     id: "doodle",
     ...objectifsJeux["doodle"],
+    mesures: (valeur) => [valeur, G?.bounces, G?.stars, profile.bounces],
     defis: () => [
       G?.bounces >= 5,
       G?.stars >= 1,

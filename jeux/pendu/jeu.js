@@ -34,6 +34,27 @@
     "PAPILLON",
     "DAUPHIN",
   ];
+  const familles = {
+    Animaux: {
+      RENARD: "Mammifère roux au museau fin.",
+      DAUPHIN: "Cétacé qui respire à la surface.",
+      PAPILLON: "Insecte aux ailes couvertes d’écailles.",
+      HIBOU: "Rapace nocturne à aigrettes.",
+    },
+    Espace: {
+      LUNE: "Satellite naturel de la Terre.",
+      GALAXIE: "Ensemble d’étoiles liées par la gravitation.",
+      COMETE: "Petit astre qui développe une queue près du Soleil.",
+      ORBITES: "Trajectoires autour d’un astre.",
+    },
+    Musique: {
+      PIANO: "Instrument à clavier et à cordes frappées.",
+      VIOLON: "Instrument à quatre cordes joué à l’archet.",
+      GUITARE: "Instrument à cordes pincées.",
+      FLUTE: "Instrument à vent sans anche.",
+    },
+  };
+  let lexique = {};
   const motsSaison = {
     winter: "NEIGE FROID GLACE PATINOIRE AVALANCHE",
     spring: "FLEUR HERBE NID HIRONDELLE COQUELICOT",
@@ -46,6 +67,17 @@
     newyear: "FETE MINUIT VOEUX CONFETTIS RESOLUTION",
   };
   if (terrainJeu) WORDS = motsSaison[saisonJeu].split(" ");
+  const originaux = WORDS;
+  MathV7.choice(
+    "Famille de mots",
+    ["Saison", ...Object.keys(familles)],
+    0,
+    (i) => {
+      lexique = Object.values(familles)[i - 1] || {};
+      WORDS = i ? Object.keys(lexique) : originaux;
+      start();
+    },
+  );
   var kb = document.getElementById("kb"),
     h = document.getElementById("h"),
     parts = document.querySelectorAll("svg .part");
@@ -53,6 +85,7 @@
     found,
     errors,
     over,
+    lettresGagnees = 0,
     wins = 0,
     last = "";
   function show() {
@@ -80,6 +113,7 @@
     if (won) {
       over = true;
       wins++;
+      lettresGagnees += found.length;
       MathV7.verifier();
       document.getElementById("w").textContent = wins;
       h.textContent = "Bravo, tu as trouvé !";
@@ -87,19 +121,21 @@
       over = true;
       h.textContent = "Perdu ! Le mot était : " + word;
     }
+    if (over && lexique[word])
+      h.textContent += " " + word + ". " + lexique[word];
     show();
   }
   function start() {
-    do {
-      const pool = WORDS.filter((w) =>
-        mathDifficulty === 0
-          ? w.length <= 6
-          : mathDifficulty === 2
-            ? w.length >= 9
-            : true,
-      );
-      word = pool[Math.floor(Math.random() * pool.length)];
-    } while (word === last);
+    const eligibles = WORDS.filter((w) => w !== last);
+    const choix = eligibles.filter((w) =>
+      mathDifficulty === 0
+        ? w.length <= 6
+        : mathDifficulty === 2
+          ? w.length >= 9
+          : true,
+    );
+    const pool = choix.length ? choix : eligibles;
+    word = pool[Math.floor(Math.random() * pool.length)];
     last = word;
     found = [];
     errors = 0;
@@ -133,6 +169,12 @@
     {
       id: "pendu",
       ...objectifsJeux["pendu"],
+      modeBilan: () => ["Facile", "Normal", "Expert"][mathDifficulty],
+      mesures: (valeur) => [
+        wins,
+        lettresGagnees,
+        mathDifficulty === 1 ? wins : 0,
+      ],
       defis: () => [
         found.length >= 3,
         over && errors < 7 && word.length >= 5,

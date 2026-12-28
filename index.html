@@ -8,21 +8,26 @@
     />
     <meta name="theme-color" content="#101016" />
     <title>jeux.</title>
-    <link rel="stylesheet" href="style.css?v=86" />
+    <link rel="stylesheet" href="style.css?v=87" />
     <link rel="manifest" href="manifest.json" />
     <script
       defer
       src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
     ></script>
-    <script defer src="jeux.js?v=86"></script>
-    <script defer src="interface.js?v=86"></script>
-    <script defer src="jeux/commun/calendrier.js?v=86"></script>
-    <script defer src="script.js?v=86"></script>
-    <script defer src="administration.js?v=86"></script>
-    <script defer src="saisons.js?v=86"></script>
-    <script defer src="jeux/commun/trophees.js?v=86"></script>
-    <script defer src="compte.js?v=86"></script>
-    <script defer src="progression.js?v=86"></script>
+    <script defer src="jeux.js?v=87"></script>
+    <script defer src="interface.js?v=87"></script>
+    <script defer src="jeux/commun/calendrier.js?v=87"></script>
+    <script defer src="profils.js?v=87"></script>
+    <script defer src="script.js?v=87"></script>
+    <script defer src="administration.js?v=87"></script>
+    <script defer src="saisons.js?v=87"></script>
+    <script defer src="jeux/commun/paliers.js?v=87"></script>
+    <script defer src="jeux/commun/trophees.js?v=87"></script>
+    <script defer src="compte.js?v=87"></script>
+    <script defer src="progression.js?v=87"></script>
+    <script defer src="carnet.js?v=87"></script>
+    <script defer src="joueurs.js?v=87"></script>
+    <script defer src="hors-ligne.js?v=87"></script>
   </head>
   <body>
     <div id="seasonDecor" aria-hidden="true"></div>
@@ -160,6 +165,7 @@
     </dialog>
     <dialog id="updates">
       <h2>Mises à jour</h2>
+      <h3>Les parcours de maîtrise</h3><p>De 24 à 48 défis selon le jeu. Suis ton prochain objectif et expose tes trois trophées préférés.</p>
       <h3>La chasse au platine</h3>
       <p>Chaque jeu propose quatre bronzes, trois argents et deux ors. Obtiens-les tous pour débloquer le platine. Les anciens platines restent acquis.</p>
       <h3>Trophées et menus de jeu</h3>
@@ -205,6 +211,28 @@
       ><label
         ><input type="checkbox" id="motion" /> Réduire les animations</label
       >
+      <details id="carnet"><summary>Résultats et nouveautés par jeu</summary>
+      <select id="choixCarnet" aria-label="Jeu à consulter"></select>
+      <div id="resultats"></div></details>
+      <details><summary>Tournoi local</summary>
+      <label>Un pseudo par ligne, de 2 à 16 joueurs<textarea id="participants" rows="4" maxlength="400"></textarea></label>
+      <button id="tournoi">Préparer les rencontres</button><div id="duels"></div>
+      </details>
+      <details><summary>Profils et sauvegardes</summary>
+      <p>Les profils séparent les parties sur cet appareil. La connexion au compte en ligne reste commune au navigateur.</p>
+      <label>Profil local<select id="joueurLocal"></select></label><button id="nouveauJoueur">Créer un profil</button>
+      <label>Pseudo privé<input id="monPseudo" maxlength="24"></label>
+      <canvas id="portrait" width="72" height="72" aria-hidden="true"></canvas><label>Avatar<select id="avatar"><option>Renard</option><option>Hibou</option><option>Loutre</option><option>Dragon</option></select></label>
+      <button id="profilSauver">Enregistrer mon profil</button>
+      <h3>Mes trois dernières sauvegardes</h3>
+      <button id="sauverLocal">Sauvegarder maintenant</button><div id="revisions"></div>
+      <button id="exporter">Exporter les records, favoris et réglages</button>
+      <label>Vérifier et importer un fichier<input id="importer" type="file" accept=".json"></label>
+      <button id="viderProfil">Déconnecter et effacer ce profil local</button><p role="status" id="etatLocal"></p>
+      </details>
+      <details id="horsLigne"><summary>Jeux hors ligne</summary><select id="jeuLocal" aria-label="Télécharger un jeu"></select>
+      <p id="tailleLocale" role="status"></p><button id="telecharger">Télécharger ou actualiser</button>
+      <button id="retirerLocal">Retirer le téléchargement</button></details>
       <h3>Mes statistiques</h3>
       <p id="stats"></p>
       <button id="clearHistory">
@@ -237,6 +265,13 @@
           <div id="suggestions"></div>
         </section>
         <section id="options" hidden>
+          <details id="controle"><summary>Contrôles des jeux</summary>
+          <label>Date à simuler<input type="date" id="essaiDate"></label>
+          <p id="transition"></p>
+          <select id="jeuEssai" aria-label="Jeu à tester"></select>
+          <select id="defiEssai" aria-label="Trophée à tester"></select>
+          <button id="essaiNotification">Prévisualiser la notification</button>
+          <div id="testsRecents"></div></details>
           <p>
             Catalogue synchronisé avec Supabase. Les jeux supprimés sont
             restaurables depuis la corbeille.
@@ -303,7 +338,7 @@
     <div id="toast" role="status" hidden></div>
     <dialog id="mathProgressDialog">
       <h2>Mes trophées</h2>
-      <p id="bilan"></p>
+      <p id="bilan"></p><ul id="vitrine"></ul>
       <details id="compte">
         <summary>Mon compte</summary>
         <form id="connexion">
@@ -312,10 +347,16 @@
           <button>Se connecter</button>
           <button value="inscription">Créer un compte</button>
         </form>
+        <button id="oubli" type="button">Mot de passe oublié</button>
+        <form id="modifierSecret" hidden><label>Nouveau mot de passe<input type="password" minlength="8" autocomplete="new-password" required></label><button>Enregistrer le mot de passe</button></form>
         <button id="deconnexion" hidden>Se déconnecter</button>
         <p id="etatCompte" role="status"></p>
       </details>
       <p>Les records restent sur cet appareil. La synchronisation fusionne ces records avec ceux du compte connecté.</p>
+      <details><summary>Synchronisation des records</summary>
+      <label>Jeux à fusionner<select id="choixSync" multiple size="5" aria-label="Jeux à synchroniser"></select></label>
+      <label><input id="autoSync" type="checkbox"> Synchroniser à la fermeture du jeu avec ce compte</label>
+      <p id="syncAttente"></p></details>
       <div class="rechercheTrophees">
         <input id="rechercheTrophees" type="search" aria-label="Rechercher un jeu dans les trophées" placeholder="Rechercher un jeu">
         <label><input id="aGagner" type="checkbox"> À gagner uniquement</label>

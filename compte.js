@@ -9,12 +9,51 @@
     $("mathCloudInfo").textContent = "";
   }
   if (!db) {
+    $("oubli").hidden = true;
     formulaire.hidden = true;
     etat.textContent =
       "Connexion indisponible. Tes records restent sur cet appareil.";
     return;
   }
-  db.auth.onAuthStateChange((event, session) => afficher(session));
+  db.auth.onAuthStateChange((event, session) => {
+    afficher(session);
+    $("oubli").hidden = !!session;
+    if (event === "PASSWORD_RECOVERY") {
+      $("modifierSecret").hidden = false;
+      $("compte").open = true;
+      $("mathProgressDialog").showModal();
+    }
+  });
+  $("oubli").onclick = async () => {
+    const email = formulaire.elements.email;
+    if (!email.reportValidity()) return;
+    try {
+      const { error } = await db.auth.resetPasswordForEmail(
+        email.value.trim(),
+        { redirectTo: new URL("./", location.href).href },
+      );
+      etat.textContent = error
+        ? error.message
+        : "Si ce compte existe, un lien sera envoyé par e-mail.";
+    } catch (e) {
+      etat.textContent = "Envoi impossible. " + e.message;
+    }
+  };
+  $("modifierSecret").onsubmit = async (e) => {
+    e.preventDefault();
+    const form = e.currentTarget;
+    try {
+      const { error } = await db.auth.updateUser({
+        password: form.querySelector("input").value,
+      });
+      if (error) throw error;
+      form.reset();
+      form.hidden = true;
+      etat.textContent = "Mot de passe modifié.";
+    } catch (err) {
+      etat.textContent = "Modification impossible. " + err.message;
+    }
+  };
   async function envoyer(action) {
     const boutons = document.querySelectorAll("#compte button");
     boutons.forEach((b) => (b.disabled = true));

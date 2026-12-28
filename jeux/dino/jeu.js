@@ -20,7 +20,7 @@
     raf,
     frame;
   try {
-    best = +localStorage.getItem("dinobest") || 0;
+    best = +stockageJeux.getItem("dinobest") || 0;
   } catch (problem) {
     MathV7.storageError(problem, "read");
   }
@@ -41,8 +41,19 @@
   document.addEventListener("visibilitychange", () => {
     if (document.hidden && state === "play") togglePause();
   });
+  let poursuite = false,
+    precedent = [],
+    trace = [];
+  MathV7.option("Afficher ou masquer la course précédente", () => {
+    poursuite = !poursuite;
+    MathV7.notice(
+      poursuite ? "Fantôme actif après une tentative." : "Fantôme désactivé.",
+    );
+  });
   let numeroObstacle = 0;
   function start() {
+    if (trace.length) precedent = trace;
+    trace = [];
     numeroObstacle = 0;
     pause.hidden = false;
     pause.textContent = "Pause";
@@ -75,7 +86,7 @@
       best = sc;
       document.getElementById("r").textContent = best;
       try {
-        localStorage.setItem("dinobest", best);
+        stockageJeux.setItem("dinobest", best);
       } catch (problem) {
         MathV7.storageError(problem, "write");
       }
@@ -127,6 +138,7 @@
       }
     }
     speed = Math.min(12, speed + 0.003);
+    if (frame < 36000) trace[frame] = d.y;
     score += speed / 12;
     document.getElementById("s").textContent = Math.floor(score);
   }
@@ -201,6 +213,15 @@
     x.fillStyle = "#d5f3c7";
     x.fillRect(19, 12, 8, 3);
     x.fillStyle = SEASONS[skin]?.accent || tint;
+    if (poursuite && precedent[frame] != null) {
+      x.save();
+      x.globalAlpha = 0.5;
+      x.strokeStyle = "#5cf9cc";
+      x.lineWidth = 3;
+      x.strokeRect(5, precedent[frame] - d.y + 9, 20, 16);
+      x.strokeRect(19, precedent[frame] - d.y, 12, 11);
+      x.restore();
+    }
     var stride = state === "play" && Math.floor((frame || 0) / 6) % 2 ? 3 : 0;
     x.fillRect(10, 25, 5, 7 - stride);
     x.fillRect(20, 25, 5, 4 + stride);
@@ -209,7 +230,7 @@
   function loop() {
     if (state === "play") update();
     draw();
-    if (state === "play") raf = requestAnimationFrame(loop);
+    if (state === "play") raf = confortJeu.animer(loop);
   }
   document.addEventListener("keydown", function (e) {
     if (e.repeat) return;
@@ -237,6 +258,7 @@
     {
       id: "dino",
       ...objectifsJeux["dino"],
+      mesures: (valeur) => [valeur, numeroObstacle, !mathDouble ? score : 0],
       defis: () => [
         mathDouble === false,
         numeroObstacle >= 3,

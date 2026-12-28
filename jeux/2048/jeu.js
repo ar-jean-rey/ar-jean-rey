@@ -19,7 +19,7 @@
     boardEl.appendChild(c);
   }
   try {
-    best = parseInt(localStorage.getItem("2048best"), 10) || 0;
+    best = parseInt(stockageJeux.getItem("2048best"), 10) || 0;
   } catch (problem) {
     MathV7.storageError(problem, "read");
   }
@@ -43,12 +43,19 @@
       for (var c = 0; c < N; c++) if (!grid[r][c]) e.push([r, c]);
     return e;
   }
+  let graine = 0,
+    defi = 0;
+  function hasard() {
+    if (!graine) return Math.random();
+    graine = (graine * 16807) % 2147483647;
+    return graine / 2147483647;
+  }
   function spawn() {
     var e = empty();
     if (!e.length) return;
-    var p = e[Math.floor(Math.random() * e.length)];
+    var p = e[Math.floor(hasard() * e.length)];
     grid[p[0]][p[1]] = {
-      v: Math.random() < 0.9 ? 2 : 4,
+      v: hasard() < 0.9 ? 2 : 4,
       id: ++id,
       fresh: true,
     };
@@ -59,7 +66,7 @@
   function saveGame() {
     if (MathV7.isTest()) return;
     try {
-      localStorage.setItem(
+      stockageJeux.setItem(
         "math.v7.2048",
         JSON.stringify({ grid, score, won, keepGoing, id, over, previous }),
       );
@@ -69,7 +76,7 @@
   }
   function restoreGame() {
     try {
-      var v = JSON.parse(localStorage.getItem("math.v7.2048"));
+      var v = JSON.parse(stockageJeux.getItem("math.v7.2048"));
       if (!v || !Array.isArray(v.grid) || v.grid.length !== 4) return false;
       ({ grid, score, won, keepGoing, id, over } = v);
       previous = Array.isArray(v.previous) ? v.previous : [];
@@ -92,7 +99,7 @@
     won = false;
     keepGoing = false;
     msg.classList.remove("show");
-    if (terrainJeu) {
+    if (terrainJeu && !graine) {
       const index = ordreUnivers.indexOf(saisonJeu);
       const ligne = Math.floor(index / 3),
         colonne = index % 3;
@@ -134,7 +141,7 @@
     if (!MathV7.isTest() && score > best) {
       best = score;
       try {
-        localStorage.setItem("2048best", best);
+        stockageJeux.setItem("2048best", best);
       } catch (problem) {
         MathV7.storageError(problem, "write");
       }
@@ -310,6 +317,12 @@
     {
       id: "2048",
       ...objectifsJeux["2048"],
+      modeBilan: () => (defi ? "Grille " + defi : "Libre"),
+      mesures: (valeur) => [
+        score,
+        previous.length,
+        grid.flat().reduce((s, t) => s + (t?.v ?? 0), 0),
+      ],
       defis: () => [
         score >= 50,
         previous.length >= 5,
@@ -344,6 +357,20 @@
       },
     },
   );
+  MathV7.option("Grille quotidienne", () => {
+    defi = graine = Number(
+      new Date().toISOString().slice(0, 10).replaceAll("-", ""),
+    );
+    start();
+  });
+  MathV7.option("Défi par code", () => {
+    const code = prompt("Même numéro de 1 à 99999999 pour les deux joueurs");
+    if (!code) return;
+    if (!/^\d{1,8}$/.test(code) || !Number(code))
+      return MathV7.notice("Numéro incorrect");
+    defi = graine = Number(code);
+    start();
+  });
   MathV7.choice("Objectif de défi", ["128", "512", "1024", "2048"], 3, (v) => {
     mathGoal = [128, 512, 1024, 2048][v];
     mathGoalReached = false;

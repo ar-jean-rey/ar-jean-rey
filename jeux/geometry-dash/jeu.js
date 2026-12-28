@@ -32,7 +32,7 @@ function tone(f, d, to = f, type = "triangle", vol = 0.04) {
   g.gain.setValueAtTime(vol, t);
   g.gain.exponentialRampToValueAtTime(0.001, t + d);
   o.connect(g);
-  g.connect(ac.destination);
+  g.connect(confortJeu.audio(ac));
   o.start(t);
   o.stop(t + d);
 }
@@ -60,7 +60,7 @@ function layoutRandom() {
 const personalBests = Array(26).fill(0);
 try {
   const saved = JSON.parse(
-    localStorage.getItem("jeux.geometry.records") || "[]",
+    stockageJeux.getItem("jeux.geometry.records") || "[]",
   );
   for (let i = 1; i <= 25; i++)
     if (Number.isInteger(saved[i]) && saved[i] >= 0 && saved[i] <= 100)
@@ -72,7 +72,7 @@ function saveDistance(percent) {
   if (MathV7.isTest() || percent <= personalBests[currentLevel]) return;
   personalBests[currentLevel] = percent;
   try {
-    localStorage.setItem(
+    stockageJeux.setItem(
       "jeux.geometry.records",
       JSON.stringify(personalBests),
     );
@@ -249,6 +249,26 @@ function spawnBurst(x, y, col, count = 10) {
   }
 }
 
+let zoneEssai = null,
+  finEssai = 1;
+MathV7.option("Entraîner une portion du niveau", () => {
+  const niveau = Number(prompt("Niveau de 1 à 25", currentLevel || 1));
+  if (!Number.isInteger(niveau) || niveau < 1 || niveau > 25) return;
+  const portion = Number(prompt("Départ en pourcentage de 0 à 90", 30));
+  if (!Number.isFinite(portion) || portion < 0 || portion > 90) return;
+  const fin = Number(
+    prompt(
+      "Fin en pourcentage, après le départ et jusqu’à 100",
+      Math.min(portion + 20, 100),
+    ),
+  );
+  if (!Number.isFinite(fin) || fin <= portion || fin > 100)
+    return MathV7.notice("La fin doit être après le départ, jusqu’à 100 %.");
+  finEssai = fin / 100;
+  zoneEssai = portion / 100;
+  stockageJeux.isoler();
+  startLevel(niveau);
+});
 function startLevel(level) {
   audio();
   clearTimeout(returnTimer);
@@ -267,6 +287,14 @@ function startLevel(level) {
   bgOffset = 0;
   score = 0;
   levelProgress = 0;
+  if (zoneEssai !== null) {
+    const avance = levelLength * zoneEssai;
+    obstacles = obstacles
+      .map((o) => ({ ...o, x: o.x - avance }))
+      .filter((o) => o.x > cube.x + 100);
+    levelProgress = avance;
+    levelLength *= finEssai;
+  }
   lastScoreTime = Date.now();
   gravity = 0.78;
   speed = 5.2 + level * 0.16;
@@ -749,7 +777,7 @@ function draw() {
 function gameLoop() {
   update();
   draw();
-  requestAnimationFrame(gameLoop);
+  confortJeu.animer(gameLoop);
 }
 gameLoop();
 
@@ -758,6 +786,13 @@ MathV7.register(
   {
     id: "geometry-dash",
     ...objectifsJeux["geometry-dash"],
+    modeBilan: () => "Niveau " + currentLevel,
+    mesures: (valeur) => [
+      (100 * levelProgress) / levelLength,
+      mathCube === 1 ? (100 * levelProgress) / levelLength : 0,
+      mathCube === 2 ? (100 * levelProgress) / levelLength : 0,
+      levelProgress >= levelLength ? currentLevel : 0,
+    ],
     defis: () => [
       levelProgress >= levelLength * 0.5,
       levelProgress >= levelLength * 0.25 && mathCube === 1,

@@ -133,7 +133,9 @@
       best: Math.min(1e9, Math.max(0, p.best)),
       seconds: Math.min(1e9, Math.max(0, p.seconds)),
       ach: p.ach.filter((n) => nomsTrophees.includes(n)),
-      edition: p.edition === 2 ? 2 : 1,
+      edition: [2, 3].includes(p.edition) ? p.edition : 1,
+      paliers: p.paliers,
+      dates: p.dates,
       heritage: p.heritage === true,
       metric: p.metric.slice(0, 60),
       step,
@@ -146,12 +148,15 @@
     const old = clean(history[game]);
     if (old) {
       migrerTrophees(game, old);
+      reunirDefis(v, old);
       v.heritage ||= old.heritage;
       v.best = Math.max(old.best, v.best);
       v.seconds = Math.max(old.seconds, v.seconds);
       v.ach = [...new Set([...old.ach, ...v.ach])];
     }
     history[game] = v;
+    if ($("autoSync").checked)
+      $("syncAttente").textContent = "Modifications locales en attente.";
     save("math.v71.progress", history);
     if (progressDialog.open) showProgress();
   }
@@ -201,13 +206,60 @@
               " min",
           ),
         );
-      for (const [metal, , critere, ok] of liste) {
+      const vue = el("div", "", "actionsProfil");
+      const suivi = read("suivi." + id, "");
+      const titre = el(
+        "small",
+        acquis === liste.length
+          ? "Collection complète"
+          : liste.length -
+              acquis -
+              Number(!liste.at(-1)[3]) +
+              " défis restants pour compléter la collection",
+      );
+      vue.append(titre);
+      jeu.append(vue);
+      for (const [metal, cle, critere, ok, n, max] of liste) {
         const ligne = el("p", "", ok ? "gagne" : "verrouille");
         ligne.append(
           el("strong", metal),
           el("span", critere),
           el("small", ok ? "Obtenu" : "À gagner"),
         );
+        const date = p?.dates?.[cle];
+        if (ok && date)
+          ligne.lastChild.textContent = new Date(date).toLocaleDateString(
+            "fr-BE",
+          );
+        if (!ok && max)
+          ligne.children[1].append(el("small", " (" + n + "/" + max + ")"));
+        if (!ok) {
+          const pin = button(
+            suivi === cle ? "Ne plus suivre" : "Suivre",
+            () => {
+              save("suivi." + id, suivi === cle ? "" : cle);
+              showProgress();
+            },
+          );
+          ligne.lastChild.replaceWith(pin);
+        } else {
+          const vitrine = read("vitrine", []);
+          const nomCle = id + "#" + cle;
+          const expose = vitrine.includes(nomCle);
+          ligne.append(
+            button(expose ? "Retirer" : "Exposer", () => {
+              if (!expose && vitrine.length >= 3)
+                return toast("Retire d’abord un des trois trophées exposés.");
+              save(
+                "vitrine",
+                expose
+                  ? vitrine.filter((v) => v !== nomCle)
+                  : [...vitrine, nomCle],
+              );
+              showProgress();
+            }),
+          );
+        }
         jeu.append(ligne);
       }
       lignes.append(jeu);
@@ -220,6 +272,16 @@
       platines +
       " platine" +
       (platines > 1 ? "s" : "");
+    $("vitrine").replaceChildren(
+      ...read("vitrine", []).map((v) => {
+        const [id, cle] = v.split("#");
+        const t = tropheesJeu(id, history[id]).find((t) => t[1] === cle);
+        return el(
+          "li",
+          GAMES.find((g) => g.dossier === id).name + " — " + (t?.[2] || ""),
+        );
+      }),
+    );
     progressList.replaceChildren(lignes);
     filtrerTrophees();
   }
@@ -420,18 +482,73 @@
       throw Error("Ouvre « Mon compte » et connecte-toi pour synchroniser.");
     return data.user.id;
   }
-  $("mathCloudSync").onclick = async () => {
+  const selection = $("choixSync");
+  const config = read("jeux.sync", null);
+  for (const g of GAMES.filter((g) => g.dossier))
+    selection.add(
+      new Option(
+        g.name,
+        g.dossier,
+        false,
+        !config || config.ids.includes(g.dossier),
+      ),
+    );
+  const selectionIds = () =>
+    Array.from(selection.selectedOptions, (o) => o.value);
+  const automatic = $("autoSync");
+  automatic.checked = !!config;
+  automatic.onchange = async () => {
+    if (!automatic.checked) {
+      save("jeux.sync", null);
+      return;
+    }
+    try {
+      save("jeux.sync", { uid: await cloudUser(), ids: selectionIds() });
+    } catch (e) {
+      automatic.checked = false;
+      $("syncAttente").textContent = e.message;
+    }
+  };
+  selection.onchange = () => {
+    if (automatic.checked) automatic.onchange();
+  };
+  const auto = () => {
+    const reglage = read("jeux.sync", null);
+    if (reglage?.uid && navigator.onLine) sync(reglage.uid);
+  };
+  addEventListener("jeu:sortie", () => {
+    if (!versionGitHub || !frame.contentDocument) return;
+    const jeu = frame.contentWindow.MathV7;
+    const id = frame.contentDocument.documentElement.dataset.mathGame;
+    if (!jeu || jeu.isTest() || !ids.includes(id)) return;
+    merge(id, jeu.terminer());
+    setTimeout(auto, 100);
+  });
+  addEventListener("online", auto);
+  $("mathCloudSync").onclick = () => sync();
+  let enCours = false;
+  async function sync(compte) {
+    if (enCours) return;
+    const jeuxChoisis = selectionIds();
+    if (!jeuxChoisis.length) {
+      cloudInfo.textContent = "Sélectionne au moins un jeu.";
+      return;
+    }
+    enCours = true;
     cloudInfo.textContent = "Synchronisation…";
     try {
       const uid = await cloudUser();
+      if (compte && compte !== uid)
+        throw Error("Le compte associé à cette synchronisation a changé.");
       const { data, error } = await db
         .from("math_v71_progress")
         .select("game,progress")
         .eq("user_id", uid);
       if (error) throw error;
-      for (const row of data || []) merge(row.game, row.progress);
+      for (const row of data || [])
+        if (jeuxChoisis.includes(row.game)) merge(row.game, row.progress);
       const rows = Object.entries(history)
-        .filter(([game, p]) => ids.includes(game) && clean(p))
+        .filter(([game, p]) => jeuxChoisis.includes(game) && clean(p))
         .map(([game, p]) => ({
           user_id: uid,
           game,
@@ -448,11 +565,15 @@
         send("math:v71:restore", { progress: history[peer.game] });
       showProgress();
       cloudInfo.textContent = "Progression commune synchronisée.";
+      $("syncAttente").textContent =
+        "Dernière synchronisation à " + new Date().toLocaleTimeString("fr-BE");
     } catch (e) {
       cloudInfo.textContent =
         "Synchronisation indisponible : " + (e.message || "erreur");
+    } finally {
+      enCours = false;
     }
-  };
+  }
 
   const nativeMessage = $("mathNativeMessage");
   function backupInfo(s) {
@@ -487,7 +608,28 @@
             .eq("game", snap.game)
             .maybeSingle();
           if (res.error) throw res.error;
-          if (res.data) data = res.data.snapshot;
+          if (res.data) {
+            if (
+              data &&
+              JSON.stringify(data) !== JSON.stringify(res.data.snapshot)
+            ) {
+              const mesures = (s) =>
+                Object.keys(s).length +
+                " éléments, " +
+                new Blob([JSON.stringify(s)]).size +
+                " octets";
+              if (
+                confirm(
+                  "Les sauvegardes diffèrent. Copie en ligne (" +
+                    mesures(res.data.snapshot) +
+                    "), copie locale (" +
+                    mesures(data) +
+                    "). OK pour choisir la copie en ligne ou Annuler pour garder la locale.",
+                )
+              )
+                data = res.data.snapshot;
+            } else data = res.data.snapshot;
+          }
         }
         if (!data) throw Error("Aucune sauvegarde disponible");
       }
@@ -525,10 +667,37 @@
       JSON.stringify(data).length > 300000
     )
       return backupInfo("Données de sauvegarde invalides");
+    const cleLocale = "math.v71.native." + p.uid + "." + p.game;
+    const precedent = read(cleLocale, null);
     save("math.v71.native." + (p.uid || "guest") + "." + p.game, data);
     if (p.uid) {
       try {
         if ((await cloudUser()) !== p.uid) throw Error("Compte changé");
+        const distant = await db
+          .from("math_v71_saves")
+          .select("snapshot,updated_at")
+          .eq("user_id", p.uid)
+          .eq("game", p.game)
+          .maybeSingle();
+        if (distant.error) throw distant.error;
+        const enLigne = distant.data?.snapshot;
+        if (
+          enLigne &&
+          JSON.stringify(enLigne) !== JSON.stringify(precedent) &&
+          JSON.stringify(enLigne) !== JSON.stringify(data) &&
+          !confirm(
+            "Sauvegarde en ligne différente du " +
+              new Date(distant.data.updated_at).toLocaleString("fr-BE") +
+              ". Remplacer ses " +
+              Object.keys(enLigne).length +
+              " éléments par les " +
+              Object.keys(data).length +
+              " éléments locaux ?",
+          )
+        )
+          return backupInfo(
+            "Copie locale enregistrée. Sauvegarde en ligne inchangée.",
+          );
         const { error } = await db.from("math_v71_saves").upsert(
           {
             user_id: p.uid,

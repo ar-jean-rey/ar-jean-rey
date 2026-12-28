@@ -382,26 +382,39 @@ const nomsTrophees = [
   "Endurance",
   "Maîtrise",
   "Passionné",
+  ...Array.from({ length: 5 }, (_, i) =>
+    Array.from({ length: 10 }, (_, j) => "p" + i + "-" + j),
+  ).flat(),
 ];
 
 function migrerTrophees(id, p) {
   if (
-    p.edition !== 2 &&
+    !(p.edition >= 2) &&
     ((id === "snake" && p.best >= 5) || (id === "puzzle" && p.best >= 1))
   )
     p.ach.push("Premier défi");
-  if (p.edition !== 2 && id === "snake" && p.best >= 25) p.ach.push("Maîtrise");
+  if (!(p.edition >= 2) && id === "snake" && p.best >= 25)
+    p.ach.push("Maîtrise");
   const ancien =
-    p.edition !== 2 &&
+    !(p.edition >= 2) &&
     p.seconds >= 600 &&
     p.best >= (id === "snake" ? 25 : objectifsJeux[id].gold);
   p.heritage = p.heritage === true || ancien;
-  p.edition = 2;
+  if (
+    p.edition === 2 &&
+    (p.ach.includes("Passionné") || tropheesBase(id, p).every((t) => t[3]))
+  )
+    p.heritage = true;
+  p.edition = 3;
+  p.paliers = paliersJeux[id].map((_, i) =>
+    Math.min(1e9, Math.max(0, Number(p.paliers?.[i]) || 0)),
+  );
+  p.dates = datesValides(p.dates);
   p.ach = [...new Set(p.ach.filter((n) => nomsTrophees.includes(n)))];
   return p;
 }
 
-function tropheesJeu(id, p, actions = []) {
+function tropheesBase(id, p, actions = []) {
   const { step, metric, gold, debut, defis } = objectifsJeux[id];
   const { best = 0, seconds = 0, ach = [], heritage = false } = p || {};
   const record = (metal, nom, seuil) => [
@@ -427,13 +440,53 @@ function tropheesJeu(id, p, actions = []) {
     record("Or", "Maîtrise", gold),
     defi("Or", 3),
   ];
+  return liste;
+}
+function datesValides(dates) {
+  return Object.fromEntries(
+    Object.entries(dates || {}).filter(
+      ([k, d]) =>
+        nomsTrophees.includes(k) &&
+        Number.isSafeInteger(d) &&
+        d > 0 &&
+        d <= Date.now(),
+    ),
+  );
+}
+function reunirDefis(a, b) {
+  a.paliers = a.paliers.map((n, i) => Math.max(n, b.paliers[i] || 0));
+  for (const [k, d] of Object.entries(b.dates))
+    a.dates[k] = Math.min(a.dates[k] || d, d);
+}
+function tropheesJeu(id, p, actions = []) {
+  const liste = tropheesBase(id, p, actions);
+  const heritage = p?.heritage;
+  paliersJeux[id].forEach(([titre, seuils], i) => {
+    const atteint = p?.paliers?.[i] || 0;
+    seuils.forEach((v, j) => {
+      const metal =
+        j === seuils.length - 1
+          ? "Or"
+          : j >= seuils.length / 2
+            ? "Argent"
+            : "Bronze";
+      liste.push([
+        metal,
+        "p" + i + "-" + j,
+        titre + " ≥ " + v,
+        atteint >= v,
+        atteint,
+        v,
+      ]);
+    });
+  });
   const complet = liste.every((t) => t[3]);
   liste.push([
     "Platine",
     "Passionné",
     heritage && !complet
       ? "Platine conservé de la version précédente"
-      : "Obtenir les neuf autres trophées",
+      : "Obtenir les " + liste.length + " autres trophées",
     complet || heritage,
   ]);
   return liste;

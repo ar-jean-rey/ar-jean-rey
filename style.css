@@ -936,3 +936,52 @@ body:not([data-season="classic"]) #listTitle::before {
     grid-column: span 2;
   }
 }
+#settings summary,
+#updates summary {
+  cursor: pointer;
+  padding: 12px 0;
+  font-weight: 650;
+}
+#settings details {
+  border-top: 1px solid var(--line);
+  margin: 8px 0;
+}
+#settings button,
+#mathProgressDialog button {
+  margin: 4px 2px;
+}
+#settings :is(select, input),
+#mathProgressDialog :is(select, input) {
+  max-width: 100%;
+}
+#mathProgressList .gagne button {
+  grid-column: 2;
+  justify-self: start;
+}
+#mathProgressList p button {
+  font-size: 12px;
+  padding: 4px 8px;
+}
+#mathProgressList p span {
+  overflow-wrap: anywhere;
+}
+#mathProgressList details[open] summary {
+  position: sticky;
+  top: 0;
+  background: var(--panel);
+  z-index: 1;
+}
+#vitrine:empty {
+  display: none;
+}
+#mathProgressDialog {
+  width: min(600px, 95vw);
+}
+#mathProgressDialog .gagne small {
+  font-size: 11px;
+}
+#settings,
+#updates {
+  max-height: 90dvh;
+  overflow: auto;
+}

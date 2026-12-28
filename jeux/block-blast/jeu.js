@@ -60,7 +60,7 @@ let hoverCell = null;
 let score = 0;
 let bestScore = 0;
 try {
-  bestScore = Number(localStorage.getItem("blockBlastVioletBest")) || 0;
+  bestScore = Number(stockageJeux.getItem("blockBlastVioletBest")) || 0;
 } catch (error) {
   MathV7.storageError(error, "read");
 }
@@ -78,7 +78,7 @@ function syncScoresUI() {
     bestScore = score;
     try {
       if (!MathV7.isTest())
-        localStorage.setItem("blockBlastVioletBest", String(bestScore));
+        stockageJeux.setItem("blockBlastVioletBest", String(bestScore));
     } catch (error) {
       MathV7.storageError(error, "write");
     }
@@ -341,12 +341,20 @@ function paintGridCells() {
     }
   }
 
+  const occupe = (r, c) =>
+    board[r][c] || previewMap.get(r + "," + c)?.cls === "preview";
+  const rangs = board.map((ligne, r) => ligne.every((_, c) => occupe(r, c)));
+  const colonnes = board.map((_, c) => board.every((_, r) => occupe(r, c)));
   for (let r = 0; r < SIZE; r++) {
     for (let c = 0; c < SIZE; c++) {
       const idx = r * SIZE + c;
       const el = cellElements[idx];
+      el.style.outline =
+        previewMap.size && (rangs[r] || colonnes[c]) ? "2px solid white" : "";
+      el.style.outlineOffset = "-3px";
       el.className = "cell";
       const col = board[r][c];
+      el.dataset.marque = col ? String(BLOCK_COLORS.indexOf(col) + 1) : "";
       if (col) {
         el.style.background = col;
         el.style.borderColor = "rgba(255,255,255,0.22)";
@@ -564,6 +572,11 @@ MathV7.register(
   {
     id: "block-blast",
     ...objectifsJeux["block-blast"],
+    mesures: (valeur) => [
+      valeur,
+      board.flat().filter(Boolean).length,
+      mathCombo > 0 ? score : 0,
+    ],
     defis: () => [
       board.flat().filter(Boolean).length >= 12,
       mathCombo >= 1,

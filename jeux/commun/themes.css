@@ -444,3 +444,87 @@ body:has(
   z-index: 1;
   mask-image: linear-gradient(90deg, black, #0003 26%, #0002 74%, black);
 }
+html.repos * {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+html.repos .pluieSaison {
+  display: none;
+}
+html.motifs .p1::after {
+  content: "×";
+  font: bold 23px sans-serif;
+}
+html.motifs .p2::after {
+  content: "○";
+  font: bold 23px sans-serif;
+}
+html.motifs :is(.p1, .p2) {
+  display: grid;
+  place-items: center;
+  color: #111;
+}
+html.motifs .candy {
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
+}
+html.motifs [data-marque] {
+  position: relative;
+}
+html.motifs [data-marque]:not([data-marque=""])::after {
+  content: attr(data-marque);
+  position: absolute;
+  top: 0;
+  right: 0;
+  font: 700 12px sans-serif;
+  background: #101923;
+  color: white;
+  padding: 2px;
+  pointer-events: none;
+  border-radius: 3px;
+}
+html[data-math-game] :is(#menu, #welcome, .menu-card, .welcome-box) {
+  font-size: var(--tailleJeu, 100%);
+}
+html.gauche #pad {
+  flex-direction: row-reverse;
+}
+.atelierJeu {
+  background: var(--fete-panel, #182237) !important;
+  color: white !important;
+  margin: auto !important;
+  padding: 18px;
+  border: 1px solid #77889e;
+  border-radius: 14px;
+  max-width: min(94vw, 560px);
+  max-height: 92dvh;
+  overflow: auto;
+  touch-action: pan-y;
+  font: 16px/1.5 system-ui;
+}
+.atelierJeu::backdrop {
+  background: #020514aa;
+}
+.atelierJeu button {
+  margin: 4px;
+  padding: 8px 10px;
+  cursor: pointer;
+  font-size: 15px;
+}
+.atelierJeu :is(input, select) {
+  max-width: 100%;
+}
+.atelierJeu .atelierGrille {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 2px;
+  width: min(78vw, 360px);
+}
+.atelierJeu .atelierGrille button {
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  aspect-ratio: 1;
+  font-size: 18px;
+}

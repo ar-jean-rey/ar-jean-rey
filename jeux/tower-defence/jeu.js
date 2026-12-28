@@ -219,13 +219,13 @@ const MOBS = {
 
 let S = { best: [], gems: 0, perk: {} };
 try {
-  Object.assign(S, JSON.parse(localStorage.getItem("forteresse_violet")));
+  Object.assign(S, JSON.parse(stockageJeux.getItem("forteresse_violet")));
 } catch (problem) {
   MathV7.storageError(problem, "read");
 }
 const save = () => {
   try {
-    localStorage.setItem("forteresse_violet", JSON.stringify(S));
+    stockageJeux.setItem("forteresse_violet", JSON.stringify(S));
   } catch (problem) {
     MathV7.storageError(problem, "write");
   }
@@ -251,7 +251,7 @@ function tone(f, d, to = f, type = "square", vol = 0.04) {
   g.gain.setValueAtTime(vol, t);
   g.gain.exponentialRampToValueAtTime(0.001, t + d);
   o.connect(g);
-  g.connect(ac.destination);
+  g.connect(confortJeu.audio(ac));
   o.start(t);
   o.stop(t + d);
 }
@@ -260,7 +260,7 @@ const scene = new T.Scene();
 scene.background = new T.Color(0x0b0d10);
 const cam = new T.PerspectiveCamera(45, 1, 0.1, 200),
   ren = new T.WebGLRenderer({ antialias: true });
-ren.setPixelRatio(Math.min(devicePixelRatio, 1.25));
+ren.setPixelRatio(Math.min(devicePixelRatio, confortJeu.reg.pixels));
 ren.shadowMap.enabled = true;
 document.body.prepend(ren.domElement);
 
@@ -697,7 +697,9 @@ function ambient(dt) {
       t.head.position.y = 0.45 + Math.abs(Math.sin(time * 4 + i)) * 0.12;
     }
   });
-  shake = Math.max(0, shake - dt);
+  shake = document.documentElement.classList.contains("repos")
+    ? 0
+    : Math.max(0, shake - dt);
   cam.position.set(
     cam.base[0] + rnd(-shake, shake),
     cam.base[1],
@@ -867,7 +869,7 @@ function cards() {
 /* musique */
 let beat = 0;
 if (window.setInterval) {
-  setInterval(() => {
+  confortJeu.intervalle(() => {
     if (!playing || paused) return;
     const i = beat++,
       f =
@@ -889,6 +891,26 @@ function towerModel(t) {
   P(g, "y", [0x6b7280, 0x8b5cf6, 0xfacc15][L - 1], 0, 0.34, 0, 0.4, 0.1, 0.4);
   const h = group(g, 0, 0.45, 0);
   t.head = h;
+  if (saisonJeu === "halloween" && t.k % 2 === 0) {
+    const lampe = new T.Mesh(
+      new T.SphereGeometry(0.15, 8, 6),
+      new T.MeshBasicMaterial({ color: 0xffbe55 }),
+    );
+    lampe.position.y = 1.7;
+    g.add(lampe);
+    const lueur = new T.Mesh(
+      new T.CircleGeometry(1.7, 24),
+      new T.MeshBasicMaterial({
+        color: 0xffbd55,
+        transparent: true,
+        opacity: 0.2,
+        depthWrite: false,
+      }),
+    );
+    lueur.rotation.x = -Math.PI / 2;
+    lueur.position.y = 0.12;
+    g.add(lueur);
+  }
   const up = L * 0.12;
   if (t.k == 0) {
     P(h, "y", col, 0, 0.2 + up, 0, 0.2, 0.6 + L * 0.2, 0.2);
@@ -1162,10 +1184,12 @@ function hurt(o, dmg) {
   }
 }
 
+let vagueTest = null;
 function startWave() {
   if (running) return;
   running = true;
-  queue = waveList(wave);
+  queue = vagueTest?.slice() || waveList(wave);
+  vagueTest = null;
   spawnT = 0.2;
   say("Vague " + wave, 1.3);
   tone(330, 0.18, 660, "triangle", 0.06);
@@ -1203,6 +1227,7 @@ function usePower(idx) {
 
 function newGame(m) {
   audio();
+  vagueTest = null;
   map = m;
   mods = {
     dmg: 1,
@@ -1331,6 +1356,7 @@ function ui() {
             <button data-a="up" class="${
               sel.lv >= 3 || (!admin && gold < cost) ? "no" : "on"
             }">${sel.lv >= 3 ? "Max" : "Améliorer (" + cost + ")"}</button>
+            <button data-a="cible">Cible : ${["Premier", "Proche", "Résistant"][sel.priorite || 0]}</button>
             <button data-a="sell">Vendre (+${sellv(sel)})</button>
             <button data-a="desel">Fermer</button>
           `;
@@ -1419,6 +1445,9 @@ document.addEventListener("click", (e) => {
     renderAdminModal();
   } else if (act == "wave") {
     startWave();
+  } else if (act === "cible" && sel) {
+    sel.priorite = ((sel.priorite || 0) + 1) % 3;
+    ui();
   } else if (act == "spd") {
     speed = speed == 1 ? 2 : speed == 2 ? 3 : 1;
     ui();
@@ -1450,6 +1479,78 @@ document.addEventListener("click", (e) => {
   }
 });
 
+const viseur = new T.Mesh(
+  new T.RingGeometry(0.977, 1, 80),
+  new T.MeshBasicMaterial({
+    color: 0x83efda,
+    side: T.DoubleSide,
+    transparent: true,
+    opacity: 0.85,
+  }),
+);
+viseur.rotation.x = -Math.PI / 2;
+const couverture = new T.Group();
+const surfaceCase = new T.PlaneGeometry(0.82, 0.82);
+const couleurCase = new T.MeshBasicMaterial({
+  color: 0x70ffe4,
+  transparent: true,
+  opacity: 0.58,
+  depthWrite: false,
+});
+function signalerChemin(x, z, rayon) {
+  if (couverture.parent !== world) world.add(couverture);
+  couverture.visible = true;
+  let index = 0;
+  for (const cle of cells) {
+    const [colonne, ligne] = cle.split(",").map(Number);
+    const a = wx(colonne),
+      b = wz(ligne);
+    if (Math.hypot(a - x, b - z) > rayon) continue;
+    if (!couverture.children[index]) {
+      const caseCouverte = new T.Mesh(surfaceCase, couleurCase);
+      caseCouverte.rotation.x = -Math.PI / 2;
+      couverture.add(caseCouverte);
+    }
+    const caseCouverte = couverture.children[index++];
+    caseCouverte.position.set(a, 0.15, b);
+    caseCouverte.visible = true;
+  }
+  for (; index < couverture.children.length; index++)
+    couverture.children[index].visible = false;
+}
+function masquerPortee() {
+  couverture.visible = false;
+  viseur.visible = false;
+}
+ren.domElement.addEventListener("pointerleave", masquerPortee);
+ren.domElement.addEventListener("pointermove", (e) => {
+  masquerPortee();
+  if (!playing || paused || adminOpen) return;
+  const r = ren.domElement.getBoundingClientRect();
+  ray.setFromCamera(
+    new T.Vector2(
+      ((e.clientX - r.left) * 2) / r.width - 1,
+      1 - ((e.clientY - r.top) * 2) / r.height,
+    ),
+    cam,
+  );
+  const sol = new T.Vector3();
+  if (!ray.ray.intersectPlane(new T.Plane(new T.Vector3(0, 1, 0), 0), sol))
+    return;
+  const c = Math.round(sol.x + (W - 1) / 2),
+    z = Math.round(sol.z + (H - 1) / 2);
+  if (c < 0 || c >= W || z < 0 || z >= H || cells.has(c + "," + z)) return;
+  const tour = towers.find((o) => o.c === c && o.r === z);
+  const rayon =
+    TOWERS[tour?.k ?? pick][2] *
+    mods.range *
+    (tour?.boost || (crystals.has(c + "," + z) ? 1.35 : 1));
+  if (viseur.parent !== world) world.add(viseur);
+  viseur.position.set(wx(c), 0.13, wz(z));
+  viseur.scale.setScalar(rayon);
+  viseur.visible = true;
+  signalerChemin(wx(c), wz(z), rayon);
+});
 const ray = new T.Raycaster(),
   ptr = new T.Vector2();
 ren.domElement.addEventListener("pointerdown", (e) => {
@@ -1591,9 +1692,19 @@ function step(dt) {
     }
     if (ex.buff || t.cool > 0) return;
     const rng = rngBase * mods.range * t.boost;
-    const target = mobs.find(
-      (o) => !o.dead && Math.hypot(o.x - t.x, o.z - t.z) <= rng,
-    );
+    let cible = null,
+      maximum = -Infinity;
+    for (const o of mobs) {
+      const distance = Math.hypot(o.x - t.x, o.z - t.z);
+      if (o.dead || distance > rng) continue;
+      const valeur =
+        t.priorite === 1 ? -distance : t.priorite === 2 ? o.hp : o.dist;
+      if (valeur > maximum) {
+        maximum = valeur;
+        cible = o;
+      }
+    }
+    const target = cible;
     if (!target) return;
     t.cool = Math.max(0.08, (rateBase * mods.rate) / buff);
     t.kick = 0.35;
@@ -1689,7 +1800,7 @@ function step(dt) {
 
 let last = performance.now();
 (function loop(now) {
-  requestAnimationFrame(loop);
+  confortJeu.animer(loop);
   const raw = Math.min(0.05, (now - last) / 1000);
   last = now;
   const loops = playing && !paused ? speed : 1;
@@ -1705,6 +1816,14 @@ MathV7.register(
   {
     id: "tower-defence",
     ...objectifsJeux["tower-defence"],
+    modeBilan: () => MAPS[map]?.n,
+    mesures: (valeur) => [
+      towers.length,
+      wave,
+      playing ? gold : 0,
+      new Set(towers.map((t) => t.k)).size,
+      towers.filter((t) => t.lv >= 2).length,
+    ],
     defis: () => [
       towers.length >= 2,
       towers.some((t) => t.lv >= 2),
@@ -1712,6 +1831,7 @@ MathV7.register(
       towers.filter((t) => t.lv === 3).length >= 2,
     ],
     actions: [
+      { id: "vague-test", label: "Éditer la prochaine vague" },
       {
         id: "gold",
         label: "Or en partie",
@@ -1732,6 +1852,30 @@ MathV7.register(
   },
   () => Math.max(0, ...S.best, typeof wave === "number" ? wave : 0),
   {
+    "vague-test": () => {
+      if (!playing || running)
+        throw Error("Entre sur une carte entre deux vagues.");
+      const saisie = prompt(
+        "Ennemis dans l’ordre, séparés par des espaces. Types disponibles : " +
+          Object.keys(MOBS).join(", "),
+        waveList(wave).join(" "),
+      );
+      if (!saisie) return "Aucune modification";
+      const noms = saisie.trim().split(/\s+/);
+      if (noms.length > 60 || noms.some((n) => !Object.hasOwn(MOBS, n)))
+        throw Error("Utilise de 1 à 60 types connus.");
+      vagueTest = noms;
+      signalerChemin(0, 0, Infinity);
+      setTimeout(masquerPortee, 4500);
+      return (
+        noms.length +
+        " ennemis. Dernière apparition prévue après " +
+        ((noms.length - 1) * Math.max(0.28, 0.85 - wave * 0.025) + 0.2).toFixed(
+          1,
+        ) +
+        " s."
+      );
+    },
     gold: (v) => {
       if (!playing) throw Error("Lance une partie");
       gold = v;

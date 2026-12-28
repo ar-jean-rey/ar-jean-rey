@@ -37,12 +37,17 @@
     vy = Math.random() * 4 - 2;
     reacted = false;
   }
+  let manches = null;
+  MathV7.option("Match en deux manches gagnantes", () => {
+    manches = [0, 0];
+    start();
+  });
   function start() {
     up = down = mathUp = mathDown = false;
     py = ay = H / 2 - PH / 2;
     ps = as = 0;
     frame = 0;
-    serve(1);
+    serve(manches && (manches[0] + manches[1]) % 2 ? -1 : 1);
     state = "play";
     msg.classList.add("hide");
     cancelAnimationFrame(raf);
@@ -151,7 +156,14 @@
         : ps >= mathTarget
           ? "Bravo, tu as gagné ! " + ps + " à " + as
           : "Perdu " + ps + " à " + as;
-      go.textContent = "Rejouer";
+      if (manches) {
+        manches[ps > as ? 0 : 1]++;
+        const fin = Math.max(...manches) === 2;
+        t.textContent =
+          (fin ? "Match terminé" : "Manches") + " — " + manches.join(" à ");
+        go.textContent = fin ? "Rejouer" : "Manche suivante";
+        if (fin) manches = null;
+      } else go.textContent = "Rejouer";
       msg.classList.remove("hide");
     }
   }
@@ -185,7 +197,7 @@
   function loop() {
     if (state === "play") update();
     draw();
-    if (state === "play") raf = requestAnimationFrame(loop);
+    if (state === "play") raf = confortJeu.animer(loop);
   }
   function move(e) {
     var r = cv.getBoundingClientRect();
@@ -223,6 +235,12 @@
     {
       id: "ping-pong",
       ...objectifsJeux["ping-pong"],
+      modeBilan: () => mathTarget + " points",
+      mesures: (valeur) => [
+        mathTarget === 11 ? ps : 0,
+        mathTarget === 7 ? ps : 0,
+        Math.abs(vx) * 10,
+      ],
       defis: () => [
         Math.abs(vx) > 4,
         ps >= 2 && ps > as,

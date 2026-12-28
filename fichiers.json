@@ -1,0 +1,588 @@
+{
+  "2048": {
+    "fichiers": [
+      "accueil-jeux.js",
+      "jeux/2048/index.html",
+      "jeux/2048/jeu.css",
+      "jeux/2048/jeu.js",
+      "jeux/commun/calendrier.js",
+      "jeux/commun/confort.js",
+      "jeux/commun/outils.js",
+      "jeux/commun/paliers.js",
+      "jeux/commun/progression.js",
+      "jeux/commun/themes.css",
+      "jeux/commun/trophees.js",
+      "jeux/commun/univers.js",
+      "profils.js"
+    ],
+    "octets": 103317
+  },
+  "agario": {
+    "fichiers": [
+      "accueil-jeux.js",
+      "jeux/agario/index.html",
+      "jeux/agario/jeu.css",
+      "jeux/agario/jeu.js",
+      "jeux/commun/calendrier.js",
+      "jeux/commun/confort.js",
+      "jeux/commun/outils.js",
+      "jeux/commun/paliers.js",
+      "jeux/commun/progression.js",
+      "jeux/commun/themes.css",
+      "jeux/commun/trophees.js",
+      "jeux/commun/univers.js",
+      "profils.js"
+    ],
+    "octets": 113351
+  },
+  "block-blast": {
+    "fichiers": [
+      "accueil-jeux.js",
+      "jeux/block-blast/index.html",
+      "jeux/block-blast/jeu.css",
+      "jeux/block-blast/jeu.js",
+      "jeux/commun/calendrier.js",
+      "jeux/commun/confort.js",
+      "jeux/commun/outils.js",
+      "jeux/commun/paliers.js",
+      "jeux/commun/progression.js",
+      "jeux/commun/themes.css",
+      "jeux/commun/trophees.js",
+      "jeux/commun/univers.js",
+      "profils.js"
+    ],
+    "octets": 110660
+  },
+  "candy-crush": {
+    "fichiers": [
+      "accueil-jeux.js",
+      "jeux/candy-crush/index.html",
+      "jeux/candy-crush/jeu.css",
+      "jeux/candy-crush/jeu.js",
+      "jeux/commun/calendrier.js",
+      "jeux/commun/confort.js",
+      "jeux/commun/outils.js",
+      "jeux/commun/paliers.js",
+      "jeux/commun/progression.js",
+      "jeux/commun/themes.css",
+      "jeux/commun/trophees.js",
+      "jeux/commun/univers.js",
+      "profils.js"
+    ],
+    "octets": 110920
+  },
+  "casse-brique": {
+    "fichiers": [
+      "accueil-jeux.js",
+      "jeux/casse-brique/index.html",
+      "jeux/casse-brique/jeu.css",
+      "jeux/casse-brique/jeu.js",
+      "jeux/commun/calendrier.js",
+      "jeux/commun/confort.js",
+      "jeux/commun/outils.js",
+      "jeux/commun/paliers.js",
+      "jeux/commun/progression.js",
+      "jeux/commun/themes.css",
+      "jeux/commun/trophees.js",
+      "jeux/commun/univers.js",
+      "profils.js"
+    ],
+    "octets": 107345
+  },
+  "clash-royal": {
+    "fichiers": [
+      "accueil-jeux.js",
+      "jeux/clash-royal/index.html",
+      "jeux/clash-royal/jeu.css",
+      "jeux/clash-royal/jeu.js",
+      "jeux/commun/calendrier.js",
+      "jeux/commun/confort.js",
+      "jeux/commun/outils.js",
+      "jeux/commun/paliers.js",
+      "jeux/commun/progression.js",
+      "jeux/commun/themes.css",
+      "jeux/commun/trophees.js",
+      "jeux/commun/univers.js",
+      "profils.js"
+    ],
+    "octets": 141248
+  },
+  "clickers": {
+    "fichiers": [
+      "accueil-jeux.js",
+      "jeux/clickers/index.html",
+      "jeux/clickers/jeu.css",
+      "jeux/clickers/jeu.js",
+      "jeux/commun/calendrier.js",
+      "jeux/commun/confort.js",
+      "jeux/commun/outils.js",
+      "jeux/commun/paliers.js",
+      "jeux/commun/progression.js",
+      "jeux/commun/themes.css",
+      "jeux/commun/trophees.js",
+      "jeux/commun/univers.js",
+      "profils.js"
+    ],
+    "octets": 98572
+  },
+  "diepio": {
+    "fichiers": [
+      "accueil-jeux.js",
+      "jeux/commun/calendrier.js",
+      "jeux/commun/confort.js",
+      "jeux/commun/outils.js",
+      "jeux/commun/paliers.js",
+      "jeux/commun/progression.js",
+      "jeux/commun/themes.css",
+      "jeux/commun/three.min.js",
+      "jeux/commun/trophees.js",
+      "jeux/commun/univers.js",
+      "jeux/diepio/index.html",
+      "jeux/diepio/jeu.css",
+      "jeux/diepio/jeu.js",
+      "profils.js"
+    ],
+    "octets": 737217
+  },
+  "dino": {
+    "fichiers": [
+      "accueil-jeux.js",
+      "jeux/commun/calendrier.js",
+      "jeux/commun/confort.js",
+      "jeux/commun/outils.js",
+      "jeux/commun/paliers.js",
+      "jeux/commun/progression.js",
+      "jeux/commun/themes.css",
+      "jeux/commun/trophees.js",
+      "jeux/commun/univers.js",
+      "jeux/dino/index.html",
+      "jeux/dino/jeu.css",
+      "jeux/dino/jeu.js",
+      "profils.js"
+    ],
+    "octets": 99378
+  },
+  "doodle": {
+    "fichiers": [
+      "accueil-jeux.js",
+      "jeux/commun/calendrier.js",
+      "jeux/commun/confort.js",
+      "jeux/commun/outils.js",
+      "jeux/commun/paliers.js",
+      "jeux/commun/progression.js",
+      "jeux/commun/themes.css",
+      "jeux/commun/trophees.js",
+      "jeux/commun/univers.js",
+      "jeux/doodle/index.html",
+      "jeux/doodle/jeu.css",
+      "jeux/doodle/jeu.js",
+      "profils.js"
+    ],
+    "octets": 134344
+  },
+  "echecs": {
+    "fichiers": [
+      "accueil-jeux.js",
+      "jeux/commun/calendrier.js",
+      "jeux/commun/confort.js",
+      "jeux/commun/outils.js",
+      "jeux/commun/paliers.js",
+      "jeux/commun/progression.js",
+      "jeux/commun/themes.css",
+      "jeux/commun/trophees.js",
+      "jeux/commun/univers.js",
+      "jeux/echecs/analyse.js",
+      "jeux/echecs/chess-engine.js",
+      "jeux/echecs/index.html",
+      "jeux/echecs/script.js",
+      "jeux/echecs/style.css",
+      "profils.js"
+    ],
+    "octets": 111657
+  },
+  "fish": {
+    "fichiers": [
+      "accueil-jeux.js",
+      "jeux/commun/calendrier.js",
+      "jeux/commun/confort.js",
+      "jeux/commun/outils.js",
+      "jeux/commun/paliers.js",
+      "jeux/commun/progression.js",
+      "jeux/commun/themes.css",
+      "jeux/commun/three.min.js",
+      "jeux/commun/trophees.js",
+      "jeux/commun/univers.js",
+      "jeux/fish/index.html",
+      "jeux/fish/jeu.css",
+      "jeux/fish/jeu.js",
+      "profils.js"
+    ],
+    "octets": 737575
+  },
+  "flappy-birth": {
+    "fichiers": [
+      "accueil-jeux.js",
+      "jeux/commun/calendrier.js",
+      "jeux/commun/confort.js",
+      "jeux/commun/outils.js",
+      "jeux/commun/paliers.js",
+      "jeux/commun/progression.js",
+      "jeux/commun/themes.css",
+      "jeux/commun/trophees.js",
+      "jeux/commun/univers.js",
+      "jeux/flappy-birth/index.html",
+      "jeux/flappy-birth/jeu.css",
+      "jeux/flappy-birth/jeu.js",
+      "profils.js"
+    ],
+    "octets": 102393
+  },
+  "geometry-dash": {
+    "fichiers": [
+      "accueil-jeux.js",
+      "jeux/commun/calendrier.js",
+      "jeux/commun/confort.js",
+      "jeux/commun/outils.js",
+      "jeux/commun/paliers.js",
+      "jeux/commun/progression.js",
+      "jeux/commun/themes.css",
+      "jeux/commun/trophees.js",
+      "jeux/commun/univers.js",
+      "jeux/geometry-dash/index.html",
+      "jeux/geometry-dash/jeu.css",
+      "jeux/geometry-dash/jeu.js",
+      "profils.js"
+    ],
+    "octets": 116712
+  },
+  "gere-ton-village": {
+    "fichiers": [
+      "accueil-jeux.js",
+      "jeux/commun/calendrier.js",
+      "jeux/commun/confort.js",
+      "jeux/commun/outils.js",
+      "jeux/commun/paliers.js",
+      "jeux/commun/progression.js",
+      "jeux/commun/themes.css",
+      "jeux/commun/three.min.js",
+      "jeux/commun/trophees.js",
+      "jeux/commun/univers.js",
+      "jeux/gere-ton-village/index.html",
+      "jeux/gere-ton-village/jeu.css",
+      "jeux/gere-ton-village/jeu.js",
+      "profils.js"
+    ],
+    "octets": 725688
+  },
+  "invasion": {
+    "fichiers": [
+      "accueil-jeux.js",
+      "jeux/commun/calendrier.js",
+      "jeux/commun/confort.js",
+      "jeux/commun/outils.js",
+      "jeux/commun/paliers.js",
+      "jeux/commun/progression.js",
+      "jeux/commun/themes.css",
+      "jeux/commun/trophees.js",
+      "jeux/commun/univers.js",
+      "jeux/invasion/index.html",
+      "jeux/invasion/jeu.css",
+      "jeux/invasion/jeu.js",
+      "profils.js"
+    ],
+    "octets": 105803
+  },
+  "jeu-de-voiture": {
+    "fichiers": [
+      "accueil-jeux.js",
+      "jeux/commun/calendrier.js",
+      "jeux/commun/confort.js",
+      "jeux/commun/outils.js",
+      "jeux/commun/paliers.js",
+      "jeux/commun/progression.js",
+      "jeux/commun/themes.css",
+      "jeux/commun/three.min.js",
+      "jeux/commun/trophees.js",
+      "jeux/commun/univers.js",
+      "jeux/jeu-de-voiture/index.html",
+      "jeux/jeu-de-voiture/jeu.css",
+      "jeux/jeu-de-voiture/jeu.js",
+      "profils.js"
+    ],
+    "octets": 749896
+  },
+  "memory": {
+    "fichiers": [
+      "accueil-jeux.js",
+      "jeux/commun/calendrier.js",
+      "jeux/commun/confort.js",
+      "jeux/commun/outils.js",
+      "jeux/commun/paliers.js",
+      "jeux/commun/progression.js",
+      "jeux/commun/themes.css",
+      "jeux/commun/trophees.js",
+      "jeux/commun/univers.js",
+      "jeux/memory/index.html",
+      "jeux/memory/jeu.css",
+      "jeux/memory/jeu.js",
+      "profils.js"
+    ],
+    "octets": 98163
+  },
+  "morpion": {
+    "fichiers": [
+      "accueil-jeux.js",
+      "jeux/commun/calendrier.js",
+      "jeux/commun/confort.js",
+      "jeux/commun/outils.js",
+      "jeux/commun/paliers.js",
+      "jeux/commun/progression.js",
+      "jeux/commun/themes.css",
+      "jeux/commun/trophees.js",
+      "jeux/commun/univers.js",
+      "jeux/morpion/duel.js",
+      "jeux/morpion/index.html",
+      "jeux/morpion/jeu.css",
+      "jeux/morpion/jeu.js",
+      "jeux/morpion/math-online.js?v=71",
+      "profils.js"
+    ],
+    "octets": 106756
+  },
+  "pendu": {
+    "fichiers": [
+      "accueil-jeux.js",
+      "jeux/commun/calendrier.js",
+      "jeux/commun/confort.js",
+      "jeux/commun/outils.js",
+      "jeux/commun/paliers.js",
+      "jeux/commun/progression.js",
+      "jeux/commun/themes.css",
+      "jeux/commun/trophees.js",
+      "jeux/commun/univers.js",
+      "jeux/pendu/index.html",
+      "jeux/pendu/jeu.css",
+      "jeux/pendu/jeu.js",
+      "profils.js"
+    ],
+    "octets": 97882
+  },
+  "ping-pong": {
+    "fichiers": [
+      "accueil-jeux.js",
+      "jeux/commun/calendrier.js",
+      "jeux/commun/confort.js",
+      "jeux/commun/outils.js",
+      "jeux/commun/paliers.js",
+      "jeux/commun/progression.js",
+      "jeux/commun/themes.css",
+      "jeux/commun/trophees.js",
+      "jeux/commun/univers.js",
+      "jeux/ping-pong/index.html",
+      "jeux/ping-pong/jeu.css",
+      "jeux/ping-pong/jeu.js",
+      "profils.js"
+    ],
+    "octets": 98754
+  },
+  "puissance-4": {
+    "fichiers": [
+      "accueil-jeux.js",
+      "jeux/commun/calendrier.js",
+      "jeux/commun/confort.js",
+      "jeux/commun/outils.js",
+      "jeux/commun/paliers.js",
+      "jeux/commun/progression.js",
+      "jeux/commun/themes.css",
+      "jeux/commun/trophees.js",
+      "jeux/commun/univers.js",
+      "jeux/puissance-4/index.html",
+      "jeux/puissance-4/jeu.css",
+      "jeux/puissance-4/jeu.js",
+      "jeux/puissance-4/math-online.js?v=71",
+      "profils.js"
+    ],
+    "octets": 104444
+  },
+  "puzzle": {
+    "fichiers": [
+      "accueil-jeux.js",
+      "jeux/commun/calendrier.js",
+      "jeux/commun/confort.js",
+      "jeux/commun/outils.js",
+      "jeux/commun/paliers.js",
+      "jeux/commun/progression.js",
+      "jeux/commun/themes.css",
+      "jeux/commun/trophees.js",
+      "jeux/commun/univers.js",
+      "jeux/puzzle/index.html",
+      "jeux/puzzle/jeu.css",
+      "jeux/puzzle/jeu.js",
+      "jeux/puzzle/photo-1.jpg",
+      "jeux/puzzle/photo-10.jpg",
+      "jeux/puzzle/photo-11.jpg",
+      "jeux/puzzle/photo-12.jpg",
+      "jeux/puzzle/photo-13.jpg",
+      "jeux/puzzle/photo-14.jpg",
+      "jeux/puzzle/photo-15.jpg",
+      "jeux/puzzle/photo-2.jpg",
+      "jeux/puzzle/photo-3.jpg",
+      "jeux/puzzle/photo-4.jpg",
+      "jeux/puzzle/photo-5.jpg",
+      "jeux/puzzle/photo-6.jpg",
+      "jeux/puzzle/photo-7.jpg",
+      "jeux/puzzle/photo-8.jpg",
+      "jeux/puzzle/photo-9.jpg",
+      "profils.js"
+    ],
+    "octets": 583365
+  },
+  "slitherio": {
+    "fichiers": [
+      "accueil-jeux.js",
+      "jeux/commun/calendrier.js",
+      "jeux/commun/confort.js",
+      "jeux/commun/outils.js",
+      "jeux/commun/paliers.js",
+      "jeux/commun/progression.js",
+      "jeux/commun/themes.css",
+      "jeux/commun/trophees.js",
+      "jeux/commun/univers.js",
+      "jeux/slitherio/index.html",
+      "jeux/slitherio/script.js",
+      "jeux/slitherio/style.css",
+      "profils.js"
+    ],
+    "octets": 101988
+  },
+  "snake": {
+    "fichiers": [
+      "accueil-jeux.js",
+      "jeux/commun/calendrier.js",
+      "jeux/commun/confort.js",
+      "jeux/commun/outils.js",
+      "jeux/commun/paliers.js",
+      "jeux/commun/progression.js",
+      "jeux/commun/themes.css",
+      "jeux/commun/trophees.js",
+      "jeux/commun/univers.js",
+      "jeux/snake/duel.js",
+      "jeux/snake/index.html",
+      "jeux/snake/jeu.css",
+      "jeux/snake/jeu.js",
+      "profils.js"
+    ],
+    "octets": 112978
+  },
+  "sudoku": {
+    "fichiers": [
+      "accueil-jeux.js",
+      "jeux/commun/calendrier.js",
+      "jeux/commun/confort.js",
+      "jeux/commun/outils.js",
+      "jeux/commun/paliers.js",
+      "jeux/commun/progression.js",
+      "jeux/commun/themes.css",
+      "jeux/commun/trophees.js",
+      "jeux/commun/univers.js",
+      "jeux/sudoku/index.html",
+      "jeux/sudoku/jeu.css",
+      "jeux/sudoku/jeu.js",
+      "profils.js"
+    ],
+    "octets": 107755
+  },
+  "survit-au-zombit": {
+    "fichiers": [
+      "accueil-jeux.js",
+      "jeux/commun/calendrier.js",
+      "jeux/commun/confort.js",
+      "jeux/commun/outils.js",
+      "jeux/commun/paliers.js",
+      "jeux/commun/progression.js",
+      "jeux/commun/themes.css",
+      "jeux/commun/three.min.js",
+      "jeux/commun/trophees.js",
+      "jeux/commun/univers.js",
+      "jeux/survit-au-zombit/index.html",
+      "jeux/survit-au-zombit/jeu.css",
+      "jeux/survit-au-zombit/jeu.js",
+      "profils.js"
+    ],
+    "octets": 749308
+  },
+  "taupe": {
+    "fichiers": [
+      "accueil-jeux.js",
+      "jeux/commun/calendrier.js",
+      "jeux/commun/confort.js",
+      "jeux/commun/outils.js",
+      "jeux/commun/paliers.js",
+      "jeux/commun/progression.js",
+      "jeux/commun/themes.css",
+      "jeux/commun/trophees.js",
+      "jeux/commun/univers.js",
+      "jeux/taupe/index.html",
+      "jeux/taupe/jeu.css",
+      "jeux/taupe/jeu.js",
+      "profils.js"
+    ],
+    "octets": 103997
+  },
+  "tetris": {
+    "fichiers": [
+      "accueil-jeux.js",
+      "jeux/commun/calendrier.js",
+      "jeux/commun/confort.js",
+      "jeux/commun/outils.js",
+      "jeux/commun/paliers.js",
+      "jeux/commun/progression.js",
+      "jeux/commun/themes.css",
+      "jeux/commun/trophees.js",
+      "jeux/commun/univers.js",
+      "jeux/tetris/index.html",
+      "jeux/tetris/jeu.css",
+      "jeux/tetris/jeu.js",
+      "profils.js"
+    ],
+    "octets": 102547
+  },
+  "tower-defence": {
+    "fichiers": [
+      "accueil-jeux.js",
+      "jeux/commun/calendrier.js",
+      "jeux/commun/confort.js",
+      "jeux/commun/outils.js",
+      "jeux/commun/paliers.js",
+      "jeux/commun/progression.js",
+      "jeux/commun/themes.css",
+      "jeux/commun/three.min.js",
+      "jeux/commun/trophees.js",
+      "jeux/commun/univers.js",
+      "jeux/tower-defence/index.html",
+      "jeux/tower-defence/jeu.css",
+      "jeux/tower-defence/jeu.js",
+      "profils.js"
+    ],
+    "octets": 748639
+  },
+  "traineau-du-pere-noel": {
+    "fichiers": [
+      "accueil-jeux.js",
+      "jeux/commun/calendrier.js",
+      "jeux/commun/confort.js",
+      "jeux/commun/outils.js",
+      "jeux/commun/paliers.js",
+      "jeux/commun/progression.js",
+      "jeux/commun/themes.css",
+      "jeux/commun/three.min.js",
+      "jeux/commun/trophees.js",
+      "jeux/commun/univers.js",
+      "jeux/traineau-du-pere-noel/index.html",
+      "jeux/traineau-du-pere-noel/jeu.css",
+      "jeux/traineau-du-pere-noel/jeu.js",
+      "profils.js"
+    ],
+    "octets": 747320
+  }
+}

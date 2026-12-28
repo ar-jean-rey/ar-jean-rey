@@ -30,7 +30,7 @@ const DEFAULT_BOT_NAMES = [
 
 function loadSavedNames() {
   try {
-    const raw = localStorage.getItem("agarCustomBotNames");
+    const raw = stockageJeux.getItem("agarCustomBotNames");
     if (!raw) return DEFAULT_BOT_NAMES.slice();
     const parsed = JSON.parse(raw);
     if (Array.isArray(parsed) && parsed.length > 0) {
@@ -116,6 +116,18 @@ function applyBotNamesToActiveBots() {
   });
 }
 
+let entrainementDivision = false;
+MathV7.option("Atelier de division", () => {
+  entrainementDivision = true;
+  stockageJeux.isoler();
+  startGame();
+  playerCells[0].mass = 180;
+  bots.forEach((b, i) => {
+    b.mass = 15;
+    b.x = cam.x + 200 * Math.cos(i);
+    b.y = cam.y + 200 * Math.sin(i);
+  });
+});
 function startGame() {
   const rawName = (document.getElementById("nameInput").value || "").trim();
   playerName = rawName || "Joueur";
@@ -275,7 +287,7 @@ function adminSaveNames() {
     .filter(Boolean);
   if (list.length > 0) {
     botNames = list;
-    localStorage.setItem("agarCustomBotNames", JSON.stringify(botNames));
+    stockageJeux.setItem("agarCustomBotNames", JSON.stringify(botNames));
     applyBotNamesToActiveBots();
   }
 }
@@ -408,6 +420,10 @@ function update(dt) {
   }
 
   for (const bot of bots) {
+    if (entrainementDivision) {
+      bot.x += Math.sin(performance.now() / 900 + bot.y) * dt * 45;
+      continue;
+    }
     bot.targetTimer -= dt;
     if (bot.targetTimer <= 0) {
       bot.targetTimer = 0.8 + Math.random() * 1.4;
@@ -633,15 +649,20 @@ function loop(now) {
   prevTime = now;
   update(dt);
   draw();
-  requestAnimationFrame(loop);
+  confortJeu.animer(loop);
 }
-requestAnimationFrame(loop);
+confortJeu.animer(loop);
 
 /* math. V7.1 — liaison au portail et progression */
 MathV7.register(
   {
     id: "agario",
     ...objectifsJeux["agario"],
+    mesures: (valeur) => [
+      valeur,
+      Math.max(0, ...playerCells.map((c) => c.mass)),
+      playerCells.length > 1 ? valeur : 0,
+    ],
     defis: () => [
       playerCells.length >= 2,
       playerCells.some((c) => c.mass >= 75),

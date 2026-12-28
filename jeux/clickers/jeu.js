@@ -55,7 +55,7 @@
     s.n[u.id] = 0;
   });
   try {
-    var sv = JSON.parse(localStorage.getItem("clickersave"));
+    var sv = JSON.parse(stockageJeux.getItem("clickersave"));
     if (sv && typeof sv.g === "number") {
       s.g = sv.g;
       s.prestige = Math.max(0, Number(sv.prestige) || 0);
@@ -125,7 +125,16 @@
       var b = btns[u.id],
         c = totalCost(u);
       b.querySelector(".nm").textContent = u.name + " (" + s.n[u.id] + ")";
-      b.querySelector("small").textContent = u.desc;
+      const gain = (u.ps || 0) * qty * (1 + s.prestige * 0.25);
+      b.querySelector("small").textContent =
+        u.desc +
+        (gain
+          ? " — +" +
+            fmt(gain) +
+            "/s, coût récupéré en " +
+            Math.ceil(c / gain) +
+            " s"
+          : " — +" + fmt(qty * (1 + s.prestige * 0.25)) + " par clic");
       b.querySelector(".pr").textContent = fmt(c) + " 💎";
       b.disabled = s.g < c;
     });
@@ -133,7 +142,7 @@
   function save() {
     s.stamp = Date.now();
     try {
-      localStorage.setItem("clickersave", JSON.stringify(s));
+      stockageJeux.setItem("clickersave", JSON.stringify(s));
     } catch (problem) {
       MathV7.storageError(problem, "write");
     }
@@ -161,14 +170,14 @@
     render();
     save();
   };
-  setInterval(function () {
+  confortJeu.intervalle(function () {
     var p = perSec();
     if (p) {
       s.g += p / 10;
       render();
     }
   }, 100);
-  setInterval(save, 5000);
+  confortJeu.intervalle(save, 5000);
   document.getElementById("reset").onclick = function () {
     if (!this.dataset.sure) {
       this.dataset.sure = 1;
@@ -203,6 +212,11 @@
     {
       id: "clickers",
       ...objectifsJeux["clickers"],
+      mesures: (valeur) => [
+        valeur,
+        Object.values(s.n).reduce((a, b) => a + b, 0),
+        perSec(),
+      ],
       defis: () => [
         Object.values(s.n).some(Boolean),
         Object.values(s.n).filter(Boolean).length >= 2,

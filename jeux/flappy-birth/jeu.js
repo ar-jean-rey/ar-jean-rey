@@ -24,13 +24,13 @@
     SPEED = 2.4,
     PW = 56;
   try {
-    best = parseInt(localStorage.getItem("flappybest"), 10) || 0;
+    best = parseInt(stockageJeux.getItem("flappybest"), 10) || 0;
   } catch (problem) {
     MathV7.storageError(problem, "read");
   }
   bestEl.textContent = best;
 
-  let parcours, modePartie;
+  let parcours, modePartie, atelierVol;
   function reset() {
     bird = { x: 90, y: H / 2, vy: 0, r: 14 };
     pipes = [];
@@ -48,7 +48,8 @@
       scenery < 4
         ? Math.random()
         : 0.5 + 0.36 * Math.sin(scenery + phase * (0.55 + scenery * 0.06));
-    const top = 60 + altitude * (H - GAP - 160);
+    if (atelierVol) GAP = atelierVol.gap;
+    const top = atelierVol ? atelierVol.y : 60 + altitude * (H - GAP - 160);
     pipes.push({ x: W, top: top, gap: GAP, passed: false });
   }
   function flap() {
@@ -72,7 +73,7 @@
       best = score;
       bestEl.textContent = best;
       try {
-        localStorage.setItem("flappybest", best);
+        stockageJeux.setItem("flappybest", best);
       } catch (problem) {
         MathV7.storageError(problem, "write");
       }
@@ -140,6 +141,26 @@
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H);
     if (scenery === 4) {
+      ctx.save();
+      for (let i = 0; i < 3; i++) {
+        ctx.beginPath();
+        ctx.lineWidth = 7 + i * 4;
+        ctx.strokeStyle = ["#38ebc83d", "#8392ff42", "#c3ffbc44"][i];
+        for (let x = 0; x <= W; x += 4)
+          ctx.lineTo(
+            x,
+            55 +
+              i * 14 +
+              Math.sin(
+                x * 0.018 +
+                  i * 0.5 +
+                  (confortJeu.reg.repos ? 0 : frame * 0.008),
+              ) *
+                25,
+          );
+        ctx.stroke();
+      }
+      ctx.restore();
       ctx.fillStyle = "#ffefca";
       ctx.beginPath();
       ctx.arc(W * 0.76, 80, 35, 0, Math.PI * 2);
@@ -257,7 +278,7 @@
   function loop() {
     if (state === "play") update();
     draw();
-    if (state === "play") raf = requestAnimationFrame(loop);
+    if (state === "play") raf = confortJeu.animer(loop);
   }
   document.addEventListener("keydown", function (e) {
     if (e.repeat) return;
@@ -281,6 +302,12 @@
     {
       id: "flappy-birth",
       ...objectifsJeux["flappy-birth"],
+      modeBilan: () => [modePartie, parcours].join(" / "),
+      mesures: (valeur) => [
+        valeur,
+        modePartie === 1 ? score : 0,
+        parcours === 1 ? score : 0,
+      ],
       defis: () => [
         parcours === 1 && score >= 2,
         parcours === 2 && score >= 2,
@@ -320,6 +347,21 @@
     const noms = { christmas: "Neige", halloween: "Pleine lune" };
     paysages.push(noms[saisonJeu] || terrainJeu.lieu);
   }
+  MathV7.option("Couloir d’entraînement", () => {
+    const d = fenetreJeu("Régler le passage");
+    d.insertAdjacentHTML(
+      "beforeend",
+      '<p>Entraînement sans record jusqu’au rechargement.</p><label>Ouverture <input type="range" min="90" max="190" value="160"></label><label>Hauteur <input type="range" min="0" max="100" value="50"></label><button>Jouer</button>',
+    );
+    d.lastChild.onclick = () => {
+      const [a, b] = d.querySelectorAll("input");
+      const gap = +a.value;
+      atelierVol = { gap, y: 35 + ((H - gap - 100) * b.value) / 100 };
+      stockageJeux.isoler();
+      d.close();
+      begin();
+    };
+  });
   MathV7.choice("Paysage", paysages, terrainJeu ? 4 : 0, (index) => {
     scenery = index === 4 ? paysageActif : index;
     draw();

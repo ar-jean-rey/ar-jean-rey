@@ -53,7 +53,7 @@ let S = {
   total: 0,
 };
 try {
-  Object.assign(S, JSON.parse(localStorage.getItem("ferme1")));
+  Object.assign(S, JSON.parse(stockageJeux.getItem("ferme1")));
 } catch (problem) {
   MathV7.storageError(problem, "read");
 }
@@ -64,7 +64,7 @@ if (S.day !== today) {
 }
 const save = () => {
   try {
-    localStorage.setItem("ferme1", JSON.stringify(S));
+    stockageJeux.setItem("ferme1", JSON.stringify(S));
   } catch (problem) {
     MathV7.storageError(problem, "write");
   }
@@ -83,7 +83,7 @@ function tone(f, d, to = f, type = "sine", vol = 0.07) {
   g.gain.setValueAtTime(vol, t);
   g.gain.exponentialRampToValueAtTime(0.001, t + d);
   o.connect(g);
-  g.connect(ac.destination);
+  g.connect(confortJeu.audio(ac));
   o.start(t);
   o.stop(t + d);
 }
@@ -93,7 +93,7 @@ scene.background = new T.Color(0x8fd3ff);
 scene.fog = new T.Fog(0x8fd3ff, 45, 90);
 const cam = new T.PerspectiveCamera(45, 1, 0.1, 200),
   ren = new T.WebGLRenderer({ antialias: true });
-ren.setPixelRatio(Math.min(devicePixelRatio, 1.25));
+ren.setPixelRatio(Math.min(devicePixelRatio, confortJeu.reg.pixels));
 ren.shadowMap.enabled = true;
 document.body.prepend(ren.domElement);
 (onresize = () => {
@@ -147,13 +147,23 @@ P(scene, "b", terrainJeu?.sol ?? 0x6abf4b, 0, -1, 0, 90, 2, 90);
 P(scene, "b", 0xd9b77e, 0, 0, 0, 11, 0.05, 11);
 P(scene, "b", 0x38bdf8, 0, 0.02, 9.2, 40, 0.04, 2);
 P(scene, "b", 0x92400e, 0, 0.1, 9.2, 2, 0.12, 2.8);
+const feuillage = new T.MeshToonMaterial();
+function automne() {
+  feuillage.color.set(
+    [0xc99338, 0xce652c, 0xa03e26, 0x823831][
+      Math.min(3, Math.floor((S.total || 0) / 20))
+    ],
+  );
+}
+automne();
 function tree(x, z, h) {
   P(scene, "y", 0x7c4a1e, x, h * 0.6, z, 0.2 * h, 1.2 * h, 0.2 * h);
   const c =
     terrainJeu?.arbre ??
     [0x2f9e44, 0x40c057, 0xf783ac][(Math.random() * 3) | 0];
-  P(scene, "s", c, x, 1.7 * h, z, 0.9 * h);
-  P(scene, "s", c, x + 0.4 * h, 1.3 * h, z + 0.2, 0.6 * h);
+  const sommet = P(scene, "s", c, x, 1.7 * h, z, 0.9 * h);
+  const branche = P(scene, "s", c, x + 0.4 * h, 1.3 * h, z + 0.2, 0.6 * h);
+  if (saisonJeu === "autumn") sommet.material = branche.material = feuillage;
 }
 for (let i = 0; i < 70; i++) {
   const a = rnd(0, 6.28),
@@ -571,6 +581,7 @@ function touch(t) {
     add(c[0], n);
     delete S.plots[t.id];
     S.total += n;
+    automne();
     burst(x, z, c[5], 10);
     pop(x, z, "+" + n + " " + c[0]);
     bump("h", n);
@@ -929,7 +940,7 @@ const clock = new T.Clock(),
   sky = new T.Color();
 let tick = 0;
 (function loop() {
-  requestAnimationFrame(loop);
+  confortJeu.animer(loop);
   const dt = Math.min(clock.getDelta(), 0.05);
   time += dt;
   if ((note -= dt) < 0) $("msg").textContent = "";
@@ -1017,10 +1028,48 @@ let tick = 0;
 })();
 
 /* math. V7.1 — liaison au portail et progression */
+MathV7.option("Calendrier des récoltes", () => {
+  const d = fenetreJeu("Récoltes prévues");
+  const liste = Object.entries(S.plots).sort((a, b) => prog(b[1]) - prog(a[1]));
+  if (!liste.length) d.append("Aucune culture en cours.");
+  for (const [id, p] of liste) {
+    const ligne = document.createElement("p");
+    const fruit = CROPS[p.c][0];
+    ligne.textContent =
+      "Parcelle " +
+      id +
+      " — " +
+      fruit +
+      " — " +
+      (prog(p) >= 1
+        ? "Prête"
+        : new Date(p.t + grow(p.c) * (p.w ? 0.6 : 1)).toLocaleTimeString(
+            "fr-BE",
+          ));
+    const choix = document.createElement("select");
+    choix.add(new Option("Sans réservation", ""));
+    for (const commande of S.orders.filter((o) => o.item === fruit))
+      choix.add(new Option(commande.who + " — " + commande.n, commande.who));
+    choix.value = p.reservation || "";
+    choix.onchange = () => {
+      p.reservation = choix.value;
+      save();
+    };
+    ligne.append(choix);
+    d.append(ligne);
+  }
+});
 MathV7.register(
   {
     id: "gere-ton-village",
     ...objectifsJeux["gere-ton-village"],
+    mesures: (valeur) => [
+      S.total,
+      Object.keys(S.plots).length,
+      valeur,
+      S.coins,
+      Object.values(S.inv).reduce((a, b) => a + b, 0),
+    ],
     defis: () => [
       Object.keys(S.plots).length >= 3,
       S.total >= 5,

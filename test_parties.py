@@ -136,7 +136,7 @@ def platinum_test(page):
     jeu=page.frame_locator('#frame')
     expect(jeu.locator('html')).to_have_attribute('data-math-game','snake')
     key="math.v71.progress.snake"
-    for mode,points in [('classic',100),('fast',15),('insane',40)]:
+    for mode,points in [('classic',100),('fast',120),('insane',160)]:
         frame=page.locator('#frame').element_handle().content_frame()
         frame.evaluate('([mode,points])=>{selectedMode=mode;score=points;MathV7.verifier()}',[mode,points])
         profil=page.evaluate("k=>JSON.parse(localStorage.getItem(k))",key)
@@ -147,8 +147,8 @@ def platinum_test(page):
     page.click('#back')
     page.reload()
     page.click('#mathProgressHome')
-    expect(page.locator('#trophees-snake summary')).to_contain_text('10/10')
-    expect(page.locator('#trophees-snake .gagne')).to_have_count(10)
+    expect(page.locator('#trophees-snake summary')).to_contain_text('31/31')
+    expect(page.locator('#trophees-snake .gagne')).to_have_count(31)
 
 def role_tests(page):
     page.add_init_script('''(() => {
