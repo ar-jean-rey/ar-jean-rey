@@ -2,7 +2,7 @@ import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright,expect
 
-ROOT=Path(__file__).parent
+ROOT=Path(__file__).resolve().parents[1]
 ORIGIN="https://portail.test/"
 def serve(route):
     url=route.request.url.split('?')[0]
@@ -146,6 +146,7 @@ def platinum_test(page):
     page.once('dialog',lambda dialog:dialog.accept())
     page.click('#back')
     page.reload()
+    page.click('#ouvrirMenu')
     page.click('#mathProgressHome')
     expect(page.locator('#trophees-snake summary')).to_contain_text('31/31')
     expect(page.locator('#trophees-snake .gagne')).to_have_count(31)

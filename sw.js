@@ -1,4 +1,4 @@
-const CACHE = "jeux-v5-89-parcours";
+const CACHE = "jeux-v5-90-parcours";
 self.addEventListener("install", (e) =>
   e.waitUntil(
     caches
@@ -7,21 +7,19 @@ self.addEventListener("install", (e) =>
         c.addAll([
           "./",
           "./index.html",
-          "./style.css?v=89",
-          "./jeux.js?v=89",
-          "./interface.js?v=89",
-          "./jeux/commun/calendrier.js?v=89",
-          "./script.js?v=89",
-          "./administration.js?v=89",
-          "./saisons.js?v=89",
-          "./jeux/commun/trophees.js?v=89",
-          "./compte.js?v=89",
-          "./progression.js?v=89",
-          "./profils.js?v=89",
-          "./jeux/commun/paliers.js?v=89",
-          "./carnet.js?v=89",
-          "./joueurs.js?v=89",
-          "./fichiers.json?v=89",
+          "./style.css?v=90",
+          "./jeux.js?v=90",
+          "./interface.js?v=90",
+          "./jeux/commun/calendrier.js?v=90",
+          "./script.js?v=90",
+          "./administration.js?v=90",
+          "./saisons.js?v=90",
+          "./jeux/commun/trophees.js?v=90",
+          "./compte.js?v=90",
+          "./progression.js?v=90",
+          "./profils.js?v=90",
+          "./jeux/commun/paliers.js?v=90",
+          "./joueurs.js?v=90",
           "./manifest.json",
         ]),
       )
@@ -48,10 +46,10 @@ self.addEventListener("fetch", (e) => {
   )
     return;
   const url = new URL(e.request.url);
-  const actualiser = /\/jeux\/(commun\/(outils|progression)\.js|fish\/jeu\.js|puzzle\/jeu\.js)$/.test(url.pathname);
-  if (actualiser) url.searchParams.set("v", "89");
+  const actualiser = /\/jeux\/(commun\/(outils|progression|confort)\.js|fish\/jeu\.js|puzzle\/jeu\.js)$/.test(url.pathname);
+  if (actualiser || url.pathname.endsWith("/accueil-jeux.js")) url.searchParams.set("v", "90");
   e.respondWith(
-    fetch(actualiser ? new Request(url.href, e.request) : e.request).catch(() =>
+    fetch(url.href !== e.request.url ? url.href : e.request).catch(() =>
       caches
         .match(e.request)
         .then(

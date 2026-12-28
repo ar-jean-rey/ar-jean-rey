@@ -119,7 +119,7 @@ async function refreshAdmin() {
     .maybeSingle();
   if (!c.data?.ready) {
     $("catalog").hidden = true;
-    return adminStatus("Exécute supabase-v51.sql avant de gérer les jeux.");
+    return adminStatus("Catalogue indisponible. Vérifie la configuration Supabase.");
   }
   let { data: rows, error: ge } = await db
     .from("games")
@@ -235,7 +235,7 @@ async function chargerProfils(){
   const zone=$("listeProfils");
   zone.textContent="Chargement…";
   const {data,error}=await db.rpc("arcade_profils");
-  if(error) {zone.textContent="Gestion indisponible. Vérifie la migration supabase-v88.sql.";return;}
+  if(error) {zone.textContent="Profils indisponibles. Vérifie supabase/supabase-v88.sql.";return;}
   function afficher(){
     const filtre=norm($("filtreProfil").value);
     zone.replaceChildren();
@@ -262,3 +262,48 @@ async function chargerProfils(){
   $("filtreProfil").oninput=afficher;
   afficher();
 }
+
+// Tests du catalogue après chargement des trophées.
+document.addEventListener("DOMContentLoaded", () => {
+  const liste = GAMES.filter(g => g.dossier).sort((a,b) => a.name.localeCompare(b.name,"fr"));
+  for (const g of liste) $("jeuEssai").add(new Option(g.name,g.dossier));
+  $("essaiDate").onchange = () => {
+    const date = $("essaiDate").valueAsDate;
+    if (!date) return;
+    $("transition").textContent = [-1, 0, 1]
+      .map((n) => {
+        const jour = new Date(date.getTime() + n * 86400000);
+        return (
+          jour.toLocaleDateString("fr-BE") +
+          " — " +
+          SEASONS[automaticSeason(jour)].name
+        );
+      })
+      .join(" / ");
+  };
+  $("jeuEssai").onchange = () => {
+    const choix = $("defiEssai");
+    choix.replaceChildren();
+    for (const [metal, , critere] of tropheesJeu($("jeuEssai").value))
+      choix.add(new Option(metal + " — " + critere));
+  };
+  $("jeuEssai").onchange();
+  $("essaiNotification").onclick = () => {
+    $("testsRecents").textContent = "Trophée " + $("defiEssai").value;
+  };
+  $("controle").ontoggle = async () => {
+    if (!$("controle").open) return;
+    try {
+      const r = await fetch("controles.json");
+      if (!r.ok) throw Error();
+      const donnees = await r.json();
+      $("testsRecents").replaceChildren(
+        ...liste.map((g) =>
+          el("p", g.name + " — " + (donnees[g.dossier] || "Non testé")),
+        ),
+      );
+    } catch {
+      $("testsRecents").textContent = "Rapport de tests indisponible.";
+    }
+  };
+}, {once:true});

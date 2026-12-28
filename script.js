@@ -197,7 +197,7 @@ function render() {
     if (r.length) {
       let grid = el("div", "", "grid");
       grid.append(...r.map(card));
-      $("recent").append(el("h2", "Reprendre un jeu"), grid);
+      $("recent").append(el("h2", "Reprendre"), grid);
     }
   }
 }
@@ -211,7 +211,7 @@ function record() {
 function openGame(g) {
   if (!g) return toast("Aucun jeu disponible");
   if (current) {
-    if (!confirm("Quitter la partie actuelle ?")) return;
+    if (!confirm("Quitter la partie ?")) return;
     record();
   }
   current = g;
@@ -228,7 +228,7 @@ function openGame(g) {
   document.body.style.overflow = "hidden";
   $("gameTitle").textContent = g.name;
   $("gameInfo").textContent =
-    g.controls || "Commandes et compatibilité à vérifier dans le jeu.";
+    g.controls || "Consulte l’aide du jeu.";
   loadFrame();
   render();
 }
@@ -237,7 +237,7 @@ $("version").onclick = () => {
   if (!current || !dossierJeu(current.url)) return;
   if (
     !confirm(
-      "Changer de version ferme la partie. Les sauvegardes locales restent séparées entre ce site et CodeSandbox. Continuer ?",
+      "Quitter la partie et changer de version ? Chaque version a ses propres sauvegardes.",
     )
   )
     return;
@@ -254,7 +254,7 @@ function loadFrame() {
   frame.title = current.name;
   frame.inert = true;
   applySeason();
-  $("loadingText").textContent = "Chargement du jeu…";
+  $("loadingText").textContent = "Chargement…";
   $("retryGame").hidden = true;
   $("dismissLoad").hidden = true;
   frame.onload = () => {
@@ -265,11 +265,11 @@ function loadFrame() {
       frame.contentDocument?.documentElement.dataset.mathGame !== dossier
     ) {
       $("loadingText").textContent = !navigator.onLine
-        ? "Jeu indisponible hors ligne. Reconnecte-toi pour ouvrir le jeu."
+        ? "Connexion requise pour jouer."
         : frame.contentDocument?.querySelector("canvas") &&
             !document.createElement("canvas").getContext("webgl2")
           ? "Accélération WebGL indisponible sur cet appareil."
-          : "Le fichier du jeu est absent ou son démarrage a échoué.";
+          : "Le jeu ne démarre pas.";
       $("retryGame").hidden = false;
       return;
     }
@@ -292,7 +292,7 @@ function loadFrame() {
   else charger();
   timer = setTimeout(() => {
     $("loadingText").textContent =
-      "Le chargement prend du temps. Vérifie ta connexion.";
+      "Chargement lent. Vérifie ta connexion.";
     $("retryGame").hidden = false;
     $("dismissLoad").hidden = false;
   }, 12000);
@@ -349,7 +349,7 @@ $("full").onclick = async () => {
     if (document.fullscreenElement) await document.exitFullscreen();
     else await $("player").requestFullscreen();
   } catch {
-    toast("Plein écran indisponible sur cet appareil");
+    toast("Plein écran indisponible");
   }
 };
 $("report").onclick = () => {
@@ -357,13 +357,26 @@ $("report").onclick = () => {
   $("ideaForm").elements.message.value =
     "Jeu : " +
     current.name +
-    " — version 89, " +
+    " — version 90, " +
     innerWidth +
     " × " +
     innerHeight +
     "\n";
   $("idea").showModal();
 };
+const menuPrincipal = $("menuPrincipal");
+$("ouvrirMenu").onclick = () => {
+  fermerChoix();
+  menuPrincipal.showModal();
+};
+menuPrincipal.addEventListener("click", event => {
+  if (event.target.closest("#liensMenu button")) menuPrincipal.close();
+  else if (event.target === menuPrincipal) {
+    const r = menuPrincipal.getBoundingClientRect();
+    if (event.clientX < r.left || event.clientX > r.right ||
+        event.clientY < r.top || event.clientY > r.bottom) menuPrincipal.close();
+  }
+}, true);
 document.querySelectorAll("[data-dialog]").forEach(
   (b) =>
     (b.onclick = () => {
@@ -408,9 +421,9 @@ function showStats() {
   let a = Object.values(stats);
   $("stats").textContent =
     a.reduce((s, x) => s + x.plays, 0) +
-    " lancements, " +
+    " parties · " +
     Math.round(a.reduce((s, x) => s + x.seconds, 0) / 60) +
-    " min de jeu estimées";
+    " min de jeu";
 }
 $("clearHistory").onclick = () => {
   if (confirm("Effacer les statistiques et l’historique ?")) {
@@ -431,7 +444,7 @@ $("ideaForm").onsubmit = async (e) => {
   if (!db) return ($("ideaStatus").textContent = "Service indisponible");
   if (Date.now() - read("jeux_lastIdea", 0) < 30000)
     return ($("ideaStatus").textContent =
-      "Attends 30 secondes avant un nouvel envoi.");
+      "Réessaie dans 30 secondes.");
   b.disabled = true;
   try {
     let { error } = await db.from("suggestions").insert({
@@ -442,7 +455,7 @@ $("ideaForm").onsubmit = async (e) => {
     if (error) throw error;
     save("jeux_lastIdea", Date.now());
     f.reset();
-    $("ideaStatus").textContent = "Merci pour ta suggestion !";
+    $("ideaStatus").textContent = "Merci pour ton message !";
   } catch {
     $("ideaStatus").textContent = "Envoi impossible. Réessaie plus tard.";
   } finally {

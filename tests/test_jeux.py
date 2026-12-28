@@ -3,7 +3,7 @@ import asyncio,os,json,re
 from datetime import datetime
 from zoneinfo import ZoneInfo
 from playwright.async_api import async_playwright
-root=Path(__file__).parent
+root=Path(__file__).resolve().parents[1]
 async def serve(route):
     url=route.request.url.split('?')[0]
     if not url.startswith('https://jeux.test/'):return await route.abort()
