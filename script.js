@@ -37,7 +37,7 @@ const $ = (id) => document.getElementById(id),
 let games = GAMES.map((g) => ({
     ...g,
     name: g.name,
-    device: "unknown",
+    device: g.dossier ? "both" : "unknown",
   })),
   favs = read("jeux_favs", []),
   recent = read("jeux_recent", []).slice(0,8),
@@ -84,7 +84,7 @@ function filtered() {
         !g.hidden &&
         !g.deleted_at &&
         norm(g.name) !== "simon" &&
-        (page !== "Multijoueur" || ["agario","slitherio","diepio","morpion","puissance-4"].includes(g.dossier)) &&
+        (page !== "Multijoueur" || ["morpion","puissance-4"].includes(g.dossier)) &&
         (page !== "Favoris" || favs.includes(g.url)) &&
         (page !== "Récents" || recent.includes(g.url)) &&
         (page !== "Nouveautés" || fresh(g)) &&
@@ -118,6 +118,20 @@ function presenter(g){
     $("commandesJeu").textContent+=" En ligne, ouvre Menu → Modes et skins → Multijoueur.";
   else if(["agario","slitherio","diepio"].includes(g.dossier))
     $("commandesJeu").textContent+=" Jeu contre des bots, sans salon privé.";
+  const id=g.dossier, duel=["morpion","puissance-4"].includes(id);
+  const rec=read("math.v71.progress",{})[id];
+  const mode=duel?"Solo · Deux sur cet appareil · En ligne":["agario","slitherio","diepio"].includes(id)?"Solo contre des bots":!id?"Jeu externe":id==="echecs"?"Solo · Deux sur cet appareil":"Solo";
+  const lines=[({desktop:"Ordinateur",mobile:"Mobile",both:"Ordinateur · Mobile"})[g.device]||"Compatibilité non vérifiée",mode];
+  if(id){
+    const ts=tropheesJeu(id,rec);
+    lines.push(ts.filter(t=>t[3]).length+" / "+ts.length+" trophées",
+      rec ? "Record · "+objectifsJeux[id].metric+" · "+rec.best : "Aucun record",
+      partieExistante(g)?"Partie sauvegardée · Reprise disponible":"Records et trophées sauvegardés automatiquement");
+    if(stats[g.url]) lines.push(bilanLocal([stats[g.url]]));
+  } else lines.push("Ce jeu externe ne transmet ni records ni trophées au site.");
+  $("infosJeu").replaceChildren(...lines.map(t=>el("div",t)));
+  $("ouvrirSalon").hidden=!duel;
+  $("ouvrirSalon").onclick=()=>{$("presentation").close();$("frame").dataset.salon="ouvrir";openGame(g)};
   const favori=$("favoriJeu");
   const label=()=>favori.textContent=favs.includes(g.url)?"♥ Retirer des favoris":"♡ Ajouter aux favoris";
   label();
@@ -127,7 +141,7 @@ function presenter(g){
   $("presentation").showModal();
 }
 function partieExistante(g){
-  const cle={morpion:"math.morpion.partie","2048":"math.v7.2048","gere-ton-village":"ferme1"}[g.dossier];
+  const cle={echecs:"math.v71.chess",memory:"math.v7.memory",brise:"jeux.aventure.brise",geode:"jeux.aventure.geode",veille:"jeux.aventure.veille",morpion:"math.morpion.partie","2048":"math.v7.2048","gere-ton-village":"ferme1"}[g.dossier];
   return cle && read(cle,null);
 }
 function basculerFavori(g){
@@ -383,6 +397,7 @@ document.querySelectorAll("[data-dialog]").forEach(
     (b.onclick = () => {
       $(b.dataset.dialog).showModal();
       if (b.dataset.dialog === "settings") showStats();
+      if (b.dataset.dialog === "amis") amis();
       if (b.dataset.dialog === "admin") refreshAdmin();
     }),
 );
@@ -418,13 +433,12 @@ for (let id of ["theme", "accent", "motion"])
     prefs[id] = $(id).type === "checkbox" ? $(id).checked : $(id).value;
     applyPrefs();
   };
-function showStats() {
-  let a = Object.values(stats);
-  $("stats").textContent =
-    a.reduce((s, x) => s + x.plays, 0) +
-    " parties · " +
-    Math.round(a.reduce((s, x) => s + x.seconds, 0) / 60) +
-    " min de jeu";
+function bilanLocal(a=Object.values(stats)) {
+  const n=a.reduce((s,x)=>s+x.plays,0), t=Math.floor(a.reduce((s,x)=>s+x.seconds,0));
+  return n+(n===1?" lancement":" lancements")+" · "+Math.floor(t/60)+" min "+t%60+" s";
+}
+function showStats(){
+  $("stats").textContent="Sur cet appareil · "+bilanLocal()+" (menus inclus)";
 }
 $("clearHistory").onclick = () => {
   if (confirm("Effacer les statistiques et l’historique ?")) {
@@ -463,3 +477,44 @@ $("ideaForm").onsubmit = async (e) => {
     b.disabled = false;
   }
 };
+
+function barreReduite(active){
+ document.body.classList.toggle("compact",active);
+ $("replier").textContent=active?"›":"‹";
+ $("replier").setAttribute("aria-expanded",String(!active));
+ $("replier").setAttribute("aria-label",active?"Afficher la barre latérale":"Replier la barre latérale");
+}
+barreReduite(read("jeux.compact",false));
+$("replier").onclick=()=>{
+ const active=!document.body.classList.contains("compact");
+ barreReduite(active);save("jeux.compact",active);
+};
+
+let requeteAmis=0;
+async function amis(action="liste",parametre=""){
+ const num=++requeteAmis,etat=$("etatAmis");
+ $("club").hidden=true;
+ if(!stockageJeux.uid || !db){etat.textContent="Connecte-toi pour ajouter des amis.";return}
+ etat.textContent="Chargement…";
+ try {
+  const {data,error}=await db.rpc("jeux_amis",{action,parametre});
+  if(num!==requeteAmis)return;
+  if(error)throw error;
+  $("codeAmi").textContent="Ton code · "+data.code;
+  $("amisListe").replaceChildren();
+  for(const a of data.liens){
+   const ligne=el("div");
+   ligne.append(el("span",a.pseudo+" · "+a.etat));
+   if(a.etat==="reçue")ligne.append(button("Accepter",()=>amis("accepter",a.id)));
+   if(a.etat==="ami")ligne.append(button("Salons",()=>{$("amis").close();navigate("Multijoueur");toast("Crée un salon et partage son code avec "+a.pseudo)}));
+   ligne.append(button(a.etat==="ami"?"Retirer":a.etat==="reçue"?"Refuser":"Annuler",()=>{
+    if(a.etat!=="ami"||confirm("Retirer "+a.pseudo+" de tes amis ?"))amis("retirer",a.id)
+   }));
+   $("amisListe").append(ligne)
+  }
+  $("club").hidden=false;$("demande").reset();
+  etat.textContent=data.liens.length?"":"Aucune invitation en cours.";
+ }catch(e){if(num===requeteAmis){$("club").hidden=false;etat.textContent=action==="inviter"?"Invitation impossible. Vérifie le code ou tes demandes en attente.":"Amis indisponibles. Réessaie."}}
+}
+$("demande").onsubmit=e=>{e.preventDefault();amis("inviter",e.target.querySelector("input").value)};
+$("relireAmis").onclick=()=>amis();

@@ -12,7 +12,7 @@ function applySeason() {
   let mode = apercuSaison;
   if (mode !== "auto" && !SEASONS[mode]) mode = "auto";
   const choix=prefs.ambiance||"auto";
-  let key = mode !== "auto" ? mode : choix==="christmas" || (choix==="auto" && automaticSeason()==="christmas") ? "christmas" : "classic",
+  let key = mode !== "auto" ? mode : choix==="auto" ? automaticSeason() : Object.hasOwn(SEASONS,choix) ? choix : "classic",
     t = SEASONS[key],
     active = key !== "classic",
     decor = t.emoji.length > 0;
@@ -33,7 +33,7 @@ function applySeason() {
   $("seasonBanner").hidden = page!=="Accueil" || !!$("search").value || cat!=="Tous";
   $("seasonTitle").textContent = t.title || "À toi de jouer.";
   $("seasonSubtitle").textContent = games.length+" jeux à découvrir";
-  $("seasonIcon").textContent = decor ? "🎄🎁" : "";
+  $("seasonIcon").textContent = key==="christmas" ? "🎄🎁" : decor ? t.icon : "";
   $("manette").style.display=decor?"none":"";
   $("seasonLogo").textContent = decor ? t.icon : "";
   document
@@ -48,7 +48,7 @@ function applySeason() {
     $("seasonDecor").replaceChildren();
     if (active && decor) {
       for (let i = 0; i < 24; i++) {
-        let p = el("span", i<6?t.emoji[i%t.emoji.length]:"❄", "season-particle");
+        let p = el("span", i<6||key!=="christmas"?t.emoji[i%t.emoji.length]:"❄", "season-particle");
         p.style.setProperty("--x", ((i * 37 + 3) % 96) + "%");
         p.style.setProperty("--y", ((i * 23 + 5) % 94) + "%");
         p.style.setProperty("--size", 15 + (i % 5) * 8 + "px");

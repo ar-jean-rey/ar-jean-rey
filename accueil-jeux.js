@@ -1,4 +1,7 @@
 const guidesJeux = {
+  veille: ["Récupère les fusibles et rejoins le sas sans croiser le gardien.", "Flèches pour avancer et tourner. Espace pour te cacher à l’arrêt. Le radar indique les fusibles et le sas."],
+  geode: ["Creuse la roche et forge le cœur de la montagne.", "Flèches pour creuser et grimper. Utilise la forge pour améliorer ta pioche."],
+  brise: ["Rallume six phares en rassemblant les éclats de ciel.", "Flèches pour courir, espace pour sauter. Saute à nouveau en l’air pour planer."],
   "2048": ["Fusionne les tuiles pour atteindre 2048.", "Glisse le doigt ou utilise les flèches."],
   agario: ["Absorbe les petites cellules. Évite les grosses.", "Vise à la souris. Espace pour te diviser."],
   snake: ["Mange les fruits. Évite les obstacles et ta queue.", "Glisse le doigt ou utilise les flèches."],

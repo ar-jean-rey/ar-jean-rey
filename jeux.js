@@ -10,7 +10,7 @@ const GAMES = [
     url: "https://rr7ws3.csb.app/",
     dossier: "agario",
     cls: "agar",
-    cat: "Multijoueur",
+    cat: "Arcade",
   },
   {
     name: "Snake",
@@ -24,7 +24,7 @@ const GAMES = [
     url: "https://chtqfz.csb.app/",
     dossier: "slitherio",
     cls: "slither",
-    cat: "Multijoueur",
+    cat: "Arcade",
   },
   {
     name: "Candy Crush",
@@ -219,7 +219,7 @@ const GAMES = [
     url: "https://wmqzvk.csb.app/",
     dossier: "diepio",
     cls: "diep",
-    cat: "Multijoueur",
+    cat: "Arcade",
     isnew: true,
   },
   {
@@ -230,6 +230,9 @@ const GAMES = [
     cat: "Arcade",
     isnew: true,
   },
+  {"name": "Les îles du vent", "url": "https://ar-jean-rey.github.io/ar-jean-rey/jeux/brise/", "dossier": "brise", "cls": "brise", "cat": "Plateforme", "isnew": true},
+  {"name": "Géode", "url": "https://ar-jean-rey.github.io/ar-jean-rey/jeux/geode/", "dossier": "geode", "cls": "geode", "cat": "Exploration", "isnew": true},
+  {"name": "La dernière veille", "url": "https://ar-jean-rey.github.io/ar-jean-rey/jeux/veille/", "dossier": "veille", "cls": "veille", "cat": "Survie", "isnew": true},
 ];
 
 
@@ -241,5 +244,5 @@ function dossierJeu(url) {
 function jeuCatalogue(g) {
   const origine=GAMES.find(j=>j.url===g.url || (j.dossier && j.dossier===dossierJeu(g.url)) ||
     (j.cls==="chp" && (g.cls==="chp" || g.name.toLowerCase()==="chp")));
-  return origine ? {...g,url:origine.url,name:origine.name,cat:origine.cat,dossier:origine.dossier,isnew:origine.isnew} : g;
+  return origine ? {...g,device:origine.dossier && (!g.device || g.device==="unknown")?"both":g.device,url:origine.url,name:origine.name,cat:origine.cat,dossier:origine.dossier,isnew:origine.isnew} : g;
 }

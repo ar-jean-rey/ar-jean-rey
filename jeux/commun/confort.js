@@ -245,7 +245,7 @@ const confortJeu = (() => {
       "position:fixed;touch-action:none;display:flex;gap:3px;align-items:center";
     root.append(pad);
     function placer() {
-      pad.style.display = reg.pad ? "flex" : "none";
+      pad.style.display = reg.pad && !["brise","geode","veille"].includes(id) ? "flex" : "none";
       const taille = Math.min(
         reg.taillePad || 42,
         Math.floor(innerWidth / 2) - 4,

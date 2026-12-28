@@ -6,7 +6,7 @@ const html = read("index.html");
 const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
 assert.equal(new Set(ids).size,ids.length);
 const menu = html.split('<div id="liensMenu">')[1].split('</div>')[0];
-assert.equal((menu.match(/<button/g)||[]).length,6);
+assert.equal((menu.match(/<button/g)||[]).length,7);
 assert(!html.slice(html.indexOf('id="ouvrirMenu"'),html.indexOf('<main>')).includes("<svg"));
 for (const id of ["choixSync","autoSync","syncAttente","mathNativeSave","mathNativeRestore","mathNativeMessage","mathCloudSync","mathCloudInfo","etatSauvegarde"]) {
   assert(!ids.includes(id));
@@ -20,9 +20,9 @@ for(const [,file] of read("sw.js").matchAll(/"\.\/([^"?]+)(?:\?[^"]*)?"/g))
   assert(fs.existsSync(file),file);
 const jeux = vm.runInNewContext(read("jeux.js")+";GAMES.filter(g=>g.dossier).map(g=>g.dossier)");
 const guides = vm.runInNewContext(read("accueil-jeux.js")+";guidesJeux");
-assert.equal(jeux.length,31);
+assert.equal(jeux.length,34);
 for(const jeu of jeux){
   assert(fs.existsSync("jeux/"+jeu+"/index.html"),jeu);
   assert.equal(guides[jeu].length,2);
 }
-console.log("6 entrées, 31 jeux, guides et cache vérifiés.");
+console.log("7 entrées, 34 jeux, guides et cache vérifiés.");

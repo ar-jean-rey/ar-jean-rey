@@ -3,7 +3,7 @@ const vm = require("node:vm");
 const read = p => require("node:fs").readFileSync(p,"utf8");
 const {objectifsJeux,paliersJeux,GAMES} = vm.runInNewContext(
   read("jeux/commun/paliers.js")+read("jeux/commun/trophees.js")+read("jeux.js")+";({objectifsJeux,paliersJeux,GAMES})");
-const rules = JSON.parse(read("supabase/supabase-v93.sql").match(/constant jsonb := '([^']+)'/)[1]);
+const rules = JSON.parse(read("supabase/supabase-v99.sql").match(/constant jsonb := '([^']+)'/)[1]);
 for (const [k,v] of Object.entries(objectifsJeux))
   assert.equal(JSON.stringify(rules[k]), JSON.stringify([v.debut,v.step,v.gold,paliersJeux[k].map(a=>a[1])]));
 function el(tag, textContent="",className="") {
@@ -31,7 +31,7 @@ vm.runInNewContext(read("classements.js"),{$,el,db,GAMES,objectifsJeux,paliersJe
 const tick=()=>new Promise(r=>setImmediate(r));
 (async()=>{
   $("ouvrirClassements").onclick(); await tick();
-  assert.equal($("palmaresJeu").children.length,32);
+  assert.equal($("palmaresJeu").children.length,35);
   assert.equal(last.p_mesure,"trophees");
   assert.equal($("palmaresListe").children.length,50);
   assert.match($("monRang").textContent,/#51/);

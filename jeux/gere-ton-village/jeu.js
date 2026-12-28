@@ -17,6 +17,7 @@ const CROPS = [
 ];
 /* produits : nom, prix */
 const EXTRA = {
+  Pomme: 45,
   Oeuf: 30,
   Lait: 70,
   Farine: 22,
@@ -35,9 +36,12 @@ const BUILD = [
   ["Rucher", 4000, 7, "produit du miel", [-3.5, -7]],
   ["Fromagerie", 7000, 9, "change le lait en fromage", [0, -7]],
   ["Fontaine", 15000, 11, "cultures 20 % plus rapides par niveau", [3.5, -7]],
+  ["Verger", 280, 2, "produit des pommes", [-4, 7]],
+  ["Entrepôt", 900, 3, "augmente les ventes de 10 % par niveau", [0, 7]],
+  ["Allées fleuries", 160, 1, "décore les chemins du village", [4, 7]],
 ];
 const today = new Date().toDateString();
-let S = {
+const nouveauVillage = () => ({
   coins: 60,
   xp: 0,
   size: 3,
@@ -51,7 +55,8 @@ let S = {
   orders: [],
   prod: {},
   total: 0,
-};
+});
+let S=nouveauVillage();
 try {
   Object.assign(S, JSON.parse(stockageJeux.getItem("ferme1")));
 } catch (problem) {
@@ -62,6 +67,8 @@ if (S.day !== today) {
   S.d = {};
   S.done = [];
 }
+const pluie = new Date().getDay()%3===1;
+if(pluie) for(const plante of Object.values(S.plots)) plante.w=true;
 const save = () => {
   try {
     stockageJeux.setItem("ferme1", JSON.stringify(S));
@@ -396,6 +403,18 @@ function rebuild() {
       P(g, "y", 0xd6d3d1, 0, 0.9, 0, 0.2, 1, 0.2);
       P(g, "s", 0x7dd3fc, 0, 1.6, 0, 0.35);
     }
+    if(i===9) for(let j=0;j<l;j++){
+      const u=(j-1)*1.3;
+      P(g,"y",0x87411d,u,.65,0,.16,1.3,.16);
+      P(g,"s",0x50983b,u,1.6,0,.83);
+      for(let f=-1;f<=1;f++)P(g,"s",0xe23a45,u+f*.42,1.5+f*.17,.65,.16);
+    }
+    if(i===10)house(g,0xb77343,0x405e75,1.6);
+    if(i===11)for(let k=0;k<32;k++){
+      const X=k%16*.72-9.4,Z=k<16?-12.45:-1.55;
+      P(g,"b",0xe9c38b,X,.04,Z,.68,.06,.65);
+      P(g,"s",[0xfdcc52,0xfb7185,0xa78bfa][(k+l)%3],X,.19,Z+.42,.12);
+    }
     for (let j = 1; j < l; j++)
       P(g, "s", 0xfacc15, -0.8 + j * 0.35, 0.2, 1.05, 0.13);
   });
@@ -577,6 +596,7 @@ function bump(k, n = 1) {
 function newOrders() {
   const L = level(),
     pool = CROPS.filter((c) => c[6] <= L).map((c) => c[0]);
+  if (S.b[9]) pool.push("Pomme");
   if (S.b[2]) pool.push("Oeuf");
   if (S.b[4]) pool.push("Lait");
   if (S.b[5]) pool.push("Pain");
@@ -606,7 +626,7 @@ function touch(t) {
     if (S.coins < c[1]) return say("Pas assez de pièces", 1);
     mode = "plant";
     S.coins -= c[1];
-    S.plots[t.id] = { c: S.seed, t: Date.now(), w: !!S.b[1] };
+    S.plots[t.id] = { c: S.seed, t: Date.now(), w: pluie || !!S.b[1] };
     bump("p");
     burst(x, z, 0x8b5a2b, 5);
     tone(220, 0.1, 120);
@@ -649,6 +669,7 @@ function produce() {
     },
     L = (i) => S.b[i] || 0;
   if (L(0)) every("h", 20, () => (S.coins += 3 * L(0)));
+  if(L(9)) every("pommes",55/L(9),()=>add("Pomme"));
   if (L(2)) every("e", 45 / L(2), () => add("Oeuf"));
   if (L(4)) every("m", 70 / L(4), () => add("Lait"));
   if (L(6)) every("r", 120 / L(6), () => add("Miel"));
@@ -684,7 +705,7 @@ const set = (id, h) => {
   }
 };
 const stock = () => Object.entries(S.inv).filter((e) => e[1] > 0);
-const value = () => stock().reduce((a, [n, q]) => a + price(n) * q, 0);
+const value = () => stock().reduce((a, [n, q]) => a + Math.floor(price(n)*q*(1+(S.b[10]||0)/10)), 0);
 function hud() {
   const l = level(),
     lo = 40 * (l - 1) ** 2,
@@ -695,7 +716,7 @@ function hud() {
       S.coins
     } pièces</span><span class="chip">Niveau ${l}<span class="xp"><b style="width:${
       (((S.xp - lo) / (hi - lo)) * 100) | 0
-    }%"></b></span></span><span class="chip">${folk.length} habitants</span>`,
+    }%"></b></span></span><span class="chip">${pluie?"Pluie · Arrosage automatique":"Soleil"}</span><span class="chip">${folk.length} habitant${folk.length===1?"":"s"}</span>`,
   );
   set(
     "seeds",
@@ -750,6 +771,7 @@ const views = {
   village: () =>
     panel(
       "Village (" + S.coins + " pièces)",
+      "<p>Mes villages</p>"+["Prairie","Vallée","Côte"].map((nom,i)=>'<button data-a="slot:'+i+'" '+(i===(S.slot||0)?'disabled class="on"':'')+'>'+nom+'</button>').join(" ")+
       BUILD.map(([n, c, l, d], i) => {
         const v = S.b[i] || 0,
           cost = c * (v + 1) ** 2;
@@ -831,6 +853,16 @@ function act(d) {
     $("menu").style.display = "none";
     return hud();
   }
+  if(a==="slot" && [0,1,2].includes(i) && i!==(S.slot||0)){
+    const {villages={},slot=0,...actuel}=S;
+    const suivant=villages[i]||nouveauVillage();
+    const autres={...villages,[slot]:actuel};delete autres[i];
+    try{
+      stockageJeux.setItem("ferme1",JSON.stringify({...suivant,slot:i,villages:autres}));
+      location.reload();
+    }catch(e){MathV7.storageError(e,"write")}
+    return;
+  }
   if (a == "seed") {
     S.seed = i;
     return hud();
@@ -847,7 +879,7 @@ function act(d) {
   if (a == "sell" || a == "all") {
     stock().forEach(([n, q]) => {
       if (a == "all" || n == v) {
-        const g = price(n) * q;
+        const g = Math.floor(price(n) * q * (1+(S.b[10]||0)/10));
         S.coins += g;
         S.inv[n] = 0;
         bump("v", g);
