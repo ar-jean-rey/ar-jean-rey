@@ -158,9 +158,8 @@ function navigate(p) {
 function render() {
   $("heading").textContent = page;
   for(const zone of ["nav","navMobile"]) $(zone).replaceChildren(
-    ...["Accueil","Favoris","Récents","Nouveautés","Multijoueur"].map((p,i) => {
+    ...["Accueil","Favoris","Récents","Nouveautés","Multijoueur"].map(p => {
       let b = button(p, () => {if($("menuPrincipal").open)$("menuPrincipal").close();navigate(p)});
-      b.dataset.icone=["⌂","♡","◷","✦","♧"][i];
       b.classList.toggle("active", p === page);
       b.setAttribute("aria-pressed", p === page);
       return b;
@@ -235,7 +234,6 @@ function openGame(g) {
   save("reprise.derniere", dossierJeu(g.url) || null);
   $("frame").dataset.libre = modeLibre ? "1" : "0";
   $("frame").dataset.profil = stockageJeux.actif;
-  versionGitHub = true;
   started = Date.now();
   stats[g.url] ??= { plays: 0, seconds: 0 };
   stats[g.url].plays++;
@@ -250,24 +248,12 @@ function openGame(g) {
   loadFrame();
   render();
 }
-let versionGitHub = true;
-$("version").onclick = () => {
-  if (!current || !dossierJeu(current.url)) return;
-  if (
-    !confirm(
-      "Quitter la partie et changer de version ? Chaque version a ses propres sauvegardes.",
-    )
-  )
-    return;
-  versionGitHub = !versionGitHub;
-  loadFrame();
-};
 function loadFrame() {
   clearTimeout(timer);
   $("gameLoading").hidden = false;
   $("loadingTitle").textContent = current.name;
   const dossier = dossierJeu(current.url);
-  const local = dossier && versionGitHub;
+  const local = dossier;
   $("classementJeu").hidden = !local;
   const frame = $("frame");
   frame.title = current.name;
@@ -302,16 +288,12 @@ function loadFrame() {
     }
     afficherPartie();
   };
-  $("version").hidden = !dossier;
-  $("version").textContent = versionGitHub
-    ? "Version CodeSandbox"
-    : "Version GitHub";
   const lancement = current;
   const numero = frame.dataset.lancement = crypto.randomUUID();
   const charger = () => {
     if (current !== lancement || frame.dataset.lancement !== numero) return;
     $("frame").src =
-    dossier && versionGitHub
+    dossier
       ? new URL("jeux/" + dossier + "/index.html", document.baseURI).href
       : current.url;
   };
@@ -363,16 +345,7 @@ $("mobileMenu").onclick=()=>$("ouvrirMenu").click();
 $("random").onclick=()=>{
   const a=filtered();presenter(a[Math.floor(Math.random()*a.length)]);
 };
-$("next").onclick = () => {
-  let a = filtered().filter((g) => g !== current);
-  openGame(a[Math.floor(Math.random() * a.length)]);
-};
 $("back").onclick = closeGame;
-$("reload").onclick = () => {
-  if (!confirm("Recommencer ?")) return;
-  const relancer=$("frame").contentDocument && $("frame").contentWindow.recommencerManche;
-  if(relancer) relancer(); else loadFrame();
-};
 function afficherPartie() {
   $("gameLoading").hidden = true;
   $("frame").inert = false;
@@ -388,21 +361,8 @@ $("full").onclick = async () => {
     toast("Plein écran indisponible");
   }
 };
-$("report").onclick = () => {
-  $("ideaForm").elements.type.value = "Bug";
-  $("ideaForm").elements.message.value =
-    "Jeu : " +
-    current.name +
-    " — version 96, " +
-    innerWidth +
-    " × " +
-    innerHeight +
-    "\n";
-  $("idea").showModal();
-};
-[...$("liensMenu").children].forEach((source,i)=>{
+[...$("liensMenu").children].forEach(source=>{
   const b=button(source.textContent,()=>source.click());
-  b.dataset.icone=["◎","♕","▥","⚙","↻","✉"][i];
   $("raccourcis").append(b);
 });
 const menuPrincipal = $("menuPrincipal");

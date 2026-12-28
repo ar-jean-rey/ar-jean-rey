@@ -1116,18 +1116,17 @@ main{margin-left:228px;padding:26px clamp(22px,3vw,54px) 48px;max-width:1800px}
 #nav,#raccourcis,#navMobile{display:grid;gap:6px}
 #raccourcis{border-top:1px solid var(--line);margin:24px 0;padding-top:20px}
 :is(#nav,#raccourcis,#navMobile) button{display:flex;align-items:center;gap:12px;background:none;border:0;text-align:left;color:var(--muted);font-weight:550;padding:11px 14px}
-:is(#nav,#raccourcis,#navMobile) button::before{content:attr(data-icone);font-size:21px;width:23px;line-height:1;text-align:center}
 :is(#nav,#raccourcis,#navMobile) button:is(:hover,.active){color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
 #navMobile{margin-bottom:14px}
 #mobileMenu,.bottom{display:none}
 header{margin-bottom:24px;gap:12px}
 #search{flex:1;min-width:0;margin-right:auto;max-width:600px;padding:13px 18px;border-radius:16px}
-#ambiance,#profilHaut{border-radius:16px;height:50px}
+#profilHaut{border-radius:16px;height:50px}
 #profilHaut{display:flex;align-items:center;gap:9px;min-width:0;max-width:200px}
 #avatarHaut{font-size:22px}#avatarHaut img{display:block;border-radius:50%}
 #pseudoHaut{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #seasonBanner{isolation:isolate;min-height:296px;border-radius:26px;padding:clamp(22px,4vw,60px);background:radial-gradient(ellipse at 82% 50%,#7751cf77,transparent 58%),linear-gradient(112deg,#261841,#41266b);color:#faf5ff}
-#seasonBanner:before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-radial-gradient(circle at 79% 50%,transparent 0 42px,#ffffff0b 43px 44px)}
+body[data-season=classic] #seasonBanner:before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-radial-gradient(circle at 79% 50%,transparent 0 42px,#ffffff0b 43px 44px)}
 #seasonBanner h2{color:inherit;font-size:clamp(32px,4.2vw,66px);letter-spacing:-.06em;line-height:1.04}
 #seasonBanner p{color:#ece5f8;margin:14px 0 24px;font-size:16px}
 #seasonBanner button,#lancerJeu{border-radius:13px;font-weight:720;padding:12px 17px;margin:3px 4px 3px 0}
@@ -1138,7 +1137,6 @@ header{margin-bottom:24px;gap:12px}
 #seasonIcon{font-size:clamp(52px,8vw,130px);letter-spacing:-.26em;text-align:center;padding-right:.28em}
 #seasonBanner>div{max-width:62%}
 body[data-season=christmas] #seasonBanner{background:radial-gradient(ellipse at 80% 47%,#34745977,transparent 56%),linear-gradient(114deg,#15302b,#1d5140)}
-body[data-season=christmas] #seasonBanner:after{content:"";position:absolute;inset:-1px 0 auto;height:19px;background:radial-gradient(circle,#ffe49f 3px,#ffd15a33 5px,transparent 10px) 0 0/42px 18px;pointer-events:none}
 #seasonDecor .season-particle:nth-child(n+7){display:block;font-size:14px;animation:neiger 16s linear var(--delay) infinite}
 @keyframes neiger{from{top:-3%;transform:translateX(-12px)}to{top:103%;transform:translateX(26px)}}
 #category{display:none}
@@ -1173,7 +1171,7 @@ dialog::backdrop{background:#05040bbe;backdrop-filter:blur(6px)}
 @media(max-width:675px){
   header{gap:6px;flex-wrap:wrap;margin-bottom:15px}
   #search{order:5;flex-basis:100%;max-width:none}
-  #mobileMenu{margin-right:auto}#ambiance,#profilHaut{padding:8px;height:44px;max-width:38vw}
+  #mobileMenu{margin-right:auto}#profilHaut{padding:8px;height:44px;max-width:38vw}
   #seasonBanner{min-height:215px;padding:22px 16px}#seasonBanner>div{max-width:100%}
   #seasonBanner h2{max-width:69%;font-size:34px}#seasonBanner p{font-size:13px;margin:10px 0 18px}
   #seasonBanner button{font-size:13px;padding:10px}
@@ -1191,3 +1189,29 @@ dialog::backdrop{background:#05040bbe;backdrop-filter:blur(6px)}
 
 #mathProgressList progress{display:block;width:100%;height:7px;accent-color:var(--accent);margin-bottom:10px}
 #mathProgressList .gagne strong{font-size:12px}
+
+#mathProgressDialog{width:min(616px,95vw);padding:clamp(14px,3vw,24px);font-variant-numeric:tabular-nums}
+#mathProgressDialog .enteteMenu{margin-bottom:16px}
+#titreTrophees{font-size:22px}
+#resumeTrophees{--vert:#32b98b;--carte:color-mix(in srgb,var(--bg) 62%,black);--piste:color-mix(in srgb,var(--text) 9%,var(--panel))}
+.light #resumeTrophees{--carte:var(--bg);--vert:#08785d}
+#medailles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(5px,1.3vw,10px)}
+#medailles>div{background:var(--carte);border-radius:11px;text-align:center;padding:11px 2px;display:grid;gap:7px}
+#medailles span{font-size:24px;line-height:1.2}
+#medailles strong{font-size:20px}
+#medailles small,#prochains small{color:var(--text);font-size:13px}
+#resumeTrophees h3{margin:16px 0 11px;font-size:15px}
+#bilan{display:flex;justify-content:space-between;font-size:14px;gap:6px;flex-wrap:wrap}
+#resumeTrophees progress{display:block;appearance:none;width:100%;border:0;height:5px;border-radius:8px;overflow:hidden;background:var(--piste);accent-color:var(--vert)}
+#resumeTrophees progress::-webkit-progress-bar{background:var(--piste)}
+#resumeTrophees progress::-webkit-progress-value{background:var(--vert);border-radius:8px}
+#resumeTrophees progress::-moz-progress-bar{background:var(--vert);border-radius:8px}
+#resumeTrophees #progressionTotale{height:8px;margin:12px 0 17px}
+#resumeTrophees h3:last-of-type{border-top:1px solid var(--line);padding-top:17px}
+.objectifTrophee{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:10px;margin-bottom:12px}
+.objectifTrophee>span{display:grid;place-items:center;background:var(--carte);border-radius:9px;aspect-ratio:1;font-size:21px}
+.objectifTrophee>div{display:grid;gap:3px;overflow-wrap:anywhere;font-size:14px}
+#prochains .objectifTrophee>div small{color:var(--muted)}
+#prochains progress{margin-top:3px}
+#mathProgressDialog:not(.avantProfil *)>details{border-top:1px solid var(--line)}
+@media(max-width:425px){#medailles small{font-size:11px}.objectifTrophee{grid-template-columns:34px minmax(0,1fr) auto;gap:7px}#bilan{font-size:13px}}

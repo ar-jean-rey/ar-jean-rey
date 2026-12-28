@@ -1,4 +1,4 @@
-const CACHE = "jeux-v5-96-parcours";
+const CACHE = "jeux-v5-97-parcours";
 self.addEventListener("install", (e) =>
   e.waitUntil(
     caches
@@ -7,22 +7,22 @@ self.addEventListener("install", (e) =>
         c.addAll([
           "./",
           "./index.html",
-          "./style.css?v=96",
-          "./jeux.js?v=96",
-          "./interface.js?v=96",
-          "./jeux/commun/calendrier.js?v=96",
-          "./accueil-jeux.js?v=96",
-          "./script.js?v=96",
-          "./administration.js?v=96",
-          "./saisons.js?v=96",
-          "./jeux/commun/trophees.js?v=96",
-          "./compte.js?v=96",
-          "./progression.js?v=96",
-          "./profils.js?v=96",
-          "./jeux/commun/paliers.js?v=96",
-          "./joueurs.js?v=96",
-          "./cadeaux.js?v=96",
-          "./classements.js?v=96",
+          "./style.css?v=97",
+          "./jeux.js?v=97",
+          "./interface.js?v=97",
+          "./jeux/commun/calendrier.js?v=97",
+          "./accueil-jeux.js?v=97",
+          "./script.js?v=97",
+          "./administration.js?v=97",
+          "./saisons.js?v=97",
+          "./jeux/commun/trophees.js?v=97",
+          "./compte.js?v=97",
+          "./progression.js?v=97",
+          "./profils.js?v=97",
+          "./jeux/commun/paliers.js?v=97",
+          "./joueurs.js?v=97",
+          "./cadeaux.js?v=97",
+          "./classements.js?v=97",
           "./manifest.json",
         ]),
       )
@@ -50,7 +50,7 @@ self.addEventListener("fetch", (e) => {
     return;
   const url = new URL(e.request.url);
   const actualiser = /\/jeux\/(commun\/(outils|progression|confort|trophees|calendrier)\.js|commun\/themes\.css|[^/]+\/jeu\.js)$/.test(url.pathname);
-  if (actualiser || /\/(accueil-jeux|profils)\.js$/.test(url.pathname)) url.searchParams.set("v", "96");
+  if (actualiser || /\/(accueil-jeux|profils)\.js$/.test(url.pathname)) url.searchParams.set("v", "97");
   e.respondWith(
     fetch(url.href !== e.request.url ? url.href : e.request).catch(() =>
       caches
