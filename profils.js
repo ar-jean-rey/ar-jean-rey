@@ -55,7 +55,8 @@ const stockageJeux = (() => {
       || (id==="jeu-de-voiture" && k.startsWith("fantome."));
   }
   const essais = new Map();
-  let test = false;
+  const libre = window.frameElement?.dataset.libre === "1";
+  let test = libre;
   const cles = () =>
     Object.keys(localStorage)
       .filter((k) => k.startsWith(prefix))
@@ -66,7 +67,7 @@ const stockageJeux = (() => {
         ),
       );
   return {
-    actif, uid, accepte,
+    actif, uid, accepte, libre,
     donnees(id) {
       return Object.fromEntries(cles().filter(k=>accepte(id,k)).map(k=>[k,this.getItem(k)]));
     },

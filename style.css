@@ -881,7 +881,7 @@ body:not([data-season="classic"]) #listTitle::before {
 #mathProgressList .gagne {
   color: var(--accent);
 }
-#connexion:not([hidden]) {
+#modifierSecret:not([hidden]),#connexion:not([hidden]) {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
@@ -1086,3 +1086,10 @@ body:not(.avantProfil) .marqueEntree {display:none!important}
 .avantProfil #profilSauver {min-height:46px}
 .avantProfil #etatLocal:empty {display:none}
 .avantProfil #mathProgressDialog #compte {margin:0 0 16px}
+
+.modeLibre {display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:14px;margin:12px 0;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.modeLibre small {flex:1;min-width:170px;color:var(--muted)}
+#toutOuvrir,#quitterLibre {background:var(--accent);color:#101729;font-weight:700}
+#quitterLibre {width:100%;margin-bottom:14px}
+#secretProfil,#changerSecret,#modifierSecret input {width:100%;margin-top:8px}
+.avantProfil #secretProfil {display:none}

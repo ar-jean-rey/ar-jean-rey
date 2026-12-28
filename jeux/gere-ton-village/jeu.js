@@ -1102,6 +1102,7 @@ MathV7.register(
       hud();
     },
     expand: (v) => {
+      if (stockageJeux.libre) { BUILD.forEach((_,i)=>S.b[i]=3); rebuild(); }
       S.size = N;
       drawField();
       save();

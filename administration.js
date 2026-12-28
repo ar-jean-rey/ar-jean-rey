@@ -105,12 +105,39 @@ async function changeGame(g, patch) {
   await refreshAdmin();
   adminStatus("Modification enregistrée.");
 }
+let modeLibre = false;
+function basculerLibre(actif) {
+  modeLibre = actif;
+  $("quitterLibre").hidden = !actif;
+  $("toutOuvrir").textContent = actif ? "Quitter le mode libre" : "Tout débloquer";
+  $("toutOuvrir").setAttribute("aria-pressed", String(actif));
+  $("aGagner").checked = false;
+  $("rechercheTrophees").value = "";
+}
+$("quitterLibre").onclick = () => basculerLibre(false);
+$("toutOuvrir").onclick = async () => {
+  const b = $("toutOuvrir");
+  b.disabled = true;
+  try {
+    if (!modeLibre) {
+      const {data,error} = await db.auth.getUser();
+      if (error || data.user?.id !== ADMIN_ID || stockageJeux.uid !== ADMIN_ID)
+        return adminStatus("Connexion admin requise.");
+    }
+    basculerLibre(!modeLibre);
+    $("admin").close();
+    if (modeLibre) $("mathProgressHome").click();
+  } catch {
+    adminStatus("Connexion impossible. Réessaie.");
+  } finally { b.disabled = false; }
+};
 async function refreshAdmin() {
   if (!db) return adminStatus("Supabase indisponible");
   let { data } = await db.auth.getUser();
   let allowed = data.user?.id === ADMIN_ID;
   $("login").hidden = allowed;
   $("inbox").hidden = !allowed;
+  if (!allowed) basculerLibre(false);
   if (!allowed) return adminStatus(data.user ? "Compte non autorisé" : "");
   let c = await db
     .from("catalog_config")

@@ -1887,6 +1887,7 @@ MathV7.register(
       ui();
     },
     gems: (v) => {
+      if (stockageJeux.libre) PERKS.forEach((_,i)=>S.perk[i]=Math.max(10,S.perk[i]||0));
       S.gems = v;
       save();
       if (!playing) menu();

@@ -2006,6 +2006,10 @@ MathV7.register(
   () => Math.max(S.best || 0, wave || 0),
   {
     coins: (v) => {
+      if (stockageJeux.libre) {
+        S.ow = WEAPONS.map((_,i)=>i);
+        S.os = SKINS.map((_,i)=>i);
+      }
       S.coins = v;
       save();
       if (!playing) menu();

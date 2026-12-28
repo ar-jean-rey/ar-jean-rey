@@ -151,6 +151,15 @@
     state.ach = Array.isArray(state.ach) ? state.ach : [];
     migrerTrophees(c.id, state);
     document.documentElement.dataset.mathGame = c.id;
+    if (stockageJeux.libre && c.id !== "clash-royal") {
+      // Attendre la fin de l’initialisation avant de redessiner les boutiques.
+      queueMicrotask(() => {
+        for (const id of ["coins","xp","gifts","gems","buildings","expand","max","unlock"]) {
+          const spec = c.actions.find(x => x.id === id);
+          if (spec && typeof a[id] === "function") a[id](spec.max);
+        }
+      });
+    }
   }
   function progress() {
     const level = conf.step ? 1 + Math.floor(state.best / conf.step) : null;

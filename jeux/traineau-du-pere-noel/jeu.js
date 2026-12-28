@@ -1959,6 +1959,7 @@ MathV7.register(
       god = !god;
     },
     unlock: (v) => {
+      if (stockageJeux.libre) S.ach = ach.map((_,i)=>i);
       S.own = Object.values(items)
         .flat()
         .map((i) => i[0]);

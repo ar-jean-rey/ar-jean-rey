@@ -76,6 +76,11 @@
   }
   function resume(){
     $("nomProfil").textContent=$("monPseudo").value.trim() || (s.uid?"Joueur connecté":options.selectedOptions[0]?.textContent);
+    if (typeof modeLibre !== "undefined" && modeLibre) {
+      const ids = Object.keys(objectifsJeux);
+      $("resumeProfil").textContent = "Mode libre · "+ids.reduce((n,id)=>n+tropheesJeu(id).length,0)+" trophées";
+      return;
+    }
     const records=Object.values(read("math.v71.progress",{}));
     $("resumeProfil").textContent=records.length+" jeux · "+records.reduce((n,r)=>n+(r.ach?.length||0),0)+" trophées · "+Math.floor(records.reduce((n,r)=>n+(r.seconds||0),0)/60)+" min";
   }

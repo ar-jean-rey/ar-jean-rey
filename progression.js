@@ -234,7 +234,7 @@
             },
           );
           ligne.lastChild.replaceWith(pin);
-        } else {
+        } else if (!modeLibre) {
           const vitrine = read("vitrine", []);
           const nomCle = id + "#" + cle;
           const expose = vitrine.includes(nomCle);
@@ -257,7 +257,7 @@
       lignes.append(jeu);
     }
     $("bilan").textContent =
-      total +
+      (modeLibre ? "Mode libre · " : "") + total +
       " / " +
       possibles +
       " trophées · " +
@@ -426,14 +426,14 @@
           )
           .slice(0, 25),
       };
-      merge(d.game, d.progress);
+      if (frame.dataset.libre !== "1") merge(d.game, d.progress);
       if (history[d.game])
         send("math:v71:restore", { progress: history[d.game] });
       if (!panel.hidden) renderCommands();
       return;
     }
     if (!peer || d.nonce !== peer.nonce) return;
-    if (d.type === "math:v71:progress") merge(d.game, d.progress);
+    if (frame.dataset.libre !== "1" && d.type === "math:v71:progress") merge(d.game, d.progress);
     if (d.type === "math:v71:result" && op && op.request === d.request) {
       clearTimeout(opTimer);
       op = null;

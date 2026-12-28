@@ -4,6 +4,12 @@
 
 [Suivre les 100 demandes](AVANCEMENT.md) ou [relire les idées](IDEES.md)
 
+## Mode libre et mot de passe
+
+Dans **Administration**, clique sur **Tout débloquer**. Le mode libre donne accès aux trophées, aux équipements et aux ressources pour la session. Clique sur **Revenir à ma partie** ou recharge la page pour retrouver tes parties. Le classement utilise toujours la progression normale.
+
+Dans **Profil**, utilise **Changer mon mot de passe** avec un compte en ligne. En cas d’oubli, utilise le lien de récupération sur l’écran de connexion.
+
 ## Entrée et classements
 
 Choisis un pseudo pour ouvrir le catalogue. Le profil local fonctionne sans compte. Connecte-toi pour retrouver ta progression sur plusieurs appareils. Le choix du profil est une étape de l’interface et ne protège pas les fichiers publics de GitHub Pages.
