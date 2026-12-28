@@ -6,7 +6,6 @@
     formulaire.hidden = Boolean(session);
     quitter.hidden = !session;
     etat.textContent = session ? "Connecté avec " + session.user.email : "";
-    $("mathCloudInfo").textContent = "";
   }
   if (!db) {
     $("oubli").hidden = true;

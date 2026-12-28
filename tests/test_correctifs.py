@@ -60,7 +60,6 @@ def controles(page):
 def compte(page):
     page.add_init_script("""(() => {
       localStorage.setItem('sb-woxljspqzqtzzkkypxdd-auth-token',JSON.stringify({user:{id:"joueur"}}));
-      localStorage.setItem('arcade.compte.joueur.jeux.sync','false');
       window.supabase={createClient:()=>({
         auth:{
           getUser:async()=>({data:{user:window.sessionUser}}),
@@ -93,8 +92,8 @@ def compte(page):
         page.fill('#connexion input[type=password]','test-local')
         page.click('#connexion '+selector)
         expect(page.locator('#etatCompte')).to_contain_text('Confirme' if 'inscription' in selector else 'Connecté')
-    page.click('#mathCloudSync')
-    expect(page.locator('#mathCloudInfo')).to_contain_text('synchronisée')
+    page.evaluate("window.dispatchEvent(new Event('online'))")
+    page.wait_for_function('window.rows?.length === 1')
     assert page.evaluate("rows.length===1 && rows[0].user_id==='joueur'")
     assert page.evaluate('rows[0].progress.edition===3 && rows[0].progress.heritage')
     page.click('#deconnexion')

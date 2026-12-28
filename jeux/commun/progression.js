@@ -284,7 +284,6 @@
         request: d.request,
         actions: conf.actions,
         progress: progress(),
-        backup: true,
       });
       return;
     }
@@ -315,76 +314,6 @@
       state.heritage ||= p.heritage;
       state.ach = [...new Set([...state.ach, ...p.ach])];
       safeSet("math.v71.progress." + conf.id, state);
-      return;
-    }
-    if (d.type === "math:v71:backup") {
-      const keys = Object.keys(stockageJeux.donnees(conf.id));
-      if (!keys || typeof d.request !== "string") return;
-      try {
-        if (
-          !confirm(
-            "Copier les sauvegardes locales de ce jeu vers le portail " +
-              peer.origin +
-              " ?",
-          )
-        )
-          throw Error("Copie annulée");
-        const data = {};
-        for (const k of keys) {
-          const v = stockageJeux.getItem(k);
-          if (v !== null) data[k] = v;
-        }
-        if (JSON.stringify(data).length > 300000)
-          throw Error("Sauvegarde trop volumineuse");
-        send("math:v71:backup-result", { request: d.request, ok: true, data });
-      } catch (err) {
-        send("math:v71:backup-result", {
-          request: d.request,
-          ok: false,
-          message: err.message,
-        });
-      }
-      return;
-    }
-    if (d.type === "math:v71:apply-backup") {
-      const keys = conf.id,
-        data = d.data;
-      if (
-        !keys ||
-        !data ||
-        typeof data !== "object" ||
-        Array.isArray(data) ||
-        typeof d.request !== "string"
-      )
-        return;
-      try {
-        if (
-          Object.entries(data).some(
-            ([k, v]) => !stockageJeux.accepte(conf.id,k) || typeof v !== "string",
-          ) ||
-          JSON.stringify(data).length > 300000
-        )
-          throw Error("Sauvegarde invalide");
-        if (
-          !confirm(
-            "Restaurer cette sauvegarde ? Les données actuelles de ce jeu peuvent être remplacées.",
-          )
-        )
-          throw Error("Restauration annulée");
-        for (const [k, v] of Object.entries(data)) stockageJeux.setItem(k, v);
-        send("math:v71:backup-result", {
-          request: d.request,
-          ok: true,
-          message: "Sauvegarde restaurée, rechargement…",
-        });
-        setTimeout(() => location.reload(), 350);
-      } catch (err) {
-        send("math:v71:backup-result", {
-          request: d.request,
-          ok: false,
-          message: err.message,
-        });
-      }
       return;
     }
     if (

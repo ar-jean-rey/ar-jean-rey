@@ -7,8 +7,7 @@
     controls = $("mathAdminControls"),
     progressButton = $("mathProgressButton"),
     progressDialog = $("mathProgressDialog"),
-    progressList = $("mathProgressList"),
-    cloudInfo = $("mathCloudInfo");
+    progressList = $("mathProgressList");
   const ids = [...dossiers.values()];
   const alias = {
     "agar.io": "agario",
@@ -53,10 +52,7 @@
     wait,
     op = null,
     opTimer,
-    authEpoch = 0,
-    backupPending = null;
-  const nativeButton = $("mathNativeSave"),
-    restoreButton = $("mathNativeRestore");
+    authEpoch = 0;
   let history = read("math.v71.progress", {});
   if (!history || typeof history !== "object" || Array.isArray(history))
     history = {};
@@ -94,8 +90,6 @@
   function clear() {
     peer = null;
     hello = null;
-    backupPending = null;
-    nativeButton.disabled = restoreButton.disabled = true;
     clearTimeout(wait);
     clearTimeout(opTimer);
     op = null;
@@ -155,8 +149,6 @@
       v.ach = [...new Set([...old.ach, ...v.ach])];
     }
     history[game] = v;
-    if ($("autoSync").checked)
-      $("syncAttente").textContent = "En attente de synchronisation.";
     save("math.v71.progress", history);
     if (progressDialog.open) showProgress();
   }
@@ -424,7 +416,6 @@
         game: d.game,
         nonce: d.nonce,
         origin: e.origin,
-        backup: d.backup === true,
         actions: d.actions
           .filter(
             (s) =>
@@ -435,7 +426,6 @@
           )
           .slice(0, 25),
       };
-      nativeButton.disabled = restoreButton.disabled = !peer.backup;
       merge(d.game, d.progress);
       if (history[d.game])
         send("math:v71:restore", { progress: history[d.game] });
@@ -444,7 +434,6 @@
     }
     if (!peer || d.nonce !== peer.nonce) return;
     if (d.type === "math:v71:progress") merge(d.game, d.progress);
-    if (d.type === "math:v71:backup-result") finishBackup(d);
     if (d.type === "math:v71:result" && op && op.request === d.request) {
       clearTimeout(opTimer);
       op = null;
@@ -483,38 +472,13 @@
     if (data.user.id !== stockageJeux.uid) throw Error("Compte modifié, recharge la page.");
     return data.user.id;
   }
-  const selection = $("choixSync");
+  // Conserver les choix des comptes qui avaient limité ou désactivé la synchro.
   const config = read("jeux.sync", null);
-  for (const g of GAMES.filter((g) => g.dossier))
-    selection.add(
-      new Option(
-        g.name,
-        g.dossier,
-        false,
-        !config || config.ids.includes(g.dossier),
-      ),
-    );
-  const selectionIds = () =>
-    Array.from(selection.selectedOptions, (o) => o.value);
-  const automatic = $("autoSync");
-  automatic.checked = !!stockageJeux.uid && config !== false;
-  automatic.onchange = async () => {
-    if (!automatic.checked) {
-      save("jeux.sync", false);
-      return;
-    }
-    try {
-      save("jeux.sync", { uid: await cloudUser(), ids: selectionIds() });
-    } catch (e) {
-      automatic.checked = false;
-      $("syncAttente").textContent = e.message;
-    }
-  };
-  selection.onchange = () => {
-    if (automatic.checked) automatic.onchange();
-  };
+  const jeuxChoisis = config === false ? [] : ids.filter(id =>
+    !Array.isArray(config?.ids) || config.ids.includes(id)
+  );
   const auto = () => {
-    if (automatic.checked && stockageJeux.uid && navigator.onLine) sync(stockageJeux.uid);
+    if (jeuxChoisis.length && stockageJeux.uid && navigator.onLine) sync(stockageJeux.uid);
   };
   addEventListener("jeu:sortie", () => {
     if (!versionGitHub || !frame.contentDocument) return;
@@ -526,8 +490,7 @@
     setTimeout(auto, 100);
   });
   const s = stockageJeux, uid = s.uid, envoi = new Map();
-  const etat = message => $("etatSauvegarde").textContent = message;
-  const autorise = id => uid && automatic.checked && selectionIds().includes(id);
+  const autorise = id => uid && jeuxChoisis.includes(id);
   const cle = id => "math.v88.sync."+id;
   function local(id) {
     const snapshot=s.donnees(id);
@@ -559,15 +522,14 @@
         }
       }
       appliquer(id,row);
-      etat("Sauvegarde chargée · "+id);
-    } catch { etat("Lecture en ligne indisponible. Partie locale conservée."); }
+    } catch { toast("Partie locale conservée. Connexion indisponible."); }
   };
   function envoyerJeu(id) {
     if(!autorise(id)||!db) return;
     const donnees=local(id);
     if(donnees==="{}") return;
     const meta=read(cle(id),{});
-    if(meta.conflit) return etat("Deux sauvegardes pour "+id+" · choisis la copie à restaurer.");
+    if(meta.conflit) return;
     save(cle(id),{...meta,attente:true});
     if(!navigator.onLine || envoi.has(id)) return;
     const travail=(async()=>{
@@ -580,13 +542,12 @@
         if(error && error.code!=="23505") throw error;
         if(!data) {
           save(cle(id),{...meta,conflit:true,attente:false});
-          return etat("Sauvegarde modifiée ailleurs · rouvre "+id+" pour la vérifier.");
+          return toast("Sauvegarde modifiée ailleurs. Rouvre le jeu pour choisir.");
         }
         const attente=local(id)!==donnees;
         save(cle(id),{date:data.updated_at,attente});
-        etat("Sauvegardé · "+id+" · "+new Date().toLocaleTimeString("fr-BE"));
         if(attente) setTimeout(()=>envoyerJeu(id),500);
-      } catch { etat("Copie locale conservée · nouvel essai automatique."); }
+      } catch { /* La copie reste en attente du prochain envoi. */ }
       finally { envoi.delete(id); }
     })();
     envoi.set(id,travail);
@@ -600,8 +561,7 @@
     auto();
     for(const id of ids) if(read(cle(id),{}).attente) envoyerJeu(id);
   }
-  if(uid && db){
-    etat(automatic.checked?"Sauvegarde auto activée":"Sauvegarde auto désactivée");
+  if(uid && db && jeuxChoisis.length){
     setTimeout(reprendre,250);
     setInterval(()=>{ if(navigator.onLine && !document.hidden)
       for(const id of ids) if(read(cle(id),{}).attente) envoyerJeu(id);
@@ -610,17 +570,10 @@
     addEventListener("visibilitychange",()=>{ if(document.hidden && frame.contentDocument) sauverPartie(); });
     addEventListener("online", reprendre);
   }
-  $("mathCloudSync").onclick = () => sync();
   let enCours = false;
   async function sync(compte) {
     if (enCours) return;
-    const jeuxChoisis = selectionIds();
-    if (!jeuxChoisis.length) {
-      cloudInfo.textContent = "Sélectionne au moins un jeu.";
-      return;
-    }
     enCours = true;
-    cloudInfo.textContent = "Synchronisation…";
     try {
       const uid = await cloudUser();
       if (compte && compte !== uid)
@@ -649,165 +602,13 @@
       if (peer && history[peer.game])
         send("math:v71:restore", { progress: history[peer.game] });
       showProgress();
-      cloudInfo.textContent = "Progression synchronisée.";
-      $("syncAttente").textContent =
-        "Synchronisé à " + new Date().toLocaleTimeString("fr-BE");
-    } catch (e) {
-      cloudInfo.textContent =
-        "Synchronisation indisponible : " + (e.message || "erreur");
+    } catch {
+      // La progression locale reste disponible pour la prochaine synchronisation.
     } finally {
       enCours = false;
     }
   }
 
-  const nativeMessage = $("mathNativeMessage");
-  function backupInfo(s) {
-    nativeMessage.textContent = s;
-    toast(s);
-  }
-  async function nativeStart(restore) {
-    if (!peer?.backup || backupPending) return;
-    const snap = peer;
-    let uid = null;
-    try {
-      uid = await cloudUser();
-    } catch {
-      return backupInfo(
-        "Connexion impossible. Réessaie.",
-      );
-    }
-    if (peer !== snap) return;
-    const request = rand();
-    let data = null;
-    try {
-      if (restore) {
-        data = read(
-          "math.v71.native." + (uid || "guest") + "." + snap.game,
-          null,
-        );
-        if (uid) {
-          const res = await db
-            .from("math_v71_saves")
-            .select("snapshot")
-            .eq("user_id", uid)
-            .eq("game", snap.game)
-            .maybeSingle();
-          if (res.error) throw res.error;
-          if (res.data) {
-            if (
-              data &&
-              JSON.stringify(data) !== JSON.stringify(res.data.snapshot)
-            ) {
-              const mesures = (s) =>
-                Object.keys(s).length +
-                " éléments, " +
-                new Blob([JSON.stringify(s)]).size +
-                " octets";
-              if (
-                confirm(
-                  "Les sauvegardes diffèrent. Copie en ligne (" +
-                    mesures(res.data.snapshot) +
-                    "), copie locale (" +
-                    mesures(data) +
-                    "). OK pour choisir la copie en ligne ou Annuler pour garder la locale.",
-                )
-              )
-                data = res.data.snapshot;
-            } else data = res.data.snapshot;
-          }
-        }
-        if (!data) throw Error("Aucune sauvegarde");
-      }
-      backupPending = { request, game: snap.game, uid, restore };
-      progressDialog.close();
-      send(restore ? "math:v71:apply-backup" : "math:v71:backup", {
-        request,
-        ...(restore ? { data } : {}),
-      });
-      setTimeout(() => {
-        if (backupPending?.request === request) {
-          backupPending = null;
-          backupInfo("Le jeu ne confirme pas la sauvegarde.");
-        }
-      }, 60000);
-    } catch (e) {
-      backupPending = null;
-      backupInfo(e.message || "Sauvegarde indisponible");
-    }
-  }
-  const distantManuel = distant;
-  async function finishBackup(d) {
-    if (!backupPending || d.request !== backupPending.request) return;
-    const p = backupPending;
-    backupPending = null;
-    if (!d.ok) return backupInfo(d.message || "Action annulée");
-    if (p.restore) return backupInfo(d.message || "Sauvegarde restaurée");
-    const data = d.data;
-    if (
-      !data ||
-      typeof data !== "object" ||
-      Array.isArray(data) ||
-      Object.entries(data).some(
-        ([k, v]) => typeof k !== "string" || typeof v !== "string",
-      ) ||
-      JSON.stringify(data).length > 300000
-    )
-      return backupInfo("Données de sauvegarde invalides");
-    const cleLocale = "math.v71.native." + p.uid + "." + p.game;
-    const precedent = read(cleLocale, null);
-    save("math.v71.native." + (p.uid || "guest") + "." + p.game, data);
-    if (p.uid) {
-      try {
-        if ((await cloudUser()) !== p.uid) throw Error("Compte changé");
-        const distant = await db
-          .from("math_v71_saves")
-          .select("snapshot,updated_at")
-          .eq("user_id", p.uid)
-          .eq("game", p.game)
-          .maybeSingle();
-        if (distant.error) throw distant.error;
-        const enLigne = distant.data?.snapshot;
-        if (
-          enLigne &&
-          JSON.stringify(enLigne) !== JSON.stringify(precedent) &&
-          JSON.stringify(enLigne) !== JSON.stringify(data) &&
-          !confirm(
-            "Sauvegarde en ligne différente du " +
-              new Date(distant.data.updated_at).toLocaleString("fr-BE") +
-              ". Remplacer ses " +
-              Object.keys(enLigne).length +
-              " éléments par les " +
-              Object.keys(data).length +
-              " éléments locaux ?",
-          )
-        )
-          return backupInfo(
-            "Copie locale enregistrée. Sauvegarde en ligne inchangée.",
-          );
-        const { error } = await db.from("math_v71_saves").upsert(
-          {
-            user_id: p.uid,
-            game: p.game,
-            snapshot: data,
-            updated_at: new Date().toISOString(),
-          },
-          { onConflict: "user_id,game" },
-        );
-        if (error) throw error;
-        const copie=await distantManuel(p.game);
-        if(copie) save(cle(p.game),{date:copie.updated_at});
-        return backupInfo("Sauvegardé ici et en ligne.");
-      } catch (e) {
-        return backupInfo(
-          "Sauvegarde locale uniquement : " +
-            (e.message || "cloud indisponible"),
-        );
-      }
-    }
-    backupInfo("Sauvegarde locale enregistrée.");
-  }
-  nativeButton.onclick = () => nativeStart(false);
-  restoreButton.onclick = () => nativeStart(true);
   if (db) db.auth.onAuthStateChange(() => setTimeout(auth, 0));
   auth();
 })();
