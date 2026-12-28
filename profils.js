@@ -15,7 +15,45 @@ const stockageJeux = (() => {
       "Profils locaux indisponibles, ouverture du profil principal.",
     );
   }
-  const prefix = actif ? "arcade." + actif + "." : "";
+  let uid = "";
+  try {
+    uid = JSON.parse(localStorage.getItem("sb-woxljspqzqtzzkkypxdd-auth-token"))?.user?.id || "";
+  } catch {}
+  if (uid) actif = "";
+  const prefix = uid ? "arcade.compte."+uid+"." : actif ? "arcade." + actif + "." : "";
+  const backupKeys = {
+    echecs: ["math.v71.chess"],
+    2048: ["2048best", "math.v7.2048"],
+    "block-blast": ["blockBlastVioletBest"],
+    "casse-brique": ["briques"],
+    clickers: ["clickersave"],
+    diepio: ["overdriveProfile"],
+    dino: ["dinobest"],
+    doodle: ["Doodle Jump-v1"],
+    fish: ["peche1"],
+    "flappy-birth": ["flappybest"],
+    "gere-ton-village": ["ferme1"],
+    invasion: ["invbest"],
+    "jeu-de-voiture": ["kart3d-v2"],
+    puzzle: ["puzzlephotos"],
+    snake: ["snakeDeluxeHighscore", "snakeHighscore"],
+    "survit-au-zombit": ["zombie1"],
+    taupe: ["taupebest"],
+    "tower-defence": ["forteresse_violet"],
+    "traineau-du-pere-noel": ["noel3d", "noel3d-v2"],
+    tetris: ["math.v71.tetris.best"],
+    memory: ["math.v7.memory.6", "math.v7.memory.8", "math.v7.memory.12"],
+  };
+  const autres = {
+    agario:["agarCustomBotNames"], "candy-crush":["candyScores"], "casse-brique":["jeux.briquesPlan"],
+    "geometry-dash":["jeux.geometry.records"], morpion:["bilan.serie.morpion"]
+  };
+  function accepte(id,k) {
+    return [...(backupKeys[id]||[]), ...(autres[id]||[]), "math.v71.progress."+id,
+      "jeux.skin."+id, "confort."+id, "bilan."+id].includes(k)
+      || (id==="clash-royal" && /^(ra_|jeux\.deck\.)/.test(k))
+      || (id==="jeu-de-voiture" && k.startsWith("fantome."));
+  }
   const essais = new Map();
   let test = false;
   const cles = () =>
@@ -28,7 +66,10 @@ const stockageJeux = (() => {
         ),
       );
   return {
-    actif,
+    actif, uid, accepte,
+    donnees(id) {
+      return Object.fromEntries(cles().filter(k=>accepte(id,k)).map(k=>[k,this.getItem(k)]));
+    },
     profils,
     cles,
     isoler() {

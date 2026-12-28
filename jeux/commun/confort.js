@@ -19,6 +19,7 @@ const confortJeu = (() => {
     avis: true,
     pixels: 1.25,
     taille: 100,
+    pad: matchMedia("(pointer:coarse)").matches,
     ...lire(cle, {}),
   };
   const sauver = () => stockageJeux.setItem(cle, JSON.stringify(reg));
@@ -44,7 +45,7 @@ const confortJeu = (() => {
   const clavier = (key, type) => {
     const code =
       key === " "
-        ? "Space"
+        ? "Space" : key === "Shift" ? "ShiftLeft"
         : key.length === 1
           ? "Key" + key.toUpperCase()
           : key;
@@ -117,7 +118,6 @@ const confortJeu = (() => {
     <label><span><input type="checkbox" data-reg="pad"> Afficher les commandes tactiles</span></label>
     <label><span><input type="checkbox" data-reg="gauche"> Mode gaucher</span></label>
     <label>Taille des boutons<input type="range" min="36" max="72" data-reg="taillePad"></label>
-    <p>Déplace le pavé avec sa poignée. Les positions portrait et paysage sont indépendantes.</p>
     <p id="manette"></p></details>
     <details><summary>Affichage et son</summary>
     <label>Volume des effets<input type="range" data-reg="volume"></label>
@@ -243,14 +243,12 @@ const confortJeu = (() => {
     const pad = document.createElement("div");
     pad.style.cssText =
       "position:fixed;touch-action:none;display:flex;gap:3px;align-items:center";
-    pad.innerHTML = "<button aria-label='Déplacer le pavé'>☰</button>";
     root.append(pad);
     function placer() {
-      const pos = reg[innerWidth > innerHeight ? "horizontal" : "vertical"];
       pad.style.display = reg.pad ? "flex" : "none";
       const taille = Math.min(
         reg.taillePad || 42,
-        Math.floor(innerWidth / 6) - 4,
+        Math.floor(innerWidth / 2) - 4,
       );
       for (const b of pad.children)
         b.style.cssText =
@@ -264,7 +262,7 @@ const confortJeu = (() => {
           0,
           Math.min(
             innerWidth - pad.offsetWidth,
-            pos?.[0] ?? (reg.gauche ? 4 : innerWidth - pad.offsetWidth - 4),
+            (reg.gauche ? 4 : innerWidth - pad.offsetWidth - 4),
           ),
         ) + "px";
       pad.style.top =
@@ -272,26 +270,13 @@ const confortJeu = (() => {
           0,
           Math.min(
             innerHeight - pad.offsetHeight,
-            pos?.[1] ?? innerHeight - pad.offsetHeight - 8,
+            innerHeight - pad.offsetHeight - 8,
           ),
         ) + "px";
     }
-    pad.firstChild.onpointerdown = (e) => {
-      e.target.setPointerCapture(e.pointerId);
-    };
-    pad.firstChild.onpointermove = (e) => {
-      if (e.target.hasPointerCapture(e.pointerId)) {
-        reg[innerWidth > innerHeight ? "horizontal" : "vertical"] = [
-          e.clientX - 18,
-          e.clientY - 18,
-        ];
-        placer();
-      }
-    };
-    pad.firstChild.onpointerup = sauver;
-    actions.slice(0, 5).forEach((key, i) => {
+    [" ", id === "survit-au-zombit" ? " " : "Shift"].forEach((key, i) => {
       const b = document.createElement("button");
-      b.textContent = noms[i];
+      b.textContent = i ? "Dash" : "Action";
       pad.append(b);
       b.onpointerdown = (e) => {
         e.preventDefault();

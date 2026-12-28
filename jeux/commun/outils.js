@@ -88,7 +88,7 @@ section button,select{width:100%;white-space:normal}
 label{display:grid;gap:5px;color:#c5cce2}
 #close{background:color-mix(in srgb,var(--accent) 65%,white);color:#111522}
 output{border-radius:8px;margin-bottom:6px}
-</style><button id="ouvrir" aria-label="Menu du jeu" aria-expanded="false">☰</button><div id="launchers" hidden><button id="personalize">Modes et skins</button><button id="open" aria-expanded="false"> <svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><path d="M1 6h4m5 0h9M1 14h10m5 0h3"/><circle cx="7.5" cy="6" r="2.5"/><circle cx="13.5" cy="14" r="2.5"/></svg>Options</button></div><section id="settings" hidden><button id="done">Fermer</button></section><section id="options" hidden><button id="full">Plein écran</button><button id="reload">Recommencer</button><details id="aide"><summary>Comment jouer ?</summary><p id="objectif"></p><p id="commandes"></p></details><button id="close">Fermer</button></section>`;
+</style><button id="ouvrir" aria-label="Menu du jeu" aria-expanded="false">Menu</button><div id="launchers" hidden><button id="personalize">Modes et skins</button><button id="open" aria-expanded="false"> <svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><path d="M1 6h4m5 0h9M1 14h10m5 0h3"/><circle cx="7.5" cy="6" r="2.5"/><circle cx="13.5" cy="14" r="2.5"/></svg>Options</button></div><section id="settings" hidden><button id="done">Fermer</button></section><section id="options" hidden><button id="full">Plein écran</button><button id="reload">Recommencer</button><details id="aide"><summary>Comment jouer ?</summary><p id="objectif"></p><p id="commandes"></p></details><button id="close">Fermer</button></section>`;
     const q = (selector) => root.querySelector(selector);
     if (racineJeu.dataset.mathGame === "memory")
       q("#personalize").textContent = "Modes et thèmes";
@@ -184,7 +184,11 @@ output{border-radius:8px;margin-bottom:6px}
         showPanel(null);
       }
     });
+    // Garder les sélecteurs de mode et de skin, et les entrées utiles.
+    const garder = new Set(["Duel local","Multijoueur","Carnet des lacs","Grille quotidienne","Défi par code","Annuler le dernier bloc","Sauvegarde locale du profil","Acheter ce qui est abordable","Morpion à neuf grilles","Indice (1 par mot)","Indice (1 par niveau)","Slalom"]);
     for (const item of window.gameMenu) {
+      if (["Objectif de défi","Forme du personnage"].includes(item.label) ||
+          (!item.values && !garder.has(item.label))) continue;
       const control = document.createElement(item.values ? "select" : "button");
       const row = document.createElement("label");
       if (item.values) {
@@ -204,28 +208,6 @@ output{border-radius:8px;margin-bottom:6px}
         }
       });
       row.append(control);
-      if (item.preview) {
-        const exemple = document.createElement("div");
-        exemple.style.cssText =
-          "width:28px;height:28px;border-radius:50%;margin:6px 0;background:var(--motif,none) center/cover,linear-gradient(120deg,transparent 35%,#fff5 36% 49%,transparent 50%)";
-        const apercu = () => {
-          exemple.style.backgroundColor = MathV7.color("#596478");
-        };
-        apercu();
-        control.addEventListener("change", apercu);
-        row.append(exemple);
-        if (
-          !racineJeu.classList.contains("repos") &&
-          !matchMedia("(prefers-reduced-motion: reduce)").matches
-        )
-          exemple.animate(
-            [
-              { transform: "translateX(0)" },
-              { transform: "translateX(92px) rotate(180deg)" },
-            ],
-            { duration: 1800, direction: "alternate", iterations: Infinity },
-          );
-      }
       settings.insertBefore(row, q("#done"));
     }
     document.body.append(host);

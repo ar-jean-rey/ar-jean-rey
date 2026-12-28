@@ -16,6 +16,12 @@
     return;
   }
   db.auth.onAuthStateChange((event, session) => {
+    if ((session?.user?.id || "") !== stockageJeux.uid) {
+      if (event !== "PASSWORD_RECOVERY") {
+        setTimeout(() => location.reload(), 10);
+        return;
+      }
+    }
     afficher(session);
     $("oubli").hidden = !!session;
     if (event === "PASSWORD_RECOVERY") {

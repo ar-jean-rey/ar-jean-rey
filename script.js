@@ -270,7 +270,7 @@ function loadFrame() {
       frame.contentDocument?.documentElement.dataset.mathGame !== dossier
     ) {
       $("loadingText").textContent = !navigator.onLine
-        ? "Jeu indisponible hors ligne. Télécharge-le dans Paramètres."
+        ? "Jeu indisponible hors ligne. Reconnecte-toi pour ouvrir le jeu."
         : frame.contentDocument?.querySelector("canvas") &&
             !document.createElement("canvas").getContext("webgl2")
           ? "Accélération WebGL indisponible sur cet appareil."
@@ -284,10 +284,17 @@ function loadFrame() {
   $("version").textContent = versionGitHub
     ? "Version CodeSandbox"
     : "Version GitHub";
-  $("frame").src =
+  const lancement = current;
+  const numero = frame.dataset.lancement = crypto.randomUUID();
+  const charger = () => {
+    if (current !== lancement || frame.dataset.lancement !== numero) return;
+    $("frame").src =
     dossier && versionGitHub
       ? new URL("jeux/" + dossier + "/index.html", document.baseURI).href
       : current.url;
+  };
+  if (local && window.restaurerJeu) window.restaurerJeu(dossier).finally(charger);
+  else charger();
   timer = setTimeout(() => {
     $("loadingText").textContent =
       "Le chargement prend du temps. Vérifie ta connexion.";
@@ -355,7 +362,7 @@ $("report").onclick = () => {
   $("ideaForm").elements.message.value =
     "Jeu : " +
     current.name +
-    " — version 87, " +
+    " — version 88, " +
     innerWidth +
     " × " +
     innerHeight +
@@ -434,8 +441,8 @@ $("ideaForm").onsubmit = async (e) => {
   try {
     let { error } = await db.from("suggestions").insert({
       pseudo: v.pseudo.trim() || "Anonyme",
-      type: v.type,
-      message: v.message.trim(),
+      type: v.type === "Bug de compte" ? "Bug" : v.type,
+      message: (v.type === "Bug de compte" ? "[Compte] " : "") + v.message.trim().slice(0,v.type === "Bug de compte" ? 991 : 1000),
     });
     if (error) throw error;
     save("jeux_lastIdea", Date.now());

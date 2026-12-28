@@ -17,7 +17,44 @@
     );
     s.choisir(id);
   };
+  if(s.uid) {
+    options.closest("label").hidden=true;
+    $("nouveauJoueur").hidden=true;
+  }
+  $("ouvrirProfil").onclick=()=>{
+    $("settings").showModal();
+    $("fiche").open=true;
+    $("fiche").scrollIntoView({block:"start"});
+  };
+  $("voirCompte").onclick=()=>{
+    $("settings").close();
+    $("compte").open=true;
+    $("mathProgressHome").click();
+  };
   const profil = read("profilPublic", {});
+  function resume(){
+    $("nomProfil").textContent=$("monPseudo").value.trim() || (s.uid?"Joueur connecté":options.selectedOptions[0]?.textContent);
+    const records=Object.values(read("math.v71.progress",{}));
+    $("resumeProfil").textContent=records.length+" jeux · "+records.reduce((n,r)=>n+(r.ach?.length||0),0)+" trophées · "+Math.floor(records.reduce((n,r)=>n+(r.seconds||0),0)/60)+" min";
+  }
+  $("fiche").addEventListener("toggle",resume);
+  $("monPseudo").oninput=resume;
+  async function profilEnLigne(modifier){
+    if(!db||!s.uid) return;
+    const table=db.from("math_v71_saves");
+    const {data,error}= modifier
+      ? await table.upsert({user_id:s.uid,game:"profil",snapshot:read("profilPublic",{}),updated_at:new Date().toISOString()},{onConflict:"user_id,game"})
+      : await table.select("snapshot").eq("user_id",s.uid).eq("game","profil").maybeSingle();
+    if(error) { $("etatLocal").textContent="Profil local conservé. Synchronisation indisponible."; return; }
+    if(modifier) $("etatLocal").textContent="Profil enregistré sur ton compte.";
+    else if(data?.snapshot && $("monPseudo").value===(profil.pseudo||"") && $("avatar").value===(profil.avatar||"Renard")){
+      $("monPseudo").value=String(data.snapshot.pseudo||"").slice(0,24);
+      $("avatar").value=data.snapshot.avatar||"Renard";
+      if(!$("avatar").value) $("avatar").value="Renard";
+      save("profilPublic",{pseudo:$("monPseudo").value,avatar:$("avatar").value});
+      dessiner(); resume();
+    }
+  }
   $("monPseudo").value = profil.pseudo || "";
   $("avatar").value = profil.avatar || "Renard";
   const dessiner = () => {
@@ -52,6 +89,8 @@
   };
   $("avatar").onchange = dessiner;
   dessiner();
+  resume();
+  profilEnLigne(false);
   $("profilSauver").onclick = () => {
     if (
       save("profilPublic", {
@@ -59,7 +98,7 @@
         avatar: $("avatar").value,
       })
     )
-      $("etatLocal").textContent = "Profil enregistré sur cet appareil.";
+      { $("etatLocal").textContent = "Profil enregistré sur cet appareil."; resume(); profilEnLigne(true); }
   };
   function archives() {
     const liste = $("revisions");

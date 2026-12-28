@@ -27,29 +27,7 @@
     skins[id] = universJeux[id].skin + " (" + SEASONS[id].name + ")";
     colors[id] = SEASONS[id].accent;
   }
-  const backupKeys = {
-    echecs: ["math.v71.chess"],
-    2048: ["2048best", "math.v7.2048"],
-    "block-blast": ["blockBlastVioletBest"],
-    "casse-brique": ["briques"],
-    clickers: ["clickersave"],
-    diepio: ["overdriveProfile"],
-    dino: ["dinobest"],
-    doodle: ["Doodle Jump-v1"],
-    fish: ["peche1"],
-    "flappy-birth": ["flappybest"],
-    "gere-ton-village": ["ferme1"],
-    invasion: ["invbest"],
-    "jeu-de-voiture": ["kart3d-v2"],
-    puzzle: ["puzzlephotos"],
-    snake: ["snakeDeluxeHighscore", "snakeHighscore"],
-    "survit-au-zombit": ["zombie1"],
-    taupe: ["taupebest"],
-    "tower-defence": ["forteresse_violet"],
-    "traineau-du-pere-noel": ["noel3d", "noel3d-v2"],
-    tetris: ["math.v71.tetris.best"],
-    memory: ["math.v7.memory.6", "math.v7.memory.8", "math.v7.memory.12"],
-  };
+
   let conf,
     measure,
     actions,
@@ -298,7 +276,7 @@
         request: d.request,
         actions: conf.actions,
         progress: progress(),
-        backup: !!backupKeys[conf.id],
+        backup: true,
       });
       return;
     }
@@ -332,7 +310,7 @@
       return;
     }
     if (d.type === "math:v71:backup") {
-      const keys = backupKeys[conf.id];
+      const keys = Object.keys(stockageJeux.donnees(conf.id));
       if (!keys || typeof d.request !== "string") return;
       try {
         if (
@@ -361,7 +339,7 @@
       return;
     }
     if (d.type === "math:v71:apply-backup") {
-      const keys = backupKeys[conf.id],
+      const keys = conf.id,
         data = d.data;
       if (
         !keys ||
@@ -374,7 +352,7 @@
       try {
         if (
           Object.entries(data).some(
-            ([k, v]) => !keys.includes(k) || typeof v !== "string",
+            ([k, v]) => !stockageJeux.accepte(conf.id,k) || typeof v !== "string",
           ) ||
           JSON.stringify(data).length > 300000
         )
