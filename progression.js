@@ -524,6 +524,28 @@
       appliquer(id,row);
     } catch { toast("Partie locale conservée. Connexion indisponible."); }
   };
+  window.recupererCadeau = async (g) => {
+    const id=g.jeu;
+    if (!db || !uid || g.joueur!==uid || !ids.includes(id) || current || modeLibre)
+      throw Error("Reviens à l’accueil en mode normal.");
+    await envoi.get(id);
+    const meta=read(cle(id),{});
+    if (meta.attente || meta.conflit)
+      throw Error("Synchronise ce jeu avant de récupérer le cadeau. Ouvre-le puis reviens ici.");
+    const row=await distant(id);
+    const copie=JSON.parse(local(id));
+    if (row && row.updated_at!==meta.date && Object.keys(copie).length)
+      throw Error("Ouvre ce jeu pour charger sa dernière sauvegarde, puis reviens ici.");
+    const {data,error}=await db.rpc("arcade_recevoir",{
+      cadeau:g.id,version_attendue:row?.updated_at||null,copie:row?null:copie
+    });
+    if(error) {
+      if(error.message==="Profil de jeu requis") throw Error("Crée d’abord ton profil dans Clash Royale puis reviens ici.");
+      throw Error("Actualise la liste et vérifie ta sauvegarde avant de réessayer.");
+    }
+    try { appliquer(id,data); }
+    catch { throw Error("Cadeau reçu en ligne. Rouvre le jeu pour charger ta sauvegarde."); }
+  };
   function envoyerJeu(id) {
     if(!autorise(id)||!db) return;
     const donnees=local(id);

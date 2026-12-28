@@ -1093,3 +1093,16 @@ body:not(.avantProfil) .marqueEntree {display:none!important}
 #quitterLibre {width:100%;margin-bottom:14px}
 #secretProfil,#changerSecret,#modifierSecret input {width:100%;margin-top:8px}
 .avantProfil #secretProfil {display:none}
+
+#coffre {width:min(94vw,520px);padding:clamp(16px,4vw,25px);max-height:90dvh;overflow:auto}
+#coffre h2,#coffre small,#historiqueCadeaux {overflow-wrap:anywhere}
+#coffre small {font-size:13px;color:var(--muted)}
+#offrir,#historiqueCadeaux {display:grid;gap:12px;margin:12px 0}
+#offrir label {display:grid;gap:5px;min-width:0}
+#offrir :is(input,select) {width:100%;min-width:0}
+#offrir button,#alerteCadeaux,.gestionJoueur,#historiqueCadeaux .recevoir {background:var(--accent);color:#101729;font-weight:700}
+#alerteCadeaux,#mesCadeaux,#lienCompte,#suiteCadeaux {width:100%;margin:8px 0}
+.avantProfil #mesCadeaux {display:none}
+#historiqueCadeaux article {display:grid;gap:6px;border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--panel)}
+#historiqueCadeaux article.attente {border-left:4px solid var(--accent)}
+#retourCadeau:not(:empty) {padding:10px;background:var(--panel);border-radius:10px}

@@ -281,7 +281,9 @@ async function chargerProfils(){
         ligne.pseudo=nom.value.trim(); ligne.avatar=avatar.value;
         adminStatus("Profil mis à jour.");
       });
-      carte.append(el("small",ligne.joueur),nom,avatar,valider);
+      const ouvrir=button("Cadeaux et compte",()=>window.ouvrirCadeaux(ligne));
+      ouvrir.className="gestionJoueur";
+      carte.append(el("small",ligne.joueur),nom,avatar,valider,ouvrir);
       zone.append(carte);
     }
     if(!zone.children.length) zone.textContent="Aucun profil trouvé.";

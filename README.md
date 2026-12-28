@@ -4,6 +4,14 @@
 
 [Suivre les 100 demandes](AVANCEMENT.md) ou [relire les idées](IDEES.md)
 
+## Cadeaux et récupération
+
+Dans **Administration → Profils → Cadeaux et compte**, choisis le jeu, le cadeau et un message facultatif. Vérifie le pseudo et l’identifiant avant de confirmer. Les thèmes s’appliquent à la récupération. Le joueur peut les changer ensuite. Les envois en attente peuvent être annulés. Le joueur retrouve sa boîte dans **Profil → Mes cadeaux**. Pour Clash Royale, il doit avoir créé son profil dans le jeu.
+
+Le bouton de récupération demande un lien pour l’adresse vérifiée du compte. Le joueur choisit lui-même son mot de passe. Le service vérifie le jeton et le rôle admin avant tout envoi.
+
+La migration [V95](supabase/supabase-v95.sql) définit les cadeaux. La [fonction de récupération](supabase/functions/arcade-reinitialiser/index.ts) est déployée séparément. Valider le catalogue avec `node tests/test_v95.cjs` et les transactions avec [test_v95.sql](tests/test_v95.sql).
+
 ## Mode libre et mot de passe
 
 Dans **Administration**, clique sur **Tout débloquer**. Le mode libre donne accès aux trophées, aux équipements et aux ressources pour la session. Clique sur **Revenir à ma partie** ou recharge la page pour retrouver tes parties. Le classement utilise toujours la progression normale.
