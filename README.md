@@ -8,7 +8,7 @@
 
 Choisis un pseudo pour ouvrir le catalogue. Le profil local fonctionne sans compte. Connecte-toi pour retrouver ta progression sur plusieurs appareils. Le choix du profil est une étape de l’interface et ne protège pas les fichiers publics de GitHub Pages.
 
-Dans **Menu → Classements**, choisis un pseudo de classement pour participer. Les résultats proviennent des sauvegardes des joueurs. Le temps inclut les menus du jeu. Quitter les classements conserve les parties.
+Dans **Menu → Classements**, choisis le type puis consulte les pseudos des comptes. Chaque compte participe dès que le joueur appuie sur Jouer après avoir vu l’avis du profil. Les résultats proviennent des sauvegardes des joueurs. Le temps inclut les menus du jeu. Les records conservent les maximums, y compris pour l’or. Les profils locaux restent privés.
 
 ## Trophées
 
@@ -50,7 +50,7 @@ Les objectifs sont décrits dans [trophees.js](jeux/commun/trophees.js). Les qua
 | Le profil et la photo | [profils.js](profils.js) et [joueurs.js](joueurs.js) |
 | Le pavé tactile, la manette et le son | [confort.js](jeux/commun/confort.js) |
 | Les objectifs de chaque jeu | [trophees.js](jeux/commun/trophees.js) définit les seuils de bronze, argent, or et platine. |
-| Les classements | [classements.js](classements.js) et [supabase-v92.sql](supabase/supabase-v92.sql). Seuls les comptes qui participent apparaissent. |
+| Les classements | [classements.js](classements.js) et [supabase-v93.sql](supabase/supabase-v93.sql). Lecture réservée aux comptes connectés. |
 | La progression affichée par le site | [progression.js](progression.js) |
 | Le menu Options et son aide | [jeux/commun/outils.js](jeux/commun/outils.js) |
 | Les skins et les records dans les jeux | [jeux/commun/progression.js](jeux/commun/progression.js) et [themes.css](jeux/commun/themes.css) |
@@ -58,7 +58,7 @@ Les objectifs sont décrits dans [trophees.js](jeux/commun/trophees.js). Les qua
 
 Par exemple, pour modifier Snake, ouvre [ses règles](jeux/snake/jeu.js), [son écran](jeux/snake/index.html) ou [son apparence](jeux/snake/jeu.css). Une modification dans [commun](jeux/commun/) peut toucher les 31 jeux.
 
-Les scripts [initial](supabase/supabase-initial.sql), [v5](supabase/supabase-v5.sql), [v71](supabase/supabase-v71.sql), [v88](supabase/supabase-v88.sql) et [v92](supabase/supabase-v92.sql) concernent la base Supabase. Modifier ces fichiers sur GitHub ne change pas automatiquement la base en ligne.
+Les scripts [initial](supabase/supabase-initial.sql), [v5](supabase/supabase-v5.sql), [v71](supabase/supabase-v71.sql), [v88](supabase/supabase-v88.sql) et [v93](supabase/supabase-v93.sql) concernent la base Supabase. Modifier ces fichiers sur GitHub ne change pas automatiquement la base en ligne.
 
 ## Tester sur ton ordinateur
 

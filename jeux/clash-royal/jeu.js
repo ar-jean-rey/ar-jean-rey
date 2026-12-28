@@ -1215,9 +1215,9 @@ function tab(t) {
       P.wins
     } V / ${P.losses} D${
       n ? ` (${Math.round((P.wins / n) * 100)} %)` : ""
-    }</div><b>Classement</b><div id="lbd"></div><button class="lnk" data-a="sw">Changer de joueur</button>`;
+    }</div><button class="lnk" data-a="top">Classements</button><button class="lnk" data-a="sw">Changer de joueur</button>`;
     $("pn").textContent = P.name;
-    board();
+
   }
 }
 function tick() {
@@ -1240,6 +1240,10 @@ const msg2 = (t) => {
 let essaiDeck = false;
 const cleDeck = (i) => "jeux.deck." + slug(P.name) + "." + i;
 const ACT = {
+  top: () => {
+    if (parent !== window) parent.postMessage("arcade:classements",location.origin);
+    else location.href = "../../?jeu=clash-royal";
+  },
   ranger(i) {
     if (P.deck.length !== 8) return msg2("Sélectionne huit cartes.");
     stockageJeux.setItem(cleDeck(i), JSON.stringify(P.deck));
@@ -1309,33 +1313,6 @@ $("pane").onclick = (e) => {
 document
   .querySelectorAll("#tabs button")
   .forEach((b) => (b.onclick = () => tab(b.dataset.t)));
-async function board() {
-  const b = $("lbd");
-  if (!b) return;
-  b.textContent = "";
-  if (!DB) {
-    b.textContent = "Classement indisponible (mode local)";
-    return;
-  }
-  try {
-    const s = await DB.collection("players")
-      .orderBy("trophies", "desc")
-      .limit(10)
-      .get();
-    if (!s.docs.length) b.textContent = "Aucun joueur pour l’instant";
-    s.docs.forEach((d, i) => {
-      const p = d.data(),
-        r = document.createElement("div");
-      if (P && p.name === P.name) r.className = "me";
-      r.textContent = `${i + 1}. ${p.name} – niv. ${p.level} – 🏆 ${
-        p.trophies
-      }`;
-      b.appendChild(r);
-    });
-  } catch (e) {
-    b.textContent = "Classement indisponible";
-  }
-}
 function buildEmotes() {
   const b = $("eb");
   b.textContent = "";

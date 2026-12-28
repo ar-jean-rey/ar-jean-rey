@@ -24,6 +24,7 @@
   }
   panneau.addEventListener("cancel", e => { if (entree()) e.preventDefault(); });
   panneau.addEventListener("close", () => { if (entree() && !panneau.open) panneau.showModal(); });
+  $("infoClassement").hidden = !s.uid;
   $("compteEntree").hidden = !db;
   $("compteEntree").textContent = s.uid ? "Changer de compte" : "Se connecter";
   $("compteEntree").onclick = () => {
@@ -108,6 +109,7 @@
     dessiner();
     resume();
   }
+  let profilDistant;
   async function chargerProfil() {
     if (!db || !s.uid) return;
     try {
@@ -116,6 +118,7 @@
       if (error) throw error;
       if (data?.snapshot && !modification) {
         afficherProfil(data.snapshot);
+        profilDistant = JSON.stringify(fiche());
         save("profilPublic",fiche());
       }
     } catch {
@@ -217,7 +220,7 @@
     }
     const version = ++modification;
     const precedent = read("profilPublic", {});
-    if (entree() && JSON.stringify(precedent) === JSON.stringify(snapshot)) {
+    if (!s.uid && entree() && JSON.stringify(precedent) === JSON.stringify(snapshot)) {
       entrer();
       return;
     }
@@ -229,10 +232,17 @@
     if (!db || !s.uid) return;
     $("profilSauver").disabled = $("choisirPhoto").disabled = true;
     try {
-      const {error} = await db.from("math_v71_saves").upsert({
-        user_id:s.uid,game:"profil",snapshot,updated_at:new Date().toISOString()
-      },{onConflict:"user_id,game"});
+      const base = {user_id:s.uid,updated_at:new Date().toISOString()};
+      const lignes = [
+        {...base,game:"profil",snapshot},
+        {...base,game:"classement",snapshot:{compte:true}}
+      ];
+      if (profilDistant === JSON.stringify(snapshot)) lignes.shift();
+      window.inscriptionClassement = Promise.resolve(db.from("math_v71_saves")
+        .upsert(lignes,{onConflict:"user_id,game"})).catch(error=>({error}));
+      const {error} = await window.inscriptionClassement;
       if (error) throw error;
+      profilDistant = JSON.stringify(snapshot);
       if (version === modification) {
         etat.textContent = "Profil enregistré.";
         if (entree()) entrer();
