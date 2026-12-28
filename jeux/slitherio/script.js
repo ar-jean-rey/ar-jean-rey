@@ -4,7 +4,7 @@ let mathGod = false;
 // =====================
 const menu = document.getElementById("menu");
 const startBtn = document.getElementById("startBtn");
-const usernameInput = document.getElementById("username");
+document.getElementById("playerName").textContent = stockageJeux.pseudo;
 const skinSelect = document.getElementById("skinSelect");
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
@@ -398,11 +398,6 @@ window.addEventListener("keyup", (e) => {
 // START
 // =====================
 startBtn.addEventListener("click", () => {
-  if (!usernameInput.value.trim()) {
-    alert("Entre un pseudo !");
-    return;
-  }
-
   const skin = skins[skinSelect.value];
 
   menu.style.display = "none";

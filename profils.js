@@ -68,6 +68,13 @@ const stockageJeux = (() => {
       );
   return {
     actif, uid, accepte, libre,
+    get pseudo() {
+      try {
+        const nom = JSON.parse(this.getItem("profilPublic"))?.pseudo;
+        if (typeof nom === "string" && nom.trim()) return nom.trim();
+      } catch {}
+      return profils.find(p => p.id === actif)?.nom || "";
+    },
     donnees(id) {
       return Object.fromEntries(cles().filter(k=>accepte(id,k)).map(k=>[k,this.getItem(k)]));
     },
@@ -104,9 +111,7 @@ const stockageJeux = (() => {
 if (typeof document !== "undefined" && window.top === window) {
   const match = location.pathname.match(/\/jeux\/([a-z0-9-]+)\/(?:index\.html)?$/);
   if (match) {
-    let pseudo = "";
-    try { pseudo = JSON.parse(stockageJeux.getItem("profilPublic"))?.pseudo?.trim(); } catch {}
-    if (!pseudo) {
+    if (!stockageJeux.pseudo) {
       document.documentElement.hidden = true;
       location.replace(new URL("../../?jeu=" + match[1], location.href));
     }

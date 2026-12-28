@@ -7,8 +7,7 @@ const lvlBadge = document.getElementById("lvlBadge");
 const levelButtons = document.getElementById("levelButtons");
 const scoreDisplay = document.getElementById("score");
 const levelCompleteDiv = document.getElementById("levelComplete");
-const pseudoInput = document.getElementById("pseudo");
-const startButton = document.getElementById("startButton");
+
 
 const FLOOR_Y = 330;
 const TILE = 34;
@@ -80,7 +79,7 @@ function saveDistance(percent) {
     MathV7.notice("Record conservé pour cette session seulement.");
   }
 }
-let playerName = "";
+const playerName = stockageJeux.pseudo;
 
 let adminUnlocked = false;
 let adminOpen = false;
@@ -194,18 +193,7 @@ for (let lvl = 1; lvl <= totalLevels; lvl++) {
   levels.push(generateLevel(lvl));
 }
 
-startButton.addEventListener("click", () => {
-  audio();
-  const pseudo = pseudoInput.value.trim();
-  if (pseudo === "") {
-    alert("Veuillez entrer un pseudo !");
-    return;
-  }
-  playerName = pseudo;
-  pseudoInput.style.display = "none";
-  startButton.style.display = "none";
-  createLevelButtons();
-});
+createLevelButtons();
 
 function createLevelButtons() {
   levelButtons.innerHTML = "";
@@ -226,14 +214,7 @@ function returnToMenu() {
   holdingJump = false;
   hud.style.display = "none";
   menu.style.display = "flex";
-  if (playerName) {
-    pseudoInput.style.display = "none";
-    startButton.style.display = "none";
-    createLevelButtons();
-  } else {
-    pseudoInput.style.display = "block";
-    startButton.style.display = "block";
-  }
+  createLevelButtons();
 }
 
 function spawnBurst(x, y, col, count = 10) {

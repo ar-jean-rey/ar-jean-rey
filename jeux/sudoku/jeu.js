@@ -1,7 +1,6 @@
 const menuEl = document.getElementById("menu");
 const gameEl = document.getElementById("game");
-const pseudoInput = document.getElementById("pseudo-input");
-const pseudoBtn = document.getElementById("pseudo-btn");
+
 const startBtn = document.getElementById("start-btn");
 const pseudoNameEl = document.getElementById("pseudo-name");
 const levelEl = document.getElementById("level");
@@ -13,7 +12,7 @@ const checkBtn = document.getElementById("check-btn");
 const nextBtn = document.getElementById("next-btn");
 const menuBtn = document.getElementById("menu-btn");
 
-let playerPseudo = "";
+const playerPseudo = stockageJeux.pseudo;
 let level = 1;
 let lives = 3;
 let solution = [];
@@ -249,22 +248,6 @@ function checkBoard() {
   levelSolved = true;
   setStatus("Niveau " + level + " réussi !");
 }
-
-pseudoBtn.addEventListener("click", () => {
-  const val = pseudoInput.value.trim();
-  if (!val) {
-    pseudoInput.focus();
-    return;
-  }
-  playerPseudo = val;
-  startBtn.classList.remove("hidden");
-});
-
-pseudoInput.addEventListener("keydown", (e) => {
-  if (e.key === "Enter") {
-    pseudoBtn.click();
-  }
-});
 
 startBtn.addEventListener("click", () => {
   lives = 3;

@@ -9,7 +9,7 @@
   <script src="../commun/univers.js"></script>
   <script src="../commun/paliers.js"></script>
   <script src="../commun/trophees.js"></script>
-  <script src="../../profils.js"></script>
+  <script src="../../profils.js?v=98"></script>
   <script src="../commun/confort.js"></script>
   <script src="../commun/progression.js"></script>
   <script src="../../accueil-jeux.js"></script>
@@ -23,15 +23,9 @@
         <p class="hint">
           Aligne 3 fruits identiques ou plus
         </p>
-        <input
-          type="text"
-          id="pseudo"
-          placeholder="Entrez votre pseudo"
-          maxlength="20"
-        />
         <div>
           <button class="on" onclick="startGame()">Jouer</button>
-          <button onclick="showLeaderboard()">Leaderboard</button>
+          <button onclick="showLeaderboard()">Classement</button>
         </div>
       </div>
     </div>
@@ -50,7 +44,7 @@
       <div id="status-banner"></div>
       <div id="board"></div>
       <div class="actions">
-        <button onclick="showLeaderboard()">Leaderboard</button>
+        <button onclick="showLeaderboard()">Classement</button>
 
         <button onclick="resetGame()">Menu</button>
       </div>
@@ -67,6 +61,6 @@
 
     <div id="adminModal"></div>
 
-    <script src="jeu.js"></script>
+    <script src="jeu.js?v=98"></script>
   </body>
 </html>
