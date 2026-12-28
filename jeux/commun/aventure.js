@@ -20,6 +20,7 @@ function aventure(id,init,labels,build){
   const b=document.createElement("button");b.textContent=label;
   b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);press(k,true)};
   b.onlostpointercapture=b.onpointercancel=b.onpointerup=()=>press(k,false);
+  b.onclick=e=>{if(e.detail===0){press(k,true);press(k,false)}};
   get("touches").append(b);
  }
  for(const evt of ["keydown","keyup"]) addEventListener(evt,e=>{
