@@ -19,7 +19,7 @@
   const w = game === "morpion" ? 3 : 7,
     h = game === "morpion" ? 3 : 6;
   async function rpc(name, args) {
-    const res = await fetch(base + "math_v71_room_" + name, {
+    const res = await fetch(base + (name === "create" ? "math_v88_room_create" : "math_v71_room_" + name), {
       method: "POST",
       headers: { apikey: key, "Content-Type": "application/json" },
       body: JSON.stringify(args),
