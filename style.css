@@ -1243,7 +1243,7 @@ dialog::backdrop{background:#05040bbe;backdrop-filter:blur(6px)}
 #raccourcis button:nth-child(5):before{content:"⚙"/""}
 #raccourcis button:nth-child(6):before{content:"↻"/""}#raccourcis button:nth-child(7):before{content:"?"/""}
 #replier{padding:4px 11px;font-size:24px}
-body.compact>aside{display:none}body.compact main{margin-left:0}body.compact #mobileMenu{display:block}
+body.railFerme>aside{display:none}body.railFerme main{margin-left:0}body.railFerme #mobileMenu{display:block}
 #carteProfil{background:linear-gradient(125deg,#39336f,#202637);color:white}
 #carteProfil[data-fond=ocean]{background:linear-gradient(125deg,#126072,#152440)}
 #carteProfil[data-fond=braise]{background:linear-gradient(125deg,#8c4135,#401e39)}
@@ -1267,3 +1267,7 @@ body:not(.avantProfil) #mathProgressDialog{width:min(94vw,1060px);max-width:94vw
 #fiche [hidden],#presentation [hidden],#classements [hidden],#mathProgressDialog [hidden]{display:none!important}
 #carteProfil #voirCompte{color:var(--text);background:var(--panel)}
 #nav,#raccourcis{flex-shrink:0}body>aside{overflow:auto}
+
+#player[data-format=portrait] .frame,#player[data-format=paysage] .frame{width:min(390px,100%);max-height:800px;margin:auto;flex:1 1 800px}
+#player[data-format=paysage] .frame{width:min(800px,100%);max-height:390px;flex-basis:390px}
+#player:not([data-format=auto]) .playerbar{flex-shrink:0}
