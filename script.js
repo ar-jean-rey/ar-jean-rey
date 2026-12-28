@@ -310,7 +310,7 @@ function loadFrame() {
     if (current !== lancement || frame.dataset.lancement !== numero) return;
     $("frame").src =
     dossier
-      ? new URL("jeux/" + dossier + "/index.html?v=102", document.baseURI).href
+      ? new URL("jeux/" + dossier + "/index.html?v=103", document.baseURI).href
       : current.url;
   };
   if (local && window.restaurerJeu) window.restaurerJeu(dossier).finally(charger);

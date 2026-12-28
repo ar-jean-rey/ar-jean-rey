@@ -1,7 +1,7 @@
 const guidesJeux = {
-  veille: ["Récupère les fusibles et déverrouille les trois sas.", "Flèches pour avancer et tourner. Maintiens Espace pour te cacher. D lance un leurre devant toi. Au sas vert, reproduis les flèches avec Q et E."],
-  geode: ["Explore les cavernes et forge le cœur de la montagne.", "Flèches pour creuser. Espace pour forger. C puis une direction pour bâtir. L pour la lampe, A pour l’armure et F pour attaquer. Nila te soigne au camp."],
-  brise: ["Rallume six phares et défie le roi des vents.", "Flèches pour courir, Espace pour le double saut et F pour la rafale. Cinq pièces ou une étoile donnent un bouclier."],
+  veille: ["Sors du manoir. Trouve trois clés par étage et ouvre la porte verte.", "Flèches pour bouger. Maintiens Espace pour marcher doucement ou te cacher près d’un meuble bleu sur le plan. D pour le leurre. Q et E pour la serrure."],
+  geode: ["Explore quatre régions, bâtis un refuge et forge le cœur de la montagne.", "Flèches pour creuser. Sac (I) puis flèches et Forge (Espace) pour fabriquer. C puis une direction pour bâtir, F pour attaquer, R pour rentrer au camp."],
+  brise: ["Rallume 18 phares et défie les trois gardiens.", "Flèches pour courir, Espace pour le double saut, F pour la rafale. Change de héros avec H et utilise son pouvoir avec P."],
   "2048": ["Fusionne les tuiles pour atteindre 2048.", "Glisse le doigt ou utilise les flèches."],
   agario: ["Absorbe les petites cellules. Évite les grosses.", "Vise à la souris. Espace pour te diviser."],
   snake: ["Mange les fruits. Évite les obstacles et ta queue.", "Glisse le doigt ou utilise les flèches."],
