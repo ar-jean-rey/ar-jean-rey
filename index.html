@@ -8,24 +8,24 @@
     />
     <meta name="theme-color" content="#101016" />
     <title>jeux.</title>
-    <link rel="stylesheet" href="style.css?v=90" />
+    <link rel="stylesheet" href="style.css?v=91" />
     <link rel="manifest" href="manifest.json" />
     <script
       defer
       src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
     ></script>
-    <script defer src="jeux.js?v=90"></script>
-    <script defer src="interface.js?v=90"></script>
-    <script defer src="jeux/commun/calendrier.js?v=90"></script>
-    <script defer src="profils.js?v=90"></script>
-    <script defer src="script.js?v=90"></script>
-    <script defer src="administration.js?v=90"></script>
-    <script defer src="saisons.js?v=90"></script>
-    <script defer src="jeux/commun/paliers.js?v=90"></script>
-    <script defer src="jeux/commun/trophees.js?v=90"></script>
-    <script defer src="compte.js?v=90"></script>
-    <script defer src="progression.js?v=90"></script>
-    <script defer src="joueurs.js?v=90"></script>
+    <script defer src="jeux.js?v=91"></script>
+    <script defer src="interface.js?v=91"></script>
+    <script defer src="jeux/commun/calendrier.js?v=91"></script>
+    <script defer src="profils.js?v=91"></script>
+    <script defer src="script.js?v=91"></script>
+    <script defer src="administration.js?v=91"></script>
+    <script defer src="saisons.js?v=91"></script>
+    <script defer src="jeux/commun/paliers.js?v=91"></script>
+    <script defer src="jeux/commun/trophees.js?v=91"></script>
+    <script defer src="compte.js?v=91"></script>
+    <script defer src="progression.js?v=91"></script>
+    <script defer src="joueurs.js?v=91"></script>
   </head>
   <body>
     <div id="seasonDecor" aria-hidden="true"></div>
@@ -41,20 +41,17 @@
       ></a>
       <nav id="nav"></nav>
       <div class="bottom">
-        <button id="ouvrirMenu" aria-haspopup="dialog" aria-controls="menuPrincipal">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
-          Menu
-        </button>
+        <button id="ouvrirMenu" aria-haspopup="dialog" aria-controls="menuPrincipal">Menu</button>
       </div>
     </aside>
     <dialog id="menuPrincipal" aria-labelledby="titreMenu">
       <div class="enteteMenu"><h2 id="titreMenu">Menu</h2><button data-close aria-label="Fermer">×</button></div>
       <div id="liensMenu">
-        <button id="ouvrirProfil"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21a8 7 0 0 1 16 0"/></svg>Profil</button>
-        <button id="mathProgressHome"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h12v5a6 6 0 0 1-12 0zM6 5H2q0 7 6 7m10-7h4q0 7-6 7m-4 2v6m-5 1h10"/></svg>Trophées</button>
-        <button data-dialog="settings"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h3m6 0h9M3 17h9m6 0h3M12 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0M18 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg>Réglages</button>
-        <button data-dialog="updates"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5a10 10 0 0 1 15 6v8H6a3 3 0 0 1-3-3V5h2ZM8 10h7m-7 4h5"/></svg>Mises à jour</button>
-        <button data-dialog="idea"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5q0-2 2-2h14q2 0 2 2v10q0 2-2 2h-9l-6 4v-4q-1 0-1-2zM8 8h8m-8 4h5"/></svg>Idées et bugs</button>
+        <button id="ouvrirProfil">Profil</button>
+        <button id="mathProgressHome">Trophées</button>
+        <button data-dialog="settings">Réglages</button>
+        <button data-dialog="updates">Mises à jour</button>
+        <button data-dialog="idea">Idées et bugs</button>
       </div>
     </dialog>
     <main>
@@ -331,25 +328,12 @@
         <button id="deconnexion" hidden>Se déconnecter</button>
         <p id="etatCompte" role="status"></p>
       </details>
-      <p id="etatSauvegarde" role="status">Connecte-toi pour sauvegarder en ligne.</p>
-      <details><summary>Sauvegardes</summary>
-      <label>Jeux à synchroniser<select id="choixSync" multiple size="5" aria-label="Jeux à synchroniser"></select></label>
-      <label><input id="autoSync" type="checkbox"> Sauvegarde auto</label>
-      <p id="syncAttente"></p></details>
       <div class="rechercheTrophees">
         <input id="rechercheTrophees" type="search" aria-label="Rechercher un jeu dans les trophées" placeholder="Rechercher un jeu">
         <label><input id="aGagner" type="checkbox"> À débloquer</label>
       </div>
       <p id="aucunTrophee" hidden>Aucun jeu trouvé.</p>
       <div id="mathProgressList"></div>
-      <button id="mathNativeSave" disabled>
-        Sauvegarder</button
-      ><button id="mathNativeRestore" disabled>
-        Restaurer</button
-      ><small id="mathNativeMessage" role="status"
-        >Certains jeux gardent seulement les records et les trophées.</small
-      ><button id="mathCloudSync">Synchroniser</button>
-      <p id="mathCloudInfo" role="status"></p>
       <button id="mathProgressClose">Fermer</button>
     </dialog>
   </body>

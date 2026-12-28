@@ -7,6 +7,11 @@ const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
 assert.equal(new Set(ids).size,ids.length);
 const menu = html.split('<div id="liensMenu">')[1].split('</div>')[0];
 assert.equal((menu.match(/<button/g)||[]).length,5);
+assert(!html.slice(html.indexOf('id="ouvrirMenu"'),html.indexOf('<main>')).includes("<svg"));
+for (const id of ["choixSync","autoSync","syncAttente","mathNativeSave","mathNativeRestore","mathNativeMessage","mathCloudSync","mathCloudInfo","etatSauvegarde"]) {
+  assert(!ids.includes(id));
+  for (const path of ["progression.js","compte.js"]) assert(!read(path).includes('$("'+id+'")'));
+}
 for(const nom of ["Profil","Trophées","Réglages","Mises à jour","Idées et bugs"])
   assert(menu.includes(">"+nom+"</button>"));
 for(const [,file] of html.matchAll(/(?:src|href)="([^"?]+)(?:\?[^"]*)?"/g))
