@@ -359,7 +359,7 @@ $("report").onclick = () => {
   $("ideaForm").elements.message.value =
     "Jeu : " +
     current.name +
-    " — version 92, " +
+    " — version 93, " +
     innerWidth +
     " × " +
     innerHeight +

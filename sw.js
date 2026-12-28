@@ -1,4 +1,4 @@
-const CACHE = "jeux-v5-92-parcours";
+const CACHE = "jeux-v5-93-parcours";
 self.addEventListener("install", (e) =>
   e.waitUntil(
     caches
@@ -7,20 +7,20 @@ self.addEventListener("install", (e) =>
         c.addAll([
           "./",
           "./index.html",
-          "./style.css?v=92",
-          "./jeux.js?v=92",
-          "./interface.js?v=92",
-          "./jeux/commun/calendrier.js?v=92",
-          "./script.js?v=92",
-          "./administration.js?v=92",
-          "./saisons.js?v=92",
-          "./jeux/commun/trophees.js?v=92",
-          "./compte.js?v=92",
-          "./progression.js?v=92",
-          "./profils.js?v=92",
-          "./jeux/commun/paliers.js?v=92",
-          "./joueurs.js?v=92",
-          "./classements.js?v=92",
+          "./style.css?v=93",
+          "./jeux.js?v=93",
+          "./interface.js?v=93",
+          "./jeux/commun/calendrier.js?v=93",
+          "./script.js?v=93",
+          "./administration.js?v=93",
+          "./saisons.js?v=93",
+          "./jeux/commun/trophees.js?v=93",
+          "./compte.js?v=93",
+          "./progression.js?v=93",
+          "./profils.js?v=93",
+          "./jeux/commun/paliers.js?v=93",
+          "./joueurs.js?v=93",
+          "./classements.js?v=93",
           "./manifest.json",
         ]),
       )
@@ -48,7 +48,7 @@ self.addEventListener("fetch", (e) => {
     return;
   const url = new URL(e.request.url);
   const actualiser = /\/jeux\/(commun\/(outils|progression|confort)\.js|fish\/jeu\.js|puzzle\/jeu\.js)$/.test(url.pathname);
-  if (actualiser || url.pathname.endsWith("/accueil-jeux.js")) url.searchParams.set("v", "92");
+  if (actualiser || url.pathname.endsWith("/accueil-jeux.js")) url.searchParams.set("v", "93");
   e.respondWith(
     fetch(url.href !== e.request.url ? url.href : e.request).catch(() =>
       caches

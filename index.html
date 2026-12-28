@@ -8,25 +8,25 @@
     />
     <meta name="theme-color" content="#101016" />
     <title>jeux.</title>
-    <link rel="stylesheet" href="style.css?v=92" />
+    <link rel="stylesheet" href="style.css?v=93" />
     <link rel="manifest" href="manifest.json" />
     <script
       defer
       src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
     ></script>
-    <script defer src="jeux.js?v=92"></script>
-    <script defer src="interface.js?v=92"></script>
-    <script defer src="jeux/commun/calendrier.js?v=92"></script>
-    <script defer src="profils.js?v=92"></script>
-    <script defer src="script.js?v=92"></script>
-    <script defer src="administration.js?v=92"></script>
-    <script defer src="saisons.js?v=92"></script>
-    <script defer src="jeux/commun/paliers.js?v=92"></script>
-    <script defer src="jeux/commun/trophees.js?v=92"></script>
-    <script defer src="compte.js?v=92"></script>
-    <script defer src="progression.js?v=92"></script>
-    <script defer src="classements.js?v=92"></script>
-    <script defer src="joueurs.js?v=92"></script>
+    <script defer src="jeux.js?v=93"></script>
+    <script defer src="interface.js?v=93"></script>
+    <script defer src="jeux/commun/calendrier.js?v=93"></script>
+    <script defer src="profils.js?v=93"></script>
+    <script defer src="script.js?v=93"></script>
+    <script defer src="administration.js?v=93"></script>
+    <script defer src="saisons.js?v=93"></script>
+    <script defer src="jeux/commun/paliers.js?v=93"></script>
+    <script defer src="jeux/commun/trophees.js?v=93"></script>
+    <script defer src="compte.js?v=93"></script>
+    <script defer src="progression.js?v=93"></script>
+    <script defer src="classements.js?v=93"></script>
+    <script defer src="joueurs.js?v=93"></script>
   </head>
   <body class="avantProfil">
     <div id="seasonDecor" aria-hidden="true"></div>
@@ -193,6 +193,7 @@
         <button type="button" id="retirerPhoto" hidden>Retirer la photo</button>
       </div>
       <small id="aidePhoto">JPG, PNG ou WebP · 10 Mo max.</small>
+      <small id="infoClassement" hidden>En jouant, tu rejoins les classements. Les joueurs connectés verront ton pseudo, tes trophées, ton temps de jeu et tes records. Évite ton vrai nom.</small>
       <button type="button" id="profilSauver">Jouer</button>
       <button id="compteEntree" type="button">Se connecter</button>
       <p role="status" id="etatLocal"></p>
@@ -324,29 +325,20 @@
         <h2 id="titreClassements">Classements</h2>
         <button data-close aria-label="Fermer">×</button>
       </div>
-      <select id="palmaresJeu" aria-label="Choisir un jeu"></select>
       <div id="palmaresModes" role="group" aria-label="Classer par">
         <button data-mode="trophees">Trophées</button>
         <button data-mode="temps">Temps de jeu</button>
-        <button data-mode="record">Records</button>
+        <button data-mode="record">Par jeu</button>
       </div>
-      <select id="palmaresRecord" aria-label="Type de record" hidden></select>
-      <div id="palmaresEntete"><strong>Top 50</strong><button id="actualiserTop">Actualiser</button></div>
+      <select id="palmaresJeu" aria-label="Choisir un jeu"></select>
+      <div id="palmaresRecord" role="group" aria-label="Type de record" hidden></div>
+      <div id="colonnesTop"><span>Rang</span><span>Pseudo</span><strong id="mesureTop"></strong></div>
       <p role="status" id="palmaresEtat"></p>
-      <div id="monRang" hidden></div>
       <ol aria-label="Classement des joueurs" id="palmaresListe"></ol>
-      <p id="palmaresAide">Le temps inclut les menus du jeu. Les scores viennent des sauvegardes des joueurs.</p>
-      <button id="connexionTop" hidden>Se connecter pour participer</button>
-      <form id="rejoindreTop" hidden>
-        <label>Pseudo de classement<input id="pseudoTop" minlength="3" maxlength="18" pattern="[a-zA-Z0-9_\-]{3,18}" required autocomplete="off" placeholder="Ex. Panda42"></label>
-        <small>3 à 18 lettres sans accent, chiffres, tirets ou _. Évite ton vrai nom.</small>
-        <p>En participant, tu rends publics ce pseudo, tes records, tes trophées et ton temps de jeu.</p>
-        <button>Participer</button>
-      </form>
-      <div id="quitterTop" hidden>
-        <span id="aliasTop"></span><button id="retraitTop">Quitter le classement</button>
-      </div>
-      <p id="statutTop" role="status"></p>
+      <div id="monRang" hidden></div>
+      <button id="connexionTop" hidden>Se connecter</button>
+      <div id="palmaresEntete"><strong>Top 50</strong><button id="actualiserTop">Actualiser</button></div>
+      <p id="palmaresAide"></p>
     </dialog>
     <dialog id="mathProgressDialog">
       <h2>Trophées</h2>

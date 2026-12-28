@@ -3,7 +3,7 @@ const vm = require("node:vm");
 const read = p => require("node:fs").readFileSync(p,"utf8");
 const {objectifsJeux,paliersJeux,GAMES} = vm.runInNewContext(
   read("jeux/commun/paliers.js")+read("jeux/commun/trophees.js")+read("jeux.js")+";({objectifsJeux,paliersJeux,GAMES})");
-const rules = JSON.parse(read("supabase/supabase-v92.sql").match(/constant jsonb := '([^']+)'/)[1]);
+const rules = JSON.parse(read("supabase/supabase-v93.sql").match(/constant jsonb := '([^']+)'/)[1]);
 for (const [k,v] of Object.entries(objectifsJeux))
   assert.equal(JSON.stringify(rules[k]), JSON.stringify([v.debut,v.step,v.gold,paliersJeux[k].map(a=>a[1])]));
 function el(tag, textContent="",className="") {
@@ -17,14 +17,9 @@ const nodes=Object.fromEntries([...read("index.html").matchAll(/\bid="([^"]+)"/g
 const $=id=>nodes[id];
 const modes=["trophees","temps","record"].map(mode=>({...el("button"),dataset:{mode}}));
 $("palmaresModes").querySelectorAll=()=>modes;
-$("rejoindreTop").querySelector=()=>el("button");
-let last,visible;
+assert(!$("pseudoTop"));
+let last;
 const db={
-  from(table){
-    assert.equal(table,"math_v71_saves");
-    return {select(){return this},eq(){return this},maybeSingle:async()=>({data:null}),
-      async upsert(row){assert.equal(row.user_id,"me");assert.equal(row.game,"classement");visible=row.snapshot.visible;return {}}};
-  },
   async rpc(fn,args) {
     assert.equal(fn,"arcade_classement"); last=args;
     return {data:Array.from({length:51},(_,i)=>({place:i+1,pseudo:"Test"+i,valeur:3661,moi:i===50}))};
@@ -32,7 +27,7 @@ const db={
 };
 vm.runInNewContext(read("classements.js"),{$,el,db,GAMES,objectifsJeux,paliersJeux,
   stockageJeux:{uid:"me"},Option:class {constructor(n,v){this.value=v}},
-  window:{actualiserRecords:async()=>true},navigator:{onLine:true},current:{url:"fish"},dossierJeu:x=>x});
+  window:{addEventListener(){},actualiserRecords:async()=>true},navigator:{onLine:true},current:{url:"fish"},dossierJeu:x=>x});
 const tick=()=>new Promise(r=>setImmediate(r));
 (async()=>{
   $("ouvrirClassements").onclick(); await tick();
@@ -43,12 +38,19 @@ const tick=()=>new Promise(r=>setImmediate(r));
   modes[1].onclick();await tick();
   assert.match($("monRang").textContent,/1 h 1 min 1 s/);
   $("classementJeu").onclick(); await tick();
-  assert.equal(last.p_jeu,"fish");assert.equal(last.p_mesure,"record");
-  $("palmaresRecord").value="p4";$("palmaresRecord").onchange();await tick();
-  assert.equal(last.p_mesure,"p4");
-  $("pseudoTop").value="Panda42";$("rejoindreTop").onsubmit({preventDefault(){}});await tick();
-  assert.equal(visible,true);
-  $("retraitTop").onclick();await tick();
-  assert.equal(visible,false);
+  assert.equal(last.p_jeu,"fish");assert.equal(last.p_mesure,"p1");
+  assert.equal($("palmaresListe").children[0].children[1].textContent,"Test0");
+  $("palmaresJeu").value="clash-royal";$("palmaresJeu").onchange();await tick();
+  for (const [i,id] of ["p2","record","p3"].entries()){
+    $("palmaresRecord").children[i].onclick();await tick();
+    assert.equal(last.p_mesure,id);
+  }
+  for(const g of GAMES.filter(g=>g.dossier)){
+    $("palmaresJeu").value=g.dossier;$("palmaresJeu").onchange();await tick();
+    for(const b of $("palmaresRecord").children){
+      b.onclick();await tick();
+      assert(last.p_mesure==="record" || paliersJeux[g.dossier][+last.p_mesure[1]]);
+    }
+  }
   console.log("Classements, rang hors top 50, temps, records et participation vérifiés.");
 })().catch(err=>{console.error(err);process.exitCode=1});

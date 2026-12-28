@@ -2,11 +2,12 @@
   "use strict";
   const dialog = $("classements"), choix = $("palmaresJeu"), record = $("palmaresRecord");
   const boutons = [...$("palmaresModes").querySelectorAll("button")];
-  const liste = $("palmaresListe"), etat = $("palmaresEtat"), statut = $("statutTop");
+  const liste = $("palmaresListe"), etat = $("palmaresEtat");
   const uid = stockageJeux.uid;
-  let mode = "trophees", requete = 0, session = 0;
+  let mode = "trophees", requete = 0, critere, titre;
   const nombre = new Intl.NumberFormat("fr-FR");
-  choix.add(new Option("Tous les jeux", "tous"));
+  const tous = new Option("Tous les jeux", "tous");
+  choix.add(tous);
   for (const jeu of GAMES.filter(g => g.dossier).sort((a,b)=>a.name.localeCompare(b.name,"fr")))
     choix.add(new Option(jeu.name.charAt(0).toUpperCase()+jeu.name.slice(1), jeu.dossier));
 
@@ -15,6 +16,7 @@
     return (h ? nombre.format(h)+" h " : "") + (h || m ? m+" min " : "") + n%60+" s";
   }
   function valeur(n, jeu, mesure) {
+    if (!n) return "0"+(mesure === "temps" ? " s" : "");
     if (mesure === "temps") return duree(n);
     if (mesure === "record" && ["geometry-dash","sudoku"].includes(jeu))
       return "Niv. "+Math.ceil(n/100)+" · "+(n%100 || 100)+" %";
@@ -25,18 +27,33 @@
     }
     return nombre.format(n);
   }
+  const favoris = {
+    "clash-royal": [["p2","Victoires"],["record","Trophées"],["p3","Or"],["p1","Combats"],["p4","Niveau"]],
+    fish: [["p1","Prises"],["p4","Espèces"],["p2","Série"],["p3","Missions"],["record","Expérience"]],
+    tetris: [["record","Lignes"],["p1","Points"],["p2","Lignes avec réserve"]],
+    "survit-au-zombit": [["p0","Éliminations"],["record","Vague"],["p3","Combo"],["p1","Pièces"]],
+    "gere-ton-village": [["p0","Récoltes"],["p3","Pièces"],["record","Expérience"],["p1","Cultures"],["p4","Stock"]],
+    "tower-defence": [["record","Vague"],["p2","Or"],["p0","Tours"],["p3","Types de tours"],["p4","Tours améliorées"]],
+    diepio: [["p2","Éliminations"],["record","Points"],["p1","Niveau"],["p3","Pièces"]],
+    "jeu-de-voiture": [["record","Victoires"],["p0","Vitesse"],["p1","Pièces"],["p2","Garage"],["p3","Contre-la-montre"],["p4","Expert"]],
+    "2048": [["record","Tuile maximale"],["p0","Score"],["p1","Coups"],["p2","Somme des tuiles"]],
+    "geometry-dash": [["record","Progression"],["p3","Niveau"],["p0","Parcours"],["p1","Cristal"],["p2","Orbe"]]
+  };
   function options() {
-    const jeu = choix.value;
     record.replaceChildren();
-    if (jeu === "tous") {
-      if (mode === "record") mode = "trophees";
-      return;
+    tous.disabled = mode === "record";
+    if (mode !== "record") return;
+    if (choix.value === "tous") choix.value = "2048";
+    const jeu = choix.value, principal = objectifsJeux[jeu].metric;
+    const types = favoris[jeu] || [["record",principal], ...paliersJeux[jeu]
+      .map(([nom],i)=>["p"+i,nom]).filter(([,nom])=>nom!==principal)];
+    [critere,titre] = types[0];
+    for (const [id,label] of types) {
+      const bouton = el("button",label);
+      bouton.dataset.id = id;
+      bouton.onclick = () => { critere=id; titre=label; afficher(); };
+      record.append(bouton);
     }
-    const titre = objectifsJeux[jeu].metric;
-    record.add(new Option(titre, "record"));
-    paliersJeux[jeu].forEach(([nom], i) => {
-      if (nom !== titre) record.add(new Option(nom, "p"+i));
-    });
   }
   function ligne(row, jeu, mesure) {
     const li = el("li", "", row.moi ? "monScore" : "");
@@ -47,79 +64,48 @@
     return li;
   }
   async function afficher(actualiser = false) {
-    const numero = ++requete, jeu = choix.value, mesure = mode === "record" ? record.value : mode;
+    const numero = ++requete, jeu = choix.value, mesure = mode === "record" ? critere : mode;
     for (const b of boutons) {
-      b.hidden = b.dataset.mode === "record" && jeu === "tous";
+
       b.setAttribute("aria-pressed", String(b.dataset.mode === mode));
     }
     record.hidden = mode !== "record";
+    for (const b of record.children) b.setAttribute("aria-pressed",String(b.dataset.id === mesure));
+    $("mesureTop").textContent = mode === "record" ? titre : mode === "temps" ? "Temps de jeu" : "Trophées";
+    $("connexionTop").hidden = !!uid || !db;
+    $("palmaresEntete").hidden = $("colonnesTop").hidden = $("palmaresAide").hidden = !uid;
     liste.replaceChildren();
     $("monRang").hidden = true;
+    if (!uid) {
+      etat.textContent = "Connecte-toi pour voir les classements et participer.";
+      return;
+    }
     etat.textContent = "Chargement…";
     $("palmaresAide").textContent = mode === "temps"
       ? "Le temps inclut les menus ouverts dans le jeu."
-      : mode === "record" ? "Meilleur résultat enregistré. Les scores ne sont pas vérifiés."
+      : mode === "record" ? "Meilleur résultat enregistré sur ton compte."
       : "Chaque trophée compte une fois, platines inclus.";
     try {
       if (!db || !navigator.onLine) throw Error();
+      const inscription = await window.inscriptionClassement;
       const aJour = actualiser && uid ? await window.actualiserRecords() : true;
       if (numero !== requete) return;
       const {data,error} = await db.rpc("arcade_classement",{p_jeu:jeu,p_mesure:mesure});
       if (numero !== requete) return;
       if (error || !Array.isArray(data)) throw Error();
       const moi = data.find(row=>row.moi);
-      if (moi) {
+      if (moi && data.indexOf(moi)>=50) {
         $("monRang").textContent = "Ton rang · #"+moi.place+" — "+valeur(moi.valeur,jeu,mesure);
         $("monRang").hidden = false;
       }
       etat.textContent = !data.length ? "Aucun résultat pour le moment." : "";
-      if (!aJour) etat.textContent += " Derniers résultats en ligne.";
+      if (inscription?.error) etat.textContent = "Profil non synchronisé. Enregistre ton profil pour réessayer.";
+      else if (!aJour) etat.textContent += " Derniers résultats en ligne.";
       liste.replaceChildren(...data.slice(0,50).map(row=>ligne(row,jeu,mesure)));
       liste.scrollTop = 0;
     } catch {
       if (numero === requete) etat.textContent = "Classement indisponible. Réessaie plus tard.";
     }
-  }
-  function participation(alias) {
-    $("rejoindreTop").hidden = !!alias;
-    $("quitterTop").hidden = !alias;
-    $("aliasTop").textContent = alias ? "Tu participes sous le nom "+alias : "";
-  }
-  async function profil() {
-    const ouverture = ++session;
-    $("rejoindreTop").hidden = $("quitterTop").hidden = true;
-    $("connexionTop").hidden = !!uid || !db;
-    statut.textContent = "";
-    if (!uid || !db) return;
-    try {
-      const {data,error} = await db.from("math_v71_saves").select("snapshot")
-        .eq("user_id",uid).eq("game","classement").maybeSingle();
-      if (ouverture !== session) return;
-      if (error) throw error;
-      participation(data?.snapshot?.visible === true ? data.snapshot.alias : "");
-    } catch {
-      if (ouverture === session) statut.textContent = "Participation indisponible. Réessaie plus tard.";
-    }
-  }
-  async function changer(alias) {
-    if (!uid || !db) return;
-    const ouverture = session;
-    const actions = [$("retraitTop"),$("rejoindreTop").querySelector("button")];
-    actions.forEach(b => b.disabled = true);
-    statut.textContent = "Enregistrement…";
-    try {
-      const {error} = await db.from("math_v71_saves").upsert({
-        user_id:uid, game:"classement", snapshot:alias ? {visible:true,alias} : {visible:false},
-        updated_at:new Date().toISOString()
-      },{onConflict:"user_id,game"});
-      if (error) throw error;
-      if (session !== ouverture) { if (dialog.open) profil(); return; }
-      participation(alias);
-      statut.textContent = alias ? "Tu participes. Seuls les résultats supérieurs à zéro apparaissent." : "Tu as quitté le classement. Tes sauvegardes sont conservées.";
-      afficher(!!alias);
-    } catch {
-      if (session === ouverture) statut.textContent = "Modification impossible. Réessaie.";
-    } finally { actions.forEach(b=>b.disabled=false); }
   }
   function ouvrir(jeu) {
     choix.value = jeu || "tous";
@@ -127,28 +113,27 @@
     options();
     dialog.showModal();
     dialog.scrollTop = 0;
-    profil();
     afficher(true);
   }
   $("ouvrirClassements").onclick = () => ouvrir();
   $("classementJeu").onclick = () => ouvrir(current && dossierJeu(current.url));
-  choix.onchange = () => { mode = choix.value === "tous" ? "trophees" : "record"; options(); afficher(); };
-  record.onchange = () => afficher();
-  for (const b of boutons) b.onclick = () => { mode = b.dataset.mode; afficher(); };
-  $("actualiserTop").onclick = () => { profil(); afficher(true); };
+  choix.onchange = () => { options(); afficher(); };
+  for (const b of boutons) b.onclick = () => {
+    if (mode === b.dataset.mode) return;
+    mode = b.dataset.mode;
+    options();
+    afficher();
+  };
+  window.addEventListener("message",e=>{
+    if (e.origin === location.origin && e.source === $("frame").contentWindow &&
+        e.data === "arcade:classements" && current && !dialog.open)
+      ouvrir(dossierJeu(current.url));
+  });
+  $("actualiserTop").onclick = () => afficher(true);
   $("connexionTop").onclick = () => {
     dialog.close();
     $("compte").open = true;
     $("mathProgressHome").click();
   };
-  $("rejoindreTop").onsubmit = e => {
-    e.preventDefault();
-    const alias = $("pseudoTop").value.trim();
-    if (!/^[A-Za-z0-9_-]{3,18}$/.test(alias)) {
-      statut.textContent = "Choisis un pseudo de 3 à 18 caractères."; return;
-    }
-    changer(alias);
-  };
-  $("retraitTop").onclick = () => changer("");
-  dialog.addEventListener("close",()=>{ ++requete; ++session; });
+  dialog.addEventListener("close",()=>{ ++requete; });
 })();
