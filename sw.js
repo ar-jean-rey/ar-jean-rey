@@ -1,4 +1,4 @@
-const CACHE = "jeux-v5-88-parcours";
+const CACHE = "jeux-v5-89-parcours";
 self.addEventListener("install", (e) =>
   e.waitUntil(
     caches
@@ -7,21 +7,21 @@ self.addEventListener("install", (e) =>
         c.addAll([
           "./",
           "./index.html",
-          "./style.css?v=88",
-          "./jeux.js?v=88",
-          "./interface.js?v=88",
-          "./jeux/commun/calendrier.js?v=88",
-          "./script.js?v=88",
-          "./administration.js?v=88",
-          "./saisons.js?v=88",
-          "./jeux/commun/trophees.js?v=88",
-          "./compte.js?v=88",
-          "./progression.js?v=88",
-          "./profils.js?v=88",
-          "./jeux/commun/paliers.js?v=88",
-          "./carnet.js?v=88",
-          "./joueurs.js?v=88",
-          "./fichiers.json?v=88",
+          "./style.css?v=89",
+          "./jeux.js?v=89",
+          "./interface.js?v=89",
+          "./jeux/commun/calendrier.js?v=89",
+          "./script.js?v=89",
+          "./administration.js?v=89",
+          "./saisons.js?v=89",
+          "./jeux/commun/trophees.js?v=89",
+          "./compte.js?v=89",
+          "./progression.js?v=89",
+          "./profils.js?v=89",
+          "./jeux/commun/paliers.js?v=89",
+          "./carnet.js?v=89",
+          "./joueurs.js?v=89",
+          "./fichiers.json?v=89",
           "./manifest.json",
         ]),
       )
@@ -47,8 +47,11 @@ self.addEventListener("fetch", (e) => {
     new URL(e.request.url).origin !== location.origin
   )
     return;
+  const url = new URL(e.request.url);
+  const actualiser = /\/jeux\/(commun\/(outils|progression)\.js|fish\/jeu\.js|puzzle\/jeu\.js)$/.test(url.pathname);
+  if (actualiser) url.searchParams.set("v", "89");
   e.respondWith(
-    fetch(e.request).catch(() =>
+    fetch(actualiser ? new Request(url.href, e.request) : e.request).catch(() =>
       caches
         .match(e.request)
         .then(

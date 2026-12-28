@@ -39,24 +39,49 @@
   }
   $("fiche").addEventListener("toggle",resume);
   $("monPseudo").oninput=resume;
-  async function profilEnLigne(modifier){
-    if(!db||!s.uid) return;
-    const table=db.from("math_v71_saves");
-    const {data,error}= modifier
-      ? await table.upsert({user_id:s.uid,game:"profil",snapshot:read("profilPublic",{}),updated_at:new Date().toISOString()},{onConflict:"user_id,game"})
-      : await table.select("snapshot").eq("user_id",s.uid).eq("game","profil").maybeSingle();
-    if(error) { $("etatLocal").textContent="Profil local conservé. Synchronisation indisponible."; return; }
-    if(modifier) $("etatLocal").textContent="Profil enregistré sur ton compte.";
-    else if(data?.snapshot && $("monPseudo").value===(profil.pseudo||"") && $("avatar").value===(profil.avatar||"Renard")){
-      $("monPseudo").value=String(data.snapshot.pseudo||"").slice(0,24);
-      $("avatar").value=data.snapshot.avatar||"Renard";
-      if(!$("avatar").value) $("avatar").value="Renard";
-      save("profilPublic",{pseudo:$("monPseudo").value,avatar:$("avatar").value});
-      dessiner(); resume();
+  const etat = $("etatLocal");
+  const fichier = $("photoAvatar");
+  const image = $("imageProfil");
+  const messagePhoto = "JPG, PNG ou WebP · 10 Mo maximum. Recadrage au centre. ";
+  $("aidePhoto").textContent = messagePhoto + (s.uid
+    ? "Enregistre ton profil pour synchroniser la miniature avec ton compte."
+    : "Enregistre ton profil pour conserver la miniature sur cet appareil.");
+  let photo = "", modification = 0;
+  function montrerPhoto(valeur) {
+    photo = typeof valeur === "string" && valeur.length < 180000 &&
+      /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(valeur) ? valeur : "";
+    image.hidden = $("retirerPhoto").hidden = !photo;
+    $("portrait").hidden = Boolean(photo);
+    $("choisirPhoto").textContent = photo ? "Changer la photo" : "Importer une photo";
+    if (photo) image.src = photo;
+    else image.removeAttribute("src");
+  }
+  function fiche() {
+    return {pseudo: $("monPseudo").value.trim(), avatar: $("avatar").value,
+      ...(photo ? {photo} : {})};
+  }
+  function afficherProfil(data) {
+    $("monPseudo").value = String(data?.pseudo || "").slice(0,24);
+    $("avatar").value = data?.avatar || "Renard";
+    if (!$("avatar").value) $("avatar").value = "Renard";
+    montrerPhoto(data?.photo);
+    dessiner();
+    resume();
+  }
+  async function chargerProfil() {
+    if (!db || !s.uid) return;
+    try {
+      const {data,error} = await db.from("math_v71_saves").select("snapshot")
+        .eq("user_id",s.uid).eq("game","profil").maybeSingle();
+      if (error) throw error;
+      if (data?.snapshot && !modification) {
+        afficherProfil(data.snapshot);
+        save("profilPublic",fiche());
+      }
+    } catch {
+      if (!modification) etat.textContent = "Profil local affiché. Synchronisation indisponible.";
     }
   }
-  $("monPseudo").value = profil.pseudo || "";
-  $("avatar").value = profil.avatar || "Renard";
   const dessiner = () => {
     const c = $("portrait").getContext("2d"),
       i = Math.max(0, $("avatar").selectedIndex);
@@ -87,152 +112,66 @@
     rond(36, 49, 9, i === 1 ? "#ffcf52" : "#f5ddd1");
     rond(36, 47, 4, "#142031");
   };
-  $("avatar").onchange = dessiner;
-  dessiner();
-  resume();
-  profilEnLigne(false);
-  $("profilSauver").onclick = () => {
-    if (
-      save("profilPublic", {
-        pseudo: $("monPseudo").value.trim(),
-        avatar: $("avatar").value,
-      })
-    )
-      { $("etatLocal").textContent = "Profil enregistré sur cet appareil."; resume(); profilEnLigne(true); }
-  };
-  function archives() {
-    const liste = $("revisions");
-    liste.replaceChildren();
-    s.archives().forEach(({ date, data }) => {
-      const b = button(
-        "Restaurer le " + new Date(date).toLocaleString("fr-BE"),
-        () => {
-          if (
-            !confirm(
-              "Remplacer les parties et réglages par cette version locale ?",
-            )
-          )
-            return;
-          try {
-            s.archiver();
-            s.cles().forEach((k) => s.removeItem(k));
-            for (const [k, v] of Object.entries(data)) s.setItem(k, v);
-            location.reload();
-          } catch (e) {
-            $("etatLocal").textContent =
-              "Restauration interrompue. " + e.message;
-          }
-        },
-      );
-      liste.append(b);
-    });
+  afficherProfil(profil);
+  chargerProfil();
+  function modifier() {
+    modification++;
+    etat.textContent = "Enregistre ton profil pour garder les changements.";
   }
-  archives();
-  $("sauverLocal").onclick = () => {
+  $("monPseudo").addEventListener("input",modifier);
+  $("avatar").onchange = () => { montrerPhoto(""); dessiner(); modifier(); };
+  $("retirerPhoto").onclick = () => { montrerPhoto(""); dessiner(); modifier(); };
+  $("choisirPhoto").onclick = () => fichier.click();
+  fichier.onchange = async () => {
+    const source = fichier.files[0];
+    fichier.value = "";
+    if (!source) return;
+    const controles = [$("avatar"),$("choisirPhoto"),$("retirerPhoto"),$("profilSauver")];
+    controles.forEach(b => b.disabled = true);
+    const url = URL.createObjectURL(source);
     try {
-      s.archiver();
-      archives();
+      if (!["image/jpeg","image/png","image/webp"].includes(source.type))
+        throw Error("Choisis une image JPG, PNG ou WebP.");
+      if (source.size > 10 * 1024 * 1024) throw Error("Choisis une photo de 10 Mo maximum.");
+      const original = new Image();
+      original.src = url;
+      await original.decode();
+      const w = original.naturalWidth, h = original.naturalHeight, cote = Math.min(w,h);
+      if (!cote) throw Error("Photo illisible.");
+      const miniature = document.createElement("canvas");
+      miniature.width = miniature.height = 256;
+      const ctx = miniature.getContext("2d");
+      ctx.fillStyle = "#14162d";
+      ctx.fillRect(0,0,256,256);
+      ctx.drawImage(original,(w-cote)/2,(h-cote)/2,cote,cote,0,0,256,256);
+      montrerPhoto(miniature.toDataURL("image/jpeg",0.85));
+      modifier();
     } catch (e) {
-      $("etatLocal").textContent = e.message;
-    }
-  };
-  $("exporter").onclick = () => {
-    const partie = {
-      version: 1,
-      records: read("math.v71.progress", {}),
-      favoris: read("jeux_favs", []),
-      preferences: read("jeux_prefs", {}),
-      profil: read("profilPublic", {}),
-    };
-    const url = URL.createObjectURL(
-      new Blob([JSON.stringify(partie)], { type: "application/json" }),
-    );
-    const a = el("a");
-    a.href = url;
-    a.download = "mes-jeux.json";
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 2000);
-  };
-  $("importer").onchange = async (e) => {
-    try {
-      const f = e.target.files[0];
-      if (!f) return;
-      if (f.size > 1000000) throw Error("Fichier trop volumineux.");
-      const p = JSON.parse(await f.text());
-      if (
-        p.version !== 1 ||
-        !p.records ||
-        Array.isArray(p.records) ||
-        typeof p.records !== "object" ||
-        !Array.isArray(p.favoris)
-      )
-        throw Error("Format inconnu.");
-      const noms = [];
-      for (const [id, r] of Object.entries(p.records)) {
-        const jeu = GAMES.find((g) => g.dossier === id);
-        if (
-          !jeu ||
-          !Number.isFinite(r?.best) ||
-          r.best < 0 ||
-          !Number.isFinite(r.seconds) ||
-          !Array.isArray(r.ach) ||
-          !Number.isFinite(r.step) ||
-          typeof r.metric !== "string"
-        )
-          throw Error("Record non valide pour " + id);
-        migrerTrophees(id, r);
-        noms.push(jeu.name);
-      }
-      const prefs = p.preferences || {};
-      const choix = {
-        theme: prefs.theme === "light" ? "light" : "dark",
-        accent: /^#[0-9a-f]{6}$/i.test(prefs.accent) ? prefs.accent : "#8b5cf6",
-        motion: !!prefs.motion,
-      };
-      if (
-        !confirm(
-          "Importer les records, les favoris et les réglages après sauvegarde de la version actuelle ?\n" +
-            noms.join(", "),
-        )
-      )
-        return;
-      s.archiver();
-      s.setItem("math.v71.progress", JSON.stringify(p.records));
-      s.setItem(
-        "jeux_favs",
-        JSON.stringify(
-          p.favoris.filter((url) => GAMES.some((g) => g.url === url)),
-        ),
-      );
-      s.setItem("jeux_prefs", JSON.stringify(choix));
-      if (p.profil)
-        s.setItem(
-          "profilPublic",
-          JSON.stringify({
-            pseudo: String(p.profil.pseudo || "").slice(0, 24),
-            avatar: String(p.profil.avatar || "").slice(0, 20),
-          }),
-        );
-      location.reload();
-    } catch (err) {
-      $("etatLocal").textContent = "Import impossible. " + err.message;
+      etat.textContent = e.name === "Error" ? e.message : "Impossible de lire cette image. Essaie une autre photo.";
     } finally {
-      e.target.value = "";
+      URL.revokeObjectURL(url);
+      controles.forEach(b => b.disabled = false);
     }
   };
-  $("viderProfil").onclick = async () => {
-    if (
-      !confirm(
-        "Effacer les sauvegardes et archives de ce profil sur cet appareil ? Les données synchronisées resteront en ligne.",
-      )
-    )
-      return;
-    if (db) {
-      const { error } = await db.auth.signOut({ scope: "local" });
-      if (error) return ($("etatLocal").textContent = error.message);
+  $("profilSauver").onclick = async () => {
+    const version = ++modification;
+    const snapshot = fiche();
+    const local = save("profilPublic",snapshot);
+    etat.textContent = local ? "Profil enregistré sur cet appareil." : "Enregistrement local impossible.";
+    resume();
+    if (!db || !s.uid) return;
+    $("profilSauver").disabled = $("choisirPhoto").disabled = true;
+    try {
+      const {error} = await db.from("math_v71_saves").upsert({
+        user_id:s.uid,game:"profil",snapshot,updated_at:new Date().toISOString()
+      },{onConflict:"user_id,game"});
+      if (error) throw error;
+      if (version === modification) etat.textContent = "Profil enregistré sur ton compte.";
+    } catch {
+      if (version === modification) etat.textContent += " Synchronisation impossible. Réessaie une fois connecté.";
+    } finally {
+      $("profilSauver").disabled = $("choisirPhoto").disabled = false;
     }
-    s.effacer();
-    location.reload();
   };
   const reprise = read("reprise.derniere", null);
   const jeu = GAMES.find((g) => g.dossier && g.dossier === reprise);

@@ -1444,51 +1444,6 @@ say("Maintiens pour charger, relâche pour lancer.", 5);
 })();
 
 /* math. V7.1 — liaison au portail et progression */
-MathV7.option("Carnet des lacs", () => {
-  const d = fenetreJeu("Carnet des lacs");
-  d.style.cssText = "width:min(94vw,540px);max-height:88dvh;overflow:auto;box-sizing:border-box;text-align:left;background:#102625;color:#e3fff6;border:1px solid #4d8079;border-radius:20px;padding:18px";
-  function ajouter(parent, tag, texte, style="") {
-    const node = document.createElement(tag);
-    node.textContent = texte;
-    node.style.cssText = style;
-    parent.append(node);
-    return node;
-  }
-  const tous = LAKES.flatMap(l => l.fish);
-  const nombre = liste => liste.filter(f => S.album[f[0]]?.n).length;
-  ajouter(d,"p",nombre(tous)+" / "+tous.length+" espèces découvertes · "+
-    Object.values(S.album).reduce((sum,a)=>sum+a.n,0)+" prises");
-  const lac = ajouter(d,"select","","width:100%;padding:10px;background:#1a3937;color:white;border-radius:9px");
-  lac.setAttribute("aria-label","Choisir un lac");
-  LAKES.forEach((l,i)=>lac.add(new Option(l.n+" · "+nombre(l.fish)+"/"+l.fish.length+
-    (S.lakes.includes(i)?"":" · verrouillé"),i,false,i===S.lake)));
-  const filtres = ajouter(d,"div","","display:flex;flex-wrap:wrap;gap:6px;margin:12px 0");
-  const liste = ajouter(d,"div","","display:grid;gap:8px");
-  let filtre=0;
-  function afficher(){
-    const l=LAKES[Number(lac.value)];
-    liste.replaceChildren();
-    [...filtres.children].forEach((b,i)=>{
-      b.setAttribute("aria-pressed",String(i===filtre));
-      b.style.background=i===filtre?"#96ebc8":"#234844";
-      b.style.color=i===filtre?"#092e29":"white";
-    });
-    for(const f of l.fish){
-      const a=S.album[f[0]], {debut,active}=periodePeche(f);
-      if((filtre===1 && a?.n)||(filtre===2 && !active)) continue;
-      const card=ajouter(liste,"article","","padding:12px;background:#1a3634;border-radius:12px;border-left:5px solid #"+f[3].toString(16).padStart(6,"0"));
-      ajouter(card,"strong",f[0]+" · "+["Commun","Rare","Épique","Légendaire"][f[4]]);
-      ajouter(card,"div",a?.n ? a.n+" prise"+(a.n>1?"s":"")+" · Record "+Number(a.kg).toFixed(2)+" kg":"À découvrir","margin:5px 0");
-      ajouter(card,"small",(active?"En ce moment · ":"Meilleur créneau · ")+debut+" h – "+(debut+6)+" h",active?"color:#96ebc8":"color:#bad4ce");
-    }
-    if(!liste.children.length) ajouter(liste,"p",filtre===1?"Toutes les espèces de ce lac sont découvertes !":"Aucune espèce favorisée à cette heure.");
-  }
-  ["Toutes","À découvrir","En ce moment"].forEach((nom,i)=>{
-    ajouter(filtres,"button",nom,"padding:8px;border-radius:12px;width:auto;font-size:14px").onclick=()=>{filtre=i;afficher()};
-  });
-  lac.onchange=afficher;
-  afficher();
-});
 MathV7.register(
   {
     id: "fish",

@@ -96,32 +96,5 @@ const stockageJeux = (() => {
       sessionStorage.setItem("arcade.actif", id);
       location.reload();
     },
-    instantane() {
-      return Object.fromEntries(cles().map((k) => [k, this.getItem(k)]));
-    },
-    archiver() {
-      const key = prefix + "arcade.revisions";
-      const precedents = JSON.parse(localStorage.getItem(key) || "[]");
-      const data = this.instantane();
-      if (
-        Object.keys(data).length &&
-        JSON.stringify(data) !== JSON.stringify(precedents[0]?.data)
-      )
-        localStorage.setItem(
-          key,
-          JSON.stringify(
-            [{ date: Date.now(), data }, ...precedents].slice(0, 3),
-          ),
-        );
-    },
-    archives() {
-      return JSON.parse(
-        localStorage.getItem(prefix + "arcade.revisions") || "[]",
-      );
-    },
-    effacer() {
-      cles().forEach((k) => this.removeItem(k));
-      localStorage.removeItem(prefix + "arcade.revisions");
-    },
   };
 })();

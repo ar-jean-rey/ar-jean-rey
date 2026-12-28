@@ -1,0 +1,51 @@
+const assert = require("node:assert/strict");
+const vm = require("node:vm");
+const readSource = path => require("node:fs").readFileSync(path,"utf8");
+const html = readSource("index.html");
+assert(!/Mes trois dernières sauvegardes|Sauvegarder maintenant|Exporter les records|Vérifier et importer|Déconnecter et effacer|Tournoi local|Jeux hors ligne|Résultats et nouveautés/.test(html));
+const outils = readSource("jeux/commun/outils.js");
+assert(!/exemple\.animate|rotate\(180deg\)|item\.preview/.test(outils));
+const menu = readSource("jeux/commun/progression.js");
+const window = {gameMenu:[]};
+vm.runInNewContext(menu.slice(menu.indexOf("  const raccourcis"),menu.indexOf("  function register"))+
+  ';["Multijoueur","Carnet des lacs","Défi par code","Grille quotidienne","Terrain d’essai","Annuler le dernier tour","Sauvegarder le profil","Collection de poissons","Réserve de pièce"].forEach(x=>option(x));choice("Forme du personnage"); choice("Objectif de défi");choice("Paysage")',{window});
+assert.deepEqual(window.gameMenu.map(x=>x.label),["Multijoueur","Paysage"]);
+assert(!readSource("jeux/fish/jeu.js").includes("Carnet des lacs"));
+
+let saved={},remote=null,draw;
+const jpg="data:image/jpeg;base64,QUJD";
+function mount(){
+  const nodes = {};
+  const ctx = {beginPath(){},fill(){},clearRect(){},arc(){},moveTo(){},lineTo(){},fillRect(){},drawImage(_, ...args){draw=args}};
+  for(const [,id] of html.matchAll(/ id="([^"]+)"/g)) nodes[id]={value:"",selectedOptions:[],add(){},addEventListener(){},getContext:()=>ctx,closest(){return this},removeAttribute(k){delete this[k]}};
+  const table = {select(){return this},eq(){return this},maybeSingle:async()=>({data:remote}),upsert:async row=>{remote=row;return {}}};
+  vm.runInNewContext(readSource("joueurs.js"),{
+    $:id=>nodes[id],read:(k,d)=>saved[k]??d,save:(k,v)=>{saved[k]=v;return true},
+    db:{from:()=>table},stockageJeux:{uid:"test",profils:[]},GAMES:[],Option:class {},
+    URL:{createObjectURL:()=>"blob:test",revokeObjectURL(){}},
+    Image:class {naturalWidth=600;naturalHeight=400;async decode(){}},
+    document:{createElement:()=>({getContext:()=>ctx,toDataURL:()=>jpg})}
+  });
+  return nodes;
+}
+(async()=>{
+  let ui=mount();
+  ui.photoAvatar.files=[{type:"image/png",size:500}];
+  await ui.photoAvatar.onchange();
+  assert.deepEqual(draw,[100,0,400,400,0,0,256,256]);
+  assert.equal(ui.imageProfil.src,jpg);
+  assert.equal(remote,null);
+  await ui.profilSauver.onclick();
+  assert.equal(remote.snapshot.photo,jpg);
+  saved={};ui=mount();await new Promise(r=>setImmediate(r));
+  assert.equal(ui.imageProfil.src,jpg);
+  ui.photoAvatar.files=[{type:"text/html",size:2}];
+  await ui.photoAvatar.onchange();
+  assert.equal(ui.imageProfil.src,jpg);
+  assert.match(ui.etatLocal.textContent,/JPG/);
+  ui.retirerPhoto.onclick();
+  await ui.profilSauver.onclick();
+  assert.equal(ui.imageProfil.hidden,true);
+  assert(!("photo" in remote.snapshot));
+  console.log("Menus et profil simulé vérifiés.");
+})().catch(err=>{console.error(err);process.exitCode=1});
