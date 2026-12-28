@@ -991,7 +991,7 @@ body:not([data-season="classic"]) #listTitle::before {
   gap:4px 14px; padding:16px; border:1px solid var(--line); border-radius:18px;
   background:linear-gradient(115deg,#9275fa30,#5ee2bb12);
 }
-#carteProfil canvas {grid-row:span 2; background:#14162d; border-radius:50%}
+#carteProfil :is(canvas,img) {grid-row:span 2; background:#14162d; border-radius:50%}
 #nomProfil {font-size:1.2rem;overflow-wrap:anywhere}
 #resumeProfil {margin:0;line-height:1.5;font-size:.92rem}
 #carteProfil button {grid-column:1/-1}
@@ -999,3 +999,9 @@ body:not([data-season="classic"]) #listTitle::before {
 #listeProfils small,#listeProfils button {grid-column:1/-1;overflow-wrap:anywhere}
 #listeProfils :is(input,select) {min-width:0}
 #fiche [hidden] {display:none!important}
+
+#actionsPhoto {display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#imageProfil {object-fit:cover}
+#aidePhoto {display:block;line-height:1.55;margin:5px 0 12px}
+#fiche #profilSauver {width:100%;margin:8px 0;background:var(--accent,#8b5cf6);color:white}
+#etatLocal {overflow-wrap:anywhere}

@@ -184,11 +184,7 @@ output{border-radius:8px;margin-bottom:6px}
         showPanel(null);
       }
     });
-    // Garder les sélecteurs de mode et de skin, et les entrées utiles.
-    const garder = new Set(["Duel local","Multijoueur","Carnet des lacs","Grille quotidienne","Défi par code","Annuler le dernier bloc","Sauvegarde locale du profil","Acheter ce qui est abordable","Morpion à neuf grilles","Indice (1 par mot)","Indice (1 par niveau)","Slalom"]);
     for (const item of window.gameMenu) {
-      if (["Objectif de défi","Forme du personnage"].includes(item.label) ||
-          (!item.values && !garder.has(item.label))) continue;
       const control = document.createElement(item.values ? "select" : "button");
       const row = document.createElement("label");
       if (item.values) {
@@ -201,7 +197,7 @@ output{border-radius:8px;margin-bottom:6px}
         try {
           await item.run(...(item.values ? [control.selectedIndex] : []));
           if (item.values) item.index = control.selectedIndex;
-          if (!item.preview) showPanel(null);
+          if (!item.keepOpen) showPanel(null);
         } catch (error) {
           if (item.values) control.selectedIndex = item.index;
           announce(error.message || "Cette commande a échoué.");

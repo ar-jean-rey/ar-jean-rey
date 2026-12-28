@@ -81,10 +81,18 @@
       new CustomEvent("game:notice", { detail: String(message) }),
     );
   }
+  // Ne pas inscrire les anciens raccourcis dans le menu, même avec un ancien affichage.
+  const raccourcis = new Set([
+    "Duel local", "Multijoueur", "Annuler le dernier bloc",
+    "Acheter ce qui est abordable", "Morpion à neuf grilles",
+    "Indice (1 par mot)", "Indice (1 par niveau)", "Slalom"
+  ]);
   function option(label, run) {
+    if (!raccourcis.has(label)) return;
     window.gameMenu.push({ label, run });
   }
   function choice(label, values, index, run) {
+    if (["Objectif de défi", "Forme du personnage"].includes(label)) return;
     window.gameMenu.push({ label, values, index, run });
   }
 
@@ -114,7 +122,7 @@
       label: c.id === "memory" ? "Thème du jeu" : "Skin de ce jeu",
       values: Object.values(choices),
       index: keys.indexOf(selected),
-      preview: true,
+      keepOpen: true,
       run: (index) => equip(keys[index], true),
     });
     measure = m;

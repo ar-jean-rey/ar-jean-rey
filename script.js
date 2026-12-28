@@ -214,11 +214,6 @@ function openGame(g) {
     if (!confirm("Quitter la partie actuelle ?")) return;
     record();
   }
-  try {
-    stockageJeux.archiver();
-  } catch (e) {
-    toast("Archive locale impossible. " + e.message);
-  }
   current = g;
   save("reprise.derniere", dossierJeu(g.url) || null);
   $("frame").dataset.profil = stockageJeux.actif;
@@ -362,7 +357,7 @@ $("report").onclick = () => {
   $("ideaForm").elements.message.value =
     "Jeu : " +
     current.name +
-    " — version 88, " +
+    " — version 89, " +
     innerWidth +
     " × " +
     innerHeight +

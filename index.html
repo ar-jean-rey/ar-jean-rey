@@ -8,25 +8,25 @@
     />
     <meta name="theme-color" content="#101016" />
     <title>jeux.</title>
-    <link rel="stylesheet" href="style.css?v=88" />
+    <link rel="stylesheet" href="style.css?v=89" />
     <link rel="manifest" href="manifest.json" />
     <script
       defer
       src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
     ></script>
-    <script defer src="jeux.js?v=88"></script>
-    <script defer src="interface.js?v=88"></script>
-    <script defer src="jeux/commun/calendrier.js?v=88"></script>
-    <script defer src="profils.js?v=88"></script>
-    <script defer src="script.js?v=88"></script>
-    <script defer src="administration.js?v=88"></script>
-    <script defer src="saisons.js?v=88"></script>
-    <script defer src="jeux/commun/paliers.js?v=88"></script>
-    <script defer src="jeux/commun/trophees.js?v=88"></script>
-    <script defer src="compte.js?v=88"></script>
-    <script defer src="progression.js?v=88"></script>
-    <script defer src="carnet.js?v=88"></script>
-    <script defer src="joueurs.js?v=88"></script>
+    <script defer src="jeux.js?v=89"></script>
+    <script defer src="interface.js?v=89"></script>
+    <script defer src="jeux/commun/calendrier.js?v=89"></script>
+    <script defer src="profils.js?v=89"></script>
+    <script defer src="script.js?v=89"></script>
+    <script defer src="administration.js?v=89"></script>
+    <script defer src="saisons.js?v=89"></script>
+    <script defer src="jeux/commun/paliers.js?v=89"></script>
+    <script defer src="jeux/commun/trophees.js?v=89"></script>
+    <script defer src="compte.js?v=89"></script>
+    <script defer src="progression.js?v=89"></script>
+    <script defer src="carnet.js?v=89"></script>
+    <script defer src="joueurs.js?v=89"></script>
   </head>
   <body>
     <div id="seasonDecor" aria-hidden="true"></div>
@@ -211,16 +211,18 @@
         ><input type="checkbox" id="motion" /> Réduire les animations</label
       >
       <details id="fiche"><summary>Mon profil</summary>
-      <div id="carteProfil"><canvas id="portrait" width="72" height="72" aria-hidden="true"></canvas><strong id="nomProfil"></strong><p id="resumeProfil"></p><button id="voirCompte">Mon compte et mes trophées</button></div>
+      <div id="carteProfil"><img id="imageProfil" width="72" height="72" hidden alt="Aperçu de la photo de profil"><canvas id="portrait" width="72" height="72" aria-hidden="true"></canvas><strong id="nomProfil"></strong><p id="resumeProfil"></p><button id="voirCompte">Mon compte et mes trophées</button></div>
       <label>Profil local<select id="joueurLocal"></select></label><button id="nouveauJoueur">Créer un profil</button>
       <label>Pseudo privé<input id="monPseudo" maxlength="24"></label>
       <label>Avatar<select id="avatar"><option>Renard</option><option>Hibou</option><option>Loutre</option><option>Dragon</option></select></label>
-      <button id="profilSauver">Enregistrer mon profil</button>
-      <h3>Mes trois dernières sauvegardes</h3>
-      <button id="sauverLocal">Sauvegarder maintenant</button><div id="revisions"></div>
-      <button id="exporter">Exporter les records, favoris et réglages</button>
-      <label>Vérifier et importer un fichier<input id="importer" type="file" accept=".json"></label>
-      <button id="viderProfil">Déconnecter et effacer ce profil local</button><p role="status" id="etatLocal"></p>
+      <div id="actionsPhoto">
+        <input hidden type="file" id="photoAvatar" accept="image/jpeg,image/png,image/webp">
+        <button type="button" id="choisirPhoto">Importer une photo</button>
+        <button type="button" id="retirerPhoto" hidden>Retirer la photo</button>
+      </div>
+      <small id="aidePhoto">JPG, PNG ou WebP · 10 Mo maximum. La photo sera recadrée au centre.</small>
+      <button type="button" id="profilSauver">Enregistrer mon profil</button>
+      <p role="status" id="etatLocal"></p>
       </details>
 
       <h3>Mes statistiques</h3>
