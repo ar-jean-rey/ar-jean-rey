@@ -114,9 +114,17 @@ const stockageJeux = (() => {
 if (typeof document !== "undefined" && window.top === window) {
   const match = location.pathname.match(/\/jeux\/([a-z0-9-]+)\/(?:index\.html)?$/);
   if (match) {
-    if (!stockageJeux.pseudo) {
+    let photo;
+    try { photo=JSON.parse(stockageJeux.getItem("profilPublic"))?.photo; } catch {}
+    if (!stockageJeux.pseudo || !/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(photo || "")) {
       document.documentElement.hidden = true;
       location.replace(new URL("../../?jeu=" + match[1], location.href));
     }
   }
 }
+
+// Les clés restent stables pour les anciens achats et les cadeaux.
+const nomsCouleurs = Object.freeze({
+  original:"Original", math:"Violet", ocean:"Turquoise", forest:"Vert",
+  sunset:"Jaune", mono:"Gris", aurore:"Vert clair", corail:"Rouge clair", cobalt:"Bleu"
+});

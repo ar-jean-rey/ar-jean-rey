@@ -25,7 +25,7 @@ const db={
     return {data:Array.from({length:51},(_,i)=>({place:i+1,pseudo:"Test"+i,valeur:3661,moi:i===50}))};
   }
 };
-vm.runInNewContext(read("classements.js"),{$,el,db,GAMES,objectifsJeux,paliersJeux,
+vm.runInNewContext(read("portail/compte/classements.js"),{$,el,db,GAMES,objectifsJeux,paliersJeux,
   stockageJeux:{uid:"me"},Option:class {constructor(n,v){this.value=v}},
   window:{addEventListener(){},actualiserRecords:async()=>true},navigator:{onLine:true},current:{url:"fish"},dossierJeu:x=>x});
 const tick=()=>new Promise(r=>setImmediate(r));

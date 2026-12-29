@@ -20,7 +20,7 @@ function mount(){
   const ctx = {beginPath(){},fill(){},clearRect(){},arc(){},moveTo(){},lineTo(){},fillRect(){},drawImage(_, ...args){draw=args}};
   for(const [,id] of html.matchAll(/ id="([^"]+)"/g)) nodes[id]={dataset:{},value:"",selectedOptions:[{}],focus(){},showModal(){this.open=true},close(){this.open=false},add(){},addEventListener(){},getContext:()=>ctx,closest(){return this},removeAttribute(k){delete this[k]}};
   const table = {select(){return this},eq(){return this},maybeSingle:async()=>({data:remote}),upsert:async row=>{assert.equal(row.at(-1).snapshot.compte,true);if(row.length===2) remote=row[0];return {}}};
-  vm.runInNewContext(readSource("joueurs.js"),{
+  vm.runInNewContext(readSource("portail/compte/joueurs.js"),{
     $:id=>nodes[id],read:(k,d)=>saved[k]??d,save:(k,v)=>{saved[k]=v;return true},
     window:{},db:{from:()=>table},stockageJeux:{uid:"test",profils:[],getItem:()=>null},GAMES:[],bilanLocal:()=>"",Option:class {},
     setTimeout,clearTimeout,location:{href:"https://example.test/"},URL:class extends URL {static createObjectURL(){return "blob:test"} static revokeObjectURL(){}},
@@ -37,6 +37,10 @@ function mount(){
   assert(ui.fiche.open);
   assert.equal(remote,null);
   ui.monPseudo.value="Panda";
+  await ui.profilSauver.onclick();
+  assert.match(ui.etatLocal.textContent,/Importe/);
+  assert(ui.fiche.open);
+  assert.equal(remote,null);
   ui.photoAvatar.files=[{type:"image/png",size:500}];
   await ui.photoAvatar.onchange();
   assert.deepEqual(draw,[100,0,400,400,0,0,256,256]);
@@ -53,9 +57,9 @@ function mount(){
   await ui.photoAvatar.onchange();
   assert.equal(ui.imageProfil.src,jpg);
   assert.match(ui.etatLocal.textContent,/JPG/);
-  ui.retirerPhoto.onclick();
-  await ui.profilSauver.onclick();
-  assert.equal(ui.imageProfil.hidden,true);
-  assert(!("photo" in remote.snapshot));
+  assert(!("avatar" in remote.snapshot));
+  assert(!ui.avatar && !ui.portrait && !ui.retirerPhoto);
+  assert(!html.includes("Mises à jour"));
+  assert(!html.split('id="mathProgressDialog"')[1].includes('id="compte"'));
   console.log("Menus et profil simulé vérifiés.");
 })().catch(err=>{console.error(err);process.exitCode=1});

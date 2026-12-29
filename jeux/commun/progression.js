@@ -2,17 +2,18 @@
   "use strict";
   const URL = "https://woxljspqzqtzzkkypxdd.supabase.co",
     KEY = "sb_publishable_c50eC6bQtx7QLPvCeROmmg_hVQBvTcn";
-  const skins = {
-    original: "Original",
-    math: "Améthyste",
-    ocean: "Glacier",
-    forest: "Émeraude",
-    sunset: "Soleil",
-    mono: "Lune",
-    aurore: "Aurore boréale",
-    corail: "Récif corail",
-    cobalt: "Bleu électrique",
-  };
+  const skins = { ...nomsCouleurs };
+  function effet(type) {
+    try {
+      if (parent !== window) parent.effetArcade?.(type, confortJeu.reg.volume);
+    } catch { /* Jeu ouvert hors du portail. */ }
+  }
+  addEventListener("pointerdown", e => {
+    if (e.isTrusted && !confortJeu.pause) effet("action");
+  },true);
+  addEventListener("keydown", e => {
+    if (e.isTrusted && !e.repeat && !confortJeu.pause && /^(Space|Enter|Arrow)/.test(e.code)) effet("action");
+  },true);
   const colors = {
     math: "#a78bfa",
     ocean: "#67e8f9",
@@ -24,7 +25,7 @@
     cobalt: "#729bff",
   };
   for (const id of saisonsDisponibles) {
-    skins[id] = universJeux[id].skin + " (" + SEASONS[id].name + ")";
+    skins[id] = universJeux[id].skin;
     colors[id] = SEASONS[id].accent;
   }
 
@@ -223,6 +224,7 @@
       return;
     try {
       const mesure = Math.min(1e9, Number(measure()) || 0);
+      const record = mesure > state.best;
       state.best = Math.max(state.best, mesure);
       const mesures = conf.mesures(mesure);
       state.paliers = state.paliers.map((n, i) =>
@@ -232,6 +234,8 @@
         (t) => t[3] && !state.ach.includes(t[1]),
       );
       noter(mesure, nouveaux);
+      if (!document.hidden && !confortJeu.pause && (nouveaux.length || record))
+        effet(nouveaux.length ? "succes" : "record");
       if (nouveaux.length) {
         state.ach.push(...nouveaux.map((t) => t[1]));
         for (const [, cle] of nouveaux) state.dates[cle] = Date.now();

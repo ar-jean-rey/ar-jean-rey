@@ -4,6 +4,10 @@
 
 [Suivre les 100 demandes](AVANCEMENT.md) ou [relire les idées](IDEES.md)
 
+## Organisation
+
+Les fichiers du portail sont regroupés dans [interface](portail/interface), [compte](portail/compte) et [admin](portail/admin). Chaque jeu garde son propre dossier sous [jeux](jeux). Les utilitaires partagés se trouvent dans [commun](jeux/commun). La [migration des profils](supabase/supabase-v110.sql) permet de changer un pseudo sans remplacer la photo.
+
 ## Accueil et assistance
 
 La recherche, les favoris et les fiches sont accessibles sans compte. Morpion conserve les coups, les scores, la difficulté et le tour des parties locales. Les salons en ligne restent séparés. Le village utilise une vue 2D quand WebGL est indisponible.
@@ -28,9 +32,9 @@ Dans **Profil**, utilise **Changer mon mot de passe** avec un compte en ligne. E
 
 ## Entrée et classements
 
-Le catalogue est accessible en invité. Les comptes connectés confirment leur pseudo avant de jouer. Le profil local fonctionne sans compte. Connecte-toi pour retrouver ta progression sur plusieurs appareils. Le choix du profil est une étape de l’interface et ne protège pas les fichiers publics de GitHub Pages.
+Chaque profil utilise un pseudo et une image importée. Une illustration suffit. Le profil local fonctionne sans compte. Connecte-toi pour retrouver ta progression sur plusieurs appareils. Le choix du profil est une étape de l’interface et ne protège pas les fichiers publics de GitHub Pages.
 
-Dans **Menu → Classements**, choisis le type puis consulte les pseudos des comptes. Chaque compte participe dès que le joueur appuie sur Jouer après avoir vu l’avis du profil. Les résultats proviennent des sauvegardes des joueurs. Le temps inclut les menus du jeu. Les records conservent les maximums, y compris pour l’or. Les profils locaux restent privés.
+Dans **Menu → Classements**, choisis le type puis consulte les pseudos des comptes. Pour quitter les classements, coche **Profil privé** dans **Profil → Compte**, puis enregistre ton profil. Les résultats proviennent des sauvegardes des joueurs. Le temps inclut les menus du jeu. Les records conservent les maximums, y compris pour l’or. Les profils locaux restent privés.
 
 ## Trophées
 
@@ -62,18 +66,19 @@ Les objectifs sont décrits dans [trophees.js](jeux/commun/trophees.js). Les qua
 | Les boutons et les fenêtres de l’accueil | [index.html](index.html) |
 | Les couleurs, les tailles et la grille sur téléphone | [style.css](style.css) |
 | La recherche, les favoris, le tri ou le lancement des jeux | [script.js](script.js) |
-| Les dessins des jeux | [interface.js](interface.js) |
+| Les effets sonores | [sons.js](portail/interface/sons.js) |
+| Les dessins des jeux | [interface.js](portail/interface/interface.js) |
 | Les paysages, les motifs des skins et les collections de jeu | [univers.js](jeux/commun/univers.js) |
 | Les dates et les couleurs des saisons | [calendrier.js](jeux/commun/calendrier.js) est partagé par le site et les jeux. |
-| Les fêtes et les décorations flottantes | [saisons.js](saisons.js) |
-| La gestion des jeux et les tests admin | [administration.js](administration.js) |
-| Le compte joueur et la connexion | [compte.js](compte.js) utilise le même compte Supabase que le reste du site. |
+| Les fêtes et les décorations flottantes | [saisons.js](portail/interface/saisons.js) |
+| La gestion des jeux et les tests admin | [administration.js](portail/admin/administration.js) |
+| Le compte joueur et la connexion | [compte.js](portail/compte/compte.js) utilise le même compte Supabase que le reste du site. |
 | Le nombre de trophées par jeu | [paliers.js](jeux/commun/paliers.js) décrit les seuils. Les mesures correspondantes se trouvent dans `mesures` dans chaque jeu. |
-| Le profil et la photo | [profils.js](profils.js) et [joueurs.js](joueurs.js) |
+| Le profil et la photo | [profils.js](profils.js) et [joueurs.js](portail/compte/joueurs.js) |
 | Le pavé tactile, la manette et le son | [confort.js](jeux/commun/confort.js) |
 | Les objectifs de chaque jeu | [trophees.js](jeux/commun/trophees.js) définit les seuils de bronze, argent, or et platine. |
-| Les classements | [classements.js](classements.js) et [supabase-v93.sql](supabase/supabase-v93.sql). Lecture réservée aux comptes connectés. |
-| La progression affichée par le site | [progression.js](progression.js) |
+| Les classements | [classements.js](portail/compte/classements.js) et [supabase-v93.sql](supabase/supabase-v93.sql). Lecture réservée aux comptes connectés. |
+| La progression affichée par le site | [progression.js](portail/compte/progression.js) |
 | Le menu Options et son aide | [jeux/commun/outils.js](jeux/commun/outils.js) |
 | Les skins et les records dans les jeux | [jeux/commun/progression.js](jeux/commun/progression.js) et [themes.css](jeux/commun/themes.css) |
 | L’installation du site et le cache | [manifest.json](manifest.json) et [sw.js](sw.js) |

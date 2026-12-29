@@ -271,22 +271,20 @@ async function chargerProfils(){
     zone.replaceChildren();
     for(const ligne of data){
       if(!norm(ligne.pseudo+" "+ligne.joueur).includes(filtre)) continue;
-      const carte=el("article","","adminItem"), nom=document.createElement("input"), avatar=document.createElement("select");
+      const carte=el("article","","adminItem"), nom=document.createElement("input");
       nom.maxLength=24; nom.value=ligne.pseudo;
       nom.placeholder="Pseudo"; nom.setAttribute("aria-label","Pseudo");
-      avatar.setAttribute("aria-label","Avatar");
-      for(const choix of $("avatar").options) avatar.add(new Option(choix.value,choix.value,false,choix.value===ligne.avatar));
       const valider=button("Enregistrer",async()=>{
         valider.disabled=true;
-        const {error}=await db.rpc("arcade_modifier_profil",{joueur:ligne.joueur,pseudo:nom.value.trim(),avatar:avatar.value});
+        const {error}=await db.rpc("arcade_modifier_profil",{joueur:ligne.joueur,pseudo:nom.value.trim(),avatar:null});
         valider.disabled=false;
         if(error) return adminStatus(error.message);
-        ligne.pseudo=nom.value.trim(); ligne.avatar=avatar.value;
+        ligne.pseudo=nom.value.trim();
         adminStatus("Profil mis à jour.");
       });
       const ouvrir=button("Cadeaux et compte",()=>window.ouvrirCadeaux(ligne));
       ouvrir.className="gestionJoueur";
-      carte.append(el("small",ligne.joueur),nom,avatar,valider,ouvrir);
+      carte.append(el("small",ligne.joueur),nom,valider,ouvrir);
       zone.append(carte);
     }
     if(!zone.children.length) zone.textContent="Aucun profil trouvé.";

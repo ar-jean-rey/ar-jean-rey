@@ -483,9 +483,7 @@
     showProgress();
     progressDialog.showModal();
     progressDialog.scrollTop=0;
-    if ($("compte").open) $("compte").scrollIntoView({block:"start"});
   };
-  progressDialog.addEventListener("close",()=>{ $("compte").open=false; });
   $("mathProgressClose").onclick = () => progressDialog.close();
   async function cloudUser() {
     if (!db) throw Error("Supabase indisponible");

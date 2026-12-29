@@ -1,3 +1,4 @@
+from photo_test import photo_test
 import os
 from playwright.sync_api import sync_playwright, expect
 from test_parties import ORIGIN, serve
@@ -75,12 +76,13 @@ def compte(page):
     })()""")
     page.goto(ORIGIN)
     page.fill("#monPseudo","Test")
+    photo_test(page)
     page.click("#profilSauver")
     page.click('#ouvrirMenu')
     page.click('#mathProgressHome')
     expect(page.locator('#mathProgressList details')).to_have_count(31)
     expect(page.locator('#trophees-2048 .gagne')).to_have_count(6)
-    expect(page.locator('#bilan')).to_contain_text('6 / 1153 trophées')
+    expect(page.locator("#progressionTotale")).to_have_attribute("max","1153")
     page.fill("#rechercheTrophees","echecs")
     expect(page.locator("#mathProgressList details:visible")).to_have_count(1)
     page.fill("#rechercheTrophees","2048")
@@ -88,7 +90,9 @@ def compte(page):
     page.check("#aGagner")
     expect(page.locator("#trophees-2048 .gagne:visible")).to_have_count(0)
     expect(page.locator("#trophees-2048 .verrouille:visible")).to_have_count(31)
-    page.click('#compte summary')
+    page.click('#mathProgressClose')
+    page.click('#profilHaut')
+    page.click('#voirCompte')
     for selector in ['button[value=inscription]','button:not([value])']:
         page.fill('#connexion input[type=email]','test@example.invalid')
         page.fill('#connexion input[type=password]','test-local')
@@ -109,7 +113,7 @@ if __name__=='__main__':
         page=browser.new_page(service_workers='block')
         page.set_default_timeout(45000)
         page.route('**/*',serve)
-        page.add_init_script("""if (location.pathname.includes('/jeux/') && !localStorage.getItem('profilPublic')) localStorage.setItem('profilPublic',JSON.stringify({pseudo:'Test'}))""")
+        page.add_init_script("""if (location.pathname.includes('/jeux/') && !localStorage.getItem('profilPublic')) localStorage.setItem('profilPublic',JSON.stringify({pseudo:'Test',photo:document.createElement('canvas').toDataURL('image/jpeg')}))""")
         erreurs=[]
         page.on('pageerror',lambda e:erreurs.append(str(e)))
         compte(page)

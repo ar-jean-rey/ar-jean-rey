@@ -1,4 +1,4 @@
-const CACHE = "jeux-v5-109-trophees";
+const CACHE = "jeux-v5-110-profils";
 self.addEventListener("install", (e) =>
   e.waitUntil(
     caches
@@ -7,22 +7,23 @@ self.addEventListener("install", (e) =>
         c.addAll([
           "./",
           "./index.html",
-          "./style.css?v=109",
-          "./jeux.js?v=108",
-          "./interface.js?v=108",
-          "./jeux/commun/calendrier.js?v=108",
-          "./accueil-jeux.js?v=108",
-          "./script.js?v=108",
-          "./administration.js?v=108",
-          "./saisons.js?v=108",
-          "./jeux/commun/trophees.js?v=108",
-          "./compte.js?v=108",
-          "./progression.js?v=109",
-          "./profils.js?v=108",
-          "./jeux/commun/paliers.js?v=108",
-          "./joueurs.js?v=108",
-          "./cadeaux.js?v=108",
-          "./classements.js?v=108",
+          "./style.css?v=110",
+          "./jeux.js?v=110",
+          "./portail/interface/interface.js?v=110",
+          "./jeux/commun/calendrier.js?v=110",
+          "./accueil-jeux.js?v=110",
+          "./script.js?v=110",
+          "./portail/interface/sons.js?v=110",
+          "./portail/admin/administration.js?v=110",
+          "./portail/interface/saisons.js?v=110",
+          "./jeux/commun/trophees.js?v=110",
+          "./portail/compte/compte.js?v=110",
+          "./portail/compte/progression.js?v=110",
+          "./profils.js?v=110",
+          "./jeux/commun/paliers.js?v=110",
+          "./portail/compte/joueurs.js?v=110",
+          "./portail/admin/cadeaux.js?v=110",
+          "./portail/compte/classements.js?v=110",
           "./manifest.json",
         ]),
       )
@@ -49,8 +50,8 @@ self.addEventListener("fetch", (e) => {
   )
     return;
   const url = new URL(e.request.url);
-  const actualiser = /\/jeux\/(commun\/(outils|progression|confort|paliers|trophees|calendrier)\.js|commun\/themes\.css|[^/]+\/jeu\.js)$/.test(url.pathname);
-  if (!url.searchParams.has("v") && (actualiser || /\/(accueil-jeux|profils)\.js$/.test(url.pathname))) url.searchParams.set("v", "108");
+  const actualiser = /\/jeux\/(commun\/(univers|outils|progression|confort|paliers|trophees|calendrier)\.js|commun\/themes\.css|[^/]+\/jeu\.js)$/.test(url.pathname);
+  if (!url.searchParams.has("v") && (actualiser || /\/(accueil-jeux|profils)\.js$/.test(url.pathname))) url.searchParams.set("v", "110");
   e.respondWith(
     fetch(url.href !== e.request.url ? url.href : e.request).catch(() =>
       caches

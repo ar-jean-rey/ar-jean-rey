@@ -11,18 +11,16 @@
     secret.elements.actuel.disabled = $("champActuel").hidden = recuperation;
     changer.hidden = !utilisateur || active;
     if (active) {
-      $("compte").open = true;
-      if (!$("mathProgressDialog").open) $("mathProgressDialog").showModal();
+      if (!$("compte").open) $("compte").showModal();
       (recuperation ? secret.elements.nouveau : secret.elements.actuel).focus();
     }
   }
   changer.onclick = () => edition(true);
   $("secretProfil").onclick = () => {
-    $("fiche").close();
     edition(true);
   };
   $("annulerSecret").onclick = () => edition(false);
-  $("mathProgressDialog").addEventListener("close",()=>edition(false));
+  $("compte").addEventListener("close",()=>edition(false));
   function afficher(session) {
     utilisateur = session?.user;
     $("secretProfil").hidden = !utilisateur;

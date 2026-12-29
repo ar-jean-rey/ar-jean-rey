@@ -1,3 +1,4 @@
+from photo_test import photo_test
 import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright,expect
@@ -36,7 +37,7 @@ def profile_tests(page):
       localStorage.ra_pseudo = 'Ancien';
       localStorage.ra_p_ancien = JSON.stringify({gold:765});
       localStorage['jeux.deck.p_ancien.1'] = '[]';
-      localStorage.profilPublic = JSON.stringify({pseudo:'Nouveau'});
+      localStorage.profilPublic = JSON.stringify({pseudo:'Nouveau',photo:document.createElement('canvas').toDataURL('image/jpeg')});
     }""")
     game('clash-royal')
     expect(page.locator('#ln')).to_have_text('Nouveau')
@@ -44,7 +45,7 @@ def profile_tests(page):
     page.evaluate("""() => {
       localStorage['arcade.profils'] = JSON.stringify([{id:'b',nom:'Autre'}]);
       sessionStorage['arcade.actif'] = 'b';
-      localStorage['arcade.b.profilPublic'] = JSON.stringify({pseudo:'Autre'});
+      localStorage['arcade.b.profilPublic'] = JSON.stringify({pseudo:'Autre',photo:document.createElement('canvas').toDataURL('image/jpeg')});
     }""")
     page.reload()
     expect(page.locator('#ln')).to_have_text('Autre')
@@ -169,6 +170,7 @@ def player_tests(page):
 def platinum_test(page):
     page.goto(ORIGIN)
     page.fill("#monPseudo","Test")
+    photo_test(page)
     page.click("#profilSauver")
     page.evaluate("""localStorage.setItem("math.v71.progress.snake",JSON.stringify({
       best:100,seconds:600,ach:[],edition:2
@@ -187,7 +189,9 @@ def platinum_test(page):
     page.once('dialog',lambda dialog:dialog.accept())
     page.click('#back')
     page.reload()
-    page.click('#profilSauver')
+    if page.is_visible('#fiche'):
+        photo_test(page)
+        page.click('#profilSauver')
     page.click('#ouvrirMenu')
     page.click('#mathProgressHome')
     expect(page.locator('#trophees-snake summary')).to_contain_text('31/31')
@@ -206,6 +210,7 @@ def role_tests(page):
     })()''')
     page.goto(ORIGIN)
     page.fill("#monPseudo","Test")
+    photo_test(page)
     page.click("#profilSauver")
     page.fill('#search','2048')
     page.click('#games .play')
@@ -245,7 +250,7 @@ if __name__=="__main__":
             errors=[]
             page.on('pageerror',lambda error:errors.append(str(error)))
             page.route('**/*',serve)
-            page.add_init_script("""if (location.pathname.includes('/jeux/') && !localStorage.getItem('profilPublic')) localStorage.setItem('profilPublic',JSON.stringify({pseudo:'Test'}))""")
+            page.add_init_script("""if (location.pathname.includes('/jeux/') && !localStorage.getItem('profilPublic')) localStorage.setItem('profilPublic',JSON.stringify({pseudo:'Test',photo:document.createElement('canvas').toDataURL('image/jpeg')}))""")
             test(page)
             assert not errors,errors
             print(test.__name__,'OK',flush=True)

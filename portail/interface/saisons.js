@@ -35,7 +35,6 @@ function applySeason() {
   $("seasonSubtitle").textContent = games.length+" jeux à découvrir";
   $("seasonIcon").textContent = key==="christmas" ? "🎄🎁" : decor ? t.icon : "";
   $("manette").style.display=decor?"none":"";
-  $("seasonLogo").textContent = decor ? t.icon : "";
   document
     .querySelectorAll(".season-mark")
     .forEach((e) => (e.textContent = decor ? t.icon : ""));

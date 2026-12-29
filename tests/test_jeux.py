@@ -23,7 +23,7 @@ async def main():
       page.on('pageerror',lambda e:errors.append(str(e)[:100]))
       page.on('response',lambda r:errors.append(r.url) if r.status==404 else None)
       await page.route('**/*',serve)
-      await page.add_init_script("""if (location.pathname.includes('/jeux/') && !localStorage.getItem('profilPublic')) localStorage.setItem('profilPublic',JSON.stringify({pseudo:'Test'}))""")
+      await page.add_init_script("""if (location.pathname.includes('/jeux/') && !localStorage.getItem('profilPublic')) localStorage.setItem('profilPublic',JSON.stringify({pseudo:'Test',photo:document.createElement('canvas').toDataURL('image/jpeg')}))""")
       try:
        await page.goto('https://jeux.test/jeux/'+game+'/',timeout=50000)
        await page.wait_for_timeout(450)

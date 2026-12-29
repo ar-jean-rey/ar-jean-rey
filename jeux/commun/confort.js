@@ -76,6 +76,7 @@ const confortJeu = (() => {
       true,
     );
   const groupes = new WeakMap();
+  const effetsActifs = lire("jeux_prefs", {}).sfx !== false;
   function audio(ctx, genre = "volume") {
     if (!groupes.has(ctx)) groupes.set(ctx, {});
     const sorties = groupes.get(ctx);
@@ -83,7 +84,7 @@ const confortJeu = (() => {
       sorties[genre] = ctx.createGain();
       sorties[genre].connect(ctx.destination);
     }
-    sorties[genre].gain.value = reg[genre] / 100;
+    sorties[genre].gain.value = effetsActifs ? reg[genre] / 100 : 0;
     return sorties[genre];
   }
   const animer = (fn) =>
@@ -274,16 +275,26 @@ const confortJeu = (() => {
           ),
         ) + "px";
     }
-    [" ", id === "survit-au-zombit" ? " " : "Shift"].forEach((key, i) => {
+    const boutons = id === "survit-au-zombit" ? [[" ", "Dash"]] : [[" ", "Action"], ["Shift", "Dash"]];
+    boutons.forEach(([key, titre]) => {
       const b = document.createElement("button");
-      b.textContent = i ? "Dash" : "Action";
+      b.textContent = titre;
       pad.append(b);
+      let contact = null;
       b.onpointerdown = (e) => {
         e.preventDefault();
+        if (contact !== null || pause) return;
         b.setPointerCapture(e.pointerId);
+        contact = e.pointerId;
         clavier(key, "keydown");
       };
-      b.onlostpointercapture = () => clavier(key, "keyup");
+      function relacher(e) {
+        if (contact === null || (e.pointerId != null && e.pointerId !== contact)) return;
+        contact = null;
+        clavier(key, "keyup");
+      }
+      b.onpointerup = b.onpointercancel = b.onlostpointercapture = relacher;
+      addEventListener("blur", relacher);
     });
     placer();
     addEventListener("resize", placer);
