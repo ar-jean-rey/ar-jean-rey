@@ -112,11 +112,21 @@ const ArcadeClub=(()=>{
   if(p.board.join()!==old)spawn(p)
  }
  const turns=['mini-foot','morpion','puissance-4','echecs','dames','flotte','billard','mini-golf','memory'];
+ // Positions miroir, gardien et joueur d'engagement compris.
+ const tactiques=[
+  ['3-2-1',[[49,225],[140,99],[140,351],[125,225],[256,154],[256,296],[342,225]]],
+  ['2-3-1',[[49,225],[132,170],[132,280],[221,225],[252,72],[252,378],[342,225]]],
+  ['4-1-1',[[49,225],[152,66],[152,384],[242,225],[125,177],[125,273],[342,225]]],
+  ['1-4-1',[[49,225],[211,60],[211,390],[123,225],[238,165],[238,285],[342,225]]]
+ ];
  function formation(s){
+  const previous=tactiques.findIndex(([nom])=>nom===s.disposition);
+  const [nom,positions]=tactiques[previous<0?rnd(tactiques.length):(previous+1+rnd(tactiques.length-1))%tactiques.length];
+  s.disposition=nom;
   s.receiver=null;s.kicked=false;
   s.ball={x:400,y:225,vx:0,vy:0,r:11};
   s.team=seq(14,i=>{
-   const [x,y]=[[49,225],[155,119],[155,331],[245,225],[308,62],[308,388],[342,225]][i%7];
+   const [x,y]=positions[i%7];
    return {x:i<7?x:800-x,y,vx:0,vy:0,r:21}
   });
  }
@@ -127,6 +137,14 @@ const ArcadeClub=(()=>{
  function impulseAllowed(a,b,x,y){return (a.vx-b.vx)*x+(a.vy-b.vy)*y>.08}
  function football(s){
   const all=[...s.team,s.ball];
+  // Un gardien encore dans sa surface suit la trajectoire à vitesse limitée.
+  for(const i of [0,7]){
+   const g=s.team[i],b=s.ball,dir=i===0?1:-1;
+   if(s.shooter===i||Math.abs(g.x-(i?800:0))>90||Math.abs(g.y-225)>74||
+      b.vx*dir>=-.4||Math.abs(b.x-g.x)>295||g.vx||g.vy)continue;
+   const target=clamp(b.y+clamp((g.x-b.x)/b.vx,0,8)*b.vy,179,271);
+   g.y+=clamp(target-g.y,-1.45,1.45);
+  }
   for(let tick=0;tick<4;tick++){
    for(const p of all){p.x+=p.vx/4;p.y+=p.vy/4}
    for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++){
@@ -153,7 +171,7 @@ const ArcadeClub=(()=>{
     a.vx-=impulse*nx*ratio;a.vy-=impulse*ny*ratio;b.vx+=impulse*nx*(1-ratio);b.vy+=impulse*ny*(1-ratio)
    }
    for(const p of all){
-    const goal=p===s.ball&&Math.abs(p.y-225)<77;
+    const goal=p===s.ball&&Math.abs(p.y-225)<58;
     if(goal&&(p.x<=8||p.x>=792)){
      const side=Number(p.x<400);
      s.players.forEach((v,i)=>{if(i%2===side)v.score++});

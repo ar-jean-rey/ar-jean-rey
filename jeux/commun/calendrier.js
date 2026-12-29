@@ -32,12 +32,12 @@ const SEASONS = {
   winter: {
     name: "Hiver",
     title: "Hiver",
-    accent: "#9bdcfa",
-    bg: "#101c30",
-    panel: "#192d45",
-    line: "#375374",
+    accent: "#a9f4d0",
+    bg: "#081f1c",
+    panel: "#103832",
+    line: "#28624f",
     icon: "❄️",
-    emoji: [],
+    emoji: ["❄️","🎄","🎁"],
   },
   classic: {
     name: "Classique",
@@ -54,9 +54,9 @@ const SEASONS = {
     icon: "🎄",
     title: "Joyeuses fêtes !",
     accent: "#a5edb8",
-    bg: "#0e1518",
-    panel: "#172125",
-    line: "#263438",
+    bg: "#081e18",
+    panel: "#123329",
+    line: "#26513f",
     emoji: ["❄️", "🎄", "🎁", "⭐", "☃️"],
   },
   halloween: {
@@ -131,4 +131,32 @@ function automaticSeason(date = new Date()) {
   )
     return "easter";
   return ["winter", "spring", "summer", "autumn"][Math.floor((m % 12) / 3)];
+}
+
+function decorValide(mode){
+  return mode==="auto" || mode==="fetes" || Object.hasOwn(SEASONS,mode);
+}
+function decorLocal(){
+  try{
+    const mode=localStorage.getItem("arcade.decor");
+    if(decorValide(mode))return mode;
+  }catch{}
+  return "fetes";
+}
+function saisonDuSite(mode,date=new Date()){
+  if(Object.hasOwn(SEASONS,mode))return mode;
+  const saison=automaticSeason(date);
+  return mode==="fetes" && ["winter","spring","summer","autumn"].includes(saison) ? "classic" : saison;
+}
+
+// Frise vectorielle partagée entre la bannière et les fonds des jeux.
+function foretEnneigee(root){
+  const sapin='<path d="M0 0L-23 39H-14L-34 74H-23L-44 111H44L23 74H34L14 39H23Z" fill="#22745c"/><path d="M0 0L-17 29L-5 24L3 31L8 25L17 29ZM-14 39L-28 64L-8 56L2 64L15 56L28 64L14 39L5 45L-4 38Z" fill="#d0eee4"/>';
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="510" height="160" viewBox="0 0 510 160">'+
+    Array.from({length:42},(_,i)=>'<circle cx="'+(i*137%510)+'" cy="'+(i*53%132)+'" r="'+(i%3+1)*0.65+'" fill="#eafffb" opacity=".65"/>').join("")+
+    '<path d="M0 131Q145 90 255 131T510 131V160H0Z" fill="#4a8f79"/>'+
+    '<g transform="translate(83 54) scale(.8)">'+sapin+'</g><g transform="translate(361 8) scale(1.2)">'+sapin+'</g><g transform="translate(430 56) scale(.8)">'+sapin+'</g>'+
+    '<path d="M0 142Q120 129 255 143T510 142V160H0Z" fill="#d5efe6"/>'+
+    '<rect x="287" y="115" width="39" height="33" rx="3" fill="#db5655"/><path d="M306 115V148M284 122H329" stroke="#ffdb83" stroke-width="6"/><path d="M306 115C278 105 297 93 306 115C314 93 336 105 306 115" fill="none" stroke="#ffdb83" stroke-width="4"/></svg>';
+  root.style.setProperty("--foret",'url("data:image/svg+xml,'+encodeURIComponent(svg)+'")');
 }

@@ -1,22 +1,37 @@
 let lastDecor = "";
 if(prefs.accent==="#8b5cf6") prefs.accent="#bb9cff";
-let apercuSaison = "auto";
-$("ambiance").value=prefs.ambiance||"auto";
-$("ambiance").onchange=()=>{
-  prefs.ambiance=$("ambiance").value;
-  apercuSaison="auto";
-  save("jeux_prefs",prefs);
+let apercuSaison=null, decorPublie=decorLocal(), revisionDecor=0;
+function retenirDecor(mode){
+  if(!decorValide(mode))return;
+  decorPublie=mode;
+  try{localStorage.setItem("arcade.decor",mode)}catch{}
+}
+async function lireDecor(){
+  const revision=++revisionDecor;
+  try{
+    if(db){
+      const {data}=await db.from("arcade_decor").select("mode").eq("id",1).single();
+      if(revision===revisionDecor && data)retenirDecor(data.mode);
+    }
+  }catch{}
   applySeason();
-};
+}
 function applySeason() {
-  let mode = apercuSaison;
-  if (mode !== "auto" && !SEASONS[mode]) mode = "auto";
-  const choix=prefs.ambiance||"auto";
-  let key = mode !== "auto" ? mode : choix==="auto" ? automaticSeason() : Object.hasOwn(SEASONS,choix) ? choix : "classic",
+  const mode=apercuSaison??decorPublie;
+  const key=saisonDuSite(mode),
     t = SEASONS[key],
     active = key !== "classic",
     decor = t.emoji.length > 0;
   document.body.dataset.season = key;
+  document.body.classList.toggle("light",!active && prefs.theme==="light");
+  for(const id of ["theme","accent"]){
+    const input=$(id);
+    input.disabled=active;
+    input.closest("label").hidden=active;
+  }
+  $("decorActif").hidden=!active;
+  $("decorActif").textContent=active?"Décor "+t.name+" · Les couleurs reviendront en mode Original.":"";
+  $("annulerDecor").hidden=apercuSaison===null;
   $("frame").dataset.season = key;
   document.body.style.setProperty("--icone-saison", JSON.stringify(t.icon));
   let root = document.documentElement;
@@ -33,7 +48,7 @@ function applySeason() {
   $("seasonBanner").hidden = page!=="Accueil" || !!$("search").value || cat!=="Tous";
   $("seasonTitle").textContent = t.title || "À toi de jouer.";
   $("seasonSubtitle").textContent = games.length+" jeux à découvrir";
-  $("seasonIcon").textContent = key==="christmas" ? "🎄🎁" : decor ? t.icon : "";
+  $("seasonIcon").textContent = ["winter","christmas"].includes(key) ? "🎄🎁" : decor ? t.icon : "";
   $("manette").style.display=decor?"none":"";
   document
     .querySelectorAll(".season-mark")
@@ -44,10 +59,11 @@ function applySeason() {
   let signature = key + decor;
   if (lastDecor !== signature) {
     lastDecor = signature;
+    if(["winter","christmas"].includes(key))foretEnneigee(root);
     $("seasonDecor").replaceChildren();
     if (active && decor) {
       for (let i = 0; i < 24; i++) {
-        let p = el("span", i<6||key!=="christmas"?t.emoji[i%t.emoji.length]:"❄", "season-particle");
+        let p = el("span", i<6||!["winter","christmas"].includes(key)?t.emoji[i%t.emoji.length]:"❄", "season-particle");
         p.style.setProperty("--x", ((i * 37 + 3) % 96) + "%");
         p.style.setProperty("--y", ((i * 23 + 5) % 94) + "%");
         p.style.setProperty("--size", 15 + (i % 5) * 8 + "px");
@@ -60,14 +76,41 @@ function applySeason() {
     getComputedStyle(document.body).getPropertyValue("--bg").trim() ||
     "#101016";
 }
-$("adminSeason").onchange = () => {
-  apercuSaison = $("adminSeason").value;
+$("adminSeason").onchange=()=>{
+  apercuSaison=$("adminSeason").value;
+  $("etatDecor").textContent="Aperçu privé";
   applySeason();
 };
-setInterval(applySeason, 60000);
-document.addEventListener("visibilitychange", () => {
-  if (!document.hidden) applySeason();
-});
+function finApercu(){
+  apercuSaison=null;
+  $("etatDecor").textContent="";
+  applySeason();
+}
+$("annulerDecor").onclick=finApercu;
+$("admin").addEventListener("close",()=>{if(apercuSaison!==null)finApercu()});
+$("publierDecor").onclick=async()=>{
+  const mode=$("adminSeason").value;
+  if(!db || stockageJeux.uid!==ADMIN_ID){
+    $("etatDecor").textContent="Connexion admin requise.";
+    return;
+  }
+  $("publierDecor").disabled=$("adminSeason").disabled=true;
+  try{
+    const {data,error}=await db.from("arcade_decor").update({mode}).eq("id",1).select("mode").single();
+    if(error || data?.mode!==mode)throw Error();
+    revisionDecor++;
+    retenirDecor(mode);
+    finApercu();
+    $("etatDecor").textContent="Décor publié. Les parties en cours gardent leur décor jusqu’à la prochaine ouverture.";
+  }catch{
+    $("etatDecor").textContent="Publication impossible. Vérifie ta connexion.";
+  }finally{
+    $("publierDecor").disabled=$("adminSeason").disabled=false;
+  }
+};
+const premierDecor=Promise.race([lireDecor(),new Promise(resolve=>setTimeout(resolve,3000))]);
+setInterval(lireDecor,60000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)lireDecor()});
 
 window.addEventListener("beforeinstallprompt", (e) => {
   e.preventDefault();

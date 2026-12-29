@@ -87,7 +87,7 @@
     if(initialisation || MathV7.isTest()) return;
     try {
       stockageJeux.setItem("math.morpion.partie",JSON.stringify({
-        b,turn,starter,mode,sc,difficulty,mathHistory,message:h.textContent
+        mode,sc,difficulty
       }));
     }catch(e){MathV7.storageError(e,"write");}
   }
@@ -228,18 +228,14 @@
   document.getElementById("m1").after(difficultySelect);
   try {
     const p=JSON.parse(stockageJeux.getItem("math.morpion.partie"));
-    const grille=a=>Array.isArray(a)&&a.length===9&&a.every(x=>["","X","O"].includes(x));
-    if(p && grille(p.b) && ["ai","local"].includes(p.mode) &&
-      ["X","O"].includes(p.starter) && ["X","O"].includes(p.turn) &&
-      ["X","O","D"].every(k=>Number.isSafeInteger(p.sc?.[k])) && [0,0.25,1].includes(p.difficulty)){
+    if (p && ["ai","local"].includes(p.mode) &&
+      ["X","O","D"].every(k=>Number.isSafeInteger(p.sc?.[k])) &&
+      [0,0.25,1].includes(p.difficulty)) {
       setMode(p.mode);
-      ({b,turn,starter,sc,difficulty}=p);
+      sc=p.sc;
+      difficulty=p.difficulty;
       difficultySelect.value=String(difficulty);
-      mathHistory=Array.isArray(p.mathHistory)?p.mathHistory.filter(x=>grille(x?.b)).slice(-9):[];
-      const fin=result(b);
-      over=!!fin;
-      scores();draw(fin);turnText();
-      if(fin) h.textContent=p.message;
+      scores();
     } else setMode("ai");
   } catch(e){setMode("ai"); MathV7.storageError(e,"read");}
   initialisation=false;

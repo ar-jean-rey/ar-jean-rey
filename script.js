@@ -148,8 +148,9 @@ function presenter(g){
   $("presentation").showModal();
 }
 function partieExistante(g){
+  if(nouvellesManches.has(g.dossier))return false;
   if(GAMES.some(j=>j.places&&j.dossier===g.dossier))return read("jeux.club."+g.dossier,null)?.game;
-  const cle={echecs:"math.v71.chess",memory:"math.v7.memory",morpion:"math.morpion.partie","2048":"math.v7.2048","gere-ton-village":"ferme1"}[g.dossier];
+  const cle={echecs:"math.v71.chess","gere-ton-village":"ferme1"}[g.dossier];
   return cle && read(cle,null);
 }
 function basculerFavori(g){
@@ -233,7 +234,7 @@ function render() {
     if (r.length) {
       let grid = el("div", "", "grid");
       grid.append(...r.map(g=>card(g,true)));
-      $("recent").append(el("h2", "Reprendre"), grid);
+      $("recent").append(el("h2", "Jeux récents"), grid);
     }
     for(const [name,list] of [["Favoris",pins],["Populaires cette semaine",top]]){
       if(!list.length)continue;
@@ -265,7 +266,7 @@ function openGame(g) {
   current = g;
   if(g.dossier&&db&&stockageJeux.uid&&!modeLibre)
     Promise.resolve(db.rpc("club",{action:"debut",param:g.dossier})).catch(()=>{});
-  save("reprise.derniere", dossierJeu(g.url) || null);
+  save("reprise.derniere", nouvellesManches.has(g.dossier) ? null : dossierJeu(g.url) || null);
   $("frame").dataset.libre = modeLibre ? "1" : "0";
   $("frame").dataset.profil = stockageJeux.actif;
   started = Date.now();
@@ -328,10 +329,10 @@ function loadFrame() {
     if (current !== lancement || frame.dataset.lancement !== numero) return;
     $("frame").src =
     dossier
-      ? new URL("jeux/" + dossier + "/index.html?v=114", document.baseURI).href
+      ? new URL("jeux/" + dossier + "/index.html?v=115", document.baseURI).href
       : current.url;
   };
-  if (local && window.restaurerJeu) window.restaurerJeu(dossier).finally(charger);
+  if (local) Promise.allSettled([premierDecor,window.restaurerJeu?.(dossier)]).then(charger);
   else charger();
   timer = setTimeout(() => {
     $("loadingText").textContent =

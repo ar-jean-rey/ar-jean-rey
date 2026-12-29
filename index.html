@@ -8,36 +8,36 @@
     />
     <meta name="theme-color" content="#101016" />
     <title>ar-jean-rey</title>
-    <link rel="stylesheet" href="style.css?v=114" />
+    <link rel="stylesheet" href="style.css?v=115" />
     <link rel="manifest" href="manifest.json" />
     <script
       defer
       src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
     ></script>
-    <script defer src="jeux.js?v=114"></script>
-    <script defer src="portail/interface/interface.js?v=114"></script>
-    <script defer src="jeux/commun/calendrier.js?v=114"></script>
-    <script defer src="profils.js?v=114"></script>
-    <script defer src="accueil-jeux.js?v=114"></script>
-    <script defer src="script.js?v=114"></script>
-    <script defer src="portail/interface/sons.js?v=114"></script>
-    <script defer src="portail/admin/administration.js?v=114"></script>
-    <script defer src="portail/interface/saisons.js?v=114"></script>
-    <script defer src="jeux/commun/paliers.js?v=114"></script>
-    <script defer src="jeux/commun/trophees.js?v=114"></script>
-    <script defer src="portail/compte/compte.js?v=114"></script>
-    <script defer src="portail/compte/progression.js?v=114"></script>
-    <script defer src="portail/compte/classements.js?v=114"></script>
-    <script defer src="portail/compte/joueurs.js?v=114"></script>
-    <script defer src="portail/admin/cadeaux.js?v=114"></script>
-      <link rel="stylesheet" href="jeux/commun/club/club.css?v=114">
-    <link rel="stylesheet" href="portail/club.css?v=114">
-    <script defer src="jeux/echecs/chess-engine.js?v=114"></script>
-    <script defer src="jeux/commun/club/moteur.js?v=114"></script>
-    <script defer src="jeux/commun/club/scene.js?v=114"></script>
-    <script defer src="jeux/commun/club/partie.js?v=114"></script>
-    <script defer src="portail/club.js?v=114"></script>
-    <script defer src="portail/admin/moderation.js?v=114"></script>
+    <script defer src="jeux.js?v=115"></script>
+    <script defer src="portail/interface/interface.js?v=115"></script>
+    <script defer src="jeux/commun/calendrier.js?v=115"></script>
+    <script defer src="profils.js?v=115"></script>
+    <script defer src="accueil-jeux.js?v=115"></script>
+    <script defer src="script.js?v=115"></script>
+    <script defer src="portail/interface/sons.js?v=115"></script>
+    <script defer src="portail/admin/administration.js?v=115"></script>
+    <script defer src="portail/interface/saisons.js?v=115"></script>
+    <script defer src="jeux/commun/paliers.js?v=115"></script>
+    <script defer src="jeux/commun/trophees.js?v=115"></script>
+    <script defer src="portail/compte/compte.js?v=115"></script>
+    <script defer src="portail/compte/progression.js?v=115"></script>
+    <script defer src="portail/compte/classements.js?v=115"></script>
+    <script defer src="portail/compte/joueurs.js?v=115"></script>
+    <script defer src="portail/admin/cadeaux.js?v=115"></script>
+      <link rel="stylesheet" href="jeux/commun/club/club.css?v=115">
+    <link rel="stylesheet" href="portail/club.css?v=115">
+    <script defer src="jeux/echecs/chess-engine.js?v=115"></script>
+    <script defer src="jeux/commun/club/moteur.js?v=115"></script>
+    <script defer src="jeux/commun/club/scene.js?v=115"></script>
+    <script defer src="jeux/commun/club/partie.js?v=115"></script>
+    <script defer src="portail/club.js?v=115"></script>
+    <script defer src="portail/admin/moderation.js?v=115"></script>
   </head>
   <body class="avantProfil">
     <div id="seasonDecor" aria-hidden="true"></div>
@@ -219,7 +219,7 @@
       <h2>Réglages</h2>
       <label><input id="sfx" type="checkbox" checked> Effets sonores</label>
       <label><input id="vibrer" type="checkbox"> Vibrer en fin de partie</label>
-      <label>Décor<select id="ambiance"><option value="auto">Automatique</option><option value="classic">Classique</option><option value="spring">Printemps</option><option value="summer">Été</option><option value="autumn">Automne</option><option value="winter">Hiver</option><option value="halloween">Halloween</option><option value="christmas">Noël</option></select></label>
+      <p id="decorActif" hidden></p>
       <label
         >Thème<select id="theme">
           <option value="dark">Sombre</option>
@@ -319,25 +319,25 @@
           <p>
             Tu peux restaurer les jeux depuis la corbeille.
           </p>
-          <h3>Saisons</h3>
-          <label
-            >Aperçu<select id="adminSeason">
-              <option value="auto">Automatique</option>
-              <option value="spring">Printemps</option>
-              <option value="summer">Été</option>
-              <option value="autumn">Automne</option>
-              <option value="winter">Hiver</option>
-              <option value="classic">Classique</option>
-              <option value="spring">Printemps</option><option value="summer">Été</option><option value="autumn">Automne</option><option value="winter">Hiver</option><option value="halloween">Halloween</option><option value="christmas">Noël</option>
-              <option value="halloween">Halloween</option>
-              <option value="newyear">Nouvel An</option>
-              <option value="valentine">Saint-Valentin</option>
-              <option value="easter">Pâques</option>
-            </select></label
-          >
-          <p>
-            Seul ton écran change.
-          </p>
+          <h3>Décor du site et des jeux</h3>
+          <label>Décor<select id="adminSeason">
+            <option value="classic">Original</option>
+            <option value="fetes">Fêtes seulement</option>
+            <option value="auto">Saisons et fêtes</option>
+            <option value="spring">Printemps</option>
+            <option value="summer">Été</option>
+            <option value="autumn">Automne</option>
+            <option value="winter">Hiver</option>
+            <option value="halloween">Halloween</option>
+            <option value="christmas">Noël</option>
+            <option value="newyear">Nouvel An</option>
+            <option value="valentine">Saint-Valentin</option>
+            <option value="easter">Pâques</option>
+          </select></label>
+          <p>En mode Original, chacun peut choisir ses couleurs. En mode Fêtes seulement, elles reviennent entre les fêtes.</p>
+          <button type="button" id="publierDecor">Appliquer à tous les jeux</button>
+          <button type="button" id="annulerDecor">Annuler l’aperçu</button>
+          <p id="etatDecor" role="status"></p>
         </section>
         <section id="catalog">
           <h3>Jeux</h3>

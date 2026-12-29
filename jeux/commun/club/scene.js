@@ -33,9 +33,9 @@ const SceneClub=(()=>{
    for(const side of [0,1]){
     c.strokeStyle=chalk;c.strokeRect(side?660:10,82,130,286);c.strokeRect(side?734:10,147,56,156);
     circle(side?694:106,225,3,white);
-    rect(side?790:0,137,10,176,side?'#70dcff':'#ff8777');
-    for(let i=0;i<=16;i++)rect(side?790:0,137+i*11,10,2,white);
-    for(const y of [137,313])circle(side?790:10,y,6,white)
+    rect(side?790:0,156,10,138,side?'#70dcff':'#ff8777');
+    for(let i=0;i<=12;i++)rect(side?790:0,156+i*11.5,10,2,white);
+    for(const y of [156,294])circle(side?790:10,y,6,white)
    }
    rect(337,13,126,37,'#082637',9);
    text(370,32,a[0].score,24,color(0));text(400,32,'–',20);text(430,32,a[1].score,24,color(1));

@@ -93,6 +93,12 @@ button[aria-pressed=true]{color:#10271c!important;background:#a6f0c4!important}<
     if (racineJeu.dataset.mathGame === "memory")
       q("#personalize").textContent = "Modes et thèmes";
     const settings = q("#settings");
+    if(terrainJeu){
+      q("#personalize").textContent="Modes";
+      const note=document.createElement("p");
+      note.textContent="Décor "+SEASONS[saisonJeu].name+" · Couleurs fixes";
+      settings.prepend(note);
+    }
     const options = q("#options");
     const guide = guidesJeux[document.documentElement.dataset.mathGame];
     if (guide) {

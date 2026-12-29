@@ -129,7 +129,7 @@ MathV7.option("Atelier de division", () => {
   });
 });
 function startGame() {
-  playerColor = document.getElementById("colorInput").value || "#8b5cf6";
+  playerColor = terrainJeu ? SEASONS[saisonJeu].accent : document.getElementById("colorInput").value || "#8b5cf6";
 
   playerCells = [
     {

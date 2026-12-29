@@ -63,30 +63,6 @@
   var previous = [],
     mathGoal = 2048,
     mathGoalReached = false;
-  function saveGame() {
-    if (MathV7.isTest()) return;
-    try {
-      stockageJeux.setItem(
-        "math.v7.2048",
-        JSON.stringify({ grid, score, won, keepGoing, id, over, previous }),
-      );
-    } catch (problem) {
-      MathV7.storageError(problem, "write");
-    }
-  }
-  function restoreGame() {
-    try {
-      var v = JSON.parse(stockageJeux.getItem("math.v7.2048"));
-      if (!v || !Array.isArray(v.grid) || v.grid.length !== 4) return false;
-      ({ grid, score, won, keepGoing, id, over } = v);
-      previous = Array.isArray(v.previous) ? v.previous : [];
-      draw();
-      check();
-      return true;
-    } catch (e) {
-      return false;
-    }
-  }
   function start() {
     previous = [];
     mathGoalReached = false;
@@ -110,7 +86,7 @@
       spawn();
     }
     draw();
-    saveGame();
+    
   }
   function draw() {
     undo.disabled = !previous.length;
@@ -214,7 +190,7 @@
     spawn();
     draw();
     check();
-    saveGame();
+    
   }
   function canMove() {
     if (empty().length) return true;
@@ -301,17 +277,17 @@
     over = false;
     msg.classList.remove("show");
     draw();
-    saveGame();
+    
   };
   document.getElementById("new").onclick = start;
   document.getElementById("again").onclick = function () {
     if (won && !over) {
       msg.classList.remove("show");
-      saveGame();
+      
     } else start();
   };
   window.recommencerManche=start;
-  if (!restoreGame()) start();
+  start();
 
   /* math. V7.1 — liaison au portail et progression */
   MathV7.register(
@@ -346,7 +322,7 @@
       score: (v) => {
         score = v;
         draw();
-        saveGame();
+        
       },
       tile: (v) => {
         const e = empty();
@@ -354,7 +330,7 @@
         const [r, c] = e[0];
         grid[r][c] = { v: 128, id: ++id, fresh: true };
         draw();
-        saveGame();
+        
       },
     },
   );

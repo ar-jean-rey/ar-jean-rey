@@ -32,7 +32,7 @@ const confortJeu = (() => {
     html.classList.toggle("motifs", !!reg.motifs);
     html.classList.toggle("gauche", !!reg.gauche);
     html.style.setProperty("--tailleJeu", reg.taille + "%");
-    if (reg.couleur) html.style.setProperty("--math-accent", reg.couleur);
+    if (!terrainJeu && reg.couleur) html.style.setProperty("--math-accent", reg.couleur);
   };
   appliquer();
   let pause = false,
@@ -302,6 +302,11 @@ const confortJeu = (() => {
     new ResizeObserver(placer).observe(document.documentElement);
     for (const input of panneau.querySelectorAll("[data-reg]")) {
       const k = input.dataset.reg;
+      if(k==="couleur" && terrainJeu){
+        input.disabled=true;
+        input.closest("label").style.display="none";
+        continue;
+      }
       if (input.type === "checkbox") input.checked = !!reg[k];
       else input.value = reg[k] ?? (k === "couleur" ? "#a0baff" : 42);
       input.oninput = () => {

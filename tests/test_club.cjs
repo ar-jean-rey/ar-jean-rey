@@ -44,8 +44,10 @@ for(let n=2;n<=4;n++){
  for(let t=0;t<500&&f.rolling;t++)a.step(f);
  assert(!f.rolling);assert.equal(f.turn%2,1-start);
  for(let goal=1;goal<=3;goal++){
+   const ancienne=f.disposition;
    Object.assign(f.ball,{x:783,y:225,vx:15,vy:0});f.rolling=true;
    for(let j=0;j<4&&f.rolling;j++)a.step(f);
+   assert.notEqual(f.disposition,ancienne);
    assert.equal(f.players[0].score,goal);assert.equal(f.ball.x,400);
    assert.equal(f.win,goal===3?0:null)
  }

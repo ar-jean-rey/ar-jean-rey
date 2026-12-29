@@ -3,7 +3,7 @@ function partieClub(root,id,options={}){
  const key='jeux.club.'+id;
  let stats={fin:0,wins:0,run:0,best:0},s,local=false,started=false,paused=false,done=false,raf,old=0,delta=0,stamp=0;
  if(!net){
-  try{const data=JSON.parse(stockageJeux.getItem(key));if(data?.stats){stats=data.stats;if(data.game?.id===id)s=data.game}}catch{}
+  try{const data=JSON.parse(stockageJeux.getItem(key));if(data?.stats){stats=data.stats;if(!nouvellesManches.has(id)&&data.game?.id===id)s=data.game}}catch{}
   MathV7.register({id,...objectifsJeux[id],actions:[],mesures:()=>[stats.fin,stats.wins,stats.best],defis:()=>[stats.fin>0,stats.best>=2,stats.fin>=10,stats.best>=5]},()=>stats.wins,{})
  }
  const multi=['obstacles','blindes','cache-cache'].includes(id);
@@ -35,7 +35,7 @@ function partieClub(root,id,options={}){
  if(net)started=true;
  function save(){
   if(net||MathV7.isTest())return;
-  try{stockageJeux.setItem(key,JSON.stringify({stats,game:local||done?null:s}))}catch(e){MathV7.storageError(e,'write')}
+  try{stockageJeux.setItem(key,JSON.stringify({stats,game:local||done||nouvellesManches.has(id)?null:s}))}catch(e){MathV7.storageError(e,'write')}
  }
  function finish(){
   done=true;
@@ -240,7 +240,7 @@ function partieClub(root,id,options={}){
   if(preparing)info=s.ready[me]||me<0?'En attente des flottes':'Touche un navire puis une case libre. Tourne-le si besoin et valide avec Prêt.';
   if(s.receiver!=null)info='Passe réussie · '+name(s.turn)+' rejoue avec le numéro '+(s.receiver%7+1);
   if(aim)info='Puissance · '+Math.round(charge()*100)+' % · Relâche pour tirer';
-  msg.textContent=!started?guidesJeux[id][0]:paused?'Pause':done?result+' '+s.info:aim||preparing?info:info+' · '+(options.hint||(charged?'Glisse pour viser. Plus loin = plus fort.':id==='flotte'?'Touche une case adverse.':guidesJeux[id][1].split('. ')[0]));
+  msg.textContent=(s.disposition&&!aim&&!done&&!paused?s.disposition+' · ':'')+(!started?guidesJeux[id][0]:paused?'Pause':done?result+' '+s.info:aim||preparing?info:info+' · '+(options.hint||(charged?'Glisse pour viser. Plus loin = plus fort.':id==='flotte'?'Touche une case adverse.':guidesJeux[id][1].split('. ')[0])));
  }
  function frame(t){
   if(!net&&confortJeu.pause){old=t;raf=requestAnimationFrame(frame);return}

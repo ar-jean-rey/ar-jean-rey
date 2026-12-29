@@ -232,7 +232,7 @@ $("login").onsubmit = async (e) => {
 };
 $("logout").onclick = async () => {
   await db.auth.signOut();
-  apercuSaison = "auto";
+  apercuSaison = null;
   applySeason();
   $("gameForm").hidden = true;
   await fetchGames();
