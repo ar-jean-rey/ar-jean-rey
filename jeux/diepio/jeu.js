@@ -371,6 +371,7 @@ function kill(e) {
   beep(200 + Math.min(G.combo, 20) * 30);
   if (e.bot) {
     G.kills++;
+    window.MathV7?.effet?.("explosion");
     G.shake = e.boss ? 20 : 5;
   } else if (!e.wall) G.forms++;
   if (e.boss) {

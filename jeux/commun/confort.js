@@ -210,6 +210,7 @@ const confortJeu = (() => {
     panneau.addEventListener("keydown", (e) => {
       if (!cible) return;
       if (e.key === "Escape") {
+        e.preventDefault();e.stopPropagation();q("output").textContent = "Annulé";
         cible = null;
         return;
       }

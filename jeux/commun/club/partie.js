@@ -8,6 +8,7 @@ function partieClub(root,id,options={}){
  }
  const multi=['obstacles','blindes','cache-cache'].includes(id);
  const fresh=()=>engine.start(id,multi?4:2);
+ if(s&&id==='mini-golf')s.walls=engine.courses[s.round-1].walls;
  if(s&&id==='mini-foot'&&!s.team)s=null;
  if(s&&id==='flotte'&&!s.ready){s.ready=[true,true];s.selected=[4,4]}
  s??=net?engine.start(id,net.noms.length):fresh();
@@ -79,14 +80,14 @@ function partieClub(root,id,options={}){
   if(!aim){
    if(!started||done||paused||s.rolling||(!local&&me!==s.turn)||e.type!=='pointerdown')return;
    const k=id==='mini-foot'?s.team.findIndex((p,j)=>Math.floor(j/7)===s.turn%2&&Math.hypot(p.x-x,p.y-y)<27):null;
-   if(k===-1)return;
-   aim={k,i:s.turn,start:performance.now(),pointer:e.pointerId};
+   if(k===-1||id==="mini-foot"&&s.receiver!=null&&k!==s.receiver)return;
+   aim={k,i:s.turn,pointer:e.pointerId};
    meter.hidden=false
   }
   if(e.pointerId!==aim.pointer)return;
   const b=id==='mini-foot'?s.team[aim.k]:id==='billard'?s.balls[0]:s.players[s.turn];
   const d=Math.hypot(x-b.x,y-b.y);
-  Object.assign(aim,{b,dx:(x-b.x)/d,dy:(y-b.y)/d,valid:d>(id==='mini-foot'?25:7)});
+  Object.assign(aim,{b,d,dx:(x-b.x)/d,dy:(y-b.y)/d,valid:d>(id==='mini-foot'?25:7)});
   if(e.type==='pointerup'){
    if(aim.valid&&s.turn===aim.i&&!s.rolling){
     const len=Math.min(8,b.x,800-b.x,b.y,450-b.y);
@@ -95,7 +96,7 @@ function partieClub(root,id,options={}){
    cancel()
   }
  }
- function charge(){return Math.min(1,(performance.now()-aim.start)/1350)}
+ function charge(){return Math.min(1,aim.d/200)}
  canvas.onpointerdown=e=>{
   if(aim||e.button!==0)return;
   canvas.setPointerCapture(e.pointerId);lastPoint=null;
@@ -108,27 +109,118 @@ function partieClub(root,id,options={}){
  };
  canvas.onpointerup=e=>{if(aim)aiming(e)};
  canvas.onlostpointercapture=canvas.onpointercancel=e=>{lastPoint=null;if(aim?.pointer===e.pointerId)cancel()};
+ function golfBot(i,p){
+  const map=engine.courses[s.round-1],gate=map.tunnel||map.portal;
+  const target=gate&&p.x<gate[0]+45?{x:gate[0],y:gate[1]}:s.cup;
+  let best=-Infinity,shot;
+  for(let j=0;j<40;j++){
+   const angle=Math.atan2(target.y-p.y,target.x-p.x)+Math.ceil(j/2)*(j%2?1:-1)*.157;
+   for(const strength of [.18,.43,.72,1,Math.min(1,Math.max(0,(engine.dist(p,target)*.029-2)/17))]){
+    const q={...p,vx:Math.cos(angle)*(2+17*strength),vy:Math.sin(angle)*(2+17*strength)};
+    const sim={round:s.round,walls:s.walls};
+    let score;
+    for(let n=0;n<200;n++){
+     engine.terrain(sim,q);
+     if(!q.tunnel&&engine.dist(q,s.cup)<19&&Math.hypot(q.vx,q.vy)<10){score=999-n;break}
+     if(!q.tunnel&&!q.vx&&!q.vy)break
+    }
+    score??=sim.fx?.type==='eau'?-2000:-engine.dist(q,s.cup)-(gate&&q.x<gate[0]+45?engine.dist(q,target)*.65:0);
+    score+=Math.random()*12;
+    if(score>best){best=score;shot=[p.x+8*Math.cos(angle),p.y+8*Math.sin(angle),null,strength]}
+   }
+  }
+  // Un léger écart de visée pour éviter un robot infaillible.
+  const error=Math.random()*.09-.045;
+  const angle=Math.atan2(shot[1]-p.y,shot[0]-p.x)+error;
+  engine.input(s,i,p.x+8*Math.cos(angle),p.y+8*Math.sin(angle),null,shot[3]+Math.random()*.06-.03)
+ }
+ function poolBot(i){
+  const cue=s.balls[0],targets=s.balls.filter(b=>!b.out&&b.num>8);
+  if(!targets.length)targets.push(s.balls.find(b=>b.num===8));
+  let best=-Infinity,shot;
+  for(const ball of targets)for(const h of engine.holes){
+   const d=engine.dist(h,ball),dx=(h.x-ball.x)/d,dy=(h.y-ball.y)/d;
+   const ghost={x:ball.x-22*dx,y:ball.y-22*dy},l=engine.dist(cue,ghost);
+   const dot=((ghost.x-cue.x)*dx+(ghost.y-cue.y)*dy)/l;
+   const blocked=(u,v)=>s.balls.some(o=>{
+    if(o.out||o===cue||o===ball)return false;
+    const t=((o.x-u.x)*(v.x-u.x)+(o.y-u.y)*(v.y-u.y))/engine.dist(u,v)**2;
+    return t>0&&t<1&&Math.hypot(o.x-u.x-t*(v.x-u.x),o.y-u.y-t*(v.y-u.y))<22
+   });
+   const score=dot*500-d*.4-l*.35-(blocked(cue,ghost)?850:0)-(blocked(ball,h)?270:0);
+   if(score>best){best=score;shot=[ghost.x,ghost.y+Math.random()*3-1.5,null,Math.min(1,.32+(l+d)/830)]}
+  }
+  if(shot)engine.input(s,i,...shot)
+ }
  function bot(i){
   const p=s.players[i];
   if(id==='flotte'&&!s.ready.every(Boolean)){if(!s.ready[i])engine.input(s,i,0,0,'ready');return}
   if(engine.turns.includes(id)&&s.turn!==i||s.rolling)return;
   if(id==='flotte'){
-   const k=Array.from({length:64},(_,i)=>i).filter(k=>!(k in s.shots[i]));const v=k[Math.floor(Math.random()*k.length)];engine.input(s,i,225+v%8*50,50+(v>>3)*50)
+   const k=Array.from({length:64},(_,i)=>i).filter(k=>!(k in s.shots[i]));const nearby=k.filter(v=>[1,-1,8,-8].some(d=>Math.abs(v%8-(v+d)%8)<=1&&s.shots[i][v+d]));
+   const choices=nearby.length?nearby:k;
+   const v=choices[Math.floor(Math.random()*choices.length)];engine.input(s,i,225+v%8*50,50+(v>>3)*50)
   }else if(id==='dames'){
    const legal=engine.moves(s),m=legal[Math.floor(Math.random()*legal.length)];if(m)for(const v of [m.from,m.to])engine.input(s,i,225+v%8*50,50+(v>>3)*50)
-  }else if(id==='mini-golf')engine.input(s,i,Math.min(800,s.cup.x+Math.random()*65),Math.random()*450);
-  else if(id==='billard'){const b=s.balls.find(b=>!b.out&&b.num>8)||s.balls[5];engine.input(s,i,b.x+Math.random()*6,b.y)}
+  }else if(id==='mini-golf')golfBot(i,p);
+  else if(id==='billard')poolBot(i);
   else if(id==='mini-foot'){
-   const k=s.team.map((p,j)=>({j,d:engine.dist(p,s.ball)+(p.x<s.ball.x?100:0)})).slice(7).sort((a,b)=>a.d-b.d)[0].j;
-   engine.input(s,i,s.ball.x,Math.max(0,Math.min(450,s.ball.y+Math.random()*12-6)),k,.65+Math.random()*.35)
+   const k=s.receiver??s.team.map((p,j)=>({j,d:engine.dist(p,s.ball)+(p.x<s.ball.x?160:0)})).slice(7).sort((a,b)=>a.d-b.d)[0].j;
+   const goalie=s.team[0],y=goalie.y>225?168:282;
+   const lane=s.ball.x< s.team[k].x;
+   if(s.receiver!=null)engine.input(s,i,0,y,k,.8);
+   else if(lane)engine.input(s,i,s.ball.x,Math.min(450,Math.max(0,s.ball.y+(y-s.ball.y)*.055)),k,.65+Math.random()*.35);
+   else engine.input(s,i,Math.min(777,s.ball.x+50),s.ball.y<230?s.ball.y+58:s.ball.y-58,k,.36)
   }
   else if(id==='blindes'){const q=s.players.find((q,j)=>q.hp&&j!==i);if(q)engine.input(s,i,q.x+Math.random()*30,q.y)}
   else if(id==='cache-cache'||id==='obstacles')engine.input(s,i,Math.random()*800,Math.random()*450)
  }
  const badges=s.players.map((_,i)=>{const b=document.createElement('span');row.append(b);return b});
+ let seen,particles=[],victoryAt=-1;
+ function sound(type){
+  try{(net?window:parent).effetArcade?.(type,net?100:confortJeu.reg.volume)}catch{}
+ }
+ function effects(){
+  const now=performance.now(),fx=s.fx;
+  let reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||document.body.classList.contains('reduce');
+  try{reduced||=parent.document.body.classList.contains('reduce')}catch{}
+  if(fx&&seen!==fx.seq){
+   seen=fx.seq;
+   if(s.t-fx.t<24){
+    sound(fx.type);
+    const [x,y]=id==='mini-golf'?SceneClub.project(fx.x,fx.y):[fx.x,fx.y];
+    const colors={explosion:['#ff6735','#ffbf44','#fff2c4'],impact:['#ffec93','#f48353'],portail:['#d3a4ff','#8d69fa'],eau:['#89edff','#c6f7ff'],but:['#4dcfff','#ffbd6f'],trou:['#ffee93','#ffffff'],passe:['#e2ff73','#7dffba']};
+    const palette=colors[fx.type];
+    if(!reduced&&palette)for(let k=0;k<32;k++){
+     const a=k*2.4,r=25+Math.random()*83;
+     particles.push({x,y,vx:r*Math.cos(a),vy:r*Math.sin(a)-24,c:palette[k%palette.length],start:now})
+    }
+   }
+  }
+  if(!done)victoryAt=-1;
+  else if(victoryAt<0)victoryAt=now;
+  if(reduced)return;
+  ctx.save();
+  particles=particles.filter(p=>{
+   const t=(now-p.start)/650;if(t>=1)return false;
+   ctx.fillStyle=p.c;ctx.globalAlpha=1-t;ctx.beginPath();
+   ctx.arc(p.x+p.vx*t,p.y+p.vy*t+52*t*t,5*(1-t),0,Math.PI*2);ctx.fill();return true
+  });
+  const elapsed=now-victoryAt;
+  if(done&&s.win!==-1&&s.win!==-2&&elapsed<2300){
+   ctx.globalAlpha=Math.min(1,(2300-elapsed)/500);
+   for(let j=0;j<90;j++){
+    const t=elapsed/1000;
+    ctx.fillStyle=['#7bfff2','#ffd062','#e18ff7','#48bafc'][j%4];
+    ctx.fillRect((j*193)%800+22*Math.sin(t*5+j),t*(250+j%9*13)-j%11*20,6,9*Math.cos(t*7+j))
+   }
+  }
+  ctx.restore()
+ }
  function paint(){
   if(local&&id==='croquis')pass.hidden=done||guess===s.turn;
   SceneClub.draw(ctx,s,local&&id==='croquis'?(guess===s.turn?1-s.turn:s.turn):view);
+  effects();
   if(aim){
    if(done||paused||s.turn!==aim.i||s.rolling)cancel();
    else{meter.value=charge();if(aim.valid)SceneClub.aim(ctx,id,aim.b,aim.dx,aim.dy,meter.value)}
@@ -137,17 +229,18 @@ function partieClub(root,id,options={}){
   for(const b of shipButtons)b.hidden=!started||!preparing||me<0||s.ready[me]||paused;
   badges.forEach((b,i)=>{
    const p=s.players[i];b.className=i===(engine.turns.includes(id)||id==='croquis'?s.turn:me)?'actif':'';
-   b.textContent=name(i)+(id==='billard'?i?' · Rayées':' · Pleines':id==='mini-foot'?i%2?' · Rouges':' · Bleus':'')+' · '+(id==='mini-golf'?'⛳ '+p.strokes+' / 10 · ':'')+p.score+(id==='blindes'||id==='diepio'||id==='survit-au-zombit'?' · ♥ '+p.hp:'')
+   b.textContent=name(i)+(id==='billard'?i?' · Rayées':' · Pleines':id==='mini-foot'?i%2?' · Rouges':' · Bleus':'')+' · '+(id==='mini-golf'?'Coups '+p.strokes+' / 10 · ':'')+p.score+(id==='blindes'||id==='diepio'||id==='survit-au-zombit'?' · ♥ '+p.hp:'')
   });
   const won=s.win;
   const result=won===-1?'Égalité':won===-2?'Défaite':won===-3?'Les joueurs cachés gagnent':won===-4?'Mission réussie':(['mini-foot','clash-royal'].includes(id)?won?'Rouges':'Bleus':name(won))+' · Victoire';
   const timer=id==='croquis'?s.until-s.t:1800-s.t;
-  let info=engine.turns.includes(id)?(s.rolling?'En mouvement…':name(s.turn)+' joue')+(id==='mini-golf'?' · Piste '+s.round+'/5':''):(id==='croquis'?name(s.turn)+' dessine · ':'')+Math.max(0,Math.ceil(timer/30))+' s';
+  let info=engine.turns.includes(id)?(s.rolling?'En mouvement…':name(s.turn)+' joue')+(id==='mini-golf'?' · Piste '+s.round+'/8 · '+engine.courses[s.round-1].name:''):(id==='croquis'?name(s.turn)+' dessine · ':'')+Math.max(0,Math.ceil(timer/30))+' s';
   if(id==='croquis'&&local&&guess===s.turn)info='À '+name(1-s.turn)+' de deviner';
   if(id==='cache-cache'&&me>0&&s.t<90)info='Cache-toi ! '+Math.ceil((90-s.t)/30);
   if(preparing)info=s.ready[me]||me<0?'En attente des flottes':'Touche un navire puis une case libre. Tourne-le si besoin et valide avec Prêt.';
+  if(s.receiver!=null)info='Passe réussie · '+name(s.turn)+' rejoue avec le numéro '+(s.receiver%7+1);
   if(aim)info='Puissance · '+Math.round(charge()*100)+' % · Relâche pour tirer';
-  msg.textContent=!started?guidesJeux[id].join(' '):paused?'Pause':done?result+' '+s.info:aim||preparing?info:info+' · '+(options.hint||guidesJeux[id][1]);
+  msg.textContent=!started?guidesJeux[id][0]:paused?'Pause':done?result+' '+s.info:aim||preparing?info:info+' · '+(options.hint||(charged?'Glisse pour viser. Plus loin = plus fort.':id==='flotte'?'Touche une case adverse.':guidesJeux[id][1].split('. ')[0]));
  }
  function frame(t){
   if(!net&&confortJeu.pause){old=t;raf=requestAnimationFrame(frame);return}
@@ -160,7 +253,7 @@ function partieClub(root,id,options={}){
    }
   }else delta=0;
   if(s.win!==null&&!done)finish();
-  if(t-stamp>=(done?300:31)||!stamp){
+  if(t-stamp>=(done&&victoryAt>=0&&t-victoryAt>2400?300:31)||!stamp){
    paint();stamp=t;if(net&&me===0)options.sync(s)
   }
   raf=requestAnimationFrame(frame)

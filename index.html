@@ -8,36 +8,36 @@
     />
     <meta name="theme-color" content="#101016" />
     <title>ar-jean-rey</title>
-    <link rel="stylesheet" href="style.css?v=111" />
+    <link rel="stylesheet" href="style.css?v=114" />
     <link rel="manifest" href="manifest.json" />
     <script
       defer
       src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
     ></script>
-    <script defer src="jeux.js?v=111"></script>
-    <script defer src="portail/interface/interface.js?v=111"></script>
-    <script defer src="jeux/commun/calendrier.js?v=111"></script>
-    <script defer src="profils.js?v=111"></script>
-    <script defer src="accueil-jeux.js?v=113"></script>
-    <script defer src="script.js?v=113"></script>
-    <script defer src="portail/interface/sons.js?v=111"></script>
-    <script defer src="portail/admin/administration.js?v=113"></script>
-    <script defer src="portail/interface/saisons.js?v=111"></script>
-    <script defer src="jeux/commun/paliers.js?v=111"></script>
-    <script defer src="jeux/commun/trophees.js?v=111"></script>
-    <script defer src="portail/compte/compte.js?v=113"></script>
-    <script defer src="portail/compte/progression.js?v=111"></script>
-    <script defer src="portail/compte/classements.js?v=111"></script>
-    <script defer src="portail/compte/joueurs.js?v=111"></script>
-    <script defer src="portail/admin/cadeaux.js?v=111"></script>
-      <link rel="stylesheet" href="jeux/commun/club/club.css?v=113">
-    <link rel="stylesheet" href="portail/club.css?v=113">
-    <script defer src="jeux/echecs/chess-engine.js?v=111"></script>
-    <script defer src="jeux/commun/club/moteur.js?v=113"></script>
-    <script defer src="jeux/commun/club/scene.js?v=113"></script>
-    <script defer src="jeux/commun/club/partie.js?v=113"></script>
-    <script defer src="portail/club.js?v=113"></script>
-    <script defer src="portail/admin/moderation.js?v=112"></script>
+    <script defer src="jeux.js?v=114"></script>
+    <script defer src="portail/interface/interface.js?v=114"></script>
+    <script defer src="jeux/commun/calendrier.js?v=114"></script>
+    <script defer src="profils.js?v=114"></script>
+    <script defer src="accueil-jeux.js?v=114"></script>
+    <script defer src="script.js?v=114"></script>
+    <script defer src="portail/interface/sons.js?v=114"></script>
+    <script defer src="portail/admin/administration.js?v=114"></script>
+    <script defer src="portail/interface/saisons.js?v=114"></script>
+    <script defer src="jeux/commun/paliers.js?v=114"></script>
+    <script defer src="jeux/commun/trophees.js?v=114"></script>
+    <script defer src="portail/compte/compte.js?v=114"></script>
+    <script defer src="portail/compte/progression.js?v=114"></script>
+    <script defer src="portail/compte/classements.js?v=114"></script>
+    <script defer src="portail/compte/joueurs.js?v=114"></script>
+    <script defer src="portail/admin/cadeaux.js?v=114"></script>
+      <link rel="stylesheet" href="jeux/commun/club/club.css?v=114">
+    <link rel="stylesheet" href="portail/club.css?v=114">
+    <script defer src="jeux/echecs/chess-engine.js?v=114"></script>
+    <script defer src="jeux/commun/club/moteur.js?v=114"></script>
+    <script defer src="jeux/commun/club/scene.js?v=114"></script>
+    <script defer src="jeux/commun/club/partie.js?v=114"></script>
+    <script defer src="portail/club.js?v=114"></script>
+    <script defer src="portail/admin/moderation.js?v=114"></script>
   </head>
   <body class="avantProfil">
     <div id="seasonDecor" aria-hidden="true"></div>
@@ -197,12 +197,17 @@
       <div id="carteProfil"><img id="imageProfil" width="72" height="72" hidden alt="Aperçu de la photo de profil"><strong id="nomProfil"></strong><p id="resumeProfil"></p><small id="palierProfil"></small><small id="combatsProfil" hidden></small><button id="voirCompte">Compte</button></div>
       <label id="choixLocal">Profil local<select id="joueurLocal"></select></label><button id="nouveauJoueur">Créer un profil</button>
       <label>Pseudo<input id="monPseudo" maxlength="20" autocomplete="nickname" placeholder="Ton pseudo" required></label>
+      <div id="inscriptionProfil" hidden>
+        <label>E-mail<input id="nouvelEmail" type="email" placeholder="Ton adresse e-mail" autocomplete="username" maxlength="254" required></label>
+        <label>Mot de passe<input id="nouveauSecret" type="password" placeholder="8 caractères minimum" autocomplete="new-password" minlength="8" required></label>
+      </div>
       <label>Bannière<select id="banniere"><option value="aurore">Violet</option><option value="ocean">Bleu</option><option value="braise">Rouge</option><option value="vert">Vert</option><option value="rose">Rose</option><option value="jaune">Jaune</option><option value="bleu-nuit">Bleu nuit</option><option value="lilas">Violet clair</option></select></label>
       <details id="recompenses"><summary>Récompenses</summary><p id="solde"></p><progress id="xp" max="100"></progress><p id="favoriProfil"></p><div id="boutique"></div><small>Les achats restent sur ce profil et cet appareil.</small></details>
       <div id="actionsPhoto">
         <input hidden required type="file" id="photoAvatar" accept="image/jpeg,image/png,image/webp">
         <button type="button" id="choisirPhoto">Importer une photo</button>
       </div>
+      <button type="button" id="creerProfil" hidden>Créer mon compte</button>
       <button type="button" id="profilSauver">Jouer</button>
       <button id="mesCadeaux" hidden>Mes cadeaux</button>
       <button id="secretProfil" hidden type="button">Changer mon mot de passe</button>
@@ -292,7 +297,7 @@
             <button id="inviterCompte">Créer et inviter</button>
             <small>Le joueur reçoit un lien pour choisir son mot de passe.</small>
           </form>
-          <input type="search" id="filtreProfil" placeholder="Pseudo ou identifiant" aria-label="Rechercher un profil">
+          <input type="search" id="filtreProfil" placeholder="Pseudo, e-mail ou identifiant" aria-label="Rechercher un profil">
           <div id="listeProfils"></div></section>
         <section id="messages" hidden>
           <select id="adminFilter">
@@ -409,7 +414,7 @@
           <label>Adresse e-mail <input type="email" name="email" autocomplete="username" required></label>
           <label>Mot de passe <input type="password" name="password" autocomplete="current-password" minlength="8" required></label>
           <button>Se connecter</button>
-          <button value="inscription">Créer un compte</button>
+          <button type="button" id="versInscription">Créer un compte</button>
         </form>
         <button id="oubli" type="button">Mot de passe oublié</button>
         <button id="lienDirect" type="button" hidden>Recevoir directement un lien par e-mail</button>

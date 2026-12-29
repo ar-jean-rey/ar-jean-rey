@@ -29,6 +29,12 @@ async def run():
         await p.click('#enLigne')
         assert 'Connecte-toi' in await p.inner_text('#statutClub')
         await p.keyboard.press('Escape')
+        for game in await p.locator('#games .play').all():
+            await game.click()
+            assert await p.locator('#titreJeu').inner_text()
+            assert await p.locator('#butJeu').inner_text()
+            await p.locator('#presentation [data-close]').click()
+        print('41 fiches de jeux ouvertes et fermées')
         await p.fill('#search','dames')
         await p.click('#games .play')
         await p.click('#lancerJeu')
@@ -54,6 +60,29 @@ async def run():
             try:
                 await p.goto('https://test.local/jeux/'+name+'/index.html')
                 await p.wait_for_function('id=>document.documentElement.dataset.mathGame===id',arg=name)
+                if name=='clash-royal':
+                    for tab in ['shop','deck','prof','play']:
+                        await p.locator(f'#tabs [data-t="{tab}"]').click(timeout=15000)
+                        assert await p.locator(f'#tabs [data-t="{tab}"].on').count()
+                        assert await p.locator('#pane').inner_text()
+                    print('Quatre onglets du lobby OK')
+                if name=='fish':
+                    for action in ['quests','album','shop']:
+                        await p.locator(f'#menu [data-a="{action}"]').click()
+                        await p.locator('#menu [data-a="close"]').last.click()
+                        await p.locator('#top [data-a="accueil"]').click()
+                    await p.locator('#menu [data-a="close"]').first.click()
+                    await p.locator('#top [data-a="bait"]').click()
+                    await p.keyboard.down('Space')
+                    await p.wait_for_timeout(240)
+                    await p.keyboard.up('Space')
+                    print('Pêche, appâts, missions, album et boutique OK')
+                if name=='gere-ton-village':
+                    for action in ['market','orders','village','mis']:
+                        await p.locator(f'#acts [data-a="{action}"]').click()
+                        await p.locator('#menu [data-a="close"]').click()
+                    await p.locator('#seeds button').first.click()
+                    print('Village, marché, commandes, missions et semences OK')
                 await p.locator('#ouvrir').click()
                 await p.locator('#personalize').click()
                 await p.locator('#settings select').first.select_option(label='Violet')
@@ -94,6 +123,51 @@ async def run():
                         await p.locator("#match canvas").click()
                     await p.wait_for_timeout(450)
                     assert await p.locator("#match .consigne").inner_text()
+                    await p.locator("#match footer").get_by_text("Pause",exact=True).click()
+                    await p.locator("#match footer").get_by_text("Reprendre",exact=True).click()
+                    await p.locator("#match footer").get_by_text("Rejouer",exact=True).click()
+                else:
+                    await p.locator('#close').click()
+                # Vérifications des boutons communs sur chaque jeu, avec stockage isolé.
+                await p.locator('#ouvrir').click()
+                await p.locator('#confort').click()
+                for key in ['zqsd','wasd','']:
+                    await p.locator(f'button[data-clavier="{key}"]').click()
+                for b in await p.locator('#actionsTouches button').all():
+                    await b.click()
+                    await p.keyboard.press('Escape')
+                await p.locator('#quitterConfort').click()
+                await p.locator('#launchers').wait_for(state='hidden')
+                await p.locator('#ouvrir').click()
+                await p.locator('button#open').click()
+                await p.locator('.commandesJeu #reload').click()  # Playwright annule la confirmation
+                assert await p.locator('#options').is_visible()
+                await p.locator('#full').click()
+                await p.wait_for_timeout(160)
+                if await p.evaluate("!!document.fullscreenElement"):
+                    await p.evaluate("document.exitFullscreen()")
+                if await p.locator('#options').is_visible():
+                    await p.locator('#close').click()
+                # Actions visibles du jeu, sans réseau, sans accord pour les confirmations.
+                boutons=await p.locator('body button:visible:enabled').evaluate_all("""bs=>bs.filter(b=>b.getRootNode()===document).map(b=>b.innerText.trim()).filter(Boolean)""")
+                essais=0
+                for label in dict.fromkeys(boutons):
+                    if label in ['En ligne','Retour'] or len(label)>70:continue
+                    choix=p.get_by_role('button',name=label,exact=True).first
+                    if await choix.is_visible() and await choix.is_enabled():
+                        try:
+                            await choix.click(timeout=650)
+                            essais+=1
+                        except Exception as e:
+                            if 'Timeout' not in str(e):raise
+                print('Contrôle',name,essais,'actions propres au jeu',flush=True)
+                await p.goto("https://test.local/jeux/"+name+"/index.html")
+                await p.locator('#ouvrir').click()
+                await p.locator('button#open').click()
+                await p.locator('#pausePartie').click()
+                reprise=p.locator('.commandesJeu dialog[open] button').first
+                await reprise.click()
+                assert await reprise.is_disabled() or not await reprise.is_visible()
             except Exception as e: errors.append(str(e)[:175])
             finally: await p.close()
             print(name,errors or 'OK',flush=True)

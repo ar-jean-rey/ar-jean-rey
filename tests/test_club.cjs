@@ -63,3 +63,33 @@ assert.equal(Object.keys(s.shots[0]).length,0);
 a.input(s,1,0,0,'ready');a.input(s,0,225,50);
 assert.equal(Object.keys(s.shots[0]).length,1);
 console.log("Charge, placement naval, équipes, alternance et fin à 3 buts validés");
+s=a.start('mini-foot',2);s.turn=0;
+Object.assign(s.team[6],{x:335,y:225});
+Object.assign(s.team[4],{x:479,y:225});
+Object.assign(s.team[13],{x:580,y:110});
+a.input(s,0,410,225,6,.47);
+for(let t=0;t<200&&s.rolling;t++)a.step(s);
+assert.equal(s.receiver,4);assert.equal(s.turn,0);assert.equal(s.fx.type,'passe');
+a.input(s,0,420,225,6,.5);assert(!s.rolling);
+a.input(s,0,780,180,4,.65);assert(s.rolling);assert.equal(s.receiver,null);
+s=a.start('mini-golf',2);
+for(let i=0;i<8;i++){
+ s.round=i+1;a.course(s);b.draw(c,s,0);
+ const m=a.courses[i],p=s.players[0];
+ if(m.tunnel){
+  p.x=m.tunnel[0];p.y=m.tunnel[1];a.terrain(s,p);assert(p.tunnel);
+  for(let n=0;n<17;n++)a.terrain(s,p);
+  assert.equal(p.x,m.tunnel[2]);assert.equal(p.tunnel,0)
+ }
+ if(m.portal){
+  p.x=m.portal[0];p.y=m.portal[1];a.terrain(s,p);a.terrain(s,p);
+  assert.equal(p.x,m.portal[2])
+ }
+ if(m.water){
+  p.x=m.water[0][0]+16;p.y=m.water[0][1]+16;a.terrain(s,p);assert.equal(p.x,86);assert.equal(p.vx,0)
+ }
+ if(m.trees){
+  p.x=m.trees[0][0];p.y=m.trees[0][1];p.vx=10;a.terrain(s,p);assert(p.vx<9)
+ }
+}
+console.log("Passes, huit parcours, tunnels, portails, eau et sapins OK");

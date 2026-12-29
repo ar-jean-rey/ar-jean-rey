@@ -383,6 +383,17 @@
     }
   });
   window.MathV7 = Object.freeze({
+    effet,
+    celebrer(){
+      effet("victoire");
+      if(matchMedia("(prefers-reduced-motion: reduce)").matches||document.body.classList.contains("reduce"))return;
+      for(let i=0;i<42;i++){
+        const p=document.createElement("span");
+        p.style.cssText="position:fixed;top:-14px;width:7px;height:12px;pointer-events:none;z-index:2147483645;left:"+(i*37%100)+"%;background:"+["#ffbe53","#60ebd2","#bda4ff","#ff8c8c"][i%4];
+        document.body.append(p);
+        p.animate([{transform:"translateY(0)"},{transform:"translateY(103vh) rotate(620deg)"}],{duration:900+Math.random()*800,delay:Math.random()*300}).onfinish=()=>p.remove()
+      }
+    },
     terminer() {
       verifier(true);
       return progress();

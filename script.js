@@ -119,7 +119,7 @@ function presenter(g){
   $("butJeu").textContent=guide[0];
   $("commandesJeu").textContent=guide[1];
   if(["morpion","puissance-4"].includes(g.dossier))
-    $("commandesJeu").textContent+=" En ligne, ouvre Menu → Modes et skins → Multijoueur.";
+    $("commandesJeu").textContent+=" En ligne, ouvre Menu, puis Modes et skins et Multijoueur.";
   else if(["agario","slitherio","diepio"].includes(g.dossier))
     $("commandesJeu").textContent+=" Contre des bots en solo.";
   const id=g.dossier, duel=["morpion","puissance-4"].includes(id);
@@ -140,7 +140,7 @@ function presenter(g){
   $("ouvrirSalon").textContent=duel?"Salon privé":"Multijoueur";
   $("ouvrirSalon").onclick=!duel?()=>{$("presentation").close();ouvrirClub(id)}:()=>{$("presentation").close();$("frame").dataset.salon="ouvrir";openGame(g)};
   const favori=$("favoriJeu");
-  const label=()=>favori.textContent=favs.includes(g.url)?"♥ Retirer des favoris":"♡ Ajouter aux favoris";
+  const label=()=>favori.textContent=favs.includes(g.url)?"Retirer des favoris":"Ajouter aux favoris";
   label();
   favori.onclick=()=>{basculerFavori(g);label()};
   $("lancerJeu").textContent=partieExistante(g)?"Reprendre":"Jouer";
@@ -328,7 +328,7 @@ function loadFrame() {
     if (current !== lancement || frame.dataset.lancement !== numero) return;
     $("frame").src =
     dossier
-      ? new URL("jeux/" + dossier + "/index.html?v=113", document.baseURI).href
+      ? new URL("jeux/" + dossier + "/index.html?v=114", document.baseURI).href
       : current.url;
   };
   if (local && window.restaurerJeu) window.restaurerJeu(dossier).finally(charger);

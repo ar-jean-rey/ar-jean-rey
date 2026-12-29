@@ -1431,10 +1431,10 @@ function confetti() {
 /* ---------- écran de chargement ---------- */
 const TIPS = [
   "Prépare ton deck avant la bataille.",
-  "dean l'arabe.",
-  "zora la gitane.",
-  "alessio le chinois",
-  "Celui qui défend la veuve et l'opprimé.",
+  "Garde de l’élixir pour défendre tes tours.",
+  "Observe les deux côtés du terrain.",
+  "Protège tes troupes à distance.",
+  "Choisis le bon moment pour attaquer."
 ];
 let pg = 0;
 const iv = confortJeu.intervalle(async () => {

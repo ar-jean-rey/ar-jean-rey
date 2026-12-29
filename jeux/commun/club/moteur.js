@@ -47,10 +47,45 @@ const ArcadeClub=(()=>{
   return s
  }
  function newWord(s){s.choices=shuffle([...words]).slice(0,6);s.secret=rnd(6);s.strokes=[];s.guessed=[];s.until=s.t+1350}
+ // Les coordonnées sont celles du terrain avant la projection en perspective.
+ const courses=[
+  {name:'Prairie',cup:[716,139],walls:[[380,5,40,265]]},
+  {name:'Le passage',cup:[716,315],walls:[[320,10,110,430]],tunnel:[275,225,475,225]},
+  {name:'Les sapins',cup:[716,225],walls:[[325,115,130,220]],trees:[[200,207],[245,254],[498,124],[564,161]]},
+  {name:'Les deux portes',cup:[716,370],walls:[[360,0,52,450]],portal:[255,128,510,295]},
+  {name:'L’étang',cup:[716,76],walls:[[240,140,300,45],[310,275,300,40]],water:[[335,189,90,82]]},
+  {name:'La rivière',cup:[707,340],walls:[[428,170,35,270]],water:[[335,160,63,290]],trees:[[245,84],[533,129]]},
+  {name:'Sous la forêt',cup:[690,110],walls:[[310,0,145,450]],trees:[[190,200],[202,265],[570,250]],tunnel:[260,344,505,344]},
+  {name:'Les îles',cup:[714,227],walls:[[540,160,35,145]],portal:[247,319,475,77],water:[[326,0,95,450],[580,295,110,95]],trees:[[653,154],[177,176]]}
+ ];
+ function signal(s,type,x,y){s.fx={type,x,y,t:s.t,seq:(s.fx?.seq||0)+1}}
  function course(s){
-  s.walls=[[[380,5,40,265]],[[250,200,40,250],[510,0,40,270]],[[325,115,130,220]],[[190,0,42,320],[415,150,42,300],[600,0,40,310]],[[240,140,300,45],[310,275,300,40]]][s.round-1];
-  s.cup={x:716,y:[139,315,225,370,76][s.round-1]};
-  s.players.forEach(p=>Object.assign(p,{x:86,y:225,vx:0,vy:0,strokes:0,done:false}))
+  const map=courses[s.round-1];
+  s.walls=map.walls;s.cup={x:map.cup[0],y:map.cup[1]};
+  s.players.forEach(p=>Object.assign(p,{x:86,y:225,vx:0,vy:0,strokes:0,done:false,tunnel:0,lock:false}))
+ }
+ function terrain(s,p){
+  const map=courses[s.round-1];
+  if(p.tunnel){
+   if(--p.tunnel===0){
+    p.x=map.tunnel[2];p.y=map.tunnel[3];p.vx=Math.max(4,Math.hypot(p.vx,p.vy)*.8);p.vy=0
+   }
+   return
+  }
+  slide(p,s.walls,9);
+  if(map.water&&hit(p,map.water,4)){
+   signal(s,'eau',p.x,p.y);Object.assign(p,{x:86,y:225,vx:0,vy:0,lock:false});return
+  }
+  if(map.trees?.some(([x,y])=>Math.hypot(x-p.x,y-p.y)<38)){p.vx*=.87;p.vy*=.87}
+  if(map.tunnel&&Math.hypot(p.x-map.tunnel[0],p.y-map.tunnel[1])<26){
+   p.tunnel=17;signal(s,'tunnel',p.x,p.y)
+  }
+  if(map.portal){
+   const g=map.portal;
+   const k=[0,2].find(i=>Math.hypot(g[i]-p.x,g[i+1]-p.y)<25);
+   if(k==null)p.lock=false;
+   else if(!p.lock){p.x=g[2-k];p.y=g[3-k];p.lock=true;signal(s,'portail',p.x,p.y)}
+  }
  }
  function moves(s){
   const list=[],b=s.board;
@@ -78,6 +113,7 @@ const ArcadeClub=(()=>{
  }
  const turns=['mini-foot','morpion','puissance-4','echecs','dames','flotte','billard','mini-golf','memory'];
  function formation(s){
+  s.receiver=null;s.kicked=false;
   s.ball={x:400,y:225,vx:0,vy:0,r:11};
   s.team=seq(14,i=>{
    const [x,y]=[[49,225],[155,119],[155,331],[245,225],[308,62],[308,388],[342,225]][i%7];
@@ -88,6 +124,7 @@ const ArcadeClub=(()=>{
   const seats=s.players.map((_,i)=>i).filter(i=>i%2===side);
   s.turn=seats[s.rounds[side]++%seats.length];
  }
+ function impulseAllowed(a,b,x,y){return (a.vx-b.vx)*x+(a.vy-b.vy)*y>.08}
  function football(s){
   const all=[...s.team,s.ball];
   for(let tick=0;tick<4;tick++){
@@ -96,7 +133,21 @@ const ArcadeClub=(()=>{
     const a=all[i],b=all[j],d=dist(a,b),over=a.r+b.r-d;
     if(over<=0)continue;
     const nx=d?(b.x-a.x)/d:1,ny=d?(b.y-a.y)/d:0;
-    const ratio=b===s.ball?.27:.5;
+    if(b===s.ball&&impulseAllowed(a,b,nx,ny)){
+     if(s.kicked&&i!==s.shooter&&Math.floor(i/7)===s.turn%2){
+      for(const q of all)q.vx=q.vy=0;
+      const dir=i<7?1:-1;
+      b.x=clamp(a.x+dir*33,22,778);b.y=a.y;
+      if(Math.abs(b.x-a.x)<32||s.team.some(p=>p!==a&&dist(p,b)<32)){
+       b.x=a.x+nx*32;b.y=a.y+ny*32
+      }
+      s.rolling=false;s.receiver=i;s.kicked=false;
+      signal(s,'passe',a.x,a.y);return
+     }
+     if(i===s.shooter)s.kicked=true;
+     else if(Math.floor(i/7)!==s.turn%2)s.kicked=false
+    }
+    const ratio=b===s.ball ? .27 : .5;
     const impulse=Math.max(0,1.88*((a.vx-b.vx)*nx+(a.vy-b.vy)*ny));
     a.x-=nx*over*ratio;a.y-=ny*over*ratio;b.x+=nx*over*(1-ratio);b.y+=ny*over*(1-ratio);
     a.vx-=impulse*nx*ratio;a.vy-=impulse*ny*ratio;b.vx+=impulse*nx*(1-ratio);b.vy+=impulse*ny*(1-ratio)
@@ -106,7 +157,7 @@ const ArcadeClub=(()=>{
     if(goal&&(p.x<=8||p.x>=792)){
      const side=Number(p.x<400);
      s.players.forEach((v,i)=>{if(i%2===side)v.score++});
-     s.rolling=false;formation(s);
+     signal(s,'but',p.x,p.y);s.rolling=false;formation(s);
      if(s.players[side].score>=3)s.win=side;else nextSeat(s,1-side);
      return
     }
@@ -150,9 +201,20 @@ const ArcadeClub=(()=>{
   if(['mini-foot','mini-golf','billard'].includes(id)){
    if(s.rolling)return;
    if(id==='mini-foot'&&(!Number.isInteger(cmd)||cmd<0||cmd>=14||Math.floor(cmd/7)!==i%2))return;
+   if(id==='mini-foot'&&s.receiver!=null&&s.receiver!==cmd)return;
    const b=id==='mini-foot'?s.team[cmd]:id==='billard'?s.balls[0]:p;
    const len=dist(b,{x,y});if(len<.01)return;
    const f=(2+clamp(power,0,1)*(id==='mini-foot'?24:id==='mini-golf'?17:18))/len;
+   if(id==='mini-foot'){
+    s.shooter=cmd;s.kicked=false;
+    if(s.receiver!=null){
+     s.receiver=null;s.kicked=true;
+     s.ball.x=b.x+33*(x-b.x)/len;s.ball.y=b.y+33*(y-b.y)/len;
+     s.ball.vx=(x-b.x)*f*1.25;s.ball.vy=(y-b.y)*f*1.25;s.rolling=true;
+     signal(s,'frappe',b.x,b.y);return
+    }
+   }
+   signal(s,id==='mini-foot'?'frappe':'tir',b.x,b.y);
    b.vx=(x-b.x)*f;b.vy=(y-b.y)*f;s.rolling=true;s.extra=false;s.foul=false;
    if(id==='mini-golf')p.strokes++;
    return
@@ -179,6 +241,7 @@ const ArcadeClub=(()=>{
    if(id==='flotte'){
     if(k in s.shots[i])return;
     s.shots[i][k]=s.fleets[1-i][k];
+    signal(s,s.shots[i][k]?"explosion":"eau",225+k%8*50,50+(k>>3)*50);
     if(s.shots[i][k]){if(++p.score===9)s.win=i}else s.turn=1-i;
     return
    }
@@ -245,19 +308,19 @@ const ArcadeClub=(()=>{
  function table(s){
   const p=s.players[s.turn];
   if(s.id==='mini-golf'){
-   slide(p,s.walls,9);
-   if(dist(p,s.cup)<19&&Math.hypot(p.vx,p.vy)<10){p.done=true;p.score+=Math.max(1,11-p.strokes);p.vx=p.vy=0}
+   terrain(s,p);if(p.tunnel)return;
+   if(dist(p,s.cup)<19&&Math.hypot(p.vx,p.vy)<10){signal(s,"trou",p.x,p.y);p.done=true;p.score+=Math.max(1,11-p.strokes);p.vx=p.vy=0}
    if(p.vx||p.vy)return;
    if(p.strokes>=10)p.done=true;
    s.rolling=false;
-   if(s.players.every(q=>q.done)){if(s.round===5)return rank(s);s.round++;course(s)}
+   if(s.players.every(q=>q.done)){if(s.round===courses.length)return rank(s);s.round++;course(s)}
    do{s.turn=(s.turn+1)%s.n}while(s.players[s.turn].done);return
   }
   for(const b of s.balls){
    if(b.out)continue;
    slide(b,[],11);
    if(holes.some(h=>dist(h,b)<21)){
-    b.out=true;b.vx=b.vy=0;
+    signal(s,"trou",b.x,b.y);b.out=true;b.vx=b.vy=0;
     if(!b.num)s.foul=true;
     else if(b.num===8)s.black=p.score===7;
     else{const owner=+(b.num>8);s.players[owner].score++;if(owner===s.turn)s.extra=true}
@@ -267,7 +330,7 @@ const ArcadeClub=(()=>{
     if(q.out||q===b)continue;
     const d=dist(q,b);if(!d||d>22)continue;
     const x=(q.x-b.x)/d,y=(q.y-b.y)/d,f=(b.vx-q.vx)*x+(b.vy-q.vy)*y;
-    if(f>0){b.vx-=x*f;b.vy-=y*f;q.vx+=x*f;q.vy+=y*f}
+    if(f>0){if(f>2)signal(s,"bille",q.x,q.y);b.vx-=x*f;b.vy-=y*f;q.vx+=x*f;q.vy+=y*f}
    }
   }
   if(s.balls.some(b=>b.vx||b.vy))return;
@@ -357,7 +420,7 @@ const ArcadeClub=(()=>{
     b.x+=b.vx;b.y+=b.vy;
     if(hit(b,s.walls,3)||b.x<0||b.x>800||b.y<0||b.y>450)return false;
     const z=id==='survit-au-zombit',q=(z?s.items:a).find((q,i)=>(z||i!==b.i)&&q.hp&&dist(b,q)<18);
-    if(q){q.hp--;a[b.i].score++;return false}return true
+    if(q){q.hp--;signal(s,q.hp?"impact":"explosion",q.x,q.y);a[b.i].score++;return false}return true
    });
    if(id==='survit-au-zombit'){s.items=s.items.filter(p=>p.hp);if(!a.some(p=>p.hp))s.win=-2}
   }
@@ -369,5 +432,5 @@ const ArcadeClub=(()=>{
    else rank(s)
   }
  }
- return {start,step,input,moves,turns,holes,rank,dist}
+ return {start,step,input,moves,turns,holes,rank,dist,courses,course,terrain}
 })();

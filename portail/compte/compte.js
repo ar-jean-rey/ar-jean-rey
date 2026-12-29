@@ -39,6 +39,7 @@
   }
   let invitationTraitee=false;
   db.auth.onAuthStateChange((event, session) => {
+    if(typeof window!=="undefined"&&window.inscriptionEnCours)return;
     if(!invitationTraitee && typeof lienInvitation!=="undefined" && lienInvitation && session?.user?.invited_at){
       invitationTraitee=true;
       afficher(session);
@@ -150,14 +151,13 @@
       boutons.forEach((b) => (b.disabled = false));
     }
   }
+  $("versInscription").onclick=()=>{
+    formulaire.reset();$("compte").close();window.ouvrirInscription();
+  };
   formulaire.onsubmit = (event) => {
     event.preventDefault();
     const identifiants = Object.fromEntries(new FormData(formulaire));
-    envoyer(() =>
-      event.submitter?.value === "inscription"
-        ? db.auth.signUp(identifiants)
-        : db.auth.signInWithPassword(identifiants),
-    );
+    envoyer(()=>db.auth.signInWithPassword(identifiants));
   };
   quitter.onclick = () => envoyer(() => db.auth.signOut({ scope: "local" }));
 })();
