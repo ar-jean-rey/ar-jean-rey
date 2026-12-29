@@ -12,6 +12,12 @@ async function lireDecor(){
     if(db){
       const {data}=await db.from("arcade_decor").select("mode").eq("id",1).single();
       if(revision===revisionDecor && data)retenirDecor(data.mode);
+      const {data:prog}=await db.from("arcade_programme").select("*").eq("id",1).single();
+      if(revision===revisionDecor && prog){
+        window.maintenance=prog.maintenance;
+        $("avisMaintenance").hidden=!prog.maintenance;
+        if(Date.parse(prog.debut)<=Date.now()&&Date.now()<Date.parse(prog.fin))retenirDecor(prog.fete)
+      }
     }
   }catch{}
   applySeason();

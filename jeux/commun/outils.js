@@ -81,6 +81,13 @@ button:hover,select:hover,button:focus-visible,select:focus-visible{border-color
 #open svg{display:var(--reglages,block);stroke:var(--accent);stroke-width:2;fill:none}
 section{box-sizing:border-box;display:grid;gap:7px;width:min(302px,90vw);max-height:min(80dvh, calc(100dvh - 120px));overflow:auto;overscroll-behavior:contain;background:var(--fete-bg,#151925);color:#f5f7ff;padding:13px;border:1px solid #454b62;border-radius:14px}
 section[hidden]{display:none}
+section{border-radius:16px;gap:10px;padding:16px;scrollbar-width:thin}
+section summary{line-height:1.45}
+section details[open] summary{color:var(--accent);border-color:var(--accent);margin-bottom:8px}
+section :is(button,select){min-height:40px}
+button,summary,select{touch-action:manipulation}
+@media(pointer:coarse){section :is(button,select,summary){min-height:44px}#ouvrir{min-width:40px;min-height:40px}}
+@media(prefers-reduced-motion:no-preference){section:not([hidden]){animation:ouvrirPanneau .14s ease-out}@keyframes ouvrirPanneau{from{transform:translateY(-4px);opacity:.5}}}
 .saison{text-align:center;color:var(--fete-accent);padding:3px}
 summary{cursor:pointer;padding:11px 12px;border:1px solid var(--fete-line,#414657);border-radius:9px;font-weight:600;background:var(--fete-panel,#262a39)}
 details p{margin:10px 4px;line-height:1.5}

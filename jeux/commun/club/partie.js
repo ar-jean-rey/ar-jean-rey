@@ -21,6 +21,10 @@ function partieClub(root,id,options={}){
  const name=i=>net?.noms[i]||(local?'Joueur '+(i+1):i?'Robot '+i:'Toi');
  const button=(label,fn)=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;get('footer').append(b);return b};
  const debut=button(s.t?'Reprendre':'Jouer',()=>{started=true;canvas.focus();controls()});
+ let niveau=1;
+ const niveauBtn=button('Niveau · Normal',()=>{
+  niveau=(niveau+1)%3;niveauBtn.textContent='Niveau · '+['Facile','Normal','Expert'][niveau];
+ });
  const duo=button('Sur cet écran',()=>{local=started=true;s=engine.start(id,2);controls()});
  const online=button('En ligne',()=>{if(parent!==window)parent.ouvrirClub?.(id);else location.href='../../?club='+id});
  let guess=-1;
@@ -30,6 +34,7 @@ function partieClub(root,id,options={}){
  const leave=button('Retour',()=>options.leave?.());
  function controls(){
   pass.hidden=!local||id!=='croquis'||done||guess===s.turn;
+  niveauBtn.hidden=started||id==='croquis'||engine.extension?.coop.includes(id);
   debut.hidden=started||id==='croquis';duo.hidden=started||!['bowling','flechettes','basket','billard','mini-foot','mini-golf','dames','croquis'].includes(id);
   online.hidden=started;pause.hidden=!!net||!started||done;again.hidden=net?(!done||me!==0):!started;leave.hidden=!net
  }
@@ -42,6 +47,7 @@ function partieClub(root,id,options={}){
   done=true;
   const victory=s.win===-4||s.win===-3&&me>0&&s.players[me]?.hp||s.win>=0&&s.win===(['mini-foot','clash-royal'].includes(id)?me%2:me);
   if(me>=0){
+   if(net)options.finished?.(victory?'Victoire':s.win===-1?'Égalité':'Défaite');
    const portal=net?window:parent;
    try{portal.effetArcade?.(victory?'victoire':s.win===-1?'clic':'defaite',net?100:confortJeu.reg.volume);
 
@@ -134,7 +140,7 @@ function partieClub(root,id,options={}){
    }
   }
   // Un léger écart de visée pour éviter un robot infaillible.
-  const error=Math.random()*.09-.045;
+  const error=(Math.random()-.5)*[.24,.09,.025][niveau];
   const angle=Math.atan2(shot[1]-p.y,shot[0]-p.x)+error;
   engine.input(s,i,p.x+8*Math.cos(angle),p.y+8*Math.sin(angle),null,shot[3]+Math.random()*.06-.03)
  }
@@ -152,21 +158,30 @@ function partieClub(root,id,options={}){
     return t>0&&t<1&&Math.hypot(o.x-u.x-t*(v.x-u.x),o.y-u.y-t*(v.y-u.y))<22
    });
    const score=dot*500-d*.4-l*.35-(blocked(cue,ghost)?850:0)-(blocked(ball,h)?270:0);
-   if(score>best){best=score;shot=[ghost.x,ghost.y+Math.random()*3-1.5,null,Math.min(1,.32+(l+d)/830)]}
+   if(score>best){best=score;shot=[ghost.x,ghost.y+(Math.random()-.5)*[16,3,1][niveau],null,Math.min(1,.32+(l+d)/830)]}
   }
   if(shot)engine.input(s,i,...shot)
  }
  function bot(i){
-  if(extra)return engine.extension.bot(s,i);
+  if(extra)return engine.extension.bot(s,i,niveau);
   const p=s.players[i];
   if(id==='flotte'&&!s.ready.every(Boolean)){if(!s.ready[i])engine.input(s,i,0,0,'ready');return}
   if(engine.turns.includes(id)&&s.turn!==i||s.rolling)return;
   if(id==='flotte'){
    const k=Array.from({length:64},(_,i)=>i).filter(k=>!(k in s.shots[i]));const nearby=k.filter(v=>[1,-1,8,-8].some(d=>Math.abs(v%8-(v+d)%8)<=1&&s.shots[i][v+d]));
-   const choices=nearby.length?nearby:k;
+   const damier=k.filter(v=>(v%8+(v>>3))%2===0);
+   const choices=niveau&&nearby.length?nearby:niveau===2&&damier.length?damier:k;
    const v=choices[Math.floor(Math.random()*choices.length)];engine.input(s,i,225+v%8*50,50+(v>>3)*50)
   }else if(id==='dames'){
-   const legal=engine.moves(s),m=legal[Math.floor(Math.random()*legal.length)];if(m)for(const v of [m.from,m.to])engine.input(s,i,225+v%8*50,50+(v>>3)*50)
+   const legal=engine.moves(s);
+   function note(move){
+    const board=s.board.slice();
+    board[move.to]=move.to>=56?-2:board[move.from];board[move.from]=0;
+    if(move.take!=null)board[move.take]=0;
+    const risque=engine.moves({board,turn:0}).some(r=>r.take===move.to);
+    return (board[move.to]===-2&&s.board[move.from]!==-2?6:0)-(risque?5:0)-Math.abs(move.to%8-3.5)*.24
+   }
+   const m=niveau===2?legal.sort((a,b)=>note(b)-note(a))[0]:legal[Math.floor(Math.random()*legal.length)];if(m)for(const v of [m.from,m.to])engine.input(s,i,225+v%8*50,50+(v>>3)*50)
   }else if(id==='mini-golf')golfBot(i,p);
   else if(id==='billard')poolBot(i);
   else if(id==='mini-foot'){
@@ -177,7 +192,10 @@ function partieClub(root,id,options={}){
    else if(lane)engine.input(s,i,s.ball.x,Math.min(450,Math.max(0,s.ball.y+(y-s.ball.y)*.055)),k,.65+Math.random()*.35);
    else engine.input(s,i,Math.min(777,s.ball.x+50),s.ball.y<230?s.ball.y+58:s.ball.y-58,k,.36)
   }
-  else if(id==='blindes'){const q=s.players.find((q,j)=>q.hp&&j!==i);if(q)engine.input(s,i,q.x+Math.random()*30,q.y)}
+  else if(id==='blindes'){
+   const q=s.players.filter((q,j)=>q.hp&&j!==i).sort((a,b)=>engine.dist(a,p)-engine.dist(b,p))[0];
+   if(q)engine.input(s,i,Math.min(800,Math.max(0,q.x+(Math.random()-.5)*[90,35,6][niveau])),q.y)
+  }
   else if(id==='cache-cache'||id==='obstacles')engine.input(s,i,Math.random()*800,Math.random()*450)
  }
  const badges=s.players.map((_,i)=>{const b=document.createElement('span');row.append(b);return b});
@@ -192,7 +210,7 @@ function partieClub(root,id,options={}){
   if(fx&&seen!==fx.seq){
    seen=fx.seq;
    if(s.t-fx.t<24){
-    sound(fx.type);
+    sound(fx.type==='frappe'?'impact':fx.type);
     const [x,y]=id==='mini-golf'?SceneClub.project(fx.x,fx.y):[fx.x,fx.y];
     const colors={explosion:['#ff6735','#ffbf44','#fff2c4'],impact:['#ffec93','#f48353'],portail:['#d3a4ff','#8d69fa'],eau:['#89edff','#c6f7ff'],but:['#4dcfff','#ffbd6f'],trou:['#ffee93','#ffffff'],passe:['#e2ff73','#7dffba']};
     const palette=colors[fx.type];
@@ -234,7 +252,8 @@ function partieClub(root,id,options={}){
   for(const b of shipButtons)b.hidden=!started||!preparing||me<0||s.ready[me]||paused;
   badges.forEach((b,i)=>{
    const p=s.players[i];b.className=i===(engine.turns.includes(id)||id==='croquis'?s.turn:me)?'actif':'';
-   b.textContent=name(i)+(id==='billard'?i?' · Rayées':' · Pleines':id==='mini-foot'?i%2?' · Rouges':' · Bleus':'')+' · '+(id==='mini-golf'?'Coups '+p.strokes+' / 10 · ':'')+p.score+(id==='blindes'||id==='diepio'||id==='survit-au-zombit'?' · ♥ '+p.hp:'')
+   const score=name(i)+(id==='billard'?i?' · Rayées':' · Pleines':id==='mini-foot'?i%2?' · Rouges':' · Bleus':'')+' · '+(id==='mini-golf'?'Coups '+p.strokes+' / 10 · ':'')+p.score+(id==='blindes'||id==='diepio'||id==='survit-au-zombit'?' · ♥ '+p.hp:'')
+   if(b.textContent!==score)b.textContent=score;
   });
   const won=s.win;
   const result=won===-1?'Égalité':won===-2?'Défaite':won===-3?'Les joueurs cachés gagnent':won===-4?'Mission réussie':(['mini-foot','clash-royal'].includes(id)?won?'Rouges':'Bleus':name(won))+' · Victoire';
@@ -244,15 +263,18 @@ function partieClub(root,id,options={}){
   if(id==='cache-cache'&&me>0&&s.t<90)info='Cache-toi ! '+Math.ceil((90-s.t)/30);
   if(preparing)info=s.ready[me]||me<0?'En attente des flottes':'Touche un navire puis une case libre. Tourne-le si besoin et valide avec Prêt.';
   if(s.receiver!=null)info='Passe réussie · '+name(s.turn)+' rejoue avec le numéro '+(s.receiver%7+1);
+  if(extra&&engine.turns.includes(id))info+=' · '+s.round+'/'+s.manches+' · '+Math.max(0,Math.ceil((s.fin-s.t)/30))+' s';
   if(aim)info='Puissance · '+Math.round(charge()*100)+' % · Relâche pour tirer';
-  msg.textContent=(s.disposition&&!aim&&!done&&!paused?s.disposition+' · ':'')+(!started?guidesJeux[id][0]:paused?'Pause':done?result+' '+s.info:aim||preparing?info:info+' · '+(options.hint||(charged?'Glisse pour viser. Plus loin = plus fort.':id==='flotte'?'Touche une case adverse.':guidesJeux[id][1].split('. ')[0])));
+  const message=(s.disposition&&!aim&&!done&&!paused?s.disposition+' · ':'')+(!started?guidesJeux[id][0]:paused?'Pause':done?result+' '+s.info:aim||preparing?info:info+' · '+(options.hint||(charged?'Glisse pour viser. Plus loin = plus fort.':id==='flotte'?'Touche une case adverse.':guidesJeux[id][1].split('. ')[0])));
+  if(msg.textContent!==message)msg.textContent=message;
  }
  function frame(t){
+  if(!net&&document.hidden){old=0;raf=requestAnimationFrame(frame);return}
   if(!net&&confortJeu.pause){old=t;raf=requestAnimationFrame(frame);return}
   delta+=Math.min(150,t-(old||t));old=t;
   if(started&&!paused&&!done&&me===0){
    while(delta>=1000/30&&s.win===null){
-    if(!net&&!local&&(s.t+1)%(extra?5:20)===0)for(let i=1;i<s.n;i++)bot(i);
+    if(!net&&!local&&(s.t+1)%(extra?[11,5,3]:[32,20,12])[niveau]===0)for(let i=1;i<s.n;i++)bot(i);
     engine.step(s);delta-=1000/30;
     if(!net&&s.t%90===0)save()
    }

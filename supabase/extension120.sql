@@ -1,3 +1,73 @@
+create table public.arcade_programme(
+ id int primary key check(id=1), maintenance boolean not null default false,
+ fete text, debut timestamptz, fin timestamptz
+);
+insert into public.arcade_programme(id) values(1);
+alter table public.arcade_programme enable row level security;
+revoke all on public.arcade_programme from public,anon,authenticated;
+grant select on public.arcade_programme to anon,authenticated;
+create policy programme_lecture on public.arcade_programme for select to anon,authenticated using(true);
+
+create table public.arcade_trace(id bigint generated always as identity primary key, date_action timestamptz default now(), libelle text);
+alter table public.arcade_trace enable row level security;
+revoke all on public.arcade_trace from public,anon,authenticated;
+create function public.arcade_tracer() returns trigger language plpgsql security definer set search_path='' as $$
+declare ligne jsonb:=case when tg_op='DELETE' then to_jsonb(old) else to_jsonb(new) end;
+begin
+ if auth.uid()='2a5cdc8d-8e86-4b50-9dfc-f3666cb3a95f' then
+ insert into public.arcade_trace(libelle) values(
+ case tg_table_name
+ when 'games' then left(ligne->>'name',60)||case when tg_op='DELETE' or ligne->>'deleted_at' is not null then ' · supprimé' when ligne->>'hidden'='true' then ' · masqué' else ' · visible' end
+ when 'suggestions' then 'Ticket '||left(ligne->>'id',8)||' · '||case when tg_op='DELETE' then 'supprimé' else ligne->>'status' end
+ when 'arcade_decor' then 'Décor · '||(ligne->>'mode')
+ else 'Maintenance '||case when ligne->>'maintenance'='true' then 'active' else 'inactive' end||' · '||coalesce(ligne->>'fete','sans événement') end);
+ end if;
+ return null;
+end $$;
+revoke all on function public.arcade_tracer() from public,anon,authenticated;
+create trigger suivi_portail after insert or update or delete on public.games for each row execute function public.arcade_tracer();
+create trigger suivi_portail after insert or update or delete on public.suggestions for each row execute function public.arcade_tracer();
+create trigger suivi_portail after insert or update or delete on public.arcade_decor for each row execute function public.arcade_tracer();
+create trigger suivi_portail after insert or update or delete on public.arcade_programme for each row execute function public.arcade_tracer();
+
+create function public.arcade_anomalie(j text,p jsonb) returns boolean language sql immutable set search_path='' as $$
+ select coalesce((p->'best' < '0'::jsonb or p->'best' > '1000000000'::jsonb) and jsonb_typeof(p->'best')='number',false)
+ or coalesce(j in ('billard','mini-foot','mini-golf','obstacles','blindes','flotte','dames','cache-cache','bowling','air-hockey','flechettes','badminton','basket','regate','parkour','robots','evasion','restaurant')
+ and jsonb_typeof(p->'paliers'->0)='number' and jsonb_typeof(p->'paliers'->1)='number'
+ and (p->'paliers'->1>p->'paliers'->0 or p->'paliers'->2>p->'paliers'->1),false)
+$$;
+revoke all on function public.arcade_anomalie(text,jsonb) from public,anon,authenticated;
+
+create function public.pilotage(acte text default 'bilan', evenement text default null, depart timestamptz default null, arrivee timestamptz default null)
+ returns jsonb language plpgsql security definer set search_path='' as $$
+begin
+ if auth.uid() is distinct from '2a5cdc8d-8e86-4b50-9dfc-f3666cb3a95f'::uuid then raise insufficient_privilege;end if;
+ if acte='fermer' or acte='ouvrir' then update public.arcade_programme set maintenance=(acte='fermer') where id=1;
+ elsif acte='programmer' then
+  if evenement is null or evenement !~ '^[a-zA-Z0-9_-]{1,30}$' or depart is null or arrivee is null or arrivee<=depart or arrivee<=now() then raise exception 'Vérifie les dates';end if;
+  update public.arcade_programme set fete=evenement,debut=depart,fin=arrivee where id=1;
+ elsif acte='annuler' then update public.arcade_programme set fete=null,debut=null,fin=null where id=1;
+ elsif acte is distinct from 'bilan' then raise exception 'Action inconnue';end if;
+ return jsonb_build_object('programme',(select to_jsonb(p) from public.arcade_programme p where id=1),
+ 'jours',(select jsonb_agg(t order by jour) from (select current_date-i as jour,count(distinct v.joueur) as total from generate_series(0,6) i left join public.club_visites v on v.jour=current_date-i group by i) t),
+ 'journal',(select jsonb_agg(t order by date_action desc) from (select date_action,libelle from public.arcade_trace order by id desc limit 25) t),
+ 'alertes',(select jsonb_agg(t) from (select game,count(*) as total from public.math_v71_progress where public.arcade_anomalie(game,progress) group by game) t));
+end $$;
+revoke all on function public.pilotage(text,text,timestamptz,timestamptz) from public,anon,authenticated;
+grant execute on function public.pilotage(text,text,timestamptz,timestamptz) to authenticated;
+CREATE OR REPLACE FUNCTION public.club(action text, param text DEFAULT ''::text, ami text DEFAULT ''::text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+begin
+ if action in ('rapide','public','creer','entrer','lancer') and auth.uid() is distinct from '2a5cdc8d-8e86-4b50-9dfc-f3666cb3a95f'::uuid and exists(select from public.arcade_programme where maintenance) then raise exception 'Maintenance en cours';end if;
+ if action not in ('quitter','bloquer') and exists(select from public.club_roles where joueur=auth.uid() and suspension>now()) then
+   raise exception 'Salons suspendus pour ce compte';end if;
+ return public.club_action(action,param,ami);
+end $function$
+;
 create or replace function public.niveau_jeu(u uuid,j text) returns numeric language sql stable set search_path='' as $$
  select coalesce((select case when jsonb_typeof(progress->'best')='number' then least(1000000000,greatest(0,(progress->>'best')::numeric)) end from public.math_v71_progress where user_id=u and game=j limit 1),0)
 $$;
@@ -144,7 +214,7 @@ begin
         greatest(0,least(1000000000,(g.progress->>'seconds')::numeric)) else 0 end as secondes,
       case when jsonb_typeof(g.progress->'ach')='array' then g.progress->'ach' else '[]'::jsonb end as acquis
     from participants p join public.math_v71_progress g on p.user_id=g.user_id
-    where regles ? g.game and (p_jeu='tous' or g.game=p_jeu)
+    where not public.arcade_anomalie(g.game,g.progress) and regles ? g.game and (p_jeu='tous' or g.game=p_jeu)
   ), calcul as (
     select d.*, case when p_mesure='trophees' then
       (secondes>=60)::int + (secondes>=600)::int

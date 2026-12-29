@@ -25,10 +25,12 @@
    catch(e){texte.textContent=e.message}
   }),texte);
   if(a.etat!=='ami')return;
-  ligne.append(button('Profil',async()=>{
+  ligne.append(button('Comparer',async()=>{
    try{
     const p=await action('profil',a.id);
-    texte.textContent=p.jeux==null?'Profil privé':p.jeux+(p.jeux===1?' jeu':' jeux')+' · '+p.trophees+(p.trophees===1?' trophée':' trophées')+' · '+Math.floor(p.secondes/60)+' min'
+    const liste=Object.entries(read("math.v71.progress",{})).filter(([id])=>Object.hasOwn(objectifsJeux,id));
+    const total=liste.reduce((n,[id,r])=>n+tropheesJeu(id,r).filter(t=>t[3]).length,0);
+    texte.textContent=p.jeux==null?"Profil privé":"Toi · "+total+" trophées · "+Math.floor(liste.reduce((n,[,r])=>n+(r.seconds||0),0)/60)+" min — "+a.pseudo+" · "+p.jeux+(p.jeux===1?' jeu':' jeux')+' · '+p.trophees+(p.trophees===1?' trophée':' trophées')+' · '+Math.floor(p.secondes/60)+' min'
    }catch(e){texte.textContent=e.message}
   }))
  };

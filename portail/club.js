@@ -37,6 +37,7 @@
   const t=token;busy=true;
   try{
    const data=await call(action,param,ami);
+   if(action==='creer'&&ami)signaux.get(ami)?.send({type:'broadcast',event:'invitation',payload:{}}).catch(()=>{});
    if(t!==token||!modal.open)return;
    status.textContent='';
    if(action==='quitter'){sessionStorage.removeItem(key);modal.close();return}
@@ -105,7 +106,7 @@
    if(now-saved>2000){try{sessionStorage.setItem(cache,JSON.stringify(s))}catch{}saved=now}
   }
   match=partieClub(root,r.jeu,{net:r,name:title(r.jeu)+(seat<0?' · Spectateur':''),hint:hints[r.jeu],
-   send:(x,y,cmd,power)=>{if(buffer.length<64)buffer.push([x,y,cmd,power])},sync,again:()=>act('lancer'),
+   send:(x,y,cmd,power)=>{if(buffer.length<64)buffer.push([x,y,cmd,power])},sync,finished:result=>window.retenirPartie?.(title(r.jeu),result+' · '+r.noms.filter((_,i)=>i!==seat).join(', '),cache),again:()=>act('lancer'),
    leave:()=>{if(tournoi===r.code){reset();clan();return}if(host&&!confirm('Fermer la partie pour tous ?'))return;act('quitter')}});
   presence();
   if(host){try{match.set(JSON.parse(sessionStorage.getItem(cache)))}catch{}}
@@ -192,19 +193,42 @@
   body.append(button('Clan et tournoi',()=>clan()),row(el('h3','Salons publics'),button('Actualiser',refresh)),list)
  };
  $('enLigne').onclick=()=>ouvrirClub();
+ // Un signal réveille le destinataire. Seul le serveur fournit le code.
+ const signaux=new Map();
+ let signalRecu=0;
+ function ecouter(amis){
+  const liens=Object.keys(amis).slice(0,20);
+  for(const [id,ch] of signaux)if(!liens.includes(id)){db.removeChannel(ch);signaux.delete(id)}
+  for(const id of liens)if(!signaux.has(id)){
+   const ch=db.channel('invitation-'+id);
+   ch.on('broadcast',{event:'invitation'},()=>{
+    if(Date.now()-signalRecu>2000){signalRecu=Date.now();presence()}
+   }).subscribe();
+   signaux.set(id,ch)
+  }
+ }
  async function presence(){
-  if(!db||!uid||document.hidden)return;
+  if(!db||!uid)return;
   try{
-   const data=await call('presence',(match&&room?.jeu)||current?.dossier||'');
+   const data=await call('presence',document.hidden?'absent':(match&&room?.jeu)||current?.dossier||'');
    window.actualiserActifs?.();
-   window.amisClub=data.amis;
+   ecouter(data.amis);window.amisClub=data.amis;window.salonsAmis=data.ouverts;
    if(data.populaires&&String(window.topClub)!==String(data.populaires)){window.topClub=data.populaires;render()}
    $('presents').textContent=data.total+' en ligne · '+Object.keys(data.amis).length+(Object.keys(data.amis).length===1?' ami':' amis');
    $('invitations').replaceChildren(...data.invitations.map(v=>button((v.nom||'Invitation')+' · '+title(v.jeu)+' · Rejoindre',()=>{ouvrirClub(v.jeu);act('entrer',v.code)})))
   }catch{$('presents').textContent=''}
  }
  window.majPresence=presence;
- presence();setInterval(presence,30000);
+ window.rejoindreAmi=code=>{ouvrirClub();act('entrer',code)};
+ document.addEventListener('visibilitychange',presence);
+ window.addEventListener('online',()=>{
+   presence();
+   if(room&&modal.open){
+    const code=room.code,watch=room.moi<0;
+    reset();act(watch?'regarder':'voir',code)
+   }
+ });
+ presence();setInterval(()=>{if(!document.hidden)presence()},10000);
  const game=new URL(location.href).searchParams.get('club');
  if(uid&&capacitesClub[game])ouvrirClub(game)
 })();

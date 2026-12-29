@@ -127,6 +127,7 @@ function presenter(g){
   const appareil={desktop:"Ordinateur",mobile:"Mobile",both:"Ordinateur · Mobile"};
   let mode="Solo";
   if(!id)mode="Jeu externe";
+  else if(["restaurant","evasion"].includes(id))mode="Solo ou coopération en salon";
   else if(id==="croquis")mode="Deux sur cet écran ou en ligne";
   else if(["agario","slitherio","diepio"].includes(id))mode="Solo contre des bots";
   else if(duel||["bowling","flechettes","basket","billard","mini-foot","mini-golf","dames","echecs","ping-pong"].includes(id))mode="Solo · Deux sur cet appareil";
@@ -272,10 +273,17 @@ function render() {
     }
   }
 }
+function retenirPartie(nom,bilan,cle){
+  if(modeLibre)return;
+  const h=read("jeux.historique",[]);
+  if(cle&&h.some(x=>x.cle===cle))return;
+  save("jeux.historique",[{nom,bilan,cle,date:Date.now()},...h].slice(0,50));
+}
 function record() {
   if (!current) return;
   window.dispatchEvent(new Event("jeu:sortie"));
   stats[current.url] ??= { plays: 0, seconds: 0 };
+  retenirPartie(current.name,Math.round((Date.now()-started)/1000)+" s");
   stats[current.url].seconds += (Date.now() - started) / 1000;
   save("jeux_stats", stats);
 }
@@ -285,6 +293,7 @@ function sortieConfirmee(){
   return confirm("Quitter cette partie ?");
 }
 function openGame(g) {
+  if(window.maintenance&&stockageJeux.uid!==ADMIN_ID)return toast("Maintenance en cours. Réessaie plus tard.");
   if (document.body.classList.contains("avantProfil")) return;
   if (!g) return toast("Aucun jeu disponible");
   if (current) {
@@ -573,7 +582,9 @@ async function amis(action="liste",parametre=""){
    if(a.etat==="reçue")ligne.append(button("Accepter",()=>amis("accepter",a.id)));
    if(a.etat==="ami"){
     const online=window.amisClub?.[a.id];
-    ligne.append(el("small",online===undefined?"Hors ligne":games.find(g=>g.dossier===online)?.name||"En ligne"),button("Inviter",()=>{$("amis").close();ouvrirClub("dames",a)}),
+    const code=window.salonsAmis?.[a.id];
+    if(code)ligne.append(button("Rejoindre",()=>{$("amis").close();window.rejoindreAmi(code)}));
+    ligne.append(el("small",online===undefined?"Hors ligne":online==="absent"?"Absent":games.find(g=>g.dossier===online)?.name||"En ligne"),button("Inviter",()=>{$("amis").close();ouvrirClub("dames",a)}),
       button("Bloquer",async()=>{if(confirm("Bloquer les invitations de "+a.pseudo+" ?")){
         const {error}=await db.rpc("club",{action:"bloquer",ami:a.id});if(error)toast("Blocage impossible");else amis()
       }}))

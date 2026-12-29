@@ -35,8 +35,12 @@ const Disciplines=(()=>{
    s.limite=2250;
   }
   if(id==='robots'){
-   a.forEach((p,i)=>{p.x=400+300*Math.cos(i*6.283/s.n);p.y=225+160*Math.sin(i*6.283/s.n);p.hp=5;p.face=0});
-   s.walls=[[225,100,45,95],[530,255,45,95],[349,192,102,66]];
+   a.forEach((p,i)=>{p.x=400+300*Math.cos(i*6.283/s.n);p.y=225+160*Math.sin(i*6.283/s.n);p.hp=5;p.face=0;p.tx=p.x;p.ty=p.y});
+   s.walls=[
+    [[225,100,45,95],[530,255,45,95],[349,192,102,66]],
+    [[242,162,100,36],[458,252,100,36],[380,85,40,92],[380,273,40,92]],
+    [[245,193,44,64],[511,193,44,64],[333,121,134,30],[333,299,134,30]]
+   ][rand(3)];
   }
   if(id==='evasion'){s.limite=2700;puzzle(s)}
   if(id==='restaurant'){s.limite=2400;s.servis=0;s.but=7+s.n;order(s)}
@@ -111,7 +115,7 @@ const Disciplines=(()=>{
     else s.fin-=40;
     return;
    }
-   s.index++;p.score++;fx(s,'passe',x,y);
+   s.info='';s.index++;p.score++;fx(s,'passe',x,y);
    if(s.index===suite.length){
     if(id==='restaurant'){if(++s.servis===s.but)s.win=-4;else order(s)}
     else if(s.round===3)s.win=-4;
@@ -119,16 +123,17 @@ const Disciplines=(()=>{
    }
   }
  }
- function bot(s,i){
+ function bot(s,i,niveau=1){
+  const erreur=[1.6,1,.48][niveau];
   const {id,players:a,t}=s,p=a[i],b=s.ball;
   if(tour.includes(id)){
    if(s.turn!==i||s.tir||t<s.fin-320)return;
    const q=id==='basket'?cible(s):{x:400,y:225};
-   entree(s,i,q.x+rand(90)-45,q.y+rand(70)-35);
+   entree(s,i,q.x+(rand(90)-45)*erreur,q.y+(rand(70)-35)*erreur);
   }
   if(id==='air-hockey'){
    p.tx=b.x>360?clamp(b.x+21,429,745):675;
-   p.ty=clamp(b.y+b.vy*4+rand(29)-14,45,405);
+   p.ty=clamp(b.y+b.vy*4+(rand(29)-14)*erreur,45,405);
   }
   if(id==='badminton'){
    p.tx=clamp(b.x+b.vx*7,442,762);
@@ -142,7 +147,7 @@ const Disciplines=(()=>{
   }
   if(id==='robots'){
    const q=a.filter(v=>v!==p&&v.hp).sort((u,v)=>dist(p,u)-dist(p,v))[0];
-   if(q)entree(s,i,q.x+rand(90)-45,q.y+rand(90)-45);
+   if(q)entree(s,i,q.x+(rand(90)-45)*erreur,q.y+(rand(90)-45)*erreur);
   }
  }
  function step(s,rank){
@@ -150,6 +155,7 @@ const Disciplines=(()=>{
   if(tour.includes(id)){
    if(!s.tir&&t>=s.fin)lancer(s,0,0);
    if(s.tir&&t>=s.attente){
+    fx(s,s.tir.points?'but':'impact',s.tir.x,s.tir.y);
     a[s.turn].score+=s.tir.points;s.tir=null;s.panier=null;s.tombe=null;
     s.turn=(s.turn+1)%s.n;s.fin=t+360;
     if(!s.turn&&++s.round>s.manches)rank(s);
@@ -169,9 +175,9 @@ const Disciplines=(()=>{
       b.vx*=-1;b.x=clamp(b.x,26,774)
      }
      for(const p of a){
-      const d=dist(p,b)||1;
+      const d=dist(p,b);
       if(d<40){
-       const nx=(b.x-p.x)/d,ny=(b.y-p.y)/d;
+       const nx=d?(b.x-p.x)/d:(p.x<400?1:-1),ny=d?(b.y-p.y)/d:0;
        const v=clamp(Math.hypot(b.vx,b.vy)+.3+.32*(p.vx*nx+p.vy*ny),5,16);
        Object.assign(b,{x:p.x+40*nx,y:p.y+40*ny,vx:v*nx,vy:v*ny});fx(s,'frappe',b.x,b.y)
       }
