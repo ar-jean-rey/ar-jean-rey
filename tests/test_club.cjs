@@ -1,12 +1,12 @@
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
 const read=f=>fs.readFileSync(f,'utf8');
 const max=JSON.parse(read('script.js').match(/const capacitesClub = (.*);/)[1]);
-assert.deepEqual(max,JSON.parse(read('supabase/club.sql').match(/limite:=\('(.*?)'/)[1]));
-const {a,b}=vm.runInNewContext(read('jeux/commun/club/moteur.js')+read('jeux/commun/club/scene.js')+';({a:ArcadeClub,b:SceneClub})',{MathChess:require('../jeux/echecs/chess-engine.js')});
+assert.deepEqual(max,JSON.parse(read('supabase/extension120.sql').match(/limite:=\('(.*?)'/)[1]));
+const {a,b}=vm.runInNewContext(read('jeux/commun/club/disciplines.js')+read('jeux/commun/club/moteur.js')+read('jeux/commun/club/scene.js')+';({a:ArcadeClub,b:SceneClub})',{MathChess:require('../jeux/echecs/chess-engine.js')});
 const c=new Proxy({save(){},restore(){},translate(){},rotate(){},scale(){},createLinearGradient:()=>({addColorStop(){}})},{get:(t,k)=>t[k]||((...args)=>{for(const n of args)if(typeof n==='number')assert(Number.isFinite(n),k)})});
 for(const [id,n] of Object.entries(max)){
  const s=a.start(id,n);
- for(let t=0;t<1850&&s.win===null;t++){
+ for(let t=0;t<3000&&s.win===null;t++){
   if(t%13===0)for(let i=0;i<n;i++)a.input(s,i,(t*37+i*21)%801,(t*7+i*19)%451);
   a.step(s);
   if(t%100===0)b.draw(c,s,n-1)
@@ -24,7 +24,7 @@ s=a.start('flotte',2);
 for(let i=0;i<2;i++)a.input(s,i,0,0,'ready');
 for(let k=0;k<64;k++)if(s.fleets[1][k])a.input(s,0,225+k%8*50,50+(k>>3)*50);
 assert.equal(s.win,0);
-console.log('25 modes simulés à capacité maximale, dessins et coups vérifiés');
+console.log('35 modes simulés à capacité maximale, dessins et coups vérifiés');
 for(const id of ['billard','mini-golf']){
  const power=p=>{
   const g=a.start(id,2);
@@ -75,7 +75,7 @@ assert.equal(s.receiver,4);assert.equal(s.turn,0);assert.equal(s.fx.type,'passe'
 a.input(s,0,420,225,6,.5);assert(!s.rolling);
 a.input(s,0,780,180,4,.65);assert(s.rolling);assert.equal(s.receiver,null);
 s=a.start('mini-golf',2);
-assert.equal(a.courses.length,12);
+assert.equal(a.courses.length,15);
 for(let i=0;i<a.courses.length;i++){
  s.round=i+1;a.course(s);b.draw(c,s,0);
  const m=a.courses[i],p=s.players[0];
@@ -95,4 +95,28 @@ for(let i=0;i<a.courses.length;i++){
   p.x=m.trees[0][0];p.y=m.trees[0][1];p.vx=10;a.terrain(s,p);assert(p.vx<9)
  }
 }
-console.log("Passes, douze parcours, tunnels, portails, eau et sapins OK");
+console.log("Passes, quinze parcours, tunnels, portails, eau et sapins OK");
+for(const id of a.extension.ids){
+ let state=a.start(id,2);
+ for(let t=0;t<3100&&state.win===null;t++){
+  for(let i=0;i<2;i++){
+   if(a.extension.coop.includes(id)){
+    const suite=state.commande||state.code;
+    const width=720/(state.code?6:5);
+    if(i===t%2)a.input(state,i,40+width*(suite[state.index]+.5),300)
+   }else if(t%5===0)a.extension.bot(state,i,i+1)
+  }
+  a.step(state);
+  if(t===45)state=JSON.parse(JSON.stringify(state))
+ }
+ assert.notEqual(state.win,null,id);
+ if(a.extension.coop.includes(id))assert.equal(state.win,-4,id);
+ if(a.extension.tour.includes(id))assert.equal(state.round,state.manches+1,id);
+ assert(state.players.every(p=>Number.isFinite(p.score)),id)
+}
+s=a.start('bowling',2);
+a.input(s,1,400,225);assert(!s.tir);
+a.input(s,0,400,225);assert.equal(s.tir.points,10);
+for(let t=0;t<45;t++)a.step(s);
+assert.equal(s.players[0].score,10);assert.equal(s.turn,1);
+console.log('Dix fins de partie, coopération, reprise réseau et strike vérifiés.');

@@ -1,11 +1,21 @@
 const guidesJeux = {
+  "restaurant": ["Prépare toutes les commandes avant la fermeture.", "Clique ou touche les ingrédients de gauche à droite dans l’ordre indiqué. La commande est commune."],
+  "evasion": ["Mémorise les codes pour ouvrir les portes ensemble.", "Observe la suite puis clique ou touche les symboles dans le même ordre. Chacun peut jouer."],
+  "robots": ["Survis dans l’arène et touche les autres robots.", "Clique ou touche pour avancer et tirer dans cette direction. Maintiens et glisse pour viser."],
+  "parkour": ["Arrive en tête du parcours.", "Clique ou touche une voie pour sauter vers elle. Saute juste avant les barrières."],
+  "regate": ["Franchis la ligne en premier.", "Touche ou clique sur une des trois voies. Évite les obstacles et prends les accélérateurs."],
+  "basket": ["Réussis cinq tirs dans le panier mobile.", "Clique ou touche le centre du panier quand il passe devant toi."],
+  "badminton": ["Fais tomber le volant dans le camp adverse.", "Glisse pour te déplacer. Touche près du joueur quand le volant descend pour le renvoyer."],
+  "flechettes": ["Marque le plus de points en neuf tirs.", "Clique ou touche la cible. Compense le mouvement du viseur et vise le centre ou les triples."],
+  "air-hockey": ["Envoie le palet dans le but adverse.", "Glisse ton palet sur ta moitié de terrain avec la souris ou le doigt."],
+  "bowling": ["Fais tomber le plus de quilles en cinq lancers.", "Clique ou touche la piste au bon moment. La visée oscille."],
   "billard": [
     "Rentre tes sept billes, puis la noire.",
     "Le premier joueur a les pleines, le second les rayées. Glisse depuis la blanche vers ta cible. Plus la flèche est longue, plus tu tires fort. Relâche pour tirer. Reviens sur la blanche pour annuler."
   ],
   "mini-golf": [
     "Mets la balle dans le trou en dix coups maximum par piste.",
-    "Glisse depuis la balle et relâche pour tirer. La longueur de la flèche règle la force. Vise l’entrée du tunnel ou un portail. Les sapins ralentissent, l’eau te renvoie au départ. Termine les douze pistes. Pour annuler, reviens sur la balle avant de relâcher."
+    "Glisse depuis la balle et relâche pour tirer. La longueur de la flèche règle la force. Vise l’entrée du tunnel ou un portail. Les sapins ralentissent, l’eau te renvoie au départ. Termine les quinze pistes. Pour annuler, reviens sur la balle avant de relâcher."
   ],
   "mini-foot": [
     "Marque trois buts. Les bleus vont à droite, les rouges à gauche.",

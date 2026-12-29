@@ -44,7 +44,7 @@ async def run():
         assert await p.locator('#accent').is_enabled()
         assert not await p.inner_text('#emojiFete')
         await p.evaluate("()=>{retenirDecor('christmas');applySeason()}")
-        assert await p.inner_text('#seasonSubtitle')=='41 jeux à découvrir'
+        assert await p.inner_text('#seasonSubtitle')=='51 jeux à découvrir'
         for width in [320,390,1280]:
             await p.set_viewport_size(dict(width=width,height=740))
             assert await p.locator('#seasonBanner').evaluate('b=>b.scrollWidth<=b.clientWidth+1')
@@ -68,7 +68,7 @@ async def run():
         await p.set_viewport_size(dict(width=1280,height=720))
         print('Classement avec pseudos longs et écrans étroits OK')
         assert await p.title()=="ar-jean-rey"
-        assert await p.locator('#games .game').count()==41
+        assert await p.locator('#games .game').count()==51
         await p.click('#enLigne')
         assert 'Connecte-toi' in await p.inner_text('#statutClub')
         await p.keyboard.press('Escape')
@@ -84,7 +84,7 @@ async def run():
         assert await p.locator('#seasonBanner').is_hidden()
         await p.click('#resetRecherche')
         assert await p.locator('#seasonBanner').is_visible()
-        assert await p.locator('#games .game').count()==41
+        assert await p.locator('#games .game').count()==51
         await p.locator('#games [data-actifs=mini-foot]').first.click()
         await p.locator('#lancerJeu').wait_for()
         assert await p.locator('#player').is_hidden()
@@ -107,7 +107,8 @@ async def run():
             assert await p.locator('#guidePartie summary').text_content()=='Comment jouer ?'
             assert 'Appareils' in await p.locator('#infosJeu').text_content()
             await p.locator('#presentation [data-close]').click()
-        print('41 fiches de jeux ouvertes et fermées')
+        print('51 fiches de jeux ouvertes et fermées')
+        await p.evaluate("""()=>{window.maintenanceActive=true;openGame(games[0]);if(current)throw Error('Maintenance inactive');delete window.maintenanceActive}""")
         await p.fill('#search','dames')
         await p.click('#games .play')
         await p.click('#lancerJeu')
@@ -122,6 +123,7 @@ async def run():
         await frame.locator('#match canvas').click()
         await p.wait_for_function("()=>!!JSON.parse(localStorage['jeux.club.dames']||'null')?.game?.t",timeout=9000)
         await p.reload()
+        await p.evaluate("""()=>{window.maintenanceActive=true;openGame(games[0]);if(current)throw Error('Maintenance inactive');delete window.maintenanceActive}""")
         await p.fill('#search','dames')
         await p.click('#games .play')
         assert await p.inner_text('#lancerJeu')=='Reprendre'

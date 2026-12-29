@@ -78,7 +78,7 @@ function toast(s) {
   toastTimer = setTimeout(() => ($("toast").hidden = true), 2500);
 }
 const searchKey = (text) => norm(text).replace(/[^a-z0-9]+/g, "");
-const capacitesClub = {"billard":2,"dames":2,"flotte":2,"mini-golf":8,"croquis":12,"cache-cache":10,"blindes":10,"mini-foot":4,"obstacles":12,"echecs":2,"memory":2,"ping-pong":2,"agario":20,"slitherio":20,"diepio":10,"snake":10,"2048":2,"fish":8,"clash-royal":4,"survit-au-zombit":4,"tower-defence":4,"gere-ton-village":4,"jeu-de-voiture":8,"morpion":2,"puissance-4":2};
+const capacitesClub = {"billard": 2, "dames": 2, "flotte": 2, "mini-golf": 8, "croquis": 12, "cache-cache": 10, "blindes": 10, "mini-foot": 4, "obstacles": 12, "echecs": 2, "memory": 2, "ping-pong": 2, "agario": 20, "slitherio": 20, "diepio": 10, "snake": 10, "2048": 2, "fish": 8, "clash-royal": 4, "survit-au-zombit": 4, "tower-defence": 4, "gere-ton-village": 4, "jeu-de-voiture": 8, "morpion": 2, "puissance-4": 2, "bowling": 4, "air-hockey": 2, "flechettes": 4, "badminton": 2, "basket": 4, "regate": 8, "parkour": 10, "robots": 8, "evasion": 4, "restaurant": 4};
 function filtered() {
   let q = searchKey($("search").value),
     a = games.filter(
@@ -127,9 +127,10 @@ function presenter(g){
   const appareil={desktop:"Ordinateur",mobile:"Mobile",both:"Ordinateur · Mobile"};
   let mode="Solo";
   if(!id)mode="Jeu externe";
+  else if(["restaurant","evasion"].includes(id))mode="Solo ou coopération en salon";
   else if(id==="croquis")mode="Deux sur cet écran ou en ligne";
   else if(["agario","slitherio","diepio"].includes(id))mode="Solo contre des bots";
-  else if(duel||["billard","mini-foot","mini-golf","dames","echecs","ping-pong"].includes(id))mode="Solo · Deux sur cet appareil";
+  else if(duel||["bowling","flechettes","basket","billard","mini-foot","mini-golf","dames","echecs","ping-pong"].includes(id))mode="Solo · Deux sur cet appareil";
   const lignes=[["Appareils",appareil[g.device]||"Compatibilité non vérifiée"],["Modes",mode]];
   const places=capacitesClub[id];
   if(places){
@@ -272,10 +273,17 @@ function render() {
     }
   }
 }
+function retenirPartie(nom,bilan,cle){
+  if(modeLibre)return;
+  const h=read("jeux.historique",[]);
+  if(cle&&h.some(x=>x.cle===cle))return;
+  save("jeux.historique",[{nom,bilan,cle,date:Date.now()},...h].slice(0,50));
+}
 function record() {
   if (!current) return;
   window.dispatchEvent(new Event("jeu:sortie"));
   stats[current.url] ??= { plays: 0, seconds: 0 };
+  retenirPartie(current.name,Math.round((Date.now()-started)/1000)+" s");
   stats[current.url].seconds += (Date.now() - started) / 1000;
   save("jeux_stats", stats);
 }
@@ -285,6 +293,7 @@ function sortieConfirmee(){
   return confirm("Quitter cette partie ?");
 }
 function openGame(g) {
+  if(window.maintenanceActive===true&&stockageJeux.uid!==ADMIN_ID)return toast("Maintenance en cours. Réessaie plus tard.");
   if (document.body.classList.contains("avantProfil")) return;
   if (!g) return toast("Aucun jeu disponible");
   if (current) {
@@ -358,7 +367,7 @@ function loadFrame() {
     if (current !== lancement || frame.dataset.lancement !== numero) return;
     $("frame").src =
     dossier
-      ? new URL("jeux/" + dossier + "/index.html?v=119", document.baseURI).href
+      ? new URL("jeux/" + dossier + "/index.html?v=120", document.baseURI).href
       : current.url;
   };
   if (local) Promise.allSettled([premierDecor,window.restaurerJeu?.(dossier)]).then(charger);
@@ -573,7 +582,9 @@ async function amis(action="liste",parametre=""){
    if(a.etat==="reçue")ligne.append(button("Accepter",()=>amis("accepter",a.id)));
    if(a.etat==="ami"){
     const online=window.amisClub?.[a.id];
-    ligne.append(el("small",online===undefined?"Hors ligne":games.find(g=>g.dossier===online)?.name||"En ligne"),button("Inviter",()=>{$("amis").close();ouvrirClub("dames",a)}),
+    const code=window.salonsAmis?.[a.id];
+    if(code)ligne.append(button("Rejoindre",()=>{$("amis").close();window.rejoindreAmi(code)}));
+    ligne.append(el("small",online===undefined?"Hors ligne":online==="absent"?"Absent":games.find(g=>g.dossier===online)?.name||"En ligne"),button("Inviter",()=>{$("amis").close();ouvrirClub("dames",a)}),
       button("Bloquer",async()=>{if(confirm("Bloquer les invitations de "+a.pseudo+" ?")){
         const {error}=await db.rpc("club",{action:"bloquer",ami:a.id});if(error)toast("Blocage impossible");else amis()
       }}))

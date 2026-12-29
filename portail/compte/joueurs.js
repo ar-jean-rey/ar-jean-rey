@@ -78,6 +78,7 @@
     $("choixLocal").hidden = !s.profils.length;
     $("nouveauJoueur").hidden = !profil.pseudo && !s.profils.length;
   }
+  let choixTitre="";
   function resume(){
     if($("pseudoHaut")){
       const publicProfile=read("profilPublic",{})||{};
@@ -129,6 +130,26 @@
     const reste=10-n%10;
     $("palierSuivant").textContent="Niveau "+(niveau+1)+" dans "+reste+(reste===1?" trophée":" trophées");
     const badges=[["Premier trophée",n,1],["Collection",n,25],["Maîtrise",m,1],["Assiduité",jours.size,7],["Platine",obtenus.filter(t=>t[0]==="Platine").length,1]];
+    const fetes=new Set(dates.map(x=>automaticSeason(new Date(x))));
+    fetes.delete("classic");
+    badges.push(["Champion",m,5],["Fidèle",semainesFinies,10],["En fête",fetes.size,3]);
+    const titres=["","Explorateur","Stratège","Pilote"];
+    if(m>=5)titres.push("Champion");
+    if(semainesFinies>=10)titres.push("Fidèle");
+    for(const k of fetes)titres.push(SEASONS[k].icon+" "+SEASONS[k].name);
+    const select=$("styleTitre");
+    select.replaceChildren(...titres.map(v=>new Option(v||"Automatique",v)));
+    select.value=titres.includes(choixTitre)?choixTitre:"";
+    $("titreEquipe").textContent=select.value||titre;
+    $("titreHaut").textContent=read("profilPublic",{})?.titre||titre;
+    select.onchange=()=>{choixTitre=select.value;$("titreEquipe").textContent=choixTitre||titre;modifier()};
+    const historique=read("jeux.historique",[]);
+    const rows=games.filter(g=>stats[g.url]?.plays||records.some(([id])=>id===g.dossier)).map(g=>{
+      const r=records.find(([id])=>id===g.dossier)?.[1]||{},q=stats[g.url]||{};
+      return el("p",g.name+" · "+(q.plays||0)+" lancements ici · "+Math.floor((r.seconds||q.seconds||0)/60)+" min · Record "+(r.best||0)+" · "+(r.ach?.length||0)+" trophées")
+    });
+    $("statsDetail").replaceChildren(...(rows.length?rows:[el("p","Lance un jeu pour voir tes statistiques.")]));
+    $("partiesDetail").replaceChildren(...historique.map(h=>el("p",new Date(h.date).toLocaleString("fr-BE")+" · "+h.nom+" · "+h.bilan)));
     $("badges").replaceChildren(...badges.map(([nom,v,but])=>el("span",nom+" · "+(v>=but?"Obtenu":v+"/"+but),v>=but?"gagne":"")));
 
     $("solde").textContent=n*10+" XP · "+Math.max(0,solde)+" pièces · 1 trophée par jour +10 ("+Number(jours.has(today))+"/1) · 5 par semaine +50 ("+Math.min(5,semaines.get(week)||0)+"/5)";
@@ -161,10 +182,11 @@
     else image.removeAttribute("src");
   }
   function fiche() {
-    return {prive:!!$("prive").checked,banniere:$("banniere").value,pseudo: $("monPseudo").value.trim(),
+    return {...(choixTitre?{titre:choixTitre}:{}),prive:!!$("prive").checked,banniere:$("banniere").value,pseudo: $("monPseudo").value.trim(),
       ...(photo ? {photo} : {})};
   }
   function afficherProfil(data) {
+    choixTitre=String(data?.titre||"").slice(0,40);
     $("monPseudo").value = String(data?.pseudo || "").slice(0,24);
     $("choixPrive").hidden=!s.uid;
     $("prive").checked=data?.prive===true;

@@ -50,8 +50,8 @@ for(const webgl of [true,false]){
  }
 }
 const jeux=vm.runInNewContext(read("jeux.js")+";GAMES");
-assert.equal(jeux.length,41);
-assert.equal(jeux.filter(g=>g.isnew).length,16);
+assert.equal(jeux.length,51);
+assert.equal(jeux.filter(g=>g.isnew).length,26);
 assert.equal(jeux.filter(g=>["agario","slitherio","diepio","morpion","puissance-4"].includes(g.dossier)).length,5);
 console.log("Morpion, village en 3D simulée et en 2D, catalogue et nouveautés vérifiés.");
 const html=read("index.html");
@@ -76,11 +76,11 @@ for(const [,file] of html.matchAll(/<script defer src="([^"?]+)\?v=/g)){
  vm.runInContext(read(file),portal,{filename:file});
 }
 assert.equal(gate,false);
-assert.equal(ids.games.children.length,41);
+assert.equal(ids.games.children.length,51);
 ids.search.value="village";ids.search.oninput();
 assert.equal(ids.games.children.length,1);
 ids.games.children[0].children[0].click();
 assert.equal(ids.titreJeu.textContent,"Gère ton village");
 vm.runInContext("navigate('Multijoueur')",portal);
-assert.equal(ids.games.children.length,25);
+assert.equal(ids.games.children.length,35);
 console.log("Accueil invité, recherche, fiche et catégorie multijoueur vérifiés.");

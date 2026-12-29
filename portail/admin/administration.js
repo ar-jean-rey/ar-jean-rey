@@ -146,6 +146,7 @@ async function refreshAdmin() {
   Promise.resolve(db.rpc("club",{action:"bilan"})).then(({data:d})=>{
     if(d)$("activiteAdmin").textContent=d.presents+" en ligne · "+d.salons+" salons · "+d.visiteurs+" joueurs connectés sur 7 jours"
   }).catch(()=>{});
+  pilotage();
   chargerAide();
   let c = await db
     .from("catalog_config")
@@ -429,3 +430,35 @@ async function chargerAide(){
   }
 }
 $("majAide").onclick=chargerAide;
+
+async function pilotage(acte="bilan",params={}){
+  const bouton=$("maintenance"),etat=$("etatProgramme");
+  const {data,error}=await db.rpc("pilotage",{acte,...params});
+  if(error||!data){etat.textContent=error?.message||"Tableau indisponible";return}
+  const {jours,programme:p,journal,alertes}=data;
+  const max=Math.max(1,...jours.map(j=>j.total));
+  $("semaineAdmin").replaceChildren(...jours.map(j=>{
+    const col=el("div"),bar=el("div");
+    bar.style.height=2+j.total/max*72+"px";
+    col.append(el("strong",String(j.total)),bar,el("small",j.jour.slice(5).split("-").reverse().join("/")));
+    return col
+  }));
+  bouton.disabled=false;
+  bouton.textContent=p.maintenance?"Rouvrir les jeux":"Activer la maintenance";
+  bouton.onclick=()=>{if(p.maintenance||confirm("Bloquer les nouveaux lancements et salons ? Les parties en cours pourront finir."))pilotage(p.maintenance?"ouvrir":"fermer")};
+  const menu=$("progFete");
+  menu.replaceChildren(...Object.entries(SEASONS).filter(([k])=>k!=="classic").map(([k,v])=>new Option(v.icon+" "+v.name,k)));
+  const date=d=>new Date(d).toLocaleString("fr-BE");
+  etat.textContent=p.fete?(Date.parse(p.fin)<=Date.now()?"Terminé · ":"")+(SEASONS[p.fete]?.name||p.fete)+" · "+date(p.debut)+" → "+date(p.fin):"Aucune fête programmée";
+  $("progAnnuler").disabled=!p.fete;
+  $("progAnnuler").onclick=()=>pilotage("annuler");
+  $("progValider").onclick=()=>{
+    const a=new Date($("progDebut").value),b=new Date($("progFin").value);
+    if(!(a<b&&b>Date.now())){etat.textContent="Vérifie les deux dates.";return}
+    if(!p.fete||confirm("Remplacer la programmation actuelle ?"))pilotage("programmer",{evenement:menu.value,depart:a.toISOString(),arrivee:b.toISOString()})
+  };
+  $("traces").replaceChildren(...(journal||[]).map(j=>el("p",date(j.date_action)+" · "+j.libelle)));
+  $("anomalies").replaceChildren(...(alertes||[]).map(j=>el("p",(games.find(g=>g.dossier===j.game)?.name||j.game)+" · "+j.total)));
+  if(!alertes?.length)$("anomalies").textContent="Aucune anomalie détectée";
+  if(acte!=="bilan")lireDecor()
+}
