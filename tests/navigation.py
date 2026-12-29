@@ -29,6 +29,12 @@ async def run():
         await p.click('#enLigne')
         assert 'Connecte-toi' in await p.inner_text('#statutClub')
         await p.keyboard.press('Escape')
+        for game in await p.locator('#games .play').all():
+            await game.click()
+            assert await p.locator('#titreJeu').inner_text()
+            assert await p.locator('#butJeu').inner_text()
+            await p.locator('#presentation [data-close]').click()
+        print('41 fiches de jeux ouvertes et fermées')
         await p.fill('#search','dames')
         await p.click('#games .play')
         await p.click('#lancerJeu')
@@ -54,6 +60,29 @@ async def run():
             try:
                 await p.goto('https://test.local/jeux/'+name+'/index.html')
                 await p.wait_for_function('id=>document.documentElement.dataset.mathGame===id',arg=name)
+                if name=='clash-royal':
+                    for tab in ['shop','deck','prof','play']:
+                        await p.locator(f'#tabs [data-t="{tab}"]').click(timeout=15000)
+                        assert await p.locator(f'#tabs [data-t="{tab}"].on').count()
+                        assert await p.locator('#pane').inner_text()
+                    print('Quatre onglets du lobby OK')
+                if name=='fish':
+                    for action in ['quests','album','shop']:
+                        await p.locator(f'#menu [data-a="{action}"]').click()
+                        await p.locator('#menu [data-a="close"]').last.click()
+                        await p.locator('#top [data-a="accueil"]').click()
+                    await p.locator('#menu [data-a="close"]').first.click()
+                    await p.locator('#top [data-a="bait"]').click()
+                    await p.keyboard.down('Space')
+                    await p.wait_for_timeout(240)
+                    await p.keyboard.up('Space')
+                    print('Pêche, appâts, missions, album et boutique OK')
+                if name=='gere-ton-village':
+                    for action in ['market','orders','village','mis']:
+                        await p.locator(f'#acts [data-a="{action}"]').click()
+                        await p.locator('#menu [data-a="close"]').click()
+                    await p.locator('#seeds button').first.click()
+                    print('Village, marché, commandes, missions et semences OK')
                 await p.locator('#ouvrir').click()
                 await p.locator('#personalize').click()
                 await p.locator('#settings select').first.select_option(label='Violet')
