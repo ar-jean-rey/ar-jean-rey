@@ -9,6 +9,7 @@ const SceneClub=(()=>{
   return [400+(x-400)*(1020-v*.8)/660,v]
  }
  function draw(c,s,me){
+  if(typeof Disciplines!=='undefined'&&Disciplines.ids.includes(s.id))return Disciplines.dessin(c,s,me);
   const {id,players:a}=s;
   const rect=(x,y,w,h,fill,r=0)=>{c.fillStyle=fill;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()};
   const circle=(x,y,r,f)=>{c.fillStyle=f;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()};

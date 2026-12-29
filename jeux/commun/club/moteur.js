@@ -1,5 +1,6 @@
 // Simulation à 30 pas par seconde. L’hôte applique les commandes des joueurs.
 const ArcadeClub=(()=>{
+ const extension=typeof Disciplines==='undefined'?null:Disciplines;
  const seq=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)),rnd=n=>Math.floor(Math.random()*n);
  const clamp=(n,a,b)=>Math.max(a,Math.min(n,b)),dist=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y);
  function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -17,6 +18,7 @@ const ArcadeClub=(()=>{
  }
  function start(id,n){
   const s={id,n,t:0,turn:0,win:null,info:'',players:seq(n,i=>({x:i%2?700:100,y:100+250*((i>>1)%2),hp:4,score:0,cd:0})),balls:[],walls:[],items:[],round:1};
+  if(extension?.ids.includes(id)){extension.init(s);return s}
   if(id==='dames')s.board=seq(64,i=>(i+(i>>3))%2?(i<24?-1:i>=40?1:0):0);
   if(id==='echecs'){s.chess=MathChess.initial();s.clock=[300,300];s.history=[]}
   if(id==='flotte'){s.ready=[false,false];s.selected=[4,4];s.fleets=[fleet(),fleet()];s.shots=[{},{}]}
@@ -115,7 +117,7 @@ const ArcadeClub=(()=>{
   }
   if(p.board.join()!==old)spawn(p)
  }
- const turns=['mini-foot','morpion','puissance-4','echecs','dames','flotte','billard','mini-golf','memory'];
+ const turns=[...(extension?.tour||[]),'mini-foot','morpion','puissance-4','echecs','dames','flotte','billard','mini-golf','memory'];
  // Positions miroir, gardien et joueur d'engagement compris.
  const tactiques=[
   ['3-2-1',[[49,225],[140,99],[140,351],[125,225],[256,154],[256,296],[342,225]]],
@@ -219,6 +221,7 @@ const ArcadeClub=(()=>{
   if(!p||s.win!==null||!Number.isFinite(x+y)||x<0||x>800||y<0||y>450||!Number.isFinite(power))return;
   if(id==='flotte'&&!s.ready.every(Boolean))return deploy(s,i,x,y,cmd);
   if(turns.includes(id)&&s.turn!==i)return;
+  if(extension?.ids.includes(id))return extension.entree(s,i,x,y);
   if(id==='flotte'&&cmd)return;
   if(['mini-foot','mini-golf','billard'].includes(id)){
    if(s.rolling)return;
@@ -366,6 +369,7 @@ const ArcadeClub=(()=>{
  function step(s){
   if(s.win!==null)return;
   const {id,players:a}=s;s.t++;
+  if(extension?.ids.includes(id))return extension.step(s,rank);
   if(s.rolling)return id==='mini-foot'?football(s):table(s);
   if(id==='echecs'&&s.t%30===0&&!--s.clock[s.turn])s.win=1-s.turn;
   if(id==='memory'&&s.flips.length===2&&s.t>=s.until){
@@ -454,5 +458,5 @@ const ArcadeClub=(()=>{
    else rank(s)
   }
  }
- return {start,step,input,moves,turns,holes,rank,dist,courses,course,terrain}
+ return {extension,start,step,input,moves,turns,holes,rank,dist,courses,course,terrain}
 })();

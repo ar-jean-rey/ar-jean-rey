@@ -1,12 +1,12 @@
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
 const read=f=>fs.readFileSync(f,'utf8');
 const max=JSON.parse(read('script.js').match(/const capacitesClub = (.*);/)[1]);
-assert.deepEqual(max,JSON.parse(read('supabase/club.sql').match(/limite:=\('(.*?)'/)[1]));
-const {a,b}=vm.runInNewContext(read('jeux/commun/club/moteur.js')+read('jeux/commun/club/scene.js')+';({a:ArcadeClub,b:SceneClub})',{MathChess:require('../jeux/echecs/chess-engine.js')});
+assert.deepEqual(max,JSON.parse(read('supabase/extension120.sql').match(/limite:=\('(.*?)'/)[1]));
+const {a,b}=vm.runInNewContext(read('jeux/commun/club/disciplines.js')+read('jeux/commun/club/moteur.js')+read('jeux/commun/club/scene.js')+';({a:ArcadeClub,b:SceneClub})',{MathChess:require('../jeux/echecs/chess-engine.js')});
 const c=new Proxy({save(){},restore(){},translate(){},rotate(){},scale(){},createLinearGradient:()=>({addColorStop(){}})},{get:(t,k)=>t[k]||((...args)=>{for(const n of args)if(typeof n==='number')assert(Number.isFinite(n),k)})});
 for(const [id,n] of Object.entries(max)){
  const s=a.start(id,n);
- for(let t=0;t<1850&&s.win===null;t++){
+ for(let t=0;t<3000&&s.win===null;t++){
   if(t%13===0)for(let i=0;i<n;i++)a.input(s,i,(t*37+i*21)%801,(t*7+i*19)%451);
   a.step(s);
   if(t%100===0)b.draw(c,s,n-1)
@@ -24,7 +24,7 @@ s=a.start('flotte',2);
 for(let i=0;i<2;i++)a.input(s,i,0,0,'ready');
 for(let k=0;k<64;k++)if(s.fleets[1][k])a.input(s,0,225+k%8*50,50+(k>>3)*50);
 assert.equal(s.win,0);
-console.log('25 modes simulés à capacité maximale, dessins et coups vérifiés');
+console.log('35 modes simulés à capacité maximale, dessins et coups vérifiés');
 for(const id of ['billard','mini-golf']){
  const power=p=>{
   const g=a.start(id,2);

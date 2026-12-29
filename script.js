@@ -78,7 +78,7 @@ function toast(s) {
   toastTimer = setTimeout(() => ($("toast").hidden = true), 2500);
 }
 const searchKey = (text) => norm(text).replace(/[^a-z0-9]+/g, "");
-const capacitesClub = {"billard":2,"dames":2,"flotte":2,"mini-golf":8,"croquis":12,"cache-cache":10,"blindes":10,"mini-foot":4,"obstacles":12,"echecs":2,"memory":2,"ping-pong":2,"agario":20,"slitherio":20,"diepio":10,"snake":10,"2048":2,"fish":8,"clash-royal":4,"survit-au-zombit":4,"tower-defence":4,"gere-ton-village":4,"jeu-de-voiture":8,"morpion":2,"puissance-4":2};
+const capacitesClub = {"billard": 2, "dames": 2, "flotte": 2, "mini-golf": 8, "croquis": 12, "cache-cache": 10, "blindes": 10, "mini-foot": 4, "obstacles": 12, "echecs": 2, "memory": 2, "ping-pong": 2, "agario": 20, "slitherio": 20, "diepio": 10, "snake": 10, "2048": 2, "fish": 8, "clash-royal": 4, "survit-au-zombit": 4, "tower-defence": 4, "gere-ton-village": 4, "jeu-de-voiture": 8, "morpion": 2, "puissance-4": 2, "bowling": 4, "air-hockey": 2, "flechettes": 4, "badminton": 2, "basket": 4, "regate": 8, "parkour": 10, "robots": 8, "evasion": 4, "restaurant": 4};
 function filtered() {
   let q = searchKey($("search").value),
     a = games.filter(
@@ -129,7 +129,7 @@ function presenter(g){
   if(!id)mode="Jeu externe";
   else if(id==="croquis")mode="Deux sur cet écran ou en ligne";
   else if(["agario","slitherio","diepio"].includes(id))mode="Solo contre des bots";
-  else if(duel||["billard","mini-foot","mini-golf","dames","echecs","ping-pong"].includes(id))mode="Solo · Deux sur cet appareil";
+  else if(duel||["bowling","flechettes","basket","billard","mini-foot","mini-golf","dames","echecs","ping-pong"].includes(id))mode="Solo · Deux sur cet appareil";
   const lignes=[["Appareils",appareil[g.device]||"Compatibilité non vérifiée"],["Modes",mode]];
   const places=capacitesClub[id];
   if(places){
@@ -358,7 +358,7 @@ function loadFrame() {
     if (current !== lancement || frame.dataset.lancement !== numero) return;
     $("frame").src =
     dossier
-      ? new URL("jeux/" + dossier + "/index.html?v=119", document.baseURI).href
+      ? new URL("jeux/" + dossier + "/index.html?v=120", document.baseURI).href
       : current.url;
   };
   if (local) Promise.allSettled([premierDecor,window.restaurerJeu?.(dossier)]).then(charger);

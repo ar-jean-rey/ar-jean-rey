@@ -6,8 +6,9 @@ function partieClub(root,id,options={}){
   try{const data=JSON.parse(stockageJeux.getItem(key));if(data?.stats){stats=data.stats;if(!nouvellesManches.has(id)&&data.game?.id===id)s=data.game}}catch{}
   MathV7.register({id,...objectifsJeux[id],actions:[],mesures:()=>[stats.fin,stats.wins,stats.best],defis:()=>[stats.fin>0,stats.best>=2,stats.fin>=10,stats.best>=5]},()=>stats.wins,{})
  }
- const multi=['obstacles','blindes','cache-cache'].includes(id);
- const fresh=()=>engine.start(id,multi?4:2);
+ const extra=engine.extension?.ids.includes(id);
+ const multi=['regate','parkour','robots','obstacles','blindes','cache-cache'].includes(id);
+ const fresh=()=>engine.start(id,extra&&engine.extension.coop.includes(id)?1:multi?4:2);
  if(s&&id==='mini-golf')s.walls=engine.courses[s.round-1].walls;
  if(s&&id==='mini-foot'&&!s.team)s=null;
  if(s&&id==='flotte'&&!s.ready){s.ready=[true,true];s.selected=[4,4]}
@@ -25,11 +26,11 @@ function partieClub(root,id,options={}){
  let guess=-1;
  const pass=button('Faire deviner',()=>{guess=s.turn;pass.hidden=true});
  const pause=button('Pause',()=>{paused=!paused;pause.textContent=paused?'Reprendre':'Pause';save()});
- const again=button('Rejouer',()=>{if(net)return options.again();guess=-1;s=local?engine.start(id,2):fresh();done=paused=false;started=true;pause.textContent='Pause';save();controls()});
+ const again=button(net?'Revanche':'Rejouer',()=>{if(net)return options.again();guess=-1;s=local?engine.start(id,2):fresh();done=paused=false;started=true;pause.textContent='Pause';save();controls()});
  const leave=button('Retour',()=>options.leave?.());
  function controls(){
   pass.hidden=!local||id!=='croquis'||done||guess===s.turn;
-  debut.hidden=started||id==='croquis';duo.hidden=started||!['billard','mini-foot','mini-golf','dames','croquis'].includes(id);
+  debut.hidden=started||id==='croquis';duo.hidden=started||!['bowling','flechettes','basket','billard','mini-foot','mini-golf','dames','croquis'].includes(id);
   online.hidden=started;pause.hidden=!!net||!started||done;again.hidden=net?(!done||me!==0):!started;leave.hidden=!net
  }
  if(net)started=true;
@@ -105,7 +106,7 @@ function partieClub(root,id,options={}){
  canvas.onpointermove=e=>{
   if(!canvas.hasPointerCapture(e.pointerId))return;
   if(charged)aiming(e);
-  else if(!engine.turns.includes(id)&&!['obstacles','2048','gere-ton-village'].includes(id)&&(id!=='croquis'||local||me===s.turn))pointer(e)
+  else if(!engine.turns.includes(id)&&!['evasion','parkour','restaurant','obstacles','2048','gere-ton-village'].includes(id)&&(id!=='croquis'||local||me===s.turn))pointer(e)
  };
  canvas.onpointerup=e=>{if(aim)aiming(e)};
  canvas.onlostpointercapture=canvas.onpointercancel=e=>{lastPoint=null;if(aim?.pointer===e.pointerId)cancel()};
@@ -156,6 +157,7 @@ function partieClub(root,id,options={}){
   if(shot)engine.input(s,i,...shot)
  }
  function bot(i){
+  if(extra)return engine.extension.bot(s,i);
   const p=s.players[i];
   if(id==='flotte'&&!s.ready.every(Boolean)){if(!s.ready[i])engine.input(s,i,0,0,'ready');return}
   if(engine.turns.includes(id)&&s.turn!==i||s.rolling)return;
@@ -236,7 +238,7 @@ function partieClub(root,id,options={}){
   });
   const won=s.win;
   const result=won===-1?'Égalité':won===-2?'Défaite':won===-3?'Les joueurs cachés gagnent':won===-4?'Mission réussie':(['mini-foot','clash-royal'].includes(id)?won?'Rouges':'Bleus':name(won))+' · Victoire';
-  const timer=id==='croquis'?s.until-s.t:1800-s.t;
+  const timer=id==='croquis'?s.until-s.t:(s.limite||1800)-s.t;
   let info=engine.turns.includes(id)?(s.rolling?'En mouvement…':name(s.turn)+' joue')+(id==='mini-golf'?' · Piste '+s.round+'/'+engine.courses.length+' · '+engine.courses[s.round-1].name:''):(id==='croquis'?name(s.turn)+' dessine · ':'')+Math.max(0,Math.ceil(timer/30))+' s';
   if(id==='croquis'&&local&&guess===s.turn)info='À '+name(1-s.turn)+' de deviner';
   if(id==='cache-cache'&&me>0&&s.t<90)info='Cache-toi ! '+Math.ceil((90-s.t)/30);
@@ -250,7 +252,7 @@ function partieClub(root,id,options={}){
   delta+=Math.min(150,t-(old||t));old=t;
   if(started&&!paused&&!done&&me===0){
    while(delta>=1000/30&&s.win===null){
-    if(!net&&!local&&s.t%20===19)for(let i=1;i<s.n;i++)bot(i);
+    if(!net&&!local&&(s.t+1)%(extra?5:20)===0)for(let i=1;i<s.n;i++)bot(i);
     engine.step(s);delta-=1000/30;
     if(!net&&s.t%90===0)save()
    }

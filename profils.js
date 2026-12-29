@@ -1,6 +1,6 @@
 // Le profil conserve les résultats, jamais la position de ces manches.
 const nouvellesManches = new Set([
-  "billard","mini-foot","mini-golf","agario","snake","slitherio","clash-royal",
+  "bowling","air-hockey","flechettes","badminton","basket","regate","parkour","robots","evasion","restaurant","billard","mini-foot","mini-golf","agario","snake","slitherio","clash-royal",
   "2048","flappy-birth","morpion","ping-pong","memory","casse-brique","invasion",
   "taupe","pendu","dino","puissance-4","traineau-du-pere-noel","jeu-de-voiture",
   "doodle","flotte","croquis"
@@ -30,6 +30,16 @@ const stockageJeux = (() => {
   const prefix = uid ? "arcade.compte."+uid+"." : actif ? "arcade." + actif + "." : "";
   const backupKeys = {
     "billard": ["jeux.club.billard"],
+    "restaurant": ["jeux.club.restaurant"],
+    "evasion": ["jeux.club.evasion"],
+    "robots": ["jeux.club.robots"],
+    "parkour": ["jeux.club.parkour"],
+    "regate": ["jeux.club.regate"],
+    "basket": ["jeux.club.basket"],
+    "badminton": ["jeux.club.badminton"],
+    "flechettes": ["jeux.club.flechettes"],
+    "air-hockey": ["jeux.club.air-hockey"],
+    "bowling": ["jeux.club.bowling"],
     "flotte": ["jeux.club.flotte"],
     "dames": ["jeux.club.dames"],
     "mini-golf": ["jeux.club.mini-golf"],
