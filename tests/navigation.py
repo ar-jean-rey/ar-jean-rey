@@ -27,6 +27,7 @@ async def run():
         await p.evaluate("()=>{retenirDecor('christmas');applySeason()}")
         assert await p.locator('#accent').is_disabled()
         assert await p.locator('#theme').is_disabled()
+        assert not await p.locator('#titreHaut,#titreEquipe,#styleTitre,#bonusTitre').count()
         assert not await p.locator('#seasonIcon,#voirBande,#film').count()
         await p.evaluate("""()=>{
           const date=document.getElementById('essaiDate');
@@ -307,8 +308,12 @@ async def run():
                 print('Contrôle',name,essais,'actions propres au jeu',flush=True)
                 await p.goto("https://test.local/jeux/"+name+"/index.html")
                 await p.locator('#ouvrir').click()
-                await p.locator('button#open').click()
-                await p.locator('#pausePartie').click()
+                if name in ['badminton','restaurant','basket']:
+                    await p.locator('#pauseDirecte').click()
+                else:
+                    await p.locator('button#open').click()
+                    await p.locator('#pausePartie').click()
+                assert await p.locator('#pauseRapide progress').evaluate('n=>n.max>1 && n.value<=n.max')
                 reprise=p.locator('.commandesJeu dialog[open] button').first
                 await reprise.click()
                 assert await reprise.is_disabled() or not await reprise.is_visible()

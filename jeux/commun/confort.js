@@ -103,6 +103,14 @@ const confortJeu = (() => {
   function interrompre(manuel=false) {
     if (enAttente || pause || !racine || (manuel!==true && !reg.pauseAuto)) return;
     pause = true;
+    const p=lire("math.v71.progress."+id,{})||{};
+    const liste=tropheesJeu(id,p);
+    const acquis=liste.filter(t=>t[3]).length;
+    const bilan=reprise.querySelector("progress");
+    bilan.max=liste.length;bilan.value=acquis;
+    reprise.querySelector("strong").textContent=acquis+" / "+liste.length+" trophées";
+    reprise.querySelector("small").textContent=objectifsJeux[id].metric+" · "+Number(p.best||0).toLocaleString("fr-FR");
+    reprise.querySelector("p").textContent=guidesJeux[id]?.[1]||"";
     reprise.showModal();
   }
   addEventListener("blur", interrompre);
@@ -132,6 +140,7 @@ const confortJeu = (() => {
     <label>Qualité 3D au redémarrage<select data-reg="pixels"><option value="0.75">Économie</option><option value="1.25">Équilibrée</option><option value="2">Élevée</option></select></label>
     <label>Couleur du jeu<input type="color" data-reg="couleur"></label><p id="contraste"></p></details>
     <label><span><input type="checkbox" data-reg="pauseAuto"> Pause en arrière-plan</span></label>
+    <label><span><input type="checkbox" data-reg="instant"> Reprendre sans décompte</span></label>
     <button id="ralenti">Ralenti sans sauvegarde</button>`;
     root.append(panneau);
     const commandes = document.createElement("button");
@@ -161,10 +170,15 @@ const confortJeu = (() => {
     };
     reprise = document.createElement("dialog");
     reprise.innerHTML =
-      "<p>Pause</p><button>Reprendre</button>";
+      `<h2>Pause</h2><small></small><strong></strong>
+       <progress aria-label="Trophées obtenus"></progress>
+       <button>Reprendre</button><details><summary>Commandes</summary><p></p></details>`;
+    reprise.id="pauseRapide";
+    reprise.setAttribute("aria-label","Pause");
     root.append(reprise);
     reprise.oncancel = (e) => e.preventDefault();
     reprise.querySelector("button").onclick = (e) => {
+      if(reg.instant){reprise.close();pause=false;return}
       enAttente = true;
       e.target.disabled = true;
       let reste = 3;

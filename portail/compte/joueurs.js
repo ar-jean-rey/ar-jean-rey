@@ -78,7 +78,7 @@
     $("choixLocal").hidden = !s.profils.length;
     $("nouveauJoueur").hidden = !profil.pseudo && !s.profils.length;
   }
-  let choixTitre="";
+
   function resume(){
     if($("pseudoHaut")){
       const publicProfile=read("profilPublic",{})||{};
@@ -110,10 +110,10 @@
       $("combatsProfil").textContent="Clash Royale · "+v+(v===1?" victoire":" victoires")+" · "+d+(d===1?" défaite":" défaites");
     }
     const obtenus=listes.flat().filter(t=>t[3]);
-    const niveau=1+Math.floor(n/10),titre=niveau>=100?"Légende":niveau>=30?"Expert":niveau>=10?"Explorateur":"Recrue";
+    const niveau=1+Math.floor(n/10);
     const carte=$("carteProfil");
     carte.dataset.cadre=niveau>=75?"anime":niveau>=50?"or":niveau>=30?"argent":niveau>=10?"bronze":"";
-    $("palierProfil").textContent="Niveau "+niveau+" · "+titre+" · "+m+(m===1?" jeu maîtrisé":" jeux maîtrisés");
+    $("palierProfil").textContent="Niveau "+niveau+" · "+m+(m===1?" jeu maîtrisé":" jeux maîtrisés");
     const dates=records.flatMap(([id,r],i)=>listes[i].filter(t=>t[3]).map(t=>r.dates?.[t[1]])).filter(x=>x>0&&x<=Date.now());
     const jours=new Set(dates.map(x=>Math.floor(x/86400000))),semaines=new Map();
     for(const x of dates){
@@ -124,7 +124,7 @@
     const gain=n*5+obtenus.filter(t=>t[0]==="Platine").length*100+jours.size*10+semainesFinies*50;
     const offres=[["menthe","Vert clair",0,2],["cuivre","Cuivre",0,3],["argent","Argent",0,8],["or","Or",0,15],["vert","Vert",50],["rose","Rose",100],["jaune","Jaune",200],["bleu-nuit","Bleu nuit",0,5],["lilas","Violet clair",0,20]];
     const achats=read("couleursProfil",[]);
-    const avantTitres=gain-offres.reduce((n,[k,,prix])=>n+(achats.includes(k)?prix:0),0);
+    const apresAchats=gain-offres.reduce((n,[k,,prix])=>n+(achats.includes(k)?prix:0),0);
     const today=Math.floor(Date.now()/86400000),week=Math.floor((today+3)/7);
     $("xp").value=n%10*10;
     const reste=10-n%10;
@@ -134,28 +134,12 @@
     fetes.delete("classic");
     badges.push(["Champion",m,5],["Fidèle",semainesFinies,10],["En fête",fetes.size,3]);
     const compte=id=>listes[records.findIndex(([k])=>k===id)]?.filter(t=>t[3]).length||0;
-    const defis=[
-      ["Explorateur",n,5,"trophées",25],
-      ["Stratège",compte("dames")+compte("echecs"),6,"trophées aux Dames ou aux Échecs",50],
-      ["Pilote",compte("regate")+compte("jeu-de-voiture"),5,"trophées en bateau ou en kart",50],
-      ["Chef",compte("restaurant"),3,"trophées au Restaurant",35],
-      ["Tireur",compte("flechettes")+compte("basket")+compte("bowling"),8,"trophées de lancer",60],
-      ["Champion",m,5,"jeux maîtrisés",150],
-      ["Fidèle",semainesFinies,10,"missions de semaine",100],
-      ...[...fetes].map(k=>[SEASONS[k].icon+" "+SEASONS[k].name,1,1,"fête",20])
-    ];
-    const debloques=defis.filter(([,v,but])=>v>=but);
-    const prime=debloques.reduce((t,d)=>t+d[4],0),solde=avantTitres+prime;
-    const titres=["",...debloques.map(d=>d[0])];
-    $("bonusTitre").textContent="Bonus acquis · "+prime+" pièces. Équipe Chef pour gagner 15 s au Restaurant ou Tireur pour gagner 4 s par lancer en solo.";
-    badges.push(...defis.map(([nom,v,but,objectif,prix])=>[nom+" · "+objectif+" · +"+prix+" pièces",v,but]));
-    const select=$("styleTitre");
-    select.replaceChildren(...titres.map(v=>new Option(v||"Automatique",v)));
-    select.value=titres.includes(choixTitre)?choixTitre:"";
-    const actuel=read("profilPublic",{})?.titre;
-    $("titreEquipe").textContent=select.value||titre;
-    $("titreHaut").textContent=titres.includes(actuel)&&actuel||titre;
-    select.onchange=()=>{choixTitre=select.value;$("titreEquipe").textContent=choixTitre||titre;modifier()};
+    // Les primes restent acquises avec les mêmes seuils, sans équipement.
+    const primes=[[n,5,25],[compte("dames")+compte("echecs"),6,50],
+      [compte("regate")+compte("jeu-de-voiture"),5,50],[compte("restaurant"),3,35],
+      [compte("flechettes")+compte("basket")+compte("bowling"),8,60],
+      [m,5,150],[semainesFinies,10,100]];
+    const solde=apresAchats+fetes.size*20+primes.reduce((t,[v,but,prix])=>t+(v>=but?prix:0),0);
     $("badges").replaceChildren(...badges.map(([nom,v,but])=>el("span",nom+" · "+(v>=but?"Obtenu":v+"/"+but),v>=but?"gagne":"")));
 
     $("solde").textContent=n*10+" XP · "+Math.max(0,solde)+" pièces · 1 trophée par jour +10 ("+Number(jours.has(today))+"/1) · 5 par semaine +50 ("+Math.min(5,semaines.get(week)||0)+"/5)";
@@ -188,11 +172,11 @@
     else image.removeAttribute("src");
   }
   function fiche() {
-    return {...($("styleTitre").value?{titre:$("styleTitre").value}:{}),prive:!!$("prive").checked,banniere:$("banniere").value,pseudo: $("monPseudo").value.trim(),
+    return {prive:!!$("prive").checked,banniere:$("banniere").value,pseudo: $("monPseudo").value.trim(),
       ...(photo ? {photo} : {})};
   }
   function afficherProfil(data) {
-    choixTitre=String(data?.titre||"").slice(0,40);
+
     $("monPseudo").value = String(data?.pseudo || "").slice(0,24);
     $("choixPrive").hidden=!s.uid;
     $("prive").checked=data?.prive===true;

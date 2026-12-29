@@ -14,7 +14,7 @@ async function preparerMenu(g){
   const limite=setTimeout(()=>controle.abort(),4500);
   try{
     if(g.dossier){
-      const url=new URL("jeux/"+g.dossier+"/index.html?v=121",document.baseURI);
+      const url=new URL("jeux/"+g.dossier+"/index.html?v=122",document.baseURI);
       async function charger(lien){
         const r=await fetch(lien,{signal:controle.signal});
         if(!r.ok)throw Error();
