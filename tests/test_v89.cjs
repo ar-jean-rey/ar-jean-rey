@@ -2,7 +2,7 @@ const assert = require("node:assert/strict");
 const vm = require("node:vm");
 const readSource = path => require("node:fs").readFileSync(path,"utf8");
 const html = readSource("index.html");
-assert(!/Mes trois dernières sauvegardes|Sauvegarder maintenant|Exporter les records|Vérifier et importer|Déconnecter et effacer|Tournoi local|Jeux hors ligne|Résultats et nouveautés/.test(html));
+assert(!/Mes jeux et mes dernières parties|Mes trois dernières sauvegardes|Sauvegarder maintenant|Exporter les records|Vérifier et importer|Déconnecter et effacer|Tournoi local|Jeux hors ligne|Résultats et nouveautés/.test(html));
 const outils = readSource("jeux/commun/outils.js");
 assert(!/exemple\.animate|rotate\(180deg\)|item\.preview/.test(outils));
 const menu = readSource("jeux/commun/progression.js");

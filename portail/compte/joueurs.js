@@ -156,13 +156,6 @@
     $("titreEquipe").textContent=select.value||titre;
     $("titreHaut").textContent=titres.includes(actuel)&&actuel||titre;
     select.onchange=()=>{choixTitre=select.value;$("titreEquipe").textContent=choixTitre||titre;modifier()};
-    const historique=read("jeux.historique",[]);
-    const rows=games.filter(g=>stats[g.url]?.plays||records.some(([id])=>id===g.dossier)).map(g=>{
-      const r=records.find(([id])=>id===g.dossier)?.[1]||{},q=stats[g.url]||{};
-      return el("p",g.name+" · "+(q.plays||0)+" lancements ici · "+Math.floor((r.seconds||q.seconds||0)/60)+" min · Record "+(r.best||0)+" · "+(r.ach?.length||0)+" trophées")
-    });
-    $("statsDetail").replaceChildren(...(rows.length?rows:[el("p","Lance un jeu pour voir tes statistiques.")]));
-    $("partiesDetail").replaceChildren(...historique.map(h=>el("p",new Date(h.date).toLocaleString("fr-BE")+" · "+h.nom+" · "+h.bilan)));
     $("badges").replaceChildren(...badges.map(([nom,v,but])=>el("span",nom+" · "+(v>=but?"Obtenu":v+"/"+but),v>=but?"gagne":"")));
 
     $("solde").textContent=n*10+" XP · "+Math.max(0,solde)+" pièces · 1 trophée par jour +10 ("+Number(jours.has(today))+"/1) · 5 par semaine +50 ("+Math.min(5,semaines.get(week)||0)+"/5)";

@@ -55,7 +55,6 @@ function partieClub(root,id,options={}){
   done=true;
   const victory=s.win===-4||s.win===-3&&me>0&&s.players[me]?.hp||s.win>=0&&s.win===(['mini-foot','clash-royal'].includes(id)?me%2:me);
   if(me>=0){
-   if(net)options.finished?.(victory?'Victoire':s.win===-1?'Égalité':'Défaite');
    const portal=net?window:parent;
    try{portal.effetArcade?.(victory?'victoire':s.win===-1?'clic':'defaite',net?100:confortJeu.reg.volume);
 
