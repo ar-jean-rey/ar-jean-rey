@@ -2,7 +2,8 @@ const assert=require("node:assert/strict"),vm=require("node:vm");
 const read=p=>require("fs").readFileSync(p,"utf8");
 const catalogue=JSON.parse(read("supabase/supabase-v95.sql").split("$json$")[1]);
 const GAMES=vm.runInNewContext(read("jeux.js")+";GAMES");
-assert.deepEqual([...GAMES.filter(x=>x.dossier&&!x.places).map(x=>x.dossier)].sort(),[...catalogue.games].sort());
+catalogue.games.push(...JSON.parse(read("supabase/cadeaux111.sql").match(/\x27(\[.*?\])\x27/)[1]));
+assert.deepEqual([...GAMES.filter(x=>x.dossier).map(x=>x.dossier)].sort(),[...catalogue.games].sort());
 const nodes={},$=id=>nodes[id];
 function el(tag,textContent){
   return {tag,textContent,children:[],value:"",showModal(){},addEventListener(){},querySelectorAll(){return []},
@@ -38,5 +39,5 @@ vm.runInNewContext(read("profils.js").slice(read("profils.js").indexOf("const no
   $("objetCadeau").value="rods-5";$("objetCadeau").onchange();
   assert($("champNombre").hidden);
   assert.equal(Number($("nombreCadeau").value),1);
-  console.log("31 catalogues et envoi simulé vérifiés.");
+  console.log("40 catalogues et envoi simulé vérifiés.");
 })().catch(err=>{console.error(err);process.exitCode=1});

@@ -290,6 +290,7 @@ async function chargerProfils(){
       const ouvrir=button("Cadeaux et compte",()=>window.ouvrirCadeaux(ligne));
       ouvrir.className="gestionJoueur";
       carte.append(el("small",ligne.joueur),nom,valider,ouvrir);
+      window.gererSalons?.(ligne,carte);
       zone.append(carte);
     }
     if(!zone.children.length) zone.textContent="Aucun profil trouvé.";

@@ -539,6 +539,7 @@ async function amis(action="liste",parametre=""){
    ligne.append(button(a.etat==="ami"?"Retirer":a.etat==="reçue"?"Refuser":"Annuler",()=>{
     if(a.etat!=="ami"||confirm("Retirer "+a.pseudo+" de tes amis ?"))amis("retirer",a.id)
    }));
+   window.actionAmi?.(a,ligne);
    $("amisListe").append(ligne)
   }
   $("club").hidden=false;$("demande").reset();
