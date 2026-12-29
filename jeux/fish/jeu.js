@@ -560,7 +560,7 @@ const water = new T.Mesh(
   }),
 );
 scene.add(water);
-if (saisonJeu === "spring")
+if (saisonJeu === "april")
   for (let i = 0; i < 32; i++) {
     const x = (i % 2 ? 1 : -1) * (4 + Math.sin(i) * 1.5),
       z = 2 - (i % 16) * 0.85;

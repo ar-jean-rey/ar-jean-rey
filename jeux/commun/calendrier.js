@@ -1,46 +1,26 @@
 const SEASONS = {
-  spring: {
-    name: "Printemps",
-    title: "Printemps",
-    accent: "#92e8bd",
-    bg: "#101f20",
-    panel: "#19302c",
-    line: "#37584e",
-    icon: "🌷",
-    emoji: [],
+  carnival: {
+    name:"Carnaval",title:"Joyeux Carnaval !",icon:"🎭",
+    accent:"#f1b1ff",bg:"#1b1028",panel:"#301b43",line:"#67477c",
+    emoji:["🎭","🎊","🥁","🎺","🎉"]
   },
-  summer: {
-    name: "Été",
-    title: "Été",
-    accent: "#7be3ed",
-    bg: "#0c1e30",
-    panel: "#152e44",
-    line: "#355975",
-    icon: "🌞",
-    emoji: [],
+  april: {
+    name:"Poisson d’avril",title:"Poisson d’avril !",icon:"🐟",
+    accent:"#80e5ed",bg:"#081e2a",panel:"#103448",line:"#265569",
+    emoji:["🐟","🫧","🐠","🐡","🌊"]
   },
-  autumn: {
-    name: "Automne",
-    title: "Automne",
-    accent: "#ffb779",
-    bg: "#251814",
-    panel: "#382520",
-    line: "#634234",
-    icon: "🍂",
-    emoji: [],
+  belgium: {
+    name:"Fête nationale belge",title:"Bonne fête nationale !",icon:"🇧🇪",
+    accent:"#ffdc65",bg:"#161616",panel:"#272526",line:"#584646",
+    emoji:["🇧🇪","🎆","🎉","🎈","🎊"]
   },
-  winter: {
-    name: "Hiver",
-    title: "Hiver",
-    accent: "#a9f4d0",
-    bg: "#081f1c",
-    panel: "#103832",
-    line: "#28624f",
-    icon: "❄️",
-    emoji: ["❄️","🎄","🎁"],
+  nicolas: {
+    name:"Saint-Nicolas",title:"Bonne Saint-Nicolas !",icon:"🍬",
+    accent:"#ffc69b",bg:"#231316",panel:"#3b1e24",line:"#714049",
+    emoji:["🍬","👞","🍊","🍫","🎁"]
   },
   classic: {
-    name: "Classique",
+    name: "Original",
     icon: "",
     title: "",
     accent: "",
@@ -97,7 +77,7 @@ const SEASONS = {
     bg: "#191626",
     panel: "#282338",
     line: "#453b59",
-    emoji: ["🐣", "🐰", "🥚", "🌷", "❄"],
+    emoji: ["🐣", "🐰", "🥚", "🌷", "🌼"],
   },
 };
 function easterDate(y) {
@@ -117,24 +97,22 @@ function easterDate(y) {
   return Date.UTC(y, Math.floor(n / 31) - 1, (n % 31) + 1);
 }
 function automaticSeason(date = new Date()) {
-  let m = date.getMonth() + 1,
-    d = date.getDate();
-  if (m === 12 || (m === 1 && d <= 6)) return "christmas";
-  if (m === 10) return "halloween";
-  if (m === 1 && d <= 7) return "newyear";
-  if (m === 2 && d >= 10 && d <= 14) return "valentine";
-  if (
-    Math.abs(
-      Date.UTC(date.getFullYear(), m - 1, d) - easterDate(date.getFullYear()),
-    ) <=
-    7 * 86400000
-  )
-    return "easter";
-  return ["winter", "spring", "summer", "autumn"][Math.floor((m % 12) / 3)];
+  const y=date.getFullYear(),m=date.getMonth()+1,d=date.getDate();
+  const ecart=(Date.UTC(y,m-1,d)-easterDate(y))/86400000;
+  if((m===12&&d===31)||(m===1&&d<=6))return "newyear";
+  if(m===12)return d<=6?"nicolas":"christmas";
+  if(m===10&&d>=24)return "halloween";
+  if(m===7&&d===21)return "belgium";
+  if(m===2&&d===14)return "valentine";
+  if(ecart>=-49&&ecart<=-47)return "carnival";
+  if(m===2&&d>=10&&d<14)return "valentine";
+  if(ecart===0)return "easter";
+  if(m===4&&d===1)return "april";
+  if(ecart>=-3&&ecart<=1)return "easter";
+  return "classic";
 }
-
 function decorValide(mode){
-  return mode==="auto" || mode==="fetes" || Object.hasOwn(SEASONS,mode);
+  return mode==="fetes" || Object.hasOwn(SEASONS,mode);
 }
 function decorLocal(){
   try{
@@ -145,8 +123,7 @@ function decorLocal(){
 }
 function saisonDuSite(mode,date=new Date()){
   if(Object.hasOwn(SEASONS,mode))return mode;
-  const saison=automaticSeason(date);
-  return mode==="fetes" && ["winter","spring","summer","autumn"].includes(saison) ? "classic" : saison;
+  return automaticSeason(date);
 }
 
 // Frise vectorielle partagée entre la bannière et les fonds des jeux.

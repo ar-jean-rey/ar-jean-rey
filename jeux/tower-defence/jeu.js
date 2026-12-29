@@ -154,10 +154,10 @@ const MAPS = [
 
 /* tours : nom, prix, portée, cadence, dégâts, couleur, effets */
 const parcoursSaison = {
-  winter: [2, 6, 4, 8],
-  spring: [6, 1, 8, 3],
-  summer: [3, 8, 2, 6],
-  autumn: [8, 4, 1, 7],
+  nicolas: [2, 6, 4, 8],
+  carnival: [6, 1, 8, 3],
+  belgium: [3, 8, 2, 6],
+  april: [8, 4, 1, 7],
   christmas: [1, 8, 3, 6],
   halloween: [7, 2, 8, 1],
   newyear: [4, 1, 7, 4],

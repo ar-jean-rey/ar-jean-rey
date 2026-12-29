@@ -1310,3 +1310,15 @@ progress::-webkit-progress-value{background:var(--accent);transition:width .25s 
   #seasonBanner>div{width:100%;display:grid;grid-template-columns:1fr}
   #seasonBanner button{width:100%}
 }
+
+#seasonBanner .titreFete{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin:0;text-align:left}
+#seasonBanner .titreFete #emojiFete{font-size:clamp(24px,3vw,36px);white-space:nowrap;line-height:1.3}
+#emojiFete:empty{display:none}
+#controle,#carteFete{margin:14px 0;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+#controle summary{font-weight:700;cursor:pointer}
+#controle select{display:block;width:100%;margin:12px 0}
+#transition{display:grid;gap:10px;font-size:14px}
+#transition strong{color:var(--accent)}
+#notificationEssai:not([hidden]){padding:14px;background:var(--bg);border-left:4px solid var(--accent);border-radius:6px}
+#rapportJeux{margin-top:16px}
+#testsRecents{max-height:36vh;overflow:auto}

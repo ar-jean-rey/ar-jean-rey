@@ -518,7 +518,7 @@ html[data-math-game="gere-ton-village"] :is(#acts,#seeds,#menu) button.on{
 
 html[data-season]:not([data-season=classic]) :is(.color-picker,.menuGroup:has(.skinBtn),.menuGroup:has(.colorBtn),#skinSelect,label:has(+ #skinSelect),[data-tab=skins],[data-tab=worlds]){display:none!important}
 html[data-season]:not([data-season=classic]) #match{background:transparent}
-html:is([data-season=winter],[data-season=christmas]) body{
+html[data-season=christmas] body{
   background:var(--foret) bottom center / auto clamp(100px,22vh,215px) repeat-x fixed,#081f1c!important
 }
 

@@ -1,37 +1,20 @@
 const saisonJeu = window.frameElement?.dataset.season || saisonDuSite(decorLocal());
 const universJeux = {
-  winter: {
-    skin: "Vert sapin",
-    lieu: "Forêt enneigée",
-    sol: "#bedcea",
-    arbre: "#185843",
-    ciel: "#31786a",
-    dessin: "M12 1 5 10H8L3 16H7L2 20H22L17 16H21L16 10H19Z M12 20V23",
+  nicolas: {
+    skin:"Rouge",lieu:"Place des confiseries",sol:"#e8cba7",arbre:"#be4146",ciel:"#702f42",
+    dessin:"M5 8H19V21H5ZM3 5H21V9H3ZM12 5V21M12 5Q2 4 7 1Q10 1 12 5Q14 1 17 1Q22 4 12 5Z"
   },
-  spring: {
-    skin: "Vert menthe",
-    lieu: "Collines en fleurs",
-    sol: "#83c888",
-    arbre: "#f395ad",
-    ciel: "#93d6d3",
-    dessin:
-      "M12 8C4 -4 0 11 8 12C-4 20 11 24 12 16C20 28 24 13 16 12C28 4 13 0 12 8Z M10 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0",
+  carnival: {
+    skin:"Violet",lieu:"Place du carnaval",sol:"#8c63ba",arbre:"#fbcc62",ciel:"#512f73",
+    dessin:"M2 5Q12 10 22 5L20 15Q16 21 12 16Q8 21 4 15ZM5 10L10 12Q7 16 5 10ZM19 10L14 12Q17 16 19 10Z"
   },
-  summer: {
-    skin: "Bleu turquoise",
-    lieu: "Baie turquoise",
-    sol: "#debb70",
-    arbre: "#219880",
-    ciel: "#48b6df",
-    dessin: "M2 9Q7 1 12 8T22 7M2 15Q7 7 12 14T22 13M2 21Q7 13 12 20T22 19",
+  belgium: {
+    skin:"Jaune",lieu:"Parc de Bruxelles",sol:"#77865c",arbre:"#f9c93a",ciel:"#668ab4",
+    dessin:"M4 23V2L21 5V16L4 13M10 3V14M15 4V15"
   },
-  autumn: {
-    skin: "Orange clair",
-    lieu: "Forêt rousse",
-    sol: "#af7647",
-    arbre: "#ea682b",
-    ciel: "#df9a67",
-    dessin: "M5 18Q0 6 21 2Q20 24 5 18ZM2 22 16 8M9 15V9M12 12H17",
+  april: {
+    skin:"Turquoise",lieu:"Lagune des poissons",sol:"#63b8b2",arbre:"#f7b76b",ciel:"#17658b",
+    dessin:"M2 12Q10 1 17 11L22 7V17L17 13Q10 23 2 12ZM7 11H8"
   },
   christmas: {
     skin: "Vert pâle",
@@ -84,7 +67,7 @@ function skinDisponible(liste, index) {
 }
 const racineJeu = document.documentElement;
 racineJeu.dataset.season = saisonJeu;
-if(["winter","christmas"].includes(saisonJeu))foretEnneigee(racineJeu);
+if(saisonJeu==="christmas")foretEnneigee(racineJeu);
 racineJeu.style.setProperty(
   "--icone-saison",
   JSON.stringify(SEASONS[saisonJeu].icon),
@@ -164,10 +147,10 @@ const paysageJeu = (() => {
 const symbolesSaison = {
   christmas: "🎄🎁⛄🧤🦌🔔🛷🍪⭐🧣🎅🕯",
   halloween: "🎃👻🦇🐈🕸🕷🧙🍬🌙💀🦉🧹",
-  winter: "🧣🧤🧊🏂⛄🛷🌨🎿🐧🐻🦌🏔",
-  spring: "🌷🌱🦋🐝🐞🌸🐌🌿🌻🐦🌼🐇",
-  summer: "🐚🌴🍉🐬🦀🏄🌞🍦⛵🐠🌊🥥",
-  autumn: "🍂🌰🦔🍄🍁🦊🐿🌾🍎🍐🦉🌲",
+  nicolas: "🍬👞🍊🍫🎁🍭🍪🥕⭐🧤🔔🧸",
+  carnival: "🎭🎊🥁🎺🎉🎈🎩🎤🎪🎷🎵💃",
+  belgium: "🎆🎉🎈🎊🍟🍫🧇🚲👑🏰🌟🎺",
+  april: "🐟🐠🐡🌊🐬🐙🐚🦀🐳🐋🦈🦑",
   newyear: "🎆🎉🎊🎈🎇🎶🎤📸🕛🎩🎺🎷",
   valentine: "💌🌹💗🎀🍫💍🧸💕🎁🍓💐💎",
   easter: "🐇🥚🐣🌷🍫🐑🌱🧺🥕🐥🌼🦋",
