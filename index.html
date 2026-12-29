@@ -8,36 +8,37 @@
     />
     <meta name="theme-color" content="#101016" />
     <title>ar-jean-rey</title>
-    <link rel="stylesheet" href="style.css?v=115" />
+    <link rel="stylesheet" href="style.css?v=116" />
     <link rel="manifest" href="manifest.json" />
     <script
       defer
       src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
     ></script>
-    <script defer src="jeux.js?v=115"></script>
-    <script defer src="portail/interface/interface.js?v=115"></script>
-    <script defer src="jeux/commun/calendrier.js?v=115"></script>
-    <script defer src="profils.js?v=115"></script>
-    <script defer src="accueil-jeux.js?v=115"></script>
-    <script defer src="script.js?v=115"></script>
-    <script defer src="portail/interface/sons.js?v=115"></script>
-    <script defer src="portail/admin/administration.js?v=115"></script>
-    <script defer src="portail/interface/saisons.js?v=115"></script>
-    <script defer src="jeux/commun/paliers.js?v=115"></script>
-    <script defer src="jeux/commun/trophees.js?v=115"></script>
-    <script defer src="portail/compte/compte.js?v=115"></script>
-    <script defer src="portail/compte/progression.js?v=115"></script>
-    <script defer src="portail/compte/classements.js?v=115"></script>
-    <script defer src="portail/compte/joueurs.js?v=115"></script>
-    <script defer src="portail/admin/cadeaux.js?v=115"></script>
-      <link rel="stylesheet" href="jeux/commun/club/club.css?v=115">
-    <link rel="stylesheet" href="portail/club.css?v=115">
-    <script defer src="jeux/echecs/chess-engine.js?v=115"></script>
-    <script defer src="jeux/commun/club/moteur.js?v=115"></script>
-    <script defer src="jeux/commun/club/scene.js?v=115"></script>
-    <script defer src="jeux/commun/club/partie.js?v=115"></script>
-    <script defer src="portail/club.js?v=115"></script>
-    <script defer src="portail/admin/moderation.js?v=115"></script>
+    <script defer src="jeux.js?v=116"></script>
+    <script defer src="portail/interface/interface.js?v=116"></script>
+    <script defer src="jeux/commun/calendrier.js?v=116"></script>
+    <script defer src="profils.js?v=116"></script>
+    <script defer src="accueil-jeux.js?v=116"></script>
+    <script defer src="script.js?v=116"></script>
+    <script defer src="portail/interface/sons.js?v=116"></script>
+    <script defer src="portail/admin/administration.js?v=116"></script>
+    <script defer src="portail/interface/arcade.js?v=116"></script>
+    <script defer src="portail/interface/saisons.js?v=116"></script>
+    <script defer src="jeux/commun/paliers.js?v=116"></script>
+    <script defer src="jeux/commun/trophees.js?v=116"></script>
+    <script defer src="portail/compte/compte.js?v=116"></script>
+    <script defer src="portail/compte/progression.js?v=116"></script>
+    <script defer src="portail/compte/classements.js?v=116"></script>
+    <script defer src="portail/compte/joueurs.js?v=116"></script>
+    <script defer src="portail/admin/cadeaux.js?v=116"></script>
+      <link rel="stylesheet" href="jeux/commun/club/club.css?v=116">
+    <link rel="stylesheet" href="portail/club.css?v=116">
+    <script defer src="jeux/echecs/chess-engine.js?v=116"></script>
+    <script defer src="jeux/commun/club/moteur.js?v=116"></script>
+    <script defer src="jeux/commun/club/scene.js?v=116"></script>
+    <script defer src="jeux/commun/club/partie.js?v=116"></script>
+    <script defer src="portail/club.js?v=116"></script>
+    <script defer src="portail/admin/moderation.js?v=116"></script>
   </head>
   <body class="avantProfil">
     <div id="seasonDecor" aria-hidden="true"></div>
@@ -79,14 +80,6 @@
       </header>
       <section id="seasonBanner" hidden>
         <span id="seasonIcon" aria-hidden="true"></span>
-        <svg id="manette" viewBox="0 0 360 245" aria-hidden="true">
-          <defs><linearGradient id="plastique" x2=".65" y2="1"><stop stop-color="#f0ddff"/><stop offset=".46" stop-color="#b48bff"/><stop offset="1" stop-color="#7042d6"/></linearGradient>
-          <path id="coque" d="M56 78Q70 34 119 43L150 52H210L241 43Q290 34 304 78L331 177C343 234 293 241 264 201L232 161H128L96 201C67 241 17 234 29 177Z"/></defs>
-          <g transform="rotate(-13 180 128)"><use href="#coque" y="12" fill="#50299d"/><use href="#coque" fill="url(#plastique)" stroke="#d6baff" stroke-width="3"/>
-          <path d="M95 77h18v19h19v18h-19v19H95v-19H76V96h19Z" fill="#302251" stroke="#382655" stroke-width="5" stroke-linejoin="round"/>
-          <g stroke="#492682" stroke-width="4"><circle cx="257" cy="82" r="11" fill="#fff3ac"/><circle cx="257" cy="128" r="11" fill="#66ffd2"/><circle cx="233" cy="108" r="11" fill="#fea7de"/><circle cx="281" cy="108" r="11" fill="#83d7ff"/></g>
-          <rect x="162" y="85" width="36" height="9" rx="5" fill="#f3edff"/><circle cx="153" cy="133" r="17" fill="#39235b"/><circle cx="207" cy="133" r="17" fill="#39235b"/></g>
-        </svg>
         <div>
           <h2 id="seasonTitle"></h2>
           <p id="seasonSubtitle"></p>
@@ -137,7 +130,7 @@
         <div id="games" class="grid"></div>
         <p id="empty" hidden>Aucun jeu trouvé.</p>
       </section>
-      <footer>jeux. <button data-dialog="admin">Administration</button></footer>
+      <footer>jeux. <button id="voirBande">Bande-annonce</button> <button data-dialog="admin">Administration</button></footer>
     </main>
     <section id="player" hidden>
       <div class="playerbar">
@@ -201,8 +194,8 @@
         <label>E-mail<input id="nouvelEmail" type="email" placeholder="Ton adresse e-mail" autocomplete="username" maxlength="254" required></label>
         <label>Mot de passe<input id="nouveauSecret" type="password" placeholder="8 caractères minimum" autocomplete="new-password" minlength="8" required></label>
       </div>
-      <label>Bannière<select id="banniere"><option value="aurore">Violet</option><option value="ocean">Bleu</option><option value="braise">Rouge</option><option value="vert">Vert</option><option value="rose">Rose</option><option value="jaune">Jaune</option><option value="bleu-nuit">Bleu nuit</option><option value="lilas">Violet clair</option></select></label>
-      <details id="recompenses"><summary>Récompenses</summary><p id="solde"></p><progress id="xp" max="100"></progress><p id="favoriProfil"></p><div id="boutique"></div><small>Les achats restent sur ce profil et cet appareil.</small></details>
+      <label>Bannière<select id="banniere"><option value="aurore">Violet</option><option value="ocean">Bleu</option><option value="braise">Rouge</option><option value="noir">Noir</option><option value="turquoise">Turquoise</option><option value="orange">Orange</option><option value="menthe">Vert clair</option><option value="cuivre">Cuivre</option><option value="argent">Argent</option><option value="or">Or</option><option value="vert">Vert</option><option value="rose">Rose</option><option value="jaune">Jaune</option><option value="bleu-nuit">Bleu nuit</option><option value="lilas">Violet clair</option></select></label>
+      <details id="recompenses"><summary>Récompenses</summary><p id="solde"></p><progress id="xp" max="100"></progress><p id="favoriProfil"></p><p id="palierSuivant"></p><div id="badges"></div><div id="boutique"></div><small>Les achats restent sur ce profil et cet appareil.</small></details>
       <div id="actionsPhoto">
         <input hidden required type="file" id="photoAvatar" accept="image/jpeg,image/png,image/webp">
         <button type="button" id="choisirPhoto">Importer une photo</button>
@@ -218,8 +211,6 @@
     <dialog id="settings">
       <h2>Réglages</h2>
       <label><input id="sfx" type="checkbox" checked> Effets sonores</label>
-      <label><input id="vibrer" type="checkbox"> Vibrer en fin de partie</label>
-      <p id="decorActif" hidden></p>
       <label
         >Thème<select id="theme">
           <option value="dark">Sombre</option>
@@ -236,6 +227,10 @@
 
 
       <label>Format de jeu<select id="formatJeu"><option value="auto">Automatique</option><option value="portrait">Téléphone · Portrait</option><option value="paysage">Téléphone · Paysage</option></select></label>
+      <h3>Classements</h3>
+      <label>Afficher par défaut<select id="topDefaut"><option value="trophees">Trophées</option><option value="temps">Temps de jeu</option><option value="record">Records par jeu</option></select></label>
+      <label>Joueurs<select id="groupeDefaut"><option value="">Monde</option><option value="amis">Mes amis</option></select></label>
+      <button id="topReglages">Voir le classement</button>
       <h3>Statistiques</h3>
       <p id="stats"></p><small id="synchroClub" role="status"></small>
       <button id="clearHistory">
@@ -243,10 +238,19 @@
       ><button id="install" hidden>Installer</button
       ><button data-close>Fermer</button>
     </dialog>
+    <dialog id="bande"><div class="enteteMenu"><strong>ar-jean-rey</strong><button data-close>Fermer</button></div>
+      <canvas id="film" width="960" height="540" aria-label="Bande-annonce des jeux, des salons et des récompenses"></canvas>
+      <progress id="tempsFilm" max="18" value="0"></progress><button id="pauseFilm">Pause</button><button id="revoirFilm">Revoir</button>
+    </dialog>
     <dialog id="presentation" aria-labelledby="titreJeu">
       <div class="enteteMenu"><small id="typeJeu"></small><button data-close aria-label="Fermer">×</button></div>
-      <h2 id="titreJeu"></h2><p id="butJeu"></p><div id="infosJeu"></div><h3>Commandes</h3><p id="commandesJeu"></p>
-      <button id="ouvrirSalon" hidden>Salon privé</button><button id="lancerJeu">Jouer</button><button id="favoriJeu"></button>
+      <h2 id="titreJeu"></h2><p id="butJeu"></p>
+      <div id="preparation" role="status"><span id="etatChargement">Chargement…</span><progress id="ligneJeu" max="100" value="0"></progress></div>
+      <div id="choixPartie" hidden>
+        <button id="lancerJeu">Jouer</button><button id="ouvrirSalon" hidden>Jouer avec des amis</button>
+        <details id="guidePartie"><summary>Comment jouer ?</summary><p id="commandesJeu"></p><div id="infosJeu"></div></details>
+        <div class="secondaires"><button id="favoriJeu"></button><button id="topPartie">Classement</button></div>
+      </div>
     </dialog>
     <dialog id="coffre" aria-labelledby="titreCoffre">
       <div class="enteteMenu"><h2 id="titreCoffre">Mes cadeaux</h2><button data-close aria-label="Fermer">×</button></div>
@@ -277,7 +281,7 @@
       <div id="inbox" hidden><p id="activiteAdmin"></p>
         <div class="adminToolbar">
           <button id="logout">Déconnexion</button
-          ><button data-tab="catalog">Jeux</button
+          ><button data-tab="direct">Activité</button><button data-tab="catalog">Jeux</button
           ><button data-tab="profilsAdmin">Profils</button><button data-tab="messages">Suggestions</button
           ><button data-tab="options">Réglages</button>
         </div>
@@ -307,6 +311,12 @@
             <option>Amélioration</option>
           </select>
           <div id="suggestions"></div>
+        </section>
+        <section id="direct" hidden>
+          <h3>En ce moment</h3><p id="bilanDirect"></p>
+          <button id="majDirect">Actualiser</button>
+          <label>Filtrer les jeux<input type="search" id="filtreDirect"></label>
+          <div id="jeuxDirect"></div>
         </section>
         <section id="options" hidden>
           <details id="controle"><summary>Tests</summary>

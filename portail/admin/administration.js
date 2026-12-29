@@ -208,8 +208,9 @@ async function refreshAdmin() {
 document.querySelectorAll("[data-tab]").forEach(
   (b) =>
     (b.onclick = () => {
-      for (let id of ["catalog", "messages", "options", "profilsAdmin"])
+      for (let id of ["catalog", "messages", "options", "profilsAdmin","direct"])
         $(id).hidden = id !== b.dataset.tab;
+      if(b.dataset.tab==="direct")window.actualiserActifs();
       if(b.dataset.tab==="profilsAdmin") chargerProfils();
     }),
 );

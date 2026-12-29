@@ -5,7 +5,7 @@ const guidesJeux = {
   ],
   "mini-golf": [
     "Mets la balle dans le trou en dix coups maximum par piste.",
-    "Glisse depuis la balle et relâche pour tirer. La longueur de la flèche règle la force. Vise l’entrée du tunnel ou un portail. Les sapins ralentissent, l’eau te renvoie au départ. Termine les huit pistes. Pour annuler, reviens sur la balle avant de relâcher."
+    "Glisse depuis la balle et relâche pour tirer. La longueur de la flèche règle la force. Vise l’entrée du tunnel ou un portail. Les sapins ralentissent, l’eau te renvoie au départ. Termine les douze pistes. Pour annuler, reviens sur la balle avant de relâcher."
   ],
   "mini-foot": [
     "Marque trois buts. Les bleus vont à droite, les rouges à gauche.",

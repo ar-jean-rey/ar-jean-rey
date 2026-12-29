@@ -43,7 +43,7 @@ function partieClub(root,id,options={}){
   if(me>=0){
    const portal=net?window:parent;
    try{portal.effetArcade?.(victory?'victoire':s.win===-1?'clic':'defaite',net?100:confortJeu.reg.volume);
-    if(portal.prefsVibration?.())navigator.vibrate?.(60)
+
    }catch{}
   }
   if(!net&&(!local||id==='croquis')){
@@ -234,7 +234,7 @@ function partieClub(root,id,options={}){
   const won=s.win;
   const result=won===-1?'Égalité':won===-2?'Défaite':won===-3?'Les joueurs cachés gagnent':won===-4?'Mission réussie':(['mini-foot','clash-royal'].includes(id)?won?'Rouges':'Bleus':name(won))+' · Victoire';
   const timer=id==='croquis'?s.until-s.t:1800-s.t;
-  let info=engine.turns.includes(id)?(s.rolling?'En mouvement…':name(s.turn)+' joue')+(id==='mini-golf'?' · Piste '+s.round+'/8 · '+engine.courses[s.round-1].name:''):(id==='croquis'?name(s.turn)+' dessine · ':'')+Math.max(0,Math.ceil(timer/30))+' s';
+  let info=engine.turns.includes(id)?(s.rolling?'En mouvement…':name(s.turn)+' joue')+(id==='mini-golf'?' · Piste '+s.round+'/'+engine.courses.length+' · '+engine.courses[s.round-1].name:''):(id==='croquis'?name(s.turn)+' dessine · ':'')+Math.max(0,Math.ceil(timer/30))+' s';
   if(id==='croquis'&&local&&guess===s.turn)info='À '+name(1-s.turn)+' de deviner';
   if(id==='cache-cache'&&me>0&&s.t<90)info='Cache-toi ! '+Math.ceil((90-s.t)/30);
   if(preparing)info=s.ready[me]||me<0?'En attente des flottes':'Touche un navire puis une case libre. Tourne-le si besoin et valide avec Prêt.';

@@ -29,8 +29,8 @@ function applySeason() {
     input.disabled=active;
     input.closest("label").hidden=active;
   }
-  $("decorActif").hidden=!active;
-  $("decorActif").textContent=active?"Décor "+t.name+" · Les couleurs reviendront en mode Original.":"";
+
+
   $("annulerDecor").hidden=apercuSaison===null;
   $("frame").dataset.season = key;
   document.body.style.setProperty("--icone-saison", JSON.stringify(t.icon));
@@ -49,7 +49,7 @@ function applySeason() {
   $("seasonTitle").textContent = t.title || "À toi de jouer.";
   $("seasonSubtitle").textContent = games.length+" jeux à découvrir";
   $("seasonIcon").textContent = ["winter","christmas"].includes(key) ? "🎄🎁" : decor ? t.icon : "";
-  $("manette").style.display=decor?"none":"";
+
   document
     .querySelectorAll(".season-mark")
     .forEach((e) => (e.textContent = decor ? t.icon : ""));

@@ -32,6 +32,19 @@ async def run():
         await p.click('#enLigne')
         assert 'Connecte-toi' in await p.inner_text('#statutClub')
         await p.keyboard.press('Escape')
+        await p.locator('#voirBande').click()
+        await p.wait_for_function("document.querySelector('#tempsFilm').value>4")
+        await p.click('#pauseFilm')
+        await p.click('#revoirFilm')
+        await p.click('#bande [data-close]')
+        await p.locator('#games [data-actifs=mini-foot]').first.click()
+        await p.locator('#lancerJeu').wait_for()
+        assert await p.locator('#player').is_hidden()
+        assert await p.locator('#ligneJeu').evaluate('e=>e.value')==100
+        assert await p.locator('#ouvrirSalon').inner_text()=='Jouer avec des amis'
+        await p.click('#ouvrirSalon')
+        await p.keyboard.press('Escape')
+        print('Bande-annonce, préchargement et menu sans partie OK')
         for game in await p.locator('#games .play').all():
             await game.click()
             assert await p.locator('#titreJeu').inner_text()

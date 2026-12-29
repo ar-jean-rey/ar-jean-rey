@@ -75,7 +75,8 @@ assert.equal(s.receiver,4);assert.equal(s.turn,0);assert.equal(s.fx.type,'passe'
 a.input(s,0,420,225,6,.5);assert(!s.rolling);
 a.input(s,0,780,180,4,.65);assert(s.rolling);assert.equal(s.receiver,null);
 s=a.start('mini-golf',2);
-for(let i=0;i<8;i++){
+assert.equal(a.courses.length,12);
+for(let i=0;i<a.courses.length;i++){
  s.round=i+1;a.course(s);b.draw(c,s,0);
  const m=a.courses[i],p=s.players[0];
  if(m.tunnel){
@@ -84,7 +85,7 @@ for(let i=0;i<8;i++){
   assert.equal(p.x,m.tunnel[2]);assert.equal(p.tunnel,0)
  }
  if(m.portal){
-  p.x=m.portal[0];p.y=m.portal[1];a.terrain(s,p);a.terrain(s,p);
+  p.vx=p.vy=0;p.x=m.portal[0];p.y=m.portal[1];a.terrain(s,p);a.terrain(s,p);
   assert.equal(p.x,m.portal[2])
  }
  if(m.water){
@@ -94,4 +95,4 @@ for(let i=0;i<8;i++){
   p.x=m.trees[0][0];p.y=m.trees[0][1];p.vx=10;a.terrain(s,p);assert(p.vx<9)
  }
 }
-console.log("Passes, huit parcours, tunnels, portails, eau et sapins OK");
+console.log("Passes, douze parcours, tunnels, portails, eau et sapins OK");

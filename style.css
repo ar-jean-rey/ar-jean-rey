@@ -1260,3 +1260,62 @@ body:is([data-season=winter],[data-season=christmas]) #seasonBanner{
 }
 body:is([data-season=winter],[data-season=christmas]){--rail:#0c241e}
 label[hidden]:has(#theme,#accent){display:none!important}
+
+/* Accueil et menus */
+body #seasonBanner{background:none!important;box-shadow:none;border:0;color:var(--text);padding-inline:0;min-height:180px}
+body #seasonBanner::before,body #seasonBanner::after{content:none!important}
+body #seasonBanner p{color:var(--muted)}
+body #seasonBanner #random{color:var(--text);background:var(--panel);border-color:var(--line)}
+body #seasonBanner #rouvrir{display:none}
+body #seasonIcon{letter-spacing:0;font-size:clamp(34px,6.6vw,88px);padding:0}
+.titreJeu .actifs{font-size:12px;line-height:1.35;display:block;margin-top:5px;overflow-wrap:anywhere;white-space:normal}
+.titreJeu .actifs[data-enjeu]{color:var(--accent)}
+#presentation{width:min(490px,94vw);padding:clamp(18px,4vw,36px);background:radial-gradient(ellipse at 95% -35%,color-mix(in srgb,var(--accent) 26%,transparent),transparent 65%),var(--panel)}
+#presentation::backdrop,#bande::backdrop{background:var(--bg)}
+#presentation #titreJeu{font-size:clamp(29px,5vw,44px);line-height:1.12;letter-spacing:-.04em;margin-top:20px}
+#typeJeu{color:var(--accent);font-weight:700}
+#butJeu{line-height:1.5;color:var(--muted);margin:10px 0 25px}
+#preparation{padding:24px 0 50px;color:var(--muted)}
+#ligneJeu,#tempsFilm,#xp{appearance:none;display:block;width:100%;height:8px;margin:12px 0;border:none;border-radius:20px;overflow:hidden;accent-color:var(--accent)}
+progress::-webkit-progress-bar{background:var(--line)}
+progress::-webkit-progress-value{background:var(--accent);transition:width .25s ease}
+#choixPartie>button{width:100%;margin:0 0 10px;min-height:49px;font-weight:700}
+#ouvrirSalon{border:1px solid var(--accent);color:var(--text);background:transparent}
+#guidePartie{margin:12px 0;padding:14px 0;border-block:1px solid var(--line);line-height:1.55}
+#guidePartie summary{cursor:pointer}
+#guidePartie #infosJeu{border:0;color:var(--muted);padding:0}
+.secondaires{display:flex;gap:8px;flex-wrap:wrap}
+.secondaires button{flex:auto;font-size:13px}
+#bande{width:min(96vw,960px);padding:14px}
+#film{width:100%;max-height:68dvh;object-fit:contain;display:block;margin-top:12px;border-radius:14px}
+#jeuxDirect>div{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);padding:10px 0}
+#jeuxDirect strong{flex:1 1 156px}
+#jeuxDirect small{min-width:115px;color:var(--muted)}
+#monRang:not([hidden]){display:block;font-weight:700;padding:12px;margin:12px 0}
+#settings select,#settings #topReglages{width:100%}
+#settings #topReglages{background:var(--accent);color:#12111a}
+#carteProfil[data-fond],#boutique button[data-fond]{background:linear-gradient(125deg,var(--teinte,#46327b),#15182b);color:white}
+[data-fond=ocean]{--teinte:#08677a}
+[data-fond=braise]{--teinte:#993947}
+[data-fond=noir]{--teinte:#08080b}
+[data-fond=orange]{--teinte:#b64a0d}
+[data-fond=turquoise]{--teinte:#007e78}
+[data-fond=vert]{--teinte:#147247}
+[data-fond=rose]{--teinte:#ab3777}
+[data-fond=jaune]{--teinte:#8d6806}
+[data-fond=bleu-nuit]{--teinte:#152570}
+[data-fond=lilas]{--teinte:#7953bc}
+[data-fond=menthe]{--teinte:#228265}
+[data-fond=cuivre]{--teinte:#9d5137}
+[data-fond=argent]{--teinte:#60768c}
+[data-fond=or]{--teinte:#a06b13}
+#carteProfil[data-cadre=anime]{--cadre:#92ffe2}
+#carteProfil #nomProfil{font-size:22px;letter-spacing:-.03em}
+#recompenses{margin:16px 0}
+#recompenses summary{font-weight:700;cursor:pointer}
+#badges{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+#badges span{font-size:12px;border:1px solid var(--line);border-radius:8px;padding:7px}
+#badges .gagne{background:var(--accent);color:#15151a}
+#boutique{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:7px;margin-bottom:12px}
+#boutique button{font-size:13px;min-height:58px}
+@media(max-width:600px){body #seasonIcon{font-size:9vw}#seasonBanner>div{max-width:100%}.titreJeu .actifs{font-size:11px}}
