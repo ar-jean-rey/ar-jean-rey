@@ -108,6 +108,7 @@ async def run():
             assert 'Appareils' in await p.locator('#infosJeu').text_content()
             await p.locator('#presentation [data-close]').click()
         print('51 fiches de jeux ouvertes et fermées')
+        await p.evaluate("""()=>{window.maintenanceActive=true;openGame(games[0]);if(current)throw Error('Maintenance inactive');delete window.maintenanceActive}""")
         await p.fill('#search','dames')
         await p.click('#games .play')
         await p.click('#lancerJeu')
@@ -122,6 +123,7 @@ async def run():
         await frame.locator('#match canvas').click()
         await p.wait_for_function("()=>!!JSON.parse(localStorage['jeux.club.dames']||'null')?.game?.t",timeout=9000)
         await p.reload()
+        await p.evaluate("""()=>{window.maintenanceActive=true;openGame(games[0]);if(current)throw Error('Maintenance inactive');delete window.maintenanceActive}""")
         await p.fill('#search','dames')
         await p.click('#games .play')
         assert await p.inner_text('#lancerJeu')=='Reprendre'

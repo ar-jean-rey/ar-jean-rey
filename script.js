@@ -293,7 +293,7 @@ function sortieConfirmee(){
   return confirm("Quitter cette partie ?");
 }
 function openGame(g) {
-  if(window.maintenance&&stockageJeux.uid!==ADMIN_ID)return toast("Maintenance en cours. Réessaie plus tard.");
+  if(window.maintenanceActive===true&&stockageJeux.uid!==ADMIN_ID)return toast("Maintenance en cours. Réessaie plus tard.");
   if (document.body.classList.contains("avantProfil")) return;
   if (!g) return toast("Aucun jeu disponible");
   if (current) {
