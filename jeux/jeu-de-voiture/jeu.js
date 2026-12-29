@@ -140,10 +140,10 @@ const CIRCUITS = [
     [96, 142, 113, 78, 140, 148, 96, 112, 160, 122],
   ],
   ...Object.entries({
-    winter: [110, 135, 150, 84, 116, 132, 90, 90, 140, 109],
-    spring: [125, 102, 88, 109, 155, 122, 142, 124, 80, 85],
-    summer: [153, 90, 88, 136, 140, 102, 133, 81, 106, 144],
-    autumn: [90, 120, 139, 112, 83, 147, 130, 116, 154, 127],
+    nicolas: [110, 135, 150, 84, 116, 132, 90, 90, 140, 109],
+    carnival: [125, 102, 88, 109, 155, 122, 142, 124, 80, 85],
+    belgium: [153, 90, 88, 136, 140, 102, 133, 81, 106, 144],
+    april: [90, 120, 139, 112, 83, 147, 130, 116, 154, 127],
     newyear: [132, 100, 145, 92, 139, 108, 151, 87, 135, 106],
     valentine: [148, 124, 119, 155, 136, 100, 118, 140, 107, 82],
     easter: [111, 148, 136, 110, 84, 118, 153, 108, 98, 137],
@@ -435,7 +435,7 @@ function load() {
   plen = curve.getLength();
   ghosts.clear();
   pts = curve.getSpacedPoints(N).slice(0, N);
-  if (C.d === "summer") {
+  if (C.d === "belgium") {
     const debut = pts[95],
       fin = pts[121];
     pontEte = new T.Group();
@@ -506,13 +506,13 @@ function load() {
     n++;
     const h = rnd(1, 2),
       d = C.d;
-    if (["summer", "spring", "autumn", "valentine", "easter"].includes(d)) {
+    if (["belgium", "carnival", "april", "valentine", "easter"].includes(d)) {
       P(world, "y", 0x684227, x, 2 * h, z, 0.4, 4 * h, 0.4);
-      P(world, "s", C.t, x, 4 * h, z, 2 * h, d === "summer" ? h : 2 * h, 2 * h);
+      P(world, "s", C.t, x, 4 * h, z, 2 * h, d === "belgium" ? h : 2 * h, 2 * h);
     } else if (d === "newyear") {
       P(world, "b", 0x182744, x, h * 5, z, 5, h * 10, 5);
       P(world, "b", C.t, x, h * 9, z, 5.2, 0.6, 5.2);
-    } else if (d === "snow" || d === "winter") {
+    } else if (d === "snow" || d === "nicolas") {
       P(world, "y", 0x56372e, x, h, z, 0.35, 2 * h, 0.35);
       P(world, "c", C.t, x, 3 * h, z, 2 * h, 4 * h, 2 * h);
       P(world, "c", 0xf6fdff, x, 4.3 * h, z, 1.5 * h, 3.2 * h, 1.5 * h);
@@ -955,7 +955,7 @@ function demarrerChrono() {
     trace = [],
     partiels = [],
     prochaine = 0;
-  const neige = CIRCUITS[S.c].d === "snow" || saisonJeu === "winter";
+  const neige = CIRCUITS[S.c].d === "snow" || saisonJeu === "nicolas";
   const pistes = [];
   return (me) => {
     if (neige && !confortJeu.reg.repos && me.v > 8) {

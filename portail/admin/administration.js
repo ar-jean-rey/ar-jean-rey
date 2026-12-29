@@ -350,18 +350,15 @@ document.addEventListener("DOMContentLoaded", () => {
   const liste = GAMES.filter(g => g.dossier).sort((a,b) => a.name.localeCompare(b.name,"fr"));
   for (const g of liste) $("jeuEssai").add(new Option(g.name,g.dossier));
   $("essaiDate").onchange = () => {
-    const date = $("essaiDate").valueAsDate;
-    if (!date) return;
-    $("transition").textContent = [-1, 0, 1]
-      .map((n) => {
-        const jour = new Date(date.getTime() + n * 86400000);
-        return (
-          jour.toLocaleDateString("fr-BE") +
-          " — " +
-          SEASONS[automaticSeason(jour)].name
-        );
-      })
-      .join(" / ");
+    const champ=$("essaiDate");
+    $("transition").replaceChildren();
+    if(!champ.valueAsDate)return;
+    const [y,m,d]=champ.value.split("-").map(Number);
+    for(const n of [-1,0,1]){
+      const jour=new Date(y,m-1,d+n,12);
+      const fete=SEASONS[automaticSeason(jour)];
+      $("transition").append(el(n===0?"strong":"span",jour.toLocaleDateString("fr-BE")+" · "+fete.icon+" "+fete.name));
+    }
   };
   $("jeuEssai").onchange = () => {
     const choix = $("defiEssai");
@@ -371,10 +368,14 @@ document.addEventListener("DOMContentLoaded", () => {
   };
   $("jeuEssai").onchange();
   $("essaiNotification").onclick = () => {
-    $("testsRecents").textContent = "Trophée " + $("defiEssai").value;
+    const avis=$("notificationEssai");
+    avis.hidden=false;
+    avis.textContent="🏆 Aperçu · "+$("jeuEssai").selectedOptions[0].textContent+" · "+$("defiEssai").value;
+    clearTimeout(avis.timer);
+    avis.timer=setTimeout(()=>{avis.hidden=true},5500);
   };
-  $("controle").ontoggle = async () => {
-    if (!$("controle").open) return;
+  $("rapportJeux").ontoggle = async () => {
+    if (!$("rapportJeux").open) return;
     try {
       const r = await fetch("controles.json");
       if (!r.ok) throw Error();

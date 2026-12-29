@@ -205,7 +205,7 @@ function tree(x, z, h) {
     [0x2f9e44, 0x40c057, 0xf783ac][(Math.random() * 3) | 0];
   const sommet = P(scene, "s", c, x, 1.7 * h, z, 0.9 * h);
   const branche = P(scene, "s", c, x + 0.4 * h, 1.3 * h, z + 0.2, 0.6 * h);
-  if (saisonJeu === "autumn") sommet.material = branche.material = feuillage;
+  if (saisonJeu === "nicolas") sommet.material = branche.material = feuillage;
 }
 for (let i = 0; i < 70; i++) {
   const a = rnd(0, 6.28),

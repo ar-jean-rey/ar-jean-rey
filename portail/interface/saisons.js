@@ -44,7 +44,10 @@ function applySeason() {
   } else root.style.setProperty("--accent", prefs.accent || "#8b5cf6");
 
   $("adminSeason").value = mode;
-  $("seasonTitle").textContent=["christmas","winter"].includes(key) ? "Joyeuses fêtes !" : t.title || "À toi de jouer !";
+  $("seasonTitle").textContent=t.title || "À toi de jouer !";
+  const emojis=active?[t.icon,...t.emoji.filter(e=>e!==t.icon).slice(0,1)].join(" "):"";
+  $("emojiFete").textContent=emojis;
+  $("carteFete").textContent=[emojis,t.title||"Original"].filter(Boolean).join(" ");
 
   document
     .querySelectorAll(".season-mark")
@@ -55,11 +58,11 @@ function applySeason() {
   let signature = key + decor;
   if (lastDecor !== signature) {
     lastDecor = signature;
-    if(["winter","christmas"].includes(key))foretEnneigee(root);
+    if(key==="christmas")foretEnneigee(root);
     $("seasonDecor").replaceChildren();
     if (active && decor) {
       for (let i = 0; i < 24; i++) {
-        let p = el("span", i<6||!["winter","christmas"].includes(key)?t.emoji[i%t.emoji.length]:"❄", "season-particle");
+        let p = el("span", i<6||key!=="christmas"?t.emoji[i%t.emoji.length]:"❄", "season-particle");
         p.style.setProperty("--x", ((i * 37 + 3) % 96) + "%");
         p.style.setProperty("--y", ((i * 23 + 5) % 94) + "%");
         p.style.setProperty("--size", 15 + (i % 5) * 8 + "px");

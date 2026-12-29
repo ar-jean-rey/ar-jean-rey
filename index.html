@@ -8,37 +8,37 @@
     />
     <meta name="theme-color" content="#101016" />
     <title>ar-jean-rey</title>
-    <link rel="stylesheet" href="style.css?v=118" />
+    <link rel="stylesheet" href="style.css?v=119" />
     <link rel="manifest" href="manifest.json" />
     <script
       defer
       src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
     ></script>
-    <script defer src="jeux.js?v=118"></script>
-    <script defer src="portail/interface/interface.js?v=118"></script>
-    <script defer src="jeux/commun/calendrier.js?v=118"></script>
-    <script defer src="profils.js?v=118"></script>
-    <script defer src="accueil-jeux.js?v=118"></script>
-    <script defer src="script.js?v=118"></script>
-    <script defer src="portail/interface/sons.js?v=118"></script>
-    <script defer src="portail/admin/administration.js?v=118"></script>
-    <script defer src="portail/interface/arcade.js?v=118"></script>
-    <script defer src="portail/interface/saisons.js?v=118"></script>
-    <script defer src="jeux/commun/paliers.js?v=118"></script>
-    <script defer src="jeux/commun/trophees.js?v=118"></script>
-    <script defer src="portail/compte/compte.js?v=118"></script>
-    <script defer src="portail/compte/progression.js?v=118"></script>
-    <script defer src="portail/compte/classements.js?v=118"></script>
-    <script defer src="portail/compte/joueurs.js?v=118"></script>
-    <script defer src="portail/admin/cadeaux.js?v=118"></script>
-      <link rel="stylesheet" href="jeux/commun/club/club.css?v=118">
-    <link rel="stylesheet" href="portail/club.css?v=118">
-    <script defer src="jeux/echecs/chess-engine.js?v=118"></script>
-    <script defer src="jeux/commun/club/moteur.js?v=118"></script>
-    <script defer src="jeux/commun/club/scene.js?v=118"></script>
-    <script defer src="jeux/commun/club/partie.js?v=118"></script>
-    <script defer src="portail/club.js?v=118"></script>
-    <script defer src="portail/admin/moderation.js?v=118"></script>
+    <script defer src="jeux.js?v=119"></script>
+    <script defer src="portail/interface/interface.js?v=119"></script>
+    <script defer src="jeux/commun/calendrier.js?v=119"></script>
+    <script defer src="profils.js?v=119"></script>
+    <script defer src="accueil-jeux.js?v=119"></script>
+    <script defer src="script.js?v=119"></script>
+    <script defer src="portail/interface/sons.js?v=119"></script>
+    <script defer src="portail/admin/administration.js?v=119"></script>
+    <script defer src="portail/interface/arcade.js?v=119"></script>
+    <script defer src="portail/interface/saisons.js?v=119"></script>
+    <script defer src="jeux/commun/paliers.js?v=119"></script>
+    <script defer src="jeux/commun/trophees.js?v=119"></script>
+    <script defer src="portail/compte/compte.js?v=119"></script>
+    <script defer src="portail/compte/progression.js?v=119"></script>
+    <script defer src="portail/compte/classements.js?v=119"></script>
+    <script defer src="portail/compte/joueurs.js?v=119"></script>
+    <script defer src="portail/admin/cadeaux.js?v=119"></script>
+      <link rel="stylesheet" href="jeux/commun/club/club.css?v=119">
+    <link rel="stylesheet" href="portail/club.css?v=119">
+    <script defer src="jeux/echecs/chess-engine.js?v=119"></script>
+    <script defer src="jeux/commun/club/moteur.js?v=119"></script>
+    <script defer src="jeux/commun/club/scene.js?v=119"></script>
+    <script defer src="jeux/commun/club/partie.js?v=119"></script>
+    <script defer src="portail/club.js?v=119"></script>
+    <script defer src="portail/admin/moderation.js?v=119"></script>
   </head>
   <body class="avantProfil">
     <div id="seasonDecor" aria-hidden="true"></div>
@@ -79,7 +79,7 @@
         <button id="profilHaut"><span id="avatarHaut"></span><span id="pseudoHaut">Invité</span></button>
       </header>
       <section id="seasonBanner" aria-labelledby="seasonTitle" hidden>
-        <h2 id="seasonTitle">Joyeuses fêtes !</h2>
+        <div class="titreFete"><h2 id="seasonTitle">À toi de jouer !</h2><span id="emojiFete" aria-hidden="true"></span></div>
         <p id="seasonSubtitle"></p>
         <div><button id="decouvrir">Découvrir les jeux</button><button id="random">Aléatoire</button></div>
       </section>
@@ -312,32 +312,36 @@
           <div id="jeuxDirect"></div>
         </section>
         <section id="options" hidden>
-          <details id="controle"><summary>Tests</summary>
+          <details id="controle"><summary>Tests et aperçus</summary>
+          <p>Vérifie le calendrier automatique et essaie une notification sur ton écran. Aucun trophée ne sera attribué.</p>
           <label>Date à simuler<input type="date" id="essaiDate"></label>
           <p id="transition"></p>
           <select id="jeuEssai" aria-label="Jeu à tester"></select>
           <select id="defiEssai" aria-label="Trophée à tester"></select>
           <button id="essaiNotification">Tester la notification</button>
-          <div id="testsRecents"></div></details>
+          <p id="notificationEssai" role="status" hidden></p>
+          <details id="rapportJeux"><summary>Dernier rapport des jeux</summary>
+          <p>Ce rapport est enregistré. L’ouvrir ne lance aucun test.</p>
+          <div id="testsRecents"></div></details></details>
           <p>
             Tu peux restaurer les jeux depuis la corbeille.
           </p>
           <h3>Décor du site et des jeux</h3>
           <label>Décor<select id="adminSeason">
             <option value="classic">Original</option>
-            <option value="fetes">Fêtes seulement</option>
-            <option value="auto">Saisons et fêtes</option>
-            <option value="spring">Printemps</option>
-            <option value="summer">Été</option>
-            <option value="autumn">Automne</option>
-            <option value="winter">Hiver</option>
-            <option value="halloween">Halloween</option>
-            <option value="christmas">Noël</option>
-            <option value="newyear">Nouvel An</option>
-            <option value="valentine">Saint-Valentin</option>
-            <option value="easter">Pâques</option>
+            <option value="fetes">Fêtes automatiques</option>
+            <option value="newyear">🎆 Nouvel An</option>
+            <option value="carnival">🎭 Carnaval</option>
+            <option value="valentine">💗 Saint-Valentin</option>
+            <option value="april">🐟 Poisson d’avril</option>
+            <option value="easter">🐰 Pâques</option>
+            <option value="belgium">🇧🇪 Fête nationale belge</option>
+            <option value="halloween">🎃 Halloween</option>
+            <option value="nicolas">🍬 Saint-Nicolas</option>
+            <option value="christmas">🎄 Noël</option>
           </select></label>
-          <p>En mode Original, chacun peut choisir ses couleurs. En mode Fêtes seulement, elles reviennent entre les fêtes.</p>
+          <p>Le mode automatique rend les couleurs personnelles entre les fêtes. Choisis une fête pour la garder jusqu’au prochain changement.</p>
+          <p id="carteFete"></p>
           <button type="button" id="publierDecor">Appliquer à tous les jeux</button>
           <button type="button" id="annulerDecor">Annuler l’aperçu</button>
           <p id="etatDecor" role="status"></p>

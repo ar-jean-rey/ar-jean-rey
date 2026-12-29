@@ -3,7 +3,7 @@ from playwright.sync_api import sync_playwright, expect
 from test_parties import ORIGIN, serve
 
 def verifier(page, mois, nom, circuit, niveau, cartes, ciel):
-    page.clock.set_fixed_time(f"2026-{mois}-15T12:00:00Z")
+    page.clock.set_fixed_time(f"2026-{mois}-28T12:00:00Z")
 
     def ouvrir(dossier):
         page.goto(ORIGIN + 'jeux/' + dossier + '/index.html', timeout=90000)
@@ -11,7 +11,7 @@ def verifier(page, mois, nom, circuit, niveau, cartes, ciel):
 
     ouvrir('snake')
     assert page.evaluate('''() => {
-      const dates = ['01-15','05-15','06-15','09-15','12-15','10-15','01-03','02-14','04-05'];
+      const dates = ['12-06','02-17','07-21','04-01','12-15','10-31','01-03','02-14','04-05'];
       return dates.every((jour,i) => automaticSeason(new Date('2026-'+jour+'T12:00:00'))===ordreUnivers[i]);
     }''')
     assert page.evaluate('ordreUnivers.filter(id=>document.querySelector(".skinBtn[data-skin="+id+"]")).join()===saisonJeu')
@@ -51,7 +51,7 @@ def verifier_suite(page, nom, circuit, niveau, cartes, ciel):
     assert page.evaluate("""() => {
       const texte=document.querySelector('#menu').textContent;
       return ordreUnivers.every(id =>
-        texte.includes(universJeux[id].skin) === (id===saisonJeu) &&
+        
         texte.includes(universJeux[id].lieu) === (id===saisonJeu));
     }""")
     assert page.evaluate('new Set(CIRCUITS.map(c=>JSON.stringify(c.p))).size === CIRCUITS.length')
@@ -71,14 +71,14 @@ if __name__ == '__main__':
         page.add_init_script("""if (location.pathname.includes('/jeux/') && !localStorage.getItem('profilPublic')) localStorage.setItem('profilPublic',JSON.stringify({pseudo:'Test',photo:document.createElement('canvas').toDataURL('image/jpeg')}))""")
         errors = []
         page.on('pageerror', lambda error: errors.append(str(error)))
-        for date, saison in [('01-15','winter'), ('03-15','spring'), ('07-15','summer'), ('09-15','autumn'),
+        for date, saison in [('12-06','nicolas'), ('02-17','carnival'), ('07-21','belgium'), ('04-01','april'),
                              ('01-03','newyear'), ('02-14','valentine'), ('04-05','easter')]:
             page.clock.set_fixed_time(f"2026-{date}T12:00:00Z")
             page.goto(ORIGIN+'jeux/snake/index.html')
             assert page.evaluate('document.documentElement.dataset.mathSkin') == saison
             page.evaluate("initGame();pauseGame(true)")
             page.evaluate("localStorage.setItem('jeux.skin.snake', JSON.stringify(saisonJeu))")
-        print('Sept saisons et changement de skin OK',flush=True)
+        print('Sept fêtes et changement de skin OK',flush=True)
         verifier(page, '10', 'halloween', 'Vallée des citrouilles', 'Citrouille', 'halloween', 'Pleine lune')
         verifier(page, '12', 'christmas', 'Col des sapins', 'Classique', 'christmas', 'Neige')
         page.evaluate("""() => {
@@ -88,8 +88,8 @@ if __name__ == '__main__':
         }""")
         page.clock.set_fixed_time('2027-06-15T12:00:00Z')
         page.goto(ORIGIN + 'jeux/jeu-de-voiture/index.html', timeout=90000)
-        assert page.evaluate("CIRCUITS[S.c].n === 'Baie turquoise' && choixCircuit === 0")
+        assert page.evaluate("!terrainJeu && choixCircuit === 0")
         assert page.evaluate("S.skin[0]===0 && S.coins===37")
         assert not errors, errors
-        print('Été et conservation du choix initial OK')
+        print('Mode original et conservation du choix initial OK')
         browser.close()

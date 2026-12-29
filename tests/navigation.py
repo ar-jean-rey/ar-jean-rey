@@ -24,11 +24,26 @@ async def run():
         p.on('pageerror',lambda e: errors.append(str(e)[:180]))
         await p.add_init_script("""localStorage.profilPublic=JSON.stringify({pseudo:'Test',photo:document.createElement('canvas').toDataURL('image/jpeg')})""")
         await p.goto('https://test.local/')
-        await p.evaluate("()=>{retenirDecor('winter');applySeason()}")
+        await p.evaluate("()=>{retenirDecor('christmas');applySeason()}")
         assert await p.locator('#accent').is_disabled()
         assert await p.locator('#theme').is_disabled()
         assert not await p.locator('#seasonIcon,#voirBande,#film').count()
-        assert await p.inner_text('#seasonTitle')=='Joyeuses fêtes !'
+        await p.evaluate("""()=>{
+          const date=document.getElementById('essaiDate');
+          date.value='2027-02-09';
+          date.dispatchEvent(new Event('change'));
+          document.getElementById('essaiNotification').click();
+        }""")
+        assert "Carnaval" in await p.locator('#transition strong').text_content()
+        assert "Aperçu" in await p.locator('#notificationEssai').text_content()
+        assert await p.inner_text('#seasonTitle')=='Joyeuses fêtes !' 
+        assert '🎄' in await p.inner_text('#emojiFete')
+        await p.evaluate("()=>{retenirDecor('carnival');applySeason()}")
+        assert '🎭' in await p.inner_text('#emojiFete')
+        await p.evaluate("()=>{retenirDecor('classic');applySeason()}")
+        assert await p.locator('#accent').is_enabled()
+        assert not await p.inner_text('#emojiFete')
+        await p.evaluate("()=>{retenirDecor('christmas');applySeason()}")
         assert await p.inner_text('#seasonSubtitle')=='41 jeux à découvrir'
         for width in [320,390,1280]:
             await p.set_viewport_size(dict(width=width,height=740))
@@ -97,7 +112,7 @@ async def run():
         await p.click('#games .play')
         await p.click('#lancerJeu')
         frame=p.frame_locator('#frame')
-        await frame.locator('html[data-season=winter][data-math-skin=winter]').wait_for()
+        await frame.locator('html[data-season=christmas][data-math-skin=christmas]').wait_for()
         await frame.locator('#ouvrir').click()
         await frame.locator('#personalize').click()
         assert 'Couleurs fixes' in await frame.locator('#settings').inner_text()
@@ -115,6 +130,16 @@ async def run():
         await p.close()
         assert not errors,errors
         print("Accueil, connexion requise, recherche, lancement et reprise des Dames OK")
+        for jeu in ['2048','memory','pendu','invasion','casse-brique','jeu-de-voiture','tower-defence']:
+            p=await page()
+            p.on('pageerror',lambda e: errors.append(str(e)[:160]))
+            await p.add_init_script("""localStorage.setItem('arcade.decor','carnival');localStorage.profilPublic=JSON.stringify({pseudo:'Test',photo:document.createElement('canvas').toDataURL('image/jpeg')})""")
+            await p.goto('https://test.local/jeux/'+jeu+'/index.html',timeout=20000)
+            await p.wait_for_function('id=>document.documentElement.dataset.mathGame===id',arg=jeu,timeout=14000)
+            assert await p.evaluate("document.documentElement.dataset.season==='carnival'")
+            await p.close()
+            assert not errors,errors
+        print("Calendrier, aperçu admin et Carnaval sur sept jeux OK")
         for path in sorted(ROOT.glob('jeux/*/index.html')):
             name=path.parent.name
             p=await page()
