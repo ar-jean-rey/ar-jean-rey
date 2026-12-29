@@ -230,9 +230,12 @@ const SceneClub=(()=>{
   const pos=(x,y)=>id==='mini-golf'?project(x,y):[x,y];
   const [x,y]=pos(b.x,b.y),[u,v]=pos(b.x+dx*205,b.y+dy*205);
   c.save();c.translate(x,y);c.rotate(Math.atan2(v-y,u-x));
-  const len=31+160*power;
-  c.strokeStyle=power>.8?'#ffb14d':'#fff';c.lineWidth=3.5;c.setLineDash([6,7]);c.beginPath();c.moveTo(15,0);c.lineTo(len-10,0);c.stroke();
-  c.fillStyle='#ffdc78';c.beginPath();c.moveTo(len,0);c.lineTo(len-13,-8);c.lineTo(len-13,8);c.fill();
+  // Repère compact sans trait de trajectoire.
+  c.translate(36+28*power,0);
+  c.beginPath();c.moveTo(12,0);c.lineTo(-8,-11);c.lineTo(-4,0);c.lineTo(-8,11);c.closePath();
+  c.strokeStyle='#142637';c.lineWidth=4;c.lineJoin='round';c.stroke();
+  c.fillStyle=power>.8?'#ffc157':'#f3ffff';c.fill();
+  c.translate(-36-28*power,0);
   if(id==='billard'){const tip=-16-30*power;c.fillStyle='#e7ba77';c.fillRect(tip-160,-3,160,6);c.fillStyle='#64e3ff';c.fillRect(tip-4,-3,5,6)}
   c.restore()
  }

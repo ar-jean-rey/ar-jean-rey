@@ -8,15 +8,7 @@ function partieClub(root,id,options={}){
  }
  const extra=engine.extension?.ids.includes(id);
  const multi=['regate','parkour','robots','obstacles','blindes','cache-cache'].includes(id);
- const fresh=()=>{
-  const state=engine.start(id,extra&&engine.extension.coop.includes(id)?1:multi?4:2);
-  if(extra&&!net)try{
-   const titre=JSON.parse(stockageJeux.getItem('profilPublic'))?.titre;
-   if(titre==='Chef'&&id==='restaurant')state.limite+=450;
-   if(titre==='Tireur'&&engine.extension.tour.includes(id)){state.bonus=120;state.fin+=120}
-  }catch{}
-  return state
- };
+ const fresh=()=>engine.start(id,extra&&engine.extension.coop.includes(id)?1:multi?4:2);
  if(s&&id==='mini-golf')s.walls=engine.courses[s.round-1].walls;
  if(s&&id==='mini-foot'&&!s.team)s=null;
  if(s&&id==='flotte'&&!s.ready){s.ready=[true,true];s.selected=[4,4]}
@@ -272,15 +264,11 @@ function partieClub(root,id,options={}){
   if(glisse)engine.extension.dessin(ctx,s,view,aim);else SceneClub.draw(ctx,s,local&&id==='croquis'?(guess===s.turn?1-s.turn:s.turn):view);
   effects();
   if(aim){
-   if(done||paused||s.turn!==aim.i||s.rolling)cancel();
-   else{meter.value=charge();if(glisse){
-     ctx.save();ctx.strokeStyle='#fff';ctx.fillStyle='#ffcb53';ctx.lineWidth=4;
-     ctx.beginPath();ctx.setLineDash([9,7]);ctx.moveTo(aim.sx,aim.sy);
-     ctx.lineTo(aim.valid?aim.x:400,aim.valid?aim.y:162);ctx.stroke();ctx.setLineDash([]);
-     ctx.beginPath();ctx.arc(aim.sx,aim.sy,13,0,Math.PI*2);ctx.fill();
-     if(aim.valid){ctx.beginPath();ctx.arc(aim.x,aim.y,13,0,Math.PI*2);ctx.stroke()}
-     ctx.restore()
-    }else if(aim.valid)SceneClub.aim(ctx,id,aim.b,aim.dx,aim.dy,meter.value)}
+   if(done||paused||s.turn!==aim.i||s.rolling||s.tir)cancel();
+   else{
+    meter.value=charge();
+    if(!glisse&&aim.valid)SceneClub.aim(ctx,id,aim.b,aim.dx,aim.dy,meter.value)
+   }
   }
   const preparing=id==='flotte'&&!s.ready.every(Boolean);
   for(const b of shipButtons)b.hidden=!started||!preparing||me<0||s.ready[me]||paused;

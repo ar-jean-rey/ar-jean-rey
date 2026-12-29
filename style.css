@@ -1323,7 +1323,7 @@ progress::-webkit-progress-value{background:var(--accent);transition:width .25s 
 #rapportJeux{margin-top:16px}
 #testsRecents{max-height:36vh;overflow:auto}
 
-#titreHaut{display:block;font-size:.73rem;text-align:left;font-weight:400}
+
 .carnet p{padding:.7rem 0;border-bottom:1px solid var(--line);margin:0;line-height:1.55}
 .carnet>div{max-height:14rem;overflow:auto}
 #semaineAdmin{display:grid;grid-template-columns:repeat(7,1fr);align-items:end;gap:4px;text-align:center;margin:14px 0}

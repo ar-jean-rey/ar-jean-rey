@@ -75,7 +75,13 @@ button,select{box-sizing:border-box;font:600 14px system-ui;color:#f5f7ff;backgr
 button:hover,select:hover,button:focus-visible,select:focus-visible{border-color:var(--accent);outline:2px solid var(--accent);outline-offset:-2px}
 #open[hidden]{display:none}#open:not([hidden]){display:flex;align-items:center;gap:8px;margin-left:auto;background:var(--fete-bg,#151925);border-color:#646a81}
 #ouvrir{padding:5px 9px;background:var(--math-bg,var(--fete-bg,#100d17));font-size:17px}
-#launchers{margin-top:4px;display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+#pauseRapide{width:min(340px,90vw);border-radius:18px;padding:21px}
+#pauseRapide h2{margin:0 0 12px;font-size:23px}
+#pauseRapide :is(small,strong){display:block;font-size:14px;line-height:1.75}
+#pauseRapide progress{width:100%;height:10px;accent-color:var(--accent);margin:7px 0 15px}
+#pauseRapide button{display:block;width:100%;min-height:44px;background:var(--accent);color:#101522;margin:0 0 10px}
+#pauseRapide details{font-size:14px}
+#launchers{max-width:min(95vw,460px);margin-top:4px;display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
 #launchers[hidden],button[hidden]{display:none}
 #open::before{content:"";width:20px;height:20px;background:var(--motif) center/contain no-repeat;display:var(--insigne,none)}
 #open svg{display:var(--reglages,block);stroke:var(--accent);stroke-width:2;fill:none}
@@ -95,7 +101,7 @@ section button,select{width:100%;white-space:normal}
 label{display:grid;gap:5px;color:#c5cce2}
 #close{background:color-mix(in srgb,var(--accent) 65%,white);color:#111522}
 output{border-radius:8px;margin-bottom:6px}
-button[aria-pressed=true]{color:#10271c!important;background:#a6f0c4!important}</style><button id="ouvrir" aria-label="Menu du jeu" aria-expanded="false">Menu</button><div id="launchers" hidden><button id="personalize">Modes et skins</button><button id="open" aria-expanded="false"> Options</button></div><section id="settings" hidden><button id="done">Fermer</button></section><section id="options" hidden><button id="pausePartie">Pause</button><button id="full">Plein écran</button><button id="reload">Recommencer</button><details id="aide"><summary>Comment jouer ?</summary><p id="objectif"></p><p id="commandes"></p></details><button id="close">Fermer</button></section>`;
+button[aria-pressed=true]{color:#10271c!important;background:#a6f0c4!important}</style><button id="ouvrir" aria-label="Menu du jeu" aria-expanded="false">Menu</button><div id="launchers" hidden><button id="pauseDirecte">Pause</button><button id="personalize">Modes et skins</button><button id="open" aria-expanded="false"> Options</button></div><section id="settings" hidden><button id="done">Fermer</button></section><section id="options" hidden><button id="pausePartie">Pause</button><button id="full">Plein écran</button><button id="reload">Recommencer</button><details id="aide"><summary>Comment jouer ?</summary><p id="objectif"></p><p id="commandes"></p></details><button id="close">Fermer</button></section>`;
     const q = (selector) => root.querySelector(selector);
     if (racineJeu.dataset.mathGame === "memory")
       q("#personalize").textContent = "Modes et thèmes";
@@ -143,7 +149,7 @@ button[aria-pressed=true]{color:#10271c!important;background:#a6f0c4!important}<
       showPanel(settings.hidden ? settings : null);
     }
     window.addEventListener("keydown", (event) => {
-      if (event.key === "F2" && !event.repeat) {
+      if (event.key === "F2" && !event.repeat&&!root.querySelector("dialog[open]")) {
         event.preventDefault();
         toggleSettings();
       }
@@ -169,6 +175,16 @@ button[aria-pressed=true]{color:#10271c!important;background:#a6f0c4!important}<
       if(window.recommencerManche) window.recommencerManche();
       else location.reload();
     };
+    q("#pauseDirecte").onclick=()=>q("#pausePartie").click();
+    document.addEventListener("fullscreenchange",()=>{
+      q("#full").textContent=document.fullscreenElement?"Quitter le plein écran":"Plein écran";
+    });
+    window.addEventListener("keydown",event=>{
+      if(event.key!=="Escape"||root.querySelector("dialog[open]")||document.fullscreenElement)return;
+      if(!options.hidden||!settings.hidden||!q("#launchers").hidden){
+        event.preventDefault();event.stopImmediatePropagation();showPanel(null)
+      }
+    },true);
     q("#pausePartie").onclick=()=>{showPanel(null);confortJeu.suspendre()};
     q("#full").onclick = async () => {
       try {
