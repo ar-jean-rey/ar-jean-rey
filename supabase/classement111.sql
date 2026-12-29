@@ -10,7 +10,7 @@ begin
   if p_jeu is null or p_mesure is null
     or (p_jeu <> 'tous' and not (regles ? p_jeu))
     or p_mesure not in ('semaine','mois','temps','trophees','record','p0','p1','p2','p3','p4')
-    or (p_jeu = 'tous' and p_mesure not in ('temps','trophees'))
+    or (p_jeu = 'tous' and p_mesure not in ('temps','trophees','semaine','mois'))
   then raise exception 'Classement inconnu'; end if;
   if left(p_mesure,1)='p' then
     indice := right(p_mesure,1)::int;

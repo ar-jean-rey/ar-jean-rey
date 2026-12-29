@@ -91,7 +91,7 @@
       const inscription = await window.inscriptionClassement;
       const aJour = actualiser && uid ? await window.actualiserRecords() : true;
       if (numero !== requete) return;
-      const {data,error} = await db.rpc("arcade_classement",{p_jeu:jeu,p_mesure:mode==="trophees" ? $("periode").value||mesure : mesure});
+      const {data,error} = await db.rpc($("cercle")?.value?"arcade_classement_amis":"arcade_classement",{p_jeu:jeu,p_mesure:mode==="trophees" ? $("periode").value||mesure : mesure});
       if (numero !== requete) return;
       if (error || !Array.isArray(data)) throw Error();
       const moi = data.find(row=>row.moi);
@@ -108,6 +108,7 @@
       if (numero === requete) etat.textContent = "Classement indisponible. Réessaie plus tard.";
     }
   }
+  if($("cercle")) $("cercle").onchange=()=>afficher();
   $("periode").onchange=()=>afficher();
   function ouvrir(jeu) {
     choix.value = jeu || "tous";

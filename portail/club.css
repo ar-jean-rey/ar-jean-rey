@@ -1,0 +1,13 @@
+.ligneClub,#multiclub .ligne{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap;margin:.65rem 0}
+#multiclub{width:min(94vw,560px);max-height:92dvh;overflow:auto}
+#multiclub #salon>select{width:100%;margin:.5rem 0}
+#multiclub .ligne input{min-width:8rem;flex:1;text-transform:uppercase;letter-spacing:.18em}
+#multiclub .ligne>:first-child{margin-right:auto}
+#multiclub .code{font:700 26px monospace;letter-spacing:.18em}
+#multiclub .principal,.ligneClub #enLigne{background:#a5edcc;color:#10271e;border:0}
+#multiclub:has(#match){width:min(99vw,1080px);max-width:99vw;padding:0;max-height:98dvh}
+#multiclub #match{min-height:0}
+#multiclub #match canvas{max-width:100%}
+#multiclub #match header,#multiclub #match footer{background:none;position:static;width:auto;height:auto;padding:0}
+#statutClub:empty{display:none}
+#statutClub{padding:.5rem}

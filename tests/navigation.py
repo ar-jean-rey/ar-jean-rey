@@ -40,6 +40,12 @@ async def run():
                 await p.locator('button#open').click()
                 await p.locator('#aide summary').click()
                 assert await p.locator('#commandes').inner_text()
+                if await p.locator("#match canvas").count():
+                    await p.locator("#close").click()
+                    await p.locator("#match footer button:visible").first.click()
+                    await p.locator("#match canvas").click()
+                    await p.wait_for_timeout(450)
+                    assert await p.locator("#match .consigne").inner_text()
             except Exception as e: errors.append(str(e)[:175])
             finally: await p.close()
             print(name,errors or 'OK',flush=True)

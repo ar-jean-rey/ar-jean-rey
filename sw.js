@@ -1,4 +1,4 @@
-const CACHE = "jeux-v5-110-profils";
+const CACHE = "jeux-v5-111-profils";
 self.addEventListener("install", (e) =>
   e.waitUntil(
     caches
@@ -7,23 +7,30 @@ self.addEventListener("install", (e) =>
         c.addAll([
           "./",
           "./index.html",
-          "./style.css?v=110",
-          "./jeux.js?v=110",
-          "./portail/interface/interface.js?v=110",
-          "./jeux/commun/calendrier.js?v=110",
-          "./accueil-jeux.js?v=110",
-          "./script.js?v=110",
-          "./portail/interface/sons.js?v=110",
-          "./portail/admin/administration.js?v=110",
-          "./portail/interface/saisons.js?v=110",
-          "./jeux/commun/trophees.js?v=110",
-          "./portail/compte/compte.js?v=110",
-          "./portail/compte/progression.js?v=110",
-          "./profils.js?v=110",
-          "./jeux/commun/paliers.js?v=110",
-          "./portail/compte/joueurs.js?v=110",
-          "./portail/admin/cadeaux.js?v=110",
-          "./portail/compte/classements.js?v=110",
+          "./style.css?v=111",
+          "./jeux.js?v=111",
+          "./portail/interface/interface.js?v=111",
+          "./jeux/commun/calendrier.js?v=111",
+          "./accueil-jeux.js?v=111",
+          "./jeux/commun/club/club.css?v=111",
+          "./portail/club.css?v=111",
+          "./jeux/echecs/chess-engine.js?v=111",
+          "./jeux/commun/club/moteur.js?v=111",
+          "./jeux/commun/club/scene.js?v=111",
+          "./jeux/commun/club/partie.js?v=111",
+          "./portail/club.js?v=111",
+          "./script.js?v=111",
+          "./portail/interface/sons.js?v=111",
+          "./portail/admin/administration.js?v=111",
+          "./portail/interface/saisons.js?v=111",
+          "./jeux/commun/trophees.js?v=111",
+          "./portail/compte/compte.js?v=111",
+          "./portail/compte/progression.js?v=111",
+          "./profils.js?v=111",
+          "./jeux/commun/paliers.js?v=111",
+          "./portail/compte/joueurs.js?v=111",
+          "./portail/admin/cadeaux.js?v=111",
+          "./portail/compte/classements.js?v=111",
           "./manifest.json",
         ]),
       )
@@ -51,7 +58,7 @@ self.addEventListener("fetch", (e) => {
     return;
   const url = new URL(e.request.url);
   const actualiser = /\/jeux\/(commun\/(univers|outils|progression|confort|paliers|trophees|calendrier)\.js|commun\/themes\.css|[^/]+\/jeu\.js)$/.test(url.pathname);
-  if (!url.searchParams.has("v") && (actualiser || /\/(accueil-jeux|profils)\.js$/.test(url.pathname))) url.searchParams.set("v", "110");
+  if (!url.searchParams.has("v") && (actualiser || /\/(accueil-jeux|profils)\.js$/.test(url.pathname))) url.searchParams.set("v", "111");
   e.respondWith(
     fetch(url.href !== e.request.url ? url.href : e.request).catch(() =>
       caches

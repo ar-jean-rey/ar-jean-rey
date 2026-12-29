@@ -85,5 +85,5 @@ assert.equal(ids.games.children.length,1);
 ids.games.children[0].children[0].click();
 assert.equal(ids.titreJeu.textContent,"Gère ton village");
 vm.runInContext("navigate('Multijoueur')",portal);
-assert.equal(ids.games.children.length,2);
+assert.equal(ids.games.children.length,25);
 console.log("Accueil invité, recherche, fiche et catégorie multijoueur vérifiés.");

@@ -261,7 +261,7 @@
           const expose = vitrine.includes(nomCle);
           ligne.append(
             button(expose ? "Retirer" : "Exposer", () => {
-              if (!expose && vitrine.length >= 3)
+              if (!expose && vitrine.length >= 5)
                 return toast("Vitrine pleine. Retire un trophée.");
               save(
                 "vitrine",

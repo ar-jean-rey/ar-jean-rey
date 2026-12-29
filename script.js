@@ -77,6 +77,7 @@ function toast(s) {
   toastTimer = setTimeout(() => ($("toast").hidden = true), 2500);
 }
 const searchKey = (text) => norm(text).replace(/[^a-z0-9]+/g, "");
+const capacitesClub = {"billard":2,"dames":2,"flotte":2,"mini-golf":8,"croquis":12,"cache-cache":10,"blindes":10,"mini-foot":4,"obstacles":12,"echecs":2,"memory":2,"ping-pong":2,"agario":20,"slitherio":20,"diepio":10,"snake":10,"2048":2,"fish":8,"clash-royal":4,"survit-au-zombit":4,"tower-defence":4,"gere-ton-village":4,"jeu-de-voiture":8,"morpion":2,"puissance-4":2};
 function filtered() {
   let q = searchKey($("search").value),
     a = games.filter(
@@ -84,7 +85,7 @@ function filtered() {
         !g.hidden &&
         !g.deleted_at &&
         norm(g.name) !== "simon" &&
-        (page !== "Multijoueur" || ["morpion","puissance-4"].includes(g.dossier)) &&
+        (page !== "Multijoueur" || capacitesClub[g.dossier]) &&
         (page !== "Favoris" || favs.includes(g.url)) &&
         (page !== "Récents" || recent.includes(g.url)) &&
         (page !== "Nouveautés" || fresh(g)) &&
@@ -119,11 +120,13 @@ function presenter(g){
   if(["morpion","puissance-4"].includes(g.dossier))
     $("commandesJeu").textContent+=" En ligne, ouvre Menu → Modes et skins → Multijoueur.";
   else if(["agario","slitherio","diepio"].includes(g.dossier))
-    $("commandesJeu").textContent+=" Jeu contre des bots, sans salon privé.";
+    $("commandesJeu").textContent+=" Contre des bots en solo.";
   const id=g.dossier, duel=["morpion","puissance-4"].includes(id);
   const rec=read("math.v71.progress",{})[id];
   const mode=duel?"Solo · Deux sur cet appareil · En ligne":["agario","slitherio","diepio"].includes(id)?"Solo contre des bots":!id?"Jeu externe":id==="echecs"?"Solo · Deux sur cet appareil":"Solo";
   const lines=[({desktop:"Ordinateur",mobile:"Mobile",both:"Ordinateur · Mobile"})[g.device]||"Compatibilité non vérifiée",mode];
+  if(capacitesClub[id])lines.push("Salon · 2 à "+capacitesClub[id]+" joueurs"+(g.places||duel?"":" · Variante rapide"));
+  if(id==="croquis")lines[1]="Deux sur cet écran ou en ligne";
   if(id){
     const ts=tropheesJeu(id,rec);
     lines.push(ts.filter(t=>t[3]).length+" / "+ts.length+" trophées",
@@ -132,8 +135,9 @@ function presenter(g){
     if(stats[g.url]) lines.push(bilanLocal([stats[g.url]]));
   } else lines.push("Ce jeu externe ne transmet ni records ni trophées au site.");
   $("infosJeu").replaceChildren(...lines.map(t=>el("div",t)));
-  $("ouvrirSalon").hidden=!duel;
-  $("ouvrirSalon").onclick=()=>{$("presentation").close();$("frame").dataset.salon="ouvrir";openGame(g)};
+  $("ouvrirSalon").hidden=!capacitesClub[id];
+  $("ouvrirSalon").textContent=duel?"Salon privé":"Multijoueur";
+  $("ouvrirSalon").onclick=!duel?()=>{$("presentation").close();ouvrirClub(id)}:()=>{$("presentation").close();$("frame").dataset.salon="ouvrir";openGame(g)};
   const favori=$("favoriJeu");
   const label=()=>favori.textContent=favs.includes(g.url)?"♥ Retirer des favoris":"♡ Ajouter aux favoris";
   label();
@@ -310,7 +314,7 @@ function loadFrame() {
     if (current !== lancement || frame.dataset.lancement !== numero) return;
     $("frame").src =
     dossier
-      ? new URL("jeux/" + dossier + "/index.html?v=110", document.baseURI).href
+      ? new URL("jeux/" + dossier + "/index.html?v=111", document.baseURI).href
       : current.url;
   };
   if (local && window.restaurerJeu) window.restaurerJeu(dossier).finally(charger);
@@ -511,7 +515,13 @@ async function amis(action="liste",parametre=""){
    const ligne=el("div");
    ligne.append(el("span",a.pseudo+" · "+a.etat));
    if(a.etat==="reçue")ligne.append(button("Accepter",()=>amis("accepter",a.id)));
-   if(a.etat==="ami")ligne.append(button("Salons",()=>{$("amis").close();navigate("Multijoueur");toast("Crée un salon et partage son code avec "+a.pseudo)}));
+   if(a.etat==="ami"){
+    const online=window.amisClub?.[a.id];
+    ligne.append(el("small",online===undefined?"Hors ligne":games.find(g=>g.dossier===online)?.name||"En ligne"),button("Inviter",()=>{$("amis").close();ouvrirClub("dames",a)}),
+      button("Bloquer",async()=>{if(confirm("Bloquer les invitations de "+a.pseudo+" ?")){
+        const {error}=await db.rpc("club",{action:"bloquer",ami:a.id});if(error)toast("Blocage impossible");else amis()
+      }}))
+   }
    ligne.append(button(a.etat==="ami"?"Retirer":a.etat==="reçue"?"Refuser":"Annuler",()=>{
     if(a.etat!=="ami"||confirm("Retirer "+a.pseudo+" de tes amis ?"))amis("retirer",a.id)
    }));
