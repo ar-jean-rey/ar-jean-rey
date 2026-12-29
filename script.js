@@ -143,7 +143,7 @@ function presenter(g){
   $("presentation").showModal();
 }
 function partieExistante(g){
-  const cle={echecs:"math.v71.chess",memory:"math.v7.memory",brise:"jeux.aventure.brise",geode:"jeux.aventure.geode",veille:"jeux.aventure.veille",morpion:"math.morpion.partie","2048":"math.v7.2048","gere-ton-village":"ferme1"}[g.dossier];
+  const cle={echecs:"math.v71.chess",memory:"math.v7.memory",morpion:"math.morpion.partie","2048":"math.v7.2048","gere-ton-village":"ferme1"}[g.dossier];
   return cle && read(cle,null);
 }
 function basculerFavori(g){
@@ -310,7 +310,7 @@ function loadFrame() {
     if (current !== lancement || frame.dataset.lancement !== numero) return;
     $("frame").src =
     dossier
-      ? new URL("jeux/" + dossier + "/index.html?v=107", document.baseURI).href
+      ? new URL("jeux/" + dossier + "/index.html?v=108", document.baseURI).href
       : current.url;
   };
   if (local && window.restaurerJeu) window.restaurerJeu(dossier).finally(charger);

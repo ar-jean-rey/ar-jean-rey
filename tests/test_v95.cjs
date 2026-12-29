@@ -2,7 +2,7 @@ const assert=require("node:assert/strict"),vm=require("node:vm");
 const read=p=>require("fs").readFileSync(p,"utf8");
 const catalogue=JSON.parse(read("supabase/supabase-v95.sql").split("$json$")[1]);
 const GAMES=vm.runInNewContext(read("jeux.js")+";GAMES");
-assert.deepEqual([...GAMES.filter(x=>x.dossier&&!["brise","geode","veille"].includes(x.dossier)).map(x=>x.dossier)].sort(),[...catalogue.games].sort());
+assert.deepEqual([...GAMES.filter(x=>x.dossier).map(x=>x.dossier)].sort(),[...catalogue.games].sort());
 const nodes={},$=id=>nodes[id];
 function el(tag,textContent){
   return {tag,textContent,children:[],value:"",showModal(){},addEventListener(){},querySelectorAll(){return []},

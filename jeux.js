@@ -230,9 +230,6 @@ const GAMES = [
     cat: "Arcade",
     isnew: true,
   },
-  {"name": "Les îles du vent", "url": "https://ar-jean-rey.github.io/ar-jean-rey/jeux/brise/", "dossier": "brise", "cls": "brise", "cat": "Plateforme", "isnew": true},
-  {"name": "Géode", "url": "https://ar-jean-rey.github.io/ar-jean-rey/jeux/geode/", "dossier": "geode", "cls": "geode", "cat": "Exploration", "isnew": true},
-  {"name": "La dernière veille", "url": "https://ar-jean-rey.github.io/ar-jean-rey/jeux/veille/", "dossier": "veille", "cls": "veille", "cat": "Survie", "isnew": true},
 ];
 
 

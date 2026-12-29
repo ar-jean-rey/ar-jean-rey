@@ -31,7 +31,7 @@ vm.runInNewContext(read("classements.js"),{$,el,db,GAMES,objectifsJeux,paliersJe
 const tick=()=>new Promise(r=>setImmediate(r));
 (async()=>{
   $("ouvrirClassements").onclick(); await tick();
-  assert.equal($("palmaresJeu").children.length,35);
+  assert.equal($("palmaresJeu").children.length,32);
   assert.equal(last.p_mesure,"trophees");
   assert.equal($("palmaresListe").children.length,50);
   assert.match($("monRang").textContent,/#51/);
