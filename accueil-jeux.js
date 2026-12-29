@@ -1,4 +1,14 @@
 const guidesJeux = {
+  "billard": ["Empoche tes billes puis la noire.", "Vise puis relâche. Plus tu vises loin, plus le tir est fort."],
+  "flotte": ["Coule les trois navires adverses.", "Touche une case sur la grille adverse. Un tir réussi te donne un autre tour."],
+  "dames": ["Capture toutes les pièces adverses.", "Sélectionne un pion puis une case. Les prises sont obligatoires. Dames anglaises sur 8 × 8."],
+  "mini-golf": ["Termine les cinq pistes avec le moins de coups.", "Touche la piste pour viser. La distance règle la force. Utilise les bandes."],
+  "croquis": ["Fais deviner un mot à partir de ton dessin.", "Dessine au doigt ou à la souris. Les autres choisissent parmi les réponses."],
+  "cache-cache": ["Échappe au chercheur pendant une minute.", "Touche le sol pour marcher. Utilise les murs pour te cacher. Le premier joueur cherche."],
+  "blindes": ["Reste le dernier char en piste.", "Touche le terrain pour avancer et tirer. Utilise les obstacles pour te protéger."],
+  "mini-foot": ["Marque trois buts avant tes adversaires.", "Vise le ballon pour le pousser dans le but adverse. Les bleus attaquent à droite."],
+  "obstacles": ["Traverse le parcours avant tes adversaires.", "Touche une voie pour changer de couloir. Évite les barrières rouges et cherche les accélérateurs."],
+
   "2048": ["Fusionne les tuiles pour atteindre 2048.", "Glisse le doigt ou utilise les flèches."],
   agario: ["Absorbe les petites cellules. Évite les grosses.", "Vise à la souris. Espace pour te diviser."],
   snake: ["Mange les fruits. Évite les obstacles et ta queue.", "Glisse le doigt ou utilise les flèches."],

@@ -20,9 +20,9 @@ for(const [,file] of read("sw.js").matchAll(/"\.\/([^"?]+)(?:\?[^"]*)?"/g))
   assert(fs.existsSync(file),file);
 const jeux = vm.runInNewContext(read("jeux.js")+";GAMES.filter(g=>g.dossier).map(g=>g.dossier)");
 const guides = vm.runInNewContext(read("accueil-jeux.js")+";guidesJeux");
-assert.equal(jeux.length,31);
+assert.equal(jeux.length,40);
 for(const jeu of jeux){
   assert(fs.existsSync("jeux/"+jeu+"/index.html"),jeu);
   assert.equal(guides[jeu].length,2);
 }
-console.log("6 entrées, 31 jeux, guides et cache vérifiés.");
+console.log("6 entrées, 40 jeux, guides et cache vérifiés.");

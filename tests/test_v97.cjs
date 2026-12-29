@@ -14,7 +14,7 @@ const {GAMES,tableau,tropheesJeu}=vm.runInNewContext(
 const games=GAMES.filter(g=>g.dossier);
 const max=games.reduce((s,g)=>s+tropheesJeu(g.dossier).length,0);
 tableau({Bronze:1,Argent:2,Or:3,Platine:4},10,max);
-assert.equal($("progressionTotale").max,1153);
+assert.equal($("progressionTotale").max,1486);
 assert.equal($("progressionTotale").value,10);
 assert.deepEqual($("medailles").children.map(c=>c.children[1].textContent),[1,2,3,4]);
 assert(html.includes('value="">Tous les trophées</option>'));

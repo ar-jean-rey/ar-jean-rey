@@ -22,6 +22,16 @@ const stockageJeux = (() => {
   if (uid) actif = "";
   const prefix = uid ? "arcade.compte."+uid+"." : actif ? "arcade." + actif + "." : "";
   const backupKeys = {
+    "billard": ["jeux.club.billard"],
+    "flotte": ["jeux.club.flotte"],
+    "dames": ["jeux.club.dames"],
+    "mini-golf": ["jeux.club.mini-golf"],
+    "croquis": ["jeux.club.croquis"],
+    "cache-cache": ["jeux.club.cache-cache"],
+    "blindes": ["jeux.club.blindes"],
+    "mini-foot": ["jeux.club.mini-foot"],
+    "obstacles": ["jeux.club.obstacles"],
+
     veille: ["jeux.aventure.veille"],
     geode: ["jeux.aventure.geode"],
     brise: ["jeux.aventure.brise"],

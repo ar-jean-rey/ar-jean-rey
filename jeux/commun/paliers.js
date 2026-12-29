@@ -1,4 +1,14 @@
 const paliersJeux = {
+  "billard": [["Parties terminées", [1, 2, 3, 5, 8, 12, 16, 20, 30]], ["Victoires", [1, 2, 3, 4, 5, 6, 8, 10, 15]], ["Série gagnante", [1, 2, 3, 4, 5, 6, 7, 8, 9]]],
+  "flotte": [["Parties terminées", [1, 2, 3, 5, 8, 12, 16, 20, 30]], ["Victoires", [1, 2, 3, 4, 5, 6, 8, 10, 15]], ["Série gagnante", [1, 2, 3, 4, 5, 6, 7, 8, 9]]],
+  "dames": [["Parties terminées", [1, 2, 3, 5, 8, 12, 16, 20, 30]], ["Victoires", [1, 2, 3, 4, 5, 6, 8, 10, 15]], ["Série gagnante", [1, 2, 3, 4, 5, 6, 7, 8, 9]]],
+  "mini-golf": [["Parties terminées", [1, 2, 3, 5, 8, 12, 16, 20, 30]], ["Victoires", [1, 2, 3, 4, 5, 6, 8, 10, 15]], ["Série gagnante", [1, 2, 3, 4, 5, 6, 7, 8, 9]]],
+  "croquis": [["Parties terminées", [1, 2, 3, 5, 8, 12, 16, 20, 30]], ["Victoires", [1, 2, 3, 4, 5, 6, 8, 10, 15]], ["Série gagnante", [1, 2, 3, 4, 5, 6, 7, 8, 9]]],
+  "cache-cache": [["Parties terminées", [1, 2, 3, 5, 8, 12, 16, 20, 30]], ["Victoires", [1, 2, 3, 4, 5, 6, 8, 10, 15]], ["Série gagnante", [1, 2, 3, 4, 5, 6, 7, 8, 9]]],
+  "blindes": [["Parties terminées", [1, 2, 3, 5, 8, 12, 16, 20, 30]], ["Victoires", [1, 2, 3, 4, 5, 6, 8, 10, 15]], ["Série gagnante", [1, 2, 3, 4, 5, 6, 7, 8, 9]]],
+  "mini-foot": [["Parties terminées", [1, 2, 3, 5, 8, 12, 16, 20, 30]], ["Victoires", [1, 2, 3, 4, 5, 6, 8, 10, 15]], ["Série gagnante", [1, 2, 3, 4, 5, 6, 7, 8, 9]]],
+  "obstacles": [["Parties terminées", [1, 2, 3, 5, 8, 12, 16, 20, 30]], ["Victoires", [1, 2, 3, 4, 5, 6, 8, 10, 15]], ["Série gagnante", [1, 2, 3, 4, 5, 6, 7, 8, 9]]],
+
   2048: [
     ["Score", [100, 200, 400, 600, 800, 1200, 1600, 2400, 3600]],
     ["Coups", [10, 20, 30, 40, 50, 60, 70, 80, 90]],

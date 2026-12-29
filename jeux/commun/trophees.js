@@ -1,4 +1,14 @@
 const objectifsJeux = {
+  "billard": {"metric": "Record de victoires", "debut": 1, "step": 5, "gold": 10, "defis": ["Finir une partie de Billard américain", "Gagner deux fois de suite", "Finir dix manches", "Gagner cinq fois de suite"]},
+  "flotte": {"metric": "Record de victoires", "debut": 1, "step": 5, "gold": 10, "defis": ["Finir une partie de Bataille navale", "Gagner deux fois de suite", "Finir dix manches", "Gagner cinq fois de suite"]},
+  "dames": {"metric": "Record de victoires", "debut": 1, "step": 5, "gold": 10, "defis": ["Finir une partie de Dames", "Gagner deux fois de suite", "Finir dix manches", "Gagner cinq fois de suite"]},
+  "mini-golf": {"metric": "Record de victoires", "debut": 1, "step": 5, "gold": 10, "defis": ["Finir une partie de Mini-golf 3D", "Gagner deux fois de suite", "Finir dix manches", "Gagner cinq fois de suite"]},
+  "croquis": {"metric": "Record de victoires", "debut": 1, "step": 5, "gold": 10, "defis": ["Finir une partie de Dessine et devine", "Gagner deux fois de suite", "Finir dix manches", "Gagner cinq fois de suite"]},
+  "cache-cache": {"metric": "Record de victoires", "debut": 1, "step": 5, "gold": 10, "defis": ["Finir une partie de Cache-cache 3D", "Gagner deux fois de suite", "Finir dix manches", "Gagner cinq fois de suite"]},
+  "blindes": {"metric": "Record de victoires", "debut": 1, "step": 5, "gold": 10, "defis": ["Finir une partie de Bataille de chars", "Gagner deux fois de suite", "Finir dix manches", "Gagner cinq fois de suite"]},
+  "mini-foot": {"metric": "Record de victoires", "debut": 1, "step": 5, "gold": 10, "defis": ["Finir une partie de Football miniature", "Gagner deux fois de suite", "Finir dix manches", "Gagner cinq fois de suite"]},
+  "obstacles": {"metric": "Record de victoires", "debut": 1, "step": 5, "gold": 10, "defis": ["Finir une partie de Course à obstacles", "Gagner deux fois de suite", "Finir dix manches", "Gagner cinq fois de suite"]},
+
   2048: {
     debut: 16,
     defis: [
