@@ -1,3 +1,10 @@
+// Le profil conserve les résultats, jamais la position de ces manches.
+const nouvellesManches = new Set([
+  "billard","mini-foot","mini-golf","agario","snake","slitherio","clash-royal",
+  "2048","flappy-birth","morpion","ping-pong","memory","casse-brique","invasion",
+  "taupe","pendu","dino","puissance-4","traineau-du-pere-noel","jeu-de-voiture",
+  "doodle","flotte","croquis"
+]);
 const stockageJeux = (() => {
   let actif = "",
     profils = [];
@@ -36,7 +43,7 @@ const stockageJeux = (() => {
     geode: ["jeux.aventure.geode"],
     brise: ["jeux.aventure.brise"],
     echecs: ["math.v71.chess"],
-    2048: ["2048best", "math.v7.2048"],
+    2048: ["2048best"],
     "block-blast": ["blockBlastVioletBest"],
     "casse-brique": ["briques"],
     clickers: ["clickersave"],

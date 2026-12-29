@@ -1253,3 +1253,10 @@ body:not(.avantProfil) #mathProgressDialog{width:min(94vw,1060px);max-width:94vw
 #fiche #creerProfil{background:var(--accent);color:#110f23;font-weight:bold;width:100%;margin-top:12px}
 #fiche:has(#creerProfil:not([hidden])) #profilSauver{background:var(--panel);color:var(--text);border:1px solid var(--line)}
 #listeProfils strong{overflow-wrap:anywhere}
+
+body[data-season]:not([data-season=classic]) #match{background:linear-gradient(155deg,var(--panel),var(--bg))}
+body:is([data-season=winter],[data-season=christmas]) #seasonBanner{
+  background:linear-gradient(90deg,#10382ee6,transparent 85%),var(--foret) bottom right / auto 88% repeat-x,linear-gradient(145deg,#144d3e,#08251e)
+}
+body:is([data-season=winter],[data-season=christmas]){--rail:#0c241e}
+label[hidden]:has(#theme,#accent){display:none!important}

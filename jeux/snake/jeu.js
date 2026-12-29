@@ -21,7 +21,7 @@ const MODE_LABELS = {
 
 let selectedMode = "classic";
 let selectedColor = "#22c55e";
-let selectedSkin = "normal";
+let selectedSkin = terrainJeu ? saisonJeu : "normal";
 
 let snake = [];
 let dir = { x: 1, y: 0 };

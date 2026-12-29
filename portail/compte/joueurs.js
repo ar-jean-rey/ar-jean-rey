@@ -353,7 +353,7 @@
   };
   const reprise = read("reprise.derniere", null);
   const jeu = GAMES.find((g) => g.dossier && g.dossier === reprise);
-  if (jeu) {
+  if (jeu && !nouvellesManches.has(jeu.dossier)) {
     const b = button("Rouvrir " + jeu.name, () => openGame(jeu));
     b.id = "rouvrir";
     $("random").before(b);

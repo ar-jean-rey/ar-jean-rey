@@ -28,17 +28,14 @@ for(const mode of ["ai","local"]){
  let n=morpion();
  n[mode==="ai"?"m1":"m2"].onclick();
  n.g.children[4].onclick();
- const before=n.g.children.map(c=>c.textContent);
- const status=n.h.textContent;
  n=morpion();
- assert.deepEqual(n.g.children.map(c=>c.textContent),before);
- assert.equal(n.h.textContent,status);
+ assert(n.g.children.every(c=>!c.textContent));
  if(mode==="local"){
-   for(const i of [1,0,2,8])n.g.children[i].onclick();
+   for(const i of [4,1,0,2,8])n.g.children[i].onclick();
    assert.equal(n.s1.textContent,1);
    n=morpion();
    assert.equal(n.s1.textContent,1);
-   assert.equal(n.h.textContent,"Le joueur X gagne !");
+   assert(n.g.children.every(c=>!c.textContent));
  }
 }
 for(const webgl of [true,false]){

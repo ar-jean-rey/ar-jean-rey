@@ -24,6 +24,9 @@ async def run():
         p.on('pageerror',lambda e: errors.append(str(e)[:180]))
         await p.add_init_script("""localStorage.profilPublic=JSON.stringify({pseudo:'Test',photo:document.createElement('canvas').toDataURL('image/jpeg')})""")
         await p.goto('https://test.local/')
+        await p.evaluate("()=>{retenirDecor('winter');applySeason()}")
+        assert await p.locator('#accent').is_disabled()
+        assert await p.locator('#theme').is_disabled()
         assert await p.title()=="ar-jean-rey"
         assert await p.locator('#games .game').count()==41
         await p.click('#enLigne')
@@ -39,6 +42,12 @@ async def run():
         await p.click('#games .play')
         await p.click('#lancerJeu')
         frame=p.frame_locator('#frame')
+        await frame.locator('html[data-season=winter][data-math-skin=winter]').wait_for()
+        await frame.locator('#ouvrir').click()
+        await frame.locator('#personalize').click()
+        assert 'Couleurs fixes' in await frame.locator('#settings').inner_text()
+        assert not await frame.locator('#settings option').filter(has_text='Violet').count()
+        await frame.locator('#done').click()
         await frame.locator('#match footer button:visible').first.click()
         await frame.locator('#match canvas').click()
         await p.wait_for_function("()=>!!JSON.parse(localStorage['jeux.club.dames']||'null')?.game?.t",timeout=9000)
@@ -57,6 +66,7 @@ async def run():
             errors=[]
             p.on('pageerror',lambda e: errors.append(str(e)[:120]))
             await p.add_init_script("""localStorage.profilPublic=JSON.stringify({pseudo:'Test',photo:document.createElement('canvas').toDataURL('image/jpeg')})""")
+            await p.add_init_script("localStorage.setItem('arcade.decor','classic')")
             try:
                 await p.goto('https://test.local/jeux/'+name+'/index.html')
                 await p.wait_for_function('id=>document.documentElement.dataset.mathGame===id',arg=name)

@@ -1,12 +1,12 @@
-const saisonJeu = window.frameElement?.dataset.season || automaticSeason();
+const saisonJeu = window.frameElement?.dataset.season || saisonDuSite(decorLocal());
 const universJeux = {
   winter: {
-    skin: "Bleu clair",
-    lieu: "Glacier bleu",
+    skin: "Vert sapin",
+    lieu: "Forêt enneigée",
     sol: "#bedcea",
-    arbre: "#266581",
-    ciel: "#719fc9",
-    dessin: "M12 1 21 9 12 23 3 9Z M3 9H21 M12 1 8 9 12 23 16 9Z",
+    arbre: "#185843",
+    ciel: "#31786a",
+    dessin: "M12 1 5 10H8L3 16H7L2 20H22L17 16H21L16 10H19Z M12 20V23",
   },
   spring: {
     skin: "Vert menthe",
@@ -84,6 +84,7 @@ function skinDisponible(liste, index) {
 }
 const racineJeu = document.documentElement;
 racineJeu.dataset.season = saisonJeu;
+if(["winter","christmas"].includes(saisonJeu))foretEnneigee(racineJeu);
 racineJeu.style.setProperty(
   "--icone-saison",
   JSON.stringify(SEASONS[saisonJeu].icon),

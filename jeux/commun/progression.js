@@ -65,11 +65,12 @@
   }
   if (!Object.hasOwn(skins, skin)) skin = "math";
   function apply(v) {
+    if(terrainJeu)v=saisonJeu;
     if (!Object.hasOwn(skins, v)) return;
     skin = v;
     document.documentElement.dataset.mathSkin = v;
     habillerJeu(v);
-    if (confortJeu.reg.couleur)
+    if (!terrainJeu && confortJeu.reg.couleur)
       document.documentElement.style.setProperty(
         "--math-accent",
         confortJeu.reg.couleur,
@@ -119,7 +120,7 @@
       if (persist) safeSet("jeux.skin." + c.id, key);
     }
     equip(selected, false);
-    window.gameMenu.unshift({
+    if(!terrainJeu) window.gameMenu.unshift({
       label: c.id === "memory" ? "Thème du jeu" : "Skin de ce jeu",
       values: Object.values(choices),
       index: keys.indexOf(selected),

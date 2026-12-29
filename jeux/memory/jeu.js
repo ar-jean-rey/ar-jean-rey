@@ -77,7 +77,7 @@
     themes[id] = Array.from(symbolesSaison[id]);
     themePicker.add(new Option(SEASONS[id].name, id));
   }
-  if (terrainJeu) themePicker.value = saisonJeu;
+  if (terrainJeu) {themePicker.value = saisonJeu;themePicker.disabled=true;}
   confortJeu.intervalle(() => {
     if (!done && started)
       document.getElementById("memTime").textContent =

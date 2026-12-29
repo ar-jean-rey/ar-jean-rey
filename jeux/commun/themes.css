@@ -536,3 +536,9 @@ html[data-math-game="morpion"] button.mode.sel,
 html[data-math-game="gere-ton-village"] :is(#acts,#seeds,#menu) button.on{
  background:var(--math-accent,#bb9cff);color:#110f19
 }
+
+html[data-season]:not([data-season=classic]) :is(.color-picker,.menuGroup:has(.skinBtn),#skinSelect,label:has(+ #skinSelect),[data-tab=skins],[data-tab=worlds]){display:none!important}
+html[data-season]:not([data-season=classic]) #match{background:transparent}
+html:is([data-season=winter],[data-season=christmas]) body{
+  background:var(--foret) bottom center / auto clamp(100px,22vh,215px) repeat-x fixed,linear-gradient(155deg,#143f35,#081f1c) fixed!important
+}

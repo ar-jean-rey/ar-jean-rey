@@ -138,8 +138,8 @@ const missions = [
   ["Rebondisseur", "Effectue 100 rebonds", () => profile.bounces, 100, 35],
   ["Propulsion", "Utilise 15 propulseurs", () => profile.boosts, 15, 50],
 ];
-const currentSkin = () => skins.find((s) => s.id === profile.skin) || skins[0],
-  currentWorld = () => worlds.find((s) => s.id === profile.world) || worlds[0];
+const currentSkin = () => terrainJeu ? skins[0] : skins.find((s) => s.id === profile.skin) || skins[0],
+  currentWorld = () => terrainJeu ? {...worlds[0],name:SEASONS[saisonJeu].name} : worlds.find((s) => s.id === profile.world) || worlds[0];
 function rr(c, x, y, w, h, r) {
   c.beginPath();
   c.roundRect(x, y, w, h, r);
