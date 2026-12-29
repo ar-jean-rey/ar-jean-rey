@@ -9,13 +9,13 @@ const { paliersJeux, objectifsJeux, tropheesJeu, migrerTrophees, nomsDefis } =
     code +
       ";({paliersJeux,objectifsJeux,tropheesJeu,migrerTrophees,nomsDefis})",
   );
-assert.equal(Object.keys(objectifsJeux).length, 31);
+assert.equal(Object.keys(objectifsJeux).length, 40);
 assert.equal(
   Object.keys(objectifsJeux).reduce(
     (sum, id) => sum + tropheesJeu(id).length,
     0,
   ),
-  1153,
+  1486,
 );
 for (const [id, objectif] of Object.entries(objectifsJeux)) {
   const liste = tropheesJeu(id);
@@ -82,4 +82,4 @@ for (const [id, objectif] of Object.entries(objectifsJeux)) {
   nouveau.seconds = 600;
   assert.ok(!tropheesJeu(id, migrerTrophees(id, nouveau)).at(-1)[3], id);
 }
-console.log("31 jeux et 1153 trophées vérifiés");
+console.log("40 jeux et 1486 trophées vérifiés");

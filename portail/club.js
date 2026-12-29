@@ -1,0 +1,207 @@
+(()=>{
+ window.prefsVibration=()=>!!prefs.vibrer;
+ const modal=$('multiclub'),body=$('salon'),status=$('statutClub'),uid=stockageJeux.uid;
+ const key='salon.'+uid;
+ let tournoi='';
+ const title=id=>games.find(g=>g.dossier===id)?.name||id;
+ const hints={
+  'gere-ton-village':'Plante et récolte. En bas, donne une graine à ton voisin.',
+  'jeu-de-voiture':'Choisis une voie. Attrape les bonus et évite les obstacles.',
+  'clash-royal':'Touche une voie pour envoyer une unité. Détruis la base.',
+  'survit-au-zombit':'Vise pour avancer et tirer. Survivez ensemble.',
+  'tower-defence':'Posez des tours ensemble pour protéger la route.',
+  '2048':'Utilise les quatre flèches. Fais le meilleur score.',
+  fish:'Touche les poissons. Les plus rares rapportent plus.',
+  snake:'Guide ton serpent. Évite les collisions.',
+  agario:'Avance vers les points et absorbe les plus petits.',
+  slitherio:'Mange les points. Évite les queues.',
+  diepio:'Vise pour tirer et avancer.',memory:'Trouve les paires.',
+  echecs:'Touche une pièce puis sa destination. 5 minutes par joueur.',
+  'ping-pong':'Glisse pour déplacer ta raquette.'
+ };
+ let room,match,channels=[],timer,token=0,busy=false;
+ const row=(...nodes)=>{const div=el('div','','ligne');div.append(...nodes);return div};
+ function stop(){
+  match?.stop();match=null;clearInterval(timer);
+  channels.splice(0).forEach(ch=>db.removeChannel(ch))
+ }
+ function reset(){stop();token++;busy=false;room=null;status.textContent='';body.replaceChildren()}
+ modal.onclose=reset;
+ async function call(action,param='',ami=''){
+  const {data,error}=await db.rpc('club',{action,param,ami});
+  if(error)throw Error(error.code==='P0001'?error.message:'Connexion interrompue. Réessaie.');
+  return data
+ }
+ async function act(action,param=room?.code,ami=''){
+  if(busy)return;
+  const t=token;busy=true;
+  try{
+   const data=await call(action,param,ami);
+   if(t!==token||!modal.open)return;
+   status.textContent='';
+   if(action==='quitter'){sessionStorage.removeItem(key);modal.close();return}
+   if(!games.some(g=>g.dossier===data.jeu&&!g.hidden&&!g.deleted_at))throw Error('Jeu indisponible');
+   if(data.moi>=0)sessionStorage.setItem(key,data.code);
+   if(room&&room.manche===data.manche&&room.code===data.code&&room.noms.length===data.noms.length)return;
+   stop();room=data;
+   if(data.manche)launch(data);else lobby(data);
+   timer=setInterval(()=>act(data.moi<0?'regarder':'voir'),data.manche?5000:2000)
+  }catch(e){
+   if(t!==token)return;
+   if(e.message.includes('expiré')){
+    sessionStorage.removeItem(key);ouvrirClub(room?.jeu);
+   }
+   status.textContent=e.message
+  }finally{if(t===token)busy=false}
+ }
+ function lobby(r){
+  const copy=button('Copier',async()=>{try{await navigator.clipboard.writeText(r.code);copy.textContent='Copié'}catch{status.textContent='Code à partager · '+r.code}});
+  body.replaceChildren(row(el('h2',title(r.jeu)),button('Quitter',()=>{if(tournoi===r.code){reset();clan()}else act('quitter')})),
+   row(el('strong',r.code,'code'),copy),el('p',(r.ouvert?'Public':'Privé')+' · '+r.noms.length+' / '+r.places),
+   ...r.noms.map((n,i)=>el('p',n+(i===r.moi?' · toi':'')+(!i?' · hôte':''))));
+  if(r.moi===0&&r.noms.length>1){
+   const b=button('Lancer',()=>act('lancer'));b.className='principal';body.append(b)
+  }else body.append(el('small',r.moi?'En attente du lancement':'En attente d’un adversaire'))
+ }
+ function channel(id,event,fn){
+  const ch=db.channel('arcade-'+id);
+  channels.push(ch);
+  let ready=false;
+  ch.on('broadcast',{event},({payload})=>{if(payload?.m===room?.manche)fn(payload)}).subscribe(v=>{ready=v==='SUBSCRIBED'});
+  return (event,payload)=>{if(ready)ch.send({type:'broadcast',event,payload:{m:room.manche,...payload}}).catch(()=>{})}
+ }
+ function filteredState(s,i){
+  if(s.id==='memory')return {...s,cards:s.cards.map((v,k)=>s.flips.includes(k)||k in s.done?v:null)};
+  if(s.id==='flotte')return {...s,fleets:s.fleets.map((a,j)=>j===i?a:[])};
+  if(s.id==='croquis'&&i!==s.turn)return {...s,secret:null};
+  return s
+ }
+ function launch(r){
+  const root=el('div','');root.id='match';body.replaceChildren(root);
+  const seat=r.moi,host=!seat,hidden=['memory','flotte','croquis'].includes(r.jeu);
+  const senders=[],buffer=[];
+  let last=0,saved=0,sendMove,received=Date.now();
+  function receive({s}){if(room===r&&s?.id===r.jeu&&s.players?.length===r.noms.length){match?.set(s);received=Date.now()}}
+  if(host){
+   senders.push([-1,channel(r.canal,'vide',()=>{})]);
+   r.clefs.forEach((id,i)=>{
+    if(!i)return;
+    let prev=0;
+    const out=channel(id,'commande',({points})=>{
+     if(room!==r||!match||!Array.isArray(points)||Date.now()-prev<35)return;
+     prev=Date.now();
+     for(const p of points.slice(0,64))if(Array.isArray(p)&&Number.isFinite(p[0])&&Number.isFinite(p[1]))match.move(i,p[0],p[1])
+    });
+    if(hidden||r.noms.length<=4)senders.push([i,out])
+   })
+  }else{
+   if(seat>0)sendMove=channel(r.clefs[0],'etat',receive);
+   if((!hidden&&r.noms.length>4)||seat<0)channel(r.canal,'etat',receive);
+  }
+  const cache=key+'.'+r.code+'.'+r.manche;
+  function sync(s){
+   const now=Date.now();if(now-last<(s.win!==null?850:hidden?Math.max(165,senders.length*65):130))return;last=now;
+   for(const [i,out] of senders)out('etat',{s:filteredState(s,i)});
+   if(now-saved>2000){try{sessionStorage.setItem(cache,JSON.stringify(s))}catch{}saved=now}
+  }
+  match=partieClub(root,r.jeu,{net:r,name:title(r.jeu)+(seat<0?' · Spectateur':''),hint:hints[r.jeu],
+   send:(x,y)=>{if(buffer.length<64)buffer.push([x,y])},sync,again:()=>act('lancer'),
+   leave:()=>{if(tournoi===r.code){reset();clan();return}if(host&&!confirm('Fermer la partie pour tous ?'))return;act('quitter')}});
+  if(host){try{match.set(JSON.parse(sessionStorage.getItem(cache)))}catch{}}
+  else{
+   const id=setInterval(()=>{
+    if(room!==r||!match){clearInterval(id);return}
+    if(sendMove&&buffer.length)sendMove('commande',{points:buffer.splice(0)});
+    if(Date.now()-received>3500)status.textContent='En attente de l’hôte…'
+   },125)
+  }
+ }
+ async function clan(action='voir',param=''){
+  const t=++token;
+  status.textContent='Chargement…';
+  try{
+   const {data:e,error}=await db.rpc('equipe',{action,param});
+   if(t!==token||!modal.open)return;
+   if(error)throw Error(error.code==='P0001'?error.message:'Clan indisponible');
+   status.textContent='';
+   if(action==='jouer'&&e.salon){tournoi=e.salon;return act('voir',e.salon)}
+   body.replaceChildren(row(el('h2',e.nom||'Clan'),button('Retour',()=>ouvrirClub())));
+   if(!e.code){
+    const name=el('input',''),code=el('input','');
+    name.placeholder='Nom du clan';name.maxLength=24;code.placeholder='Code du clan';code.maxLength=8;
+    body.append(el('p','Crée un clan privé avec trois amis pour jouer un tournoi.'),
+      row(name,button('Créer',()=>clan('creer',name.value))),
+      row(code,button('Rejoindre',()=>clan('rejoindre',code.value))));
+    return
+   }
+   const nick=k=>k?e.noms[k-1]:'En attente';
+   body.append(row(el('strong',e.code,'code'),button('Actualiser',()=>clan())),
+    ...e.noms.map((nom,i)=>el('p',(i+1)+' · '+nom+(i===0?' · Capitaine':'')+(i+1===e.place?' · toi':''))));
+   if(e.jeu){
+    body.append(el('h3',title(e.jeu)+' · Tournoi'));
+    [[1,2],[3,4],e.resultats.slice(0,2)].forEach(([a,b],i)=>{
+     body.append(el('p',(i===2?'Finale':'Demi-finale '+(i+1))+' · '+nick(a)+' / '+nick(b)+(e.resultats[i]?' → '+nick(e.resultats[i]):'')))
+    });
+    if(e.resultats[2])body.append(el('strong','Victoire de '+nick(e.resultats[2])));
+    else if(e.duel){
+     body.append(button('Ouvrir mon match',()=>clan('jouer')),el('p','Ouvrez tous les deux le match. Après la partie, le perdant revient ici avec Retour et confirme sa défaite. En cas d’égalité, rejouez.'));
+     if(e.salon)body.append(button('Confirmer ma défaite',()=>{if(confirm('Qualifier ton adversaire ?'))clan('perdu',e.salon)}))
+    }
+   }
+   if(e.noms.length===4&&e.place===1&&(!e.jeu||e.resultats[2])){
+    const select=el('select','');select.setAttribute('aria-label','Jeu du tournoi');
+    for(const id of ['morpion','puissance-4','dames','flotte','echecs','memory','billard','mini-golf','2048','ping-pong'])
+      if(games.some(g=>g.dossier===id&&!g.hidden&&!g.deleted_at))select.add(new Option(title(id),id));
+    body.append(row(select,button('Lancer un tournoi',()=>clan('coupe',select.value))))
+   }
+   body.append(button('Quitter le clan',()=>{if(confirm('Quitter le clan et annuler son tournoi ?'))clan('quitter')}))
+  }catch(e){status.textContent=e.message}
+ }
+ window.ouvrirClub=(id='dames',friend)=>{
+  reset();if(!modal.open)modal.showModal();
+  body.append(row(el('h2','Multijoueur'),button('Fermer',()=>modal.close())));
+  if(!db||!uid){status.textContent='Connecte-toi à ton compte pour jouer en ligne.';return}
+  const choice=el('select','');choice.setAttribute('aria-label','Jeu en ligne');
+  const list=el('div',''),hint=el('p','');
+  for(const g of games.filter(g=>capacitesClub[g.dossier]&&!g.hidden&&!g.deleted_at).sort((a,b)=>a.name.localeCompare(b.name,'fr')))
+   choice.add(new Option(g.name+' · '+capacitesClub[g.dossier]+' max',g.dossier));
+  choice.value=id;if(!choice.value)choice.selectedIndex=0;
+  body.append(choice,hint);
+  const quick=button(friend?'Inviter '+friend.pseudo:'Partie rapide',()=>act(friend?'creer':'rapide',choice.value,friend?.id));
+  quick.className='principal';
+  async function refresh(){
+   const game=choice.value;
+   hint.textContent=(hints[game]?'Variante rapide · '+hints[game]:guidesJeux[game]?.[1]||'')+' Partie amicale hors classement.';
+   if(friend)return;
+   try{
+    const rooms=await call('liste',game);
+    if(choice.value!==game)return;
+    list.replaceChildren(...rooms.map(r=>row(el('span',r.code+' · '+r.inscrits+' / '+r.places),button(r.manche?'Regarder':'Rejoindre',()=>act(r.manche?'regarder':'entrer',r.code)))));
+    if(!rooms.length)list.textContent='Aucun salon public pour ce jeu.'
+   }catch(e){if(list.isConnected)list.textContent=e.message}
+  }
+  choice.onchange=refresh;refresh();
+  if(friend){body.append(quick);return}
+  const code=el('input','');code.maxLength=6;code.placeholder='Code';code.setAttribute('aria-label','Code du salon');
+  const join=()=>act('entrer',code.value.trim().toUpperCase());
+  code.onkeydown=e=>{if(e.key==='Enter')join()};
+  body.append(row(quick,button('Privé',()=>act('creer',choice.value)),button('Public',()=>act('public',choice.value))),
+   row(code,button('Rejoindre',join)));
+  const prev=sessionStorage.getItem(key);if(prev)body.append(button('Reprendre · '+prev,()=>act('voir',prev)));
+  body.append(button('Clan et tournoi',()=>clan()),row(el('h3','Salons publics'),button('Actualiser',refresh)),list)
+ };
+ $('enLigne').onclick=()=>ouvrirClub();
+ async function presence(){
+  if(!db||!uid||document.hidden)return;
+  try{
+   const data=await call('presence',room?.jeu||current?.dossier||'');
+   window.amisClub=data.amis;
+   if(data.populaires&&String(window.topClub)!==String(data.populaires)){window.topClub=data.populaires;render()}
+   $('presents').textContent=data.total+' en ligne · '+Object.keys(data.amis).length+(Object.keys(data.amis).length===1?' ami':' amis');
+   $('invitations').replaceChildren(...data.invitations.map(v=>button((v.nom||'Invitation')+' · '+title(v.jeu)+' · Rejoindre',()=>{ouvrirClub(v.jeu);act('entrer',v.code)})))
+  }catch{$('presents').textContent=''}
+ }
+ presence();setInterval(presence,30000);
+ const game=new URL(location.href).searchParams.get('club');
+ if(uid&&capacitesClub[game])ouvrirClub(game)
+})();

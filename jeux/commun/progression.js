@@ -235,7 +235,7 @@
       );
       noter(mesure, nouveaux);
       if (!document.hidden && !confortJeu.pause && (nouveaux.length || record))
-        effet(nouveaux.length ? "succes" : "record");
+        effet(nouveaux.length ? nouveaux.at(-1)[0] : "record");
       if (nouveaux.length) {
         state.ach.push(...nouveaux.map((t) => t[1]));
         for (const [, cle] of nouveaux) state.dates[cle] = Date.now();

@@ -230,6 +230,15 @@ const GAMES = [
     cat: "Arcade",
     isnew: true,
   },
+  {"name": "Billard américain", "url": "https://ar-jean-rey.github.io/ar-jean-rey/jeux/billard/", "dossier": "billard", "cls": "billard", "cat": "Sport", "isnew": true, "places": 2},
+  {"name": "Bataille navale", "url": "https://ar-jean-rey.github.io/ar-jean-rey/jeux/flotte/", "dossier": "flotte", "cls": "flotte", "cat": "Stratégie", "isnew": true, "places": 2},
+  {"name": "Dames", "url": "https://ar-jean-rey.github.io/ar-jean-rey/jeux/dames/", "dossier": "dames", "cls": "dames", "cat": "Réflexion", "isnew": true, "places": 2},
+  {"name": "Mini-golf 3D", "url": "https://ar-jean-rey.github.io/ar-jean-rey/jeux/mini-golf/", "dossier": "mini-golf", "cls": "mini-golf", "cat": "Sport", "isnew": true, "places": 8},
+  {"name": "Dessine et devine", "url": "https://ar-jean-rey.github.io/ar-jean-rey/jeux/croquis/", "dossier": "croquis", "cls": "croquis", "cat": "Réflexion", "isnew": true, "places": 12},
+  {"name": "Cache-cache 3D", "url": "https://ar-jean-rey.github.io/ar-jean-rey/jeux/cache-cache/", "dossier": "cache-cache", "cls": "cache-cache", "cat": "Action", "isnew": true, "places": 10},
+  {"name": "Bataille de chars", "url": "https://ar-jean-rey.github.io/ar-jean-rey/jeux/blindes/", "dossier": "blindes", "cls": "blindes", "cat": "Action", "isnew": true, "places": 10},
+  {"name": "Football miniature", "url": "https://ar-jean-rey.github.io/ar-jean-rey/jeux/mini-foot/", "dossier": "mini-foot", "cls": "mini-foot", "cat": "Sport", "isnew": true, "places": 4},
+  {"name": "Course à obstacles", "url": "https://ar-jean-rey.github.io/ar-jean-rey/jeux/obstacles/", "dossier": "obstacles", "cls": "obstacles", "cat": "Arcade", "isnew": true, "places": 12},
 ];
 
 

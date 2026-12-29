@@ -261,7 +261,7 @@
           const expose = vitrine.includes(nomCle);
           ligne.append(
             button(expose ? "Retirer" : "Exposer", () => {
-              if (!expose && vitrine.length >= 3)
+              if (!expose && vitrine.length >= 5)
                 return toast("Vitrine pleine. Retire un trophée.");
               save(
                 "vitrine",
@@ -574,6 +574,7 @@
     if(donnees==="{}") return;
     const meta=read(cle(id),{});
     if(meta.conflit) return;
+    $("synchroClub").textContent="Sauvegarde en attente";
     save(cle(id),{...meta,attente:true});
     if(!navigator.onLine || envoi.has(id)) return;
     const travail=(async()=>{
@@ -590,6 +591,7 @@
         }
         const attente=local(id)!==donnees;
         save(cle(id),{date:data.updated_at,attente});
+        if(!attente)$("synchroClub").textContent="Sauvegarde synchronisée · "+new Date().toLocaleTimeString("fr",{hour:"2-digit",minute:"2-digit"});
         if(attente) setTimeout(()=>envoyerJeu(id),500);
       } catch { /* La copie reste en attente du prochain envoi. */ }
       finally { envoi.delete(id); }

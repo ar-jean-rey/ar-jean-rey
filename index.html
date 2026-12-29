@@ -8,28 +8,35 @@
     />
     <meta name="theme-color" content="#101016" />
     <title>jeux.</title>
-    <link rel="stylesheet" href="style.css?v=110" />
+    <link rel="stylesheet" href="style.css?v=111" />
     <link rel="manifest" href="manifest.json" />
     <script
       defer
       src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
     ></script>
-    <script defer src="jeux.js?v=110"></script>
-    <script defer src="portail/interface/interface.js?v=110"></script>
-    <script defer src="jeux/commun/calendrier.js?v=110"></script>
-    <script defer src="profils.js?v=110"></script>
-    <script defer src="accueil-jeux.js?v=110"></script>
-    <script defer src="script.js?v=110"></script>
-    <script defer src="portail/interface/sons.js?v=110"></script>
-    <script defer src="portail/admin/administration.js?v=110"></script>
-    <script defer src="portail/interface/saisons.js?v=110"></script>
-    <script defer src="jeux/commun/paliers.js?v=110"></script>
-    <script defer src="jeux/commun/trophees.js?v=110"></script>
-    <script defer src="portail/compte/compte.js?v=110"></script>
-    <script defer src="portail/compte/progression.js?v=110"></script>
-    <script defer src="portail/compte/classements.js?v=110"></script>
-    <script defer src="portail/compte/joueurs.js?v=110"></script>
-    <script defer src="portail/admin/cadeaux.js?v=110"></script>
+    <script defer src="jeux.js?v=111"></script>
+    <script defer src="portail/interface/interface.js?v=111"></script>
+    <script defer src="jeux/commun/calendrier.js?v=111"></script>
+    <script defer src="profils.js?v=111"></script>
+    <script defer src="accueil-jeux.js?v=111"></script>
+    <script defer src="script.js?v=111"></script>
+    <script defer src="portail/interface/sons.js?v=111"></script>
+    <script defer src="portail/admin/administration.js?v=111"></script>
+    <script defer src="portail/interface/saisons.js?v=111"></script>
+    <script defer src="jeux/commun/paliers.js?v=111"></script>
+    <script defer src="jeux/commun/trophees.js?v=111"></script>
+    <script defer src="portail/compte/compte.js?v=111"></script>
+    <script defer src="portail/compte/progression.js?v=111"></script>
+    <script defer src="portail/compte/classements.js?v=111"></script>
+    <script defer src="portail/compte/joueurs.js?v=111"></script>
+    <script defer src="portail/admin/cadeaux.js?v=111"></script>
+      <link rel="stylesheet" href="jeux/commun/club/club.css?v=111">
+    <link rel="stylesheet" href="portail/club.css?v=111">
+    <script defer src="jeux/echecs/chess-engine.js?v=111"></script>
+    <script defer src="jeux/commun/club/moteur.js?v=111"></script>
+    <script defer src="jeux/commun/club/scene.js?v=111"></script>
+    <script defer src="jeux/commun/club/partie.js?v=111"></script>
+    <script defer src="portail/club.js?v=111"></script>
   </head>
   <body class="avantProfil">
     <div id="seasonDecor" aria-hidden="true"></div>
@@ -66,7 +73,7 @@
       <header>
         <button id="mobileMenu" aria-label="Menu">☰</button>
         <button id="replier" aria-label="Replier la barre latérale" aria-expanded="true">‹</button><h1 id="heading">Accueil</h1>
-        <input id="search" type="search" placeholder="Rechercher un jeu…" aria-label="Rechercher un jeu">
+        <input id="search" list="suggestionsJeux" type="search" placeholder="Rechercher un jeu…" aria-label="Rechercher un jeu">
         <button id="profilHaut"><span id="avatarHaut"></span><span id="pseudoHaut">Invité</span></button>
       </header>
       <section id="seasonBanner" hidden>
@@ -86,7 +93,9 @@
           <button id="random">Au hasard</button>
         </div>
       </section>
-      <div id="recent"></div>
+      <div class="ligneClub"><button id="enLigne">Salons en ligne</button><small id="presents"></small><span id="invitations"></span></div>
+      <dialog id="multiclub" aria-label="Multijoueur"><div id="salon"></div><p role="status" id="statutClub"></p></dialog>
+      <datalist id="suggestionsJeux"></datalist><div id="recent"></div>
       <div class="recherche">
         <div class="search">
           <button
@@ -185,7 +194,8 @@
       <div id="carteProfil"><img id="imageProfil" width="72" height="72" hidden alt="Aperçu de la photo de profil"><strong id="nomProfil"></strong><p id="resumeProfil"></p><small id="palierProfil"></small><small id="combatsProfil" hidden></small><button id="voirCompte">Compte</button></div>
       <label id="choixLocal">Profil local<select id="joueurLocal"></select></label><button id="nouveauJoueur">Créer un profil</button>
       <label>Pseudo<input id="monPseudo" maxlength="20" autocomplete="nickname" placeholder="Ton pseudo" required></label>
-      <label>Bannière<select id="banniere"><option value="aurore">Violet</option><option value="ocean">Bleu</option><option value="braise">Rouge</option></select></label>
+      <label>Bannière<select id="banniere"><option value="aurore">Violet</option><option value="ocean">Bleu</option><option value="braise">Rouge</option><option value="vert">Vert</option><option value="rose">Rose</option><option value="jaune">Jaune</option><option value="bleu-nuit">Bleu nuit</option><option value="lilas">Violet clair</option></select></label>
+      <details id="recompenses"><summary>Récompenses</summary><p id="solde"></p><progress id="xp" max="100"></progress><p id="favoriProfil"></p><div id="boutique"></div><small>Les achats restent sur ce profil et cet appareil.</small></details>
       <div id="actionsPhoto">
         <input hidden required type="file" id="photoAvatar" accept="image/jpeg,image/png,image/webp">
         <button type="button" id="choisirPhoto">Importer une photo</button>
@@ -200,6 +210,7 @@
     <dialog id="settings">
       <h2>Réglages</h2>
       <label><input id="sfx" type="checkbox" checked> Effets sonores</label>
+      <label><input id="vibrer" type="checkbox"> Vibrer en fin de partie</label>
       <label>Décor<select id="ambiance"><option value="auto">Automatique</option><option value="classic">Classique</option><option value="spring">Printemps</option><option value="summer">Été</option><option value="autumn">Automne</option><option value="winter">Hiver</option><option value="halloween">Halloween</option><option value="christmas">Noël</option></select></label>
       <label
         >Thème<select id="theme">
@@ -218,7 +229,7 @@
 
       <label>Format de jeu<select id="formatJeu"><option value="auto">Automatique</option><option value="portrait">Téléphone · Portrait</option><option value="paysage">Téléphone · Paysage</option></select></label>
       <h3>Statistiques</h3>
-      <p id="stats"></p>
+      <p id="stats"></p><small id="synchroClub" role="status"></small>
       <button id="clearHistory">
         Effacer l’historique et les stats</button
       ><button id="install" hidden>Installer</button
@@ -255,7 +266,7 @@
           >Mot de passe<input name="password" type="password" required /></label
         ><button>Connexion</button>
       </form>
-      <div id="inbox" hidden>
+      <div id="inbox" hidden><p id="activiteAdmin"></p>
         <div class="adminToolbar">
           <button id="logout">Déconnexion</button
           ><button data-tab="catalog">Jeux</button
@@ -372,7 +383,7 @@
         <button data-mode="record">Par jeu</button>
       </div>
       <select id="periode" aria-label="Période des trophées"><option value="trophees">Depuis le début</option><option value="semaine">7 derniers jours</option><option value="mois">30 derniers jours</option></select>
-      <select id="palmaresJeu" aria-label="Choisir un jeu"></select>
+      <select id="cercle" aria-label="Joueurs"><option value="">Monde</option><option value="amis">Mes amis</option></select><select id="palmaresJeu" aria-label="Choisir un jeu"></select>
       <div id="palmaresRecord" role="group" aria-label="Type de record" hidden></div>
       <div id="colonnesTop"><span>Rang</span><span>Pseudo</span><strong id="mesureTop"></strong></div>
       <p role="status" id="palmaresEtat"></p>

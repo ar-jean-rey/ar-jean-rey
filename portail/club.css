@@ -1,0 +1,27 @@
+.ligneClub,#multiclub .ligne{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap;margin:.65rem 0}
+#multiclub{width:min(94vw,560px);max-height:92dvh;overflow:auto}
+#multiclub #salon>select{width:100%;margin:.5rem 0}
+#multiclub .ligne input{min-width:8rem;flex:1;text-transform:uppercase;letter-spacing:.18em}
+#multiclub .ligne>:first-child{margin-right:auto}
+#multiclub .code{font:700 26px monospace;letter-spacing:.18em}
+#multiclub .principal,.ligneClub #enLigne{background:#a5edcc;color:#10271e;border:0}
+#multiclub:has(#match){width:min(99vw,1080px);max-width:99vw;padding:0;max-height:98dvh}
+#multiclub #match{min-height:0}
+#multiclub #match canvas{max-width:100%}
+#multiclub #match header,#multiclub #match footer{background:none;position:static;width:auto;height:auto;padding:0}
+#statutClub:empty{display:none}
+#statutClub{padding:.5rem}
+.avantProfil #recompenses{display:none}
+#recompenses{margin:12px 0}
+#recompenses progress{width:100%;accent-color:var(--accent)}
+#boutique{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+#carteProfil[data-fond=vert]{background:linear-gradient(125deg,#18604d,#133735)}
+#carteProfil[data-fond=rose]{background:linear-gradient(125deg,#903f65,#512443)}
+#carteProfil[data-fond=jaune]{background:linear-gradient(125deg,#805e14,#442f10)}
+#carteProfil[data-fond=bleu-nuit]{background:linear-gradient(125deg,#173e80,#080e29)}
+#carteProfil[data-fond=lilas]{background:linear-gradient(125deg,#c7b1f8,#ece2fa);color:#28174c}
+#carteProfil[data-cadre=anime]{--cadre:#f3cb6e}
+@media(prefers-reduced-motion:no-preference){
+body:not(.reduce) #carteProfil[data-cadre=anime] img{animation:reflet 2s infinite alternate}
+@keyframes reflet{to{box-shadow:0 0 0 4px #aaf7ed,0 0 26px #aaf7ed99}}
+}

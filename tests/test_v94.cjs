@@ -8,7 +8,7 @@ function total(){
 }
 assert.equal(total(),0);
 ctx.modeLibre=true;
-assert.equal(total(),1153);
+assert.equal(total(),1486);
 ctx.modeLibre=false;
 assert.equal(total(),0);
 const storage={getItem(){return null},setItem(){throw Error("écriture permanente")}};

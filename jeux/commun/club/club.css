@@ -1,0 +1,20 @@
+#match{font:500 16px system-ui;color:#ecf0ff;background:#0e1526;display:grid;align-content:center;justify-items:center;min-height:100dvh;gap:8px;box-sizing:border-box;padding:10px;overflow:auto}
+body:has(> #match){margin:0;background:#0e1526}
+#match *{box-sizing:border-box}
+#match canvas{display:block;width:min(100%,980px,calc((100dvh - 180px)*1.7778));max-width:96vw;height:auto;touch-action:none;border-radius:16px;border:1px solid #ffffff1f}
+#match header,#match footer,#match .scores{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
+#match h2{margin:0;font-size:clamp(17px,3vw,26px)}
+#match .scores{max-height:68px;overflow:auto;font-size:13px}
+#match .scores span{border-radius:8px;background:#1f2c46;padding:6px 10px}
+#match .scores .actif,#match button:first-child{color:#0a1a2e;background:#90efd0}
+#match button{border:1px solid #ffffff21;border-radius:12px;padding:10px 15px;background:#263451;color:#fff;font:bold 15px system-ui;cursor:pointer}
+#match .consigne{margin:0;color:#a6f1db;text-align:center;max-width:740px;font-size:15px}
+#match :is([hidden],button[hidden]){display:none!important}
+@media(max-height:500px){
+#match{gap:2px;padding:3px}
+#match canvas{width:min(97vw,calc((100dvh - 105px)*1.7778))}
+#match .scores{max-height:26px}
+#match button,#match .scores span{padding:4px 8px;font-size:12px}
+#match h2{font-size:14px}
+#match .consigne{font-size:12px}
+}

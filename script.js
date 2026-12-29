@@ -77,6 +77,7 @@ function toast(s) {
   toastTimer = setTimeout(() => ($("toast").hidden = true), 2500);
 }
 const searchKey = (text) => norm(text).replace(/[^a-z0-9]+/g, "");
+const capacitesClub = {"billard":2,"dames":2,"flotte":2,"mini-golf":8,"croquis":12,"cache-cache":10,"blindes":10,"mini-foot":4,"obstacles":12,"echecs":2,"memory":2,"ping-pong":2,"agario":20,"slitherio":20,"diepio":10,"snake":10,"2048":2,"fish":8,"clash-royal":4,"survit-au-zombit":4,"tower-defence":4,"gere-ton-village":4,"jeu-de-voiture":8,"morpion":2,"puissance-4":2};
 function filtered() {
   let q = searchKey($("search").value),
     a = games.filter(
@@ -84,7 +85,7 @@ function filtered() {
         !g.hidden &&
         !g.deleted_at &&
         norm(g.name) !== "simon" &&
-        (page !== "Multijoueur" || ["morpion","puissance-4"].includes(g.dossier)) &&
+        (page !== "Multijoueur" || capacitesClub[g.dossier]) &&
         (page !== "Favoris" || favs.includes(g.url)) &&
         (page !== "Récents" || recent.includes(g.url)) &&
         (page !== "Nouveautés" || fresh(g)) &&
@@ -119,11 +120,13 @@ function presenter(g){
   if(["morpion","puissance-4"].includes(g.dossier))
     $("commandesJeu").textContent+=" En ligne, ouvre Menu → Modes et skins → Multijoueur.";
   else if(["agario","slitherio","diepio"].includes(g.dossier))
-    $("commandesJeu").textContent+=" Jeu contre des bots, sans salon privé.";
+    $("commandesJeu").textContent+=" Contre des bots en solo.";
   const id=g.dossier, duel=["morpion","puissance-4"].includes(id);
   const rec=read("math.v71.progress",{})[id];
   const mode=duel?"Solo · Deux sur cet appareil · En ligne":["agario","slitherio","diepio"].includes(id)?"Solo contre des bots":!id?"Jeu externe":id==="echecs"?"Solo · Deux sur cet appareil":"Solo";
   const lines=[({desktop:"Ordinateur",mobile:"Mobile",both:"Ordinateur · Mobile"})[g.device]||"Compatibilité non vérifiée",mode];
+  if(capacitesClub[id])lines.push("Salon · "+(capacitesClub[id]===2?"2":"2 à "+capacitesClub[id])+" joueurs"+(GAMES.find(j=>j.dossier===id)?.places||duel?"":" · Variante rapide"));
+  if(id==="croquis")lines[1]="Deux sur cet écran ou en ligne";
   if(id){
     const ts=tropheesJeu(id,rec);
     lines.push(ts.filter(t=>t[3]).length+" / "+ts.length+" trophées",
@@ -132,8 +135,9 @@ function presenter(g){
     if(stats[g.url]) lines.push(bilanLocal([stats[g.url]]));
   } else lines.push("Ce jeu externe ne transmet ni records ni trophées au site.");
   $("infosJeu").replaceChildren(...lines.map(t=>el("div",t)));
-  $("ouvrirSalon").hidden=!duel;
-  $("ouvrirSalon").onclick=()=>{$("presentation").close();$("frame").dataset.salon="ouvrir";openGame(g)};
+  $("ouvrirSalon").hidden=!capacitesClub[id];
+  $("ouvrirSalon").textContent=duel?"Salon privé":"Multijoueur";
+  $("ouvrirSalon").onclick=!duel?()=>{$("presentation").close();ouvrirClub(id)}:()=>{$("presentation").close();$("frame").dataset.salon="ouvrir";openGame(g)};
   const favori=$("favoriJeu");
   const label=()=>favori.textContent=favs.includes(g.url)?"♥ Retirer des favoris":"♡ Ajouter aux favoris";
   label();
@@ -143,6 +147,7 @@ function presenter(g){
   $("presentation").showModal();
 }
 function partieExistante(g){
+  if(GAMES.some(j=>j.places&&j.dossier===g.dossier))return read("jeux.club."+g.dossier,null)?.game;
   const cle={echecs:"math.v71.chess",memory:"math.v7.memory",morpion:"math.morpion.partie","2048":"math.v7.2048","gere-ton-village":"ferme1"}[g.dossier];
   return cle && read(cle,null);
 }
@@ -214,16 +219,26 @@ function render() {
   $("count").textContent = a.length + (a.length === 1 ? " jeu" : " jeux");
   $("listTitle").textContent = page === "Accueil" ? "Tous les jeux" : page;
   $("empty").hidden = !!a.length;
+  $("suggestionsJeux").replaceChildren(...a.slice(0,8).map(g=>new Option(g.name,g.name)));
   $("recent").replaceChildren();
   if (page === "Accueil" && cat === "Tous" && !$("search").value) {
     let r = recent
       .slice(0, 3)
       .map((u) => games.find((g) => g.url === u && !g.hidden && !g.deleted_at))
       .filter(Boolean);
+    const visible=games.filter(g=>!g.hidden&&!g.deleted_at);
+    const pins=visible.filter(g=>favs.includes(g.url)).slice(0,3);
+    const top=(window.topClub||[]).map(id=>visible.find(g=>g.dossier===id)).filter(Boolean);
     if (r.length) {
       let grid = el("div", "", "grid");
       grid.append(...r.map(g=>card(g,true)));
-      $("recent").append(el("h2", "Récents"), grid);
+      $("recent").append(el("h2", "Reprendre"), grid);
+    }
+    for(const [name,list] of [["Favoris",pins],["Populaires cette semaine",top]]){
+      if(!list.length)continue;
+      const line=el("div","","ligneClub");
+      line.append(el("strong",name),...list.map(g=>button(g.name,()=>presenter(g))));
+      $("recent").append(line)
     }
   }
 }
@@ -247,6 +262,8 @@ function openGame(g) {
     record();
   }
   current = g;
+  if(g.dossier&&db&&stockageJeux.uid&&!modeLibre)
+    Promise.resolve(db.rpc("club",{action:"debut",param:g.dossier})).catch(()=>{});
   save("reprise.derniere", dossierJeu(g.url) || null);
   $("frame").dataset.libre = modeLibre ? "1" : "0";
   $("frame").dataset.profil = stockageJeux.actif;
@@ -310,7 +327,7 @@ function loadFrame() {
     if (current !== lancement || frame.dataset.lancement !== numero) return;
     $("frame").src =
     dossier
-      ? new URL("jeux/" + dossier + "/index.html?v=110", document.baseURI).href
+      ? new URL("jeux/" + dossier + "/index.html?v=111", document.baseURI).href
       : current.url;
   };
   if (local && window.restaurerJeu) window.restaurerJeu(dossier).finally(charger);
@@ -423,6 +440,7 @@ function applyPrefs() {
   document.documentElement.style.setProperty("--accent", prefs.accent);
   $("theme").value = prefs.theme;
   $("accent").value = prefs.accent;
+  $("vibrer").checked=!!prefs.vibrer;
   $("sfx").checked = prefs.sfx !== false;
   $("motion").checked = prefs.motion;
   $("formatJeu").value=prefs.formatJeu||"auto";
@@ -433,7 +451,7 @@ function applyPrefs() {
   save("jeux_prefs", prefs);
   applySeason();
 }
-for (let id of ["theme", "accent", "motion","sfx","formatJeu"])
+for (let id of ["theme", "accent", "motion","sfx","vibrer","formatJeu"])
   $(id).onchange = () => {
     prefs[id] = $(id).type === "checkbox" ? $(id).checked : $(id).value;
     applyPrefs();
@@ -511,7 +529,13 @@ async function amis(action="liste",parametre=""){
    const ligne=el("div");
    ligne.append(el("span",a.pseudo+" · "+a.etat));
    if(a.etat==="reçue")ligne.append(button("Accepter",()=>amis("accepter",a.id)));
-   if(a.etat==="ami")ligne.append(button("Salons",()=>{$("amis").close();navigate("Multijoueur");toast("Crée un salon et partage son code avec "+a.pseudo)}));
+   if(a.etat==="ami"){
+    const online=window.amisClub?.[a.id];
+    ligne.append(el("small",online===undefined?"Hors ligne":games.find(g=>g.dossier===online)?.name||"En ligne"),button("Inviter",()=>{$("amis").close();ouvrirClub("dames",a)}),
+      button("Bloquer",async()=>{if(confirm("Bloquer les invitations de "+a.pseudo+" ?")){
+        const {error}=await db.rpc("club",{action:"bloquer",ami:a.id});if(error)toast("Blocage impossible");else amis()
+      }}))
+   }
    ligne.append(button(a.etat==="ami"?"Retirer":a.etat==="reçue"?"Refuser":"Annuler",()=>{
     if(a.etat!=="ami"||confirm("Retirer "+a.pseudo+" de tes amis ?"))amis("retirer",a.id)
    }));

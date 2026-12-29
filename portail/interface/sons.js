@@ -1,6 +1,10 @@
 // Effets courts du portail et des jeux intégrés. Un seul contexte audio par onglet.
 (() => {
   const effets = {
+    victoire: [460, 1470, .28, .065],
+    defaite: [360, 90, .32, .05],
+    Bronze: [330,590,.12,.055], Argent:[430,880,.16,.055],
+    Or:[550,1240,.2,.06], Platine:[720,1720,.27,.055],
     clic: [460, 270, .045, .045],
     jeu: [240, 680, .12, .06],
     favori: [710, 1080, .09, .04],
