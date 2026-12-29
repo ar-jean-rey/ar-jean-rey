@@ -1,14 +1,14 @@
 const guidesJeux = {
-  "restaurant": ["Prépare toutes les commandes avant la fermeture.", "Clique ou touche les ingrédients de gauche à droite dans l’ordre indiqué. La commande est commune."],
+  "restaurant": ["Sers le nombre de clients demandé avant la fermeture.", "Touche un plat au centre puis la table qui le réclame. Au clavier, déplace-toi avec ZQSD ou les flèches et utilise Espace devant le poste ou la table. Sers vite pour gagner des pourboires."],
   "evasion": ["Mémorise les codes pour ouvrir les portes ensemble.", "Observe la suite puis clique ou touche les symboles dans le même ordre. Chacun peut jouer."],
-  "robots": ["Survis dans l’arène et touche les autres robots.", "Clique ou touche pour avancer et tirer dans cette direction. Maintiens et glisse pour viser."],
-  "parkour": ["Arrive en tête du parcours.", "Clique ou touche une voie pour sauter vers elle. Saute juste avant les barrières."],
+  "robots": ["Survis dans l’arène et touche les autres robots.", "Déplace-toi et tire avec ZQSD, les flèches ou en glissant sur le terrain."],
+  "parkour": ["Arrive en tête du parcours.", "Q et D ou les flèches changent de voie. Espace ou Z pour sauter. Sur mobile, touche la voie voulue."],
   "regate": ["Franchis la ligne en premier.", "Touche ou clique sur une des trois voies. Évite les obstacles et prends les accélérateurs."],
-  "basket": ["Réussis cinq tirs dans le panier mobile.", "Clique ou touche le centre du panier quand il passe devant toi."],
-  "badminton": ["Fais tomber le volant dans le camp adverse.", "Glisse pour te déplacer. Touche près du joueur quand le volant descend pour le renvoyer."],
-  "flechettes": ["Marque le plus de points en neuf tirs.", "Clique ou touche la cible. Compense le mouvement du viseur et vise le centre ou les triples."],
-  "air-hockey": ["Envoie le palet dans le but adverse.", "Glisse ton palet sur ta moitié de terrain avec la souris ou le doigt."],
-  "bowling": ["Fais tomber le plus de quilles en cinq lancers.", "Clique ou touche la piste au bon moment. La visée oscille."],
+  "basket": ["Réussis cinq tirs dans le panier mobile.", "Attrape le ballon en bas, glisse vers le panier et relâche au centre du cercle."],
+  "badminton": ["Fais tomber le volant dans le camp adverse.", "ZQSD ou flèches pour bouger. Appuie sur Espace quand le cercle jaune apparaît. Sur écran tactile, glisse pour bouger et touche pour frapper."],
+  "flechettes": ["Marque le plus de points en neuf tirs.", "Prends la fléchette en bas. Glisse vers la cible et relâche sur la zone visée. Le centre vaut 50 points."],
+  "air-hockey": ["Envoie le palet dans le but adverse.", "Déplace ton palet avec ZQSD, les flèches ou le doigt. Tu peux aussi le faire glisser avec la souris."],
+  "bowling": ["Fais tomber le plus de quilles en cinq lancers.", "Prends la boule en bas. Glisse de côté pour la placer, puis vers les quilles. Suis la ligne et relâche. Plus tu glisses loin, plus le tir est fort."],
   "billard": [
     "Rentre tes sept billes, puis la noire.",
     "Le premier joueur a les pleines, le second les rayées. Glisse depuis la blanche vers ta cible. Plus la flèche est longue, plus tu tires fort. Relâche pour tirer. Reviens sur la blanche pour annuler."
@@ -47,19 +47,19 @@ const guidesJeux = {
   ],
   "2048": [
     "Réunis les nombres identiques pour obtenir 2048.",
-    "Glisse sur la grille ou utilise les quatre flèches. Toutes les tuiles bougent ensemble. Deux tuiles identiques qui se touchent fusionnent. ZQSD et WASD fonctionnent aussi. Ctrl ou Cmd et Z annulent le dernier coup."
+    "Glisse sur la grille ou utilise ZQSD ou les flèches. Toutes les tuiles bougent ensemble. Deux tuiles identiques qui se touchent fusionnent. ZQSD et WASD fonctionnent aussi. Ctrl ou Cmd et Z annulent le dernier coup."
   ],
   "agario": [
     "Mange les petites cellules et évite les plus grosses.",
-    "Déplace la souris pour diriger ta cellule. Espace la divise. W éjecte de la masse."
+    "Dirige ta cellule avec ZQSD, les flèches ou la souris. Espace la divise. W éjecte de la masse."
   ],
   "snake": [
     "Mange des fruits sans heurter ta queue.",
-    "Glisse dans la direction à prendre ou utilise les quatre flèches. Tu ne peux pas faire demi-tour sur place."
+    "Glisse dans la direction à prendre ou utilise ZQSD ou les flèches. Tu ne peux pas faire demi-tour sur place."
   ],
   "slitherio": [
     "Grandis sans toucher un autre serpent avec ta tête.",
-    "Vise avec la souris. Maintiens Maj pour accélérer et relâche pour retrouver ta vitesse normale."
+    "Dirige-toi avec ZQSD, les flèches ou la souris. Maintiens Maj pour accélérer et relâche pour retrouver ta vitesse normale."
   ],
   "candy-crush": [
     "Aligne trois fruits identiques ou plus.",
@@ -95,7 +95,7 @@ const guidesJeux = {
   ],
   "tetris": [
     "Complète des lignes sans atteindre le haut.",
-    "Flèches gauche et droite pour bouger, haut pour tourner et bas pour descendre. Espace pose la pièce immédiatement."
+    "Q et D pour bouger, Z pour tourner et S pour descendre. Les flèches fonctionnent aussi. Espace pose la pièce immédiatement."
   ],
   "morpion": [
     "Aligne trois symboles.",
@@ -103,7 +103,7 @@ const guidesJeux = {
   ],
   "ping-pong": [
     "Atteins le score choisi avant ton adversaire.",
-    "Déplace ta raquette avec les flèches, la souris ou le doigt. À deux, posez un doigt chacun sur votre moitié. Au clavier, utilise Z ou W et S à gauche, les flèches à droite."
+    "Déplace ta raquette avec Z et S, les flèches, la souris ou le doigt. À deux, posez un doigt chacun sur votre moitié. Au clavier, utilise Z ou W et S à gauche, les flèches à droite."
   ],
   "memory": [
     "Retrouve les cartes identiques.",
@@ -115,7 +115,7 @@ const guidesJeux = {
   ],
   "invasion": [
     "Détruis les envahisseurs et évite leurs tirs.",
-    "Maintiens le clic ou le doigt pour tirer. Au clavier, déplace-toi avec les flèches et tire avec Espace."
+    "Maintiens le clic ou le doigt pour tirer. Au clavier, déplace-toi avec Q et D ou les flèches et tire avec Espace."
   ],
   "taupe": [
     "Touche un maximum de taupes avant la fin.",
@@ -163,7 +163,7 @@ const guidesJeux = {
   ],
   "diepio": [
     "Détruis les formes et améliore ton char.",
-    "Bouge avec les flèches, vise avec la souris et active le tir automatique avec E. Les chiffres améliorent les capacités. P met en pause."
+    "Bouge avec ZQSD ou les flèches, vise avec la souris et active le tir automatique avec E. Les chiffres améliorent les capacités. P met en pause."
   ],
   "doodle": [
     "Monte de plateforme en plateforme.",

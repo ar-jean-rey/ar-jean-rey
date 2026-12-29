@@ -467,3 +467,20 @@ MathV7.choice(
   1,
   (v) => (speed = [3, 5, 7][v]),
 );
+
+// Les touches orientent la trajectoire, la souris reprend la main dès qu’elle bouge.
+{
+ const pressed=new Set();
+ const axes={z:0,arrowup:0,q:1,arrowleft:1,s:2,arrowdown:2,d:3,arrowright:3};
+ function direction(e){
+  const k=axes[e.key.toLowerCase()];
+  if(typeof k!=='number'||e.target.closest?.("input,textarea,select")||e.ctrlKey||e.altKey||e.metaKey)return;
+  e.preventDefault();
+  if(e.type==="keydown")pressed.add(k);else pressed.delete(k);
+  if(!pressed.size)return;
+  mousePos.x=innerWidth*(.5+.45*(pressed.has(3)-pressed.has(1)));
+  mousePos.y=innerHeight*(.5+.45*(pressed.has(2)-pressed.has(0)));
+ }
+ addEventListener("keydown",direction);addEventListener("keyup",direction);
+ addEventListener("blur",()=>pressed.clear())
+}

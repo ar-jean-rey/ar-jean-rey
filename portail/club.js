@@ -106,7 +106,7 @@
    if(now-saved>2000){try{sessionStorage.setItem(cache,JSON.stringify(s))}catch{}saved=now}
   }
   match=partieClub(root,r.jeu,{net:r,name:title(r.jeu)+(seat<0?' · Spectateur':''),hint:hints[r.jeu],
-   send:(x,y,cmd,power)=>{if(buffer.length<64)buffer.push([x,y,cmd,power])},sync,finished:result=>window.retenirPartie?.(title(r.jeu),result+' · '+r.noms.filter((_,i)=>i!==seat).join(', '),cache),again:()=>act('lancer'),
+   send:(x,y,cmd,power)=>{if(buffer.length<64)buffer.push([x,y,cmd,power])},sync,again:()=>act('lancer'),
    leave:()=>{if(tournoi===r.code){reset();clan();return}if(host&&!confirm('Fermer la partie pour tous ?'))return;act('quitter')}});
   presence();
   if(host){try{match.set(JSON.parse(sessionStorage.getItem(cache)))}catch{}}

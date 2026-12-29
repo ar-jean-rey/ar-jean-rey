@@ -224,7 +224,7 @@ const ArcadeClub=(()=>{
   if(!p||s.win!==null||!Number.isFinite(x+y)||x<0||x>800||y<0||y>450||!Number.isFinite(power))return;
   if(id==='flotte'&&!s.ready.every(Boolean))return deploy(s,i,x,y,cmd);
   if(turns.includes(id)&&s.turn!==i)return;
-  if(extension?.ids.includes(id))return extension.entree(s,i,x,y);
+  if(extension?.ids.includes(id))return extension.entree(s,i,x,y,cmd,power);
   if(id==='flotte'&&cmd)return;
   if(['mini-foot','mini-golf','billard'].includes(id)){
    if(s.rolling)return;

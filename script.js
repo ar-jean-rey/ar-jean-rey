@@ -273,17 +273,10 @@ function render() {
     }
   }
 }
-function retenirPartie(nom,bilan,cle){
-  if(modeLibre)return;
-  const h=read("jeux.historique",[]);
-  if(cle&&h.some(x=>x.cle===cle))return;
-  save("jeux.historique",[{nom,bilan,cle,date:Date.now()},...h].slice(0,50));
-}
 function record() {
   if (!current) return;
   window.dispatchEvent(new Event("jeu:sortie"));
   stats[current.url] ??= { plays: 0, seconds: 0 };
-  retenirPartie(current.name,Math.round((Date.now()-started)/1000)+" s");
   stats[current.url].seconds += (Date.now() - started) / 1000;
   save("jeux_stats", stats);
 }
@@ -367,7 +360,7 @@ function loadFrame() {
     if (current !== lancement || frame.dataset.lancement !== numero) return;
     $("frame").src =
     dossier
-      ? new URL("jeux/" + dossier + "/index.html?v=120", document.baseURI).href
+      ? new URL("jeux/" + dossier + "/index.html?v=121", document.baseURI).href
       : current.url;
   };
   if (local) Promise.allSettled([premierDecor,window.restaurerJeu?.(dossier)]).then(charger);

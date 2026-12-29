@@ -357,7 +357,7 @@ document.addEventListener("keydown", (e) => {
     return;
   }
 
-  if (e.code === "KeyW") {
+  if (e.key.toLowerCase() === "w") {
     ejectMass();
     return;
   }
@@ -705,3 +705,20 @@ MathV7.option("Éjecter de la masse (W)", ejectMass);
 MathV7.option("Centrer la direction", () => {
   mouseScreen = { x: canvas.width / 2, y: canvas.height / 2 };
 });
+
+// Les touches orientent la trajectoire, la souris reprend la main dès qu’elle bouge.
+{
+ const pressed=new Set();
+ const axes={z:0,arrowup:0,q:1,arrowleft:1,s:2,arrowdown:2,d:3,arrowright:3};
+ function direction(e){
+  const k=axes[e.key.toLowerCase()];
+  if(typeof k!=='number'||e.target.closest?.("input,textarea,select")||e.ctrlKey||e.altKey||e.metaKey)return;
+  e.preventDefault();
+  if(e.type==="keydown")pressed.add(k);else pressed.delete(k);
+  if(!pressed.size)return;
+  mouseScreen.x=innerWidth*(.5+.45*(pressed.has(3)-pressed.has(1)));
+  mouseScreen.y=innerHeight*(.5+.45*(pressed.has(2)-pressed.has(0)));
+ }
+ addEventListener("keydown",direction);addEventListener("keyup",direction);
+ addEventListener("blur",()=>pressed.clear())
+}
