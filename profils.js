@@ -75,7 +75,7 @@ const stockageJeux = (() => {
       .filter((k) => k.startsWith(prefix))
       .map((k) => k.slice(prefix.length))
       .filter((k) =>
-        /^(math\.|jeux[._]|suivi\.|vitrine$|profilPublic$|bilan\.|reprise\.|confort\.|2048best|blockBlastVioletBest|briques|clickersave|overdriveProfile|dinobest|Doodle Jump-v1|peche1|flappybest|ferme1|invbest|kart3d-v2|puzzlephotos|snakeDeluxeHighscore|snakeHighscore|zombie1|taupebest|forteresse_violet|noel3d|ra_|agarCustomBotNames|candyScores|fantome\.)/.test(
+        /^(math\.|jeux[._]|couleursProfil$|suivi\.|vitrine$|profilPublic$|bilan\.|reprise\.|confort\.|2048best|blockBlastVioletBest|briques|clickersave|overdriveProfile|dinobest|Doodle Jump-v1|peche1|flappybest|ferme1|invbest|kart3d-v2|puzzlephotos|snakeDeluxeHighscore|snakeHighscore|zombie1|taupebest|forteresse_violet|noel3d|ra_|agarCustomBotNames|candyScores|fantome\.)/.test(
           k,
         ),
       );

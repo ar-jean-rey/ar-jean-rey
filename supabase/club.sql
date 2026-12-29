@@ -89,7 +89,7 @@ begin
     order by expire limit 1 for update;
   end if;
   if salon.code is null then
-   delete from public.club_salons where hote=moi and manche=0;
+   delete from public.club_salons where hote=moi and manche=0 and cardinality(joueurs)=1;
    if (select count(*) from public.club_salons where hote=moi)>=6 then raise exception 'Ferme un de tes salons'; end if;
    insert into public.club_salons(code,jeu,hote,ouvert,places,joueurs,invitation)
     values(upper(left(gen_random_uuid()::text,6)),param,moi,action<>'creer',limite,array[moi],autre) returning * into salon;

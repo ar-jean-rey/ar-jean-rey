@@ -2,6 +2,7 @@
  window.prefsVibration=()=>!!prefs.vibrer;
  const modal=$('multiclub'),body=$('salon'),status=$('statutClub'),uid=stockageJeux.uid;
  const key='salon.'+uid;
+ let tournoi='';
  const title=id=>games.find(g=>g.dossier===id)?.name||id;
  const hints={
   'gere-ton-village':'Plante et récolte. En bas, donne une graine à ton voisin.',
@@ -55,7 +56,7 @@
  }
  function lobby(r){
   const copy=button('Copier',async()=>{try{await navigator.clipboard.writeText(r.code);copy.textContent='Copié'}catch{status.textContent='Code à partager · '+r.code}});
-  body.replaceChildren(row(el('h2',title(r.jeu)),button('Quitter',()=>act('quitter'))),
+  body.replaceChildren(row(el('h2',title(r.jeu)),button('Quitter',()=>{if(tournoi===r.code){reset();clan()}else act('quitter')})),
    row(el('strong',r.code,'code'),copy),el('p',(r.ouvert?'Public':'Privé')+' · '+r.noms.length+' / '+r.places),
    ...r.noms.map((n,i)=>el('p',n+(i===r.moi?' · toi':'')+(!i?' · hôte':''))));
   if(r.moi===0&&r.noms.length>1){
@@ -80,22 +81,22 @@
   const seat=r.moi,host=!seat,hidden=['memory','flotte','croquis'].includes(r.jeu);
   const senders=[],buffer=[];
   let last=0,saved=0,sendMove,received=Date.now();
-  function receive({s}){if(s?.id===r.jeu&&s.players?.length===r.noms.length){match?.set(s);received=Date.now()}}
+  function receive({s}){if(room===r&&s?.id===r.jeu&&s.players?.length===r.noms.length){match?.set(s);received=Date.now()}}
   if(host){
    senders.push([-1,channel(r.canal,'vide',()=>{})]);
    r.clefs.forEach((id,i)=>{
     if(!i)return;
     let prev=0;
     const out=channel(id,'commande',({points})=>{
-     if(!match||!Array.isArray(points)||Date.now()-prev<35)return;
+     if(room!==r||!match||!Array.isArray(points)||Date.now()-prev<35)return;
      prev=Date.now();
      for(const p of points.slice(0,64))if(Array.isArray(p)&&Number.isFinite(p[0])&&Number.isFinite(p[1]))match.move(i,p[0],p[1])
     });
-    if(hidden)senders.push([i,out])
+    if(hidden||r.noms.length<=4)senders.push([i,out])
    })
   }else{
    if(seat>0)sendMove=channel(r.clefs[0],'etat',receive);
-   if(!hidden||seat<0)channel(r.canal,'etat',receive);
+   if((!hidden&&r.noms.length>4)||seat<0)channel(r.canal,'etat',receive);
   }
   const cache=key+'.'+r.code+'.'+r.manche;
   function sync(s){
@@ -105,7 +106,7 @@
   }
   match=partieClub(root,r.jeu,{net:r,name:title(r.jeu)+(seat<0?' · Spectateur':''),hint:hints[r.jeu],
    send:(x,y)=>{if(buffer.length<64)buffer.push([x,y])},sync,again:()=>act('lancer'),
-   leave:()=>{if(host&&!confirm('Fermer la partie pour tous ?'))return;act('quitter')}});
+   leave:()=>{if(tournoi===r.code){reset();clan();return}if(host&&!confirm('Fermer la partie pour tous ?'))return;act('quitter')}});
   if(host){try{match.set(JSON.parse(sessionStorage.getItem(cache)))}catch{}}
   else{
    const id=setInterval(()=>{
@@ -114,6 +115,47 @@
     if(Date.now()-received>3500)status.textContent='En attente de l’hôte…'
    },125)
   }
+ }
+ async function clan(action='voir',param=''){
+  const t=++token;
+  status.textContent='Chargement…';
+  try{
+   const {data:e,error}=await db.rpc('equipe',{action,param});
+   if(t!==token||!modal.open)return;
+   if(error)throw Error(error.code==='P0001'?error.message:'Clan indisponible');
+   status.textContent='';
+   if(action==='jouer'&&e.salon){tournoi=e.salon;return act('voir',e.salon)}
+   body.replaceChildren(row(el('h2',e.nom||'Clan'),button('Retour',()=>ouvrirClub())));
+   if(!e.code){
+    const name=el('input',''),code=el('input','');
+    name.placeholder='Nom du clan';name.maxLength=24;code.placeholder='Code du clan';code.maxLength=8;
+    body.append(el('p','Crée un clan privé avec trois amis pour jouer un tournoi.'),
+      row(name,button('Créer',()=>clan('creer',name.value))),
+      row(code,button('Rejoindre',()=>clan('rejoindre',code.value))));
+    return
+   }
+   const nick=k=>k?e.noms[k-1]:'En attente';
+   body.append(row(el('strong',e.code,'code'),button('Actualiser',()=>clan())),
+    ...e.noms.map((nom,i)=>el('p',(i+1)+' · '+nom+(i===0?' · Capitaine':'')+(i+1===e.place?' · toi':''))));
+   if(e.jeu){
+    body.append(el('h3',title(e.jeu)+' · Tournoi'));
+    [[1,2],[3,4],e.resultats.slice(0,2)].forEach(([a,b],i)=>{
+     body.append(el('p',(i===2?'Finale':'Demi-finale '+(i+1))+' · '+nick(a)+' / '+nick(b)+(e.resultats[i]?' → '+nick(e.resultats[i]):'')))
+    });
+    if(e.resultats[2])body.append(el('strong','Victoire de '+nick(e.resultats[2])));
+    else if(e.duel){
+     body.append(button('Ouvrir mon match',()=>clan('jouer')),el('p','Ouvrez tous les deux le match. Après la partie, le perdant revient ici avec Retour et confirme sa défaite. En cas d’égalité, rejouez.'));
+     if(e.salon)body.append(button('Confirmer ma défaite',()=>{if(confirm('Qualifier ton adversaire ?'))clan('perdu',e.salon)}))
+    }
+   }
+   if(e.noms.length===4&&e.place===1&&(!e.jeu||e.resultats[2])){
+    const select=el('select','');select.setAttribute('aria-label','Jeu du tournoi');
+    for(const id of ['morpion','puissance-4','dames','flotte','echecs','memory','billard','mini-golf','2048','ping-pong'])
+      if(games.some(g=>g.dossier===id&&!g.hidden&&!g.deleted_at))select.add(new Option(title(id),id));
+    body.append(row(select,button('Lancer un tournoi',()=>clan('coupe',select.value))))
+   }
+   body.append(button('Quitter le clan',()=>{if(confirm('Quitter le clan et annuler son tournoi ?'))clan('quitter')}))
+  }catch(e){status.textContent=e.message}
  }
  window.ouvrirClub=(id='dames',friend)=>{
   reset();if(!modal.open)modal.showModal();
@@ -146,7 +188,7 @@
   body.append(row(quick,button('Privé',()=>act('creer',choice.value)),button('Public',()=>act('public',choice.value))),
    row(code,button('Rejoindre',join)));
   const prev=sessionStorage.getItem(key);if(prev)body.append(button('Reprendre · '+prev,()=>act('voir',prev)));
-  body.append(row(el('h3','Salons publics'),button('Actualiser',refresh)),list)
+  body.append(button('Clan et tournoi',()=>clan()),row(el('h3','Salons publics'),button('Actualiser',refresh)),list)
  };
  $('enLigne').onclick=()=>ouvrirClub();
  async function presence(){
