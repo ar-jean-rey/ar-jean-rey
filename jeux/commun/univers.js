@@ -1,7 +1,7 @@
 const saisonJeu = window.frameElement?.dataset.season || automaticSeason();
 const universJeux = {
   winter: {
-    skin: "Cristal de givre",
+    skin: "Bleu clair",
     lieu: "Glacier bleu",
     sol: "#bedcea",
     arbre: "#266581",
@@ -9,7 +9,7 @@ const universJeux = {
     dessin: "M12 1 21 9 12 23 3 9Z M3 9H21 M12 1 8 9 12 23 16 9Z",
   },
   spring: {
-    skin: "Cerisier",
+    skin: "Vert menthe",
     lieu: "Collines en fleurs",
     sol: "#83c888",
     arbre: "#f395ad",
@@ -18,7 +18,7 @@ const universJeux = {
       "M12 8C4 -4 0 11 8 12C-4 20 11 24 12 16C20 28 24 13 16 12C28 4 13 0 12 8Z M10 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0",
   },
   summer: {
-    skin: "Écume",
+    skin: "Bleu turquoise",
     lieu: "Baie turquoise",
     sol: "#debb70",
     arbre: "#219880",
@@ -26,7 +26,7 @@ const universJeux = {
     dessin: "M2 9Q7 1 12 8T22 7M2 15Q7 7 12 14T22 13M2 21Q7 13 12 20T22 19",
   },
   autumn: {
-    skin: "Cuivre",
+    skin: "Orange clair",
     lieu: "Forêt rousse",
     sol: "#af7647",
     arbre: "#ea682b",
@@ -34,7 +34,7 @@ const universJeux = {
     dessin: "M5 18Q0 6 21 2Q20 24 5 18ZM2 22 16 8M9 15V9M12 12H17",
   },
   christmas: {
-    skin: "Sapin givré",
+    skin: "Vert pâle",
     lieu: "Col des sapins",
     sol: "#e3f4ff",
     arbre: "#115452",
@@ -42,7 +42,7 @@ const universJeux = {
     dessin: "M12 1 5 10H8L3 16H7L2 20H22L17 16H21L16 10H19Z M12 20V23",
   },
   halloween: {
-    skin: "Aile de nuit",
+    skin: "Orange",
     lieu: "Vallée des citrouilles",
     sol: "#573855",
     arbre: "#ff7518",
@@ -51,7 +51,7 @@ const universJeux = {
       "M1 5Q6 10 9 9L10 6 12 9 14 6 15 9Q18 10 23 5L21 15Q16 13 12 20Q8 13 3 15Z",
   },
   newyear: {
-    skin: "Minuit doré",
+    skin: "Jaune doré",
     lieu: "Quais de minuit",
     sol: "#263560",
     arbre: "#eabe55",
@@ -59,7 +59,7 @@ const universJeux = {
     dessin: "M12 2A10 10 0 1 0 12 22A10 10 0 1 0 12 2ZM12 5V12L17 15",
   },
   valentine: {
-    skin: "Grenat",
+    skin: "Rose",
     lieu: "Jardin des roses",
     sol: "#a84c70",
     arbre: "#f699b4",
@@ -67,7 +67,7 @@ const universJeux = {
     dessin: "M12 21C-8 9 6 -4 12 7C18 -4 32 9 12 21Z",
   },
   easter: {
-    skin: "Lavande",
+    skin: "Violet clair",
     lieu: "Vallon des œufs",
     sol: "#97c775",
     arbre: "#b691e8",

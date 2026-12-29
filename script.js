@@ -310,7 +310,7 @@ function loadFrame() {
     if (current !== lancement || frame.dataset.lancement !== numero) return;
     $("frame").src =
     dossier
-      ? new URL("jeux/" + dossier + "/index.html?v=108", document.baseURI).href
+      ? new URL("jeux/" + dossier + "/index.html?v=110", document.baseURI).href
       : current.url;
   };
   if (local && window.restaurerJeu) window.restaurerJeu(dossier).finally(charger);
@@ -423,6 +423,7 @@ function applyPrefs() {
   document.documentElement.style.setProperty("--accent", prefs.accent);
   $("theme").value = prefs.theme;
   $("accent").value = prefs.accent;
+  $("sfx").checked = prefs.sfx !== false;
   $("motion").checked = prefs.motion;
   $("formatJeu").value=prefs.formatJeu||"auto";
   $("player").dataset.format=$("formatJeu").value;
@@ -432,7 +433,7 @@ function applyPrefs() {
   save("jeux_prefs", prefs);
   applySeason();
 }
-for (let id of ["theme", "accent", "motion","formatJeu"])
+for (let id of ["theme", "accent", "motion","sfx","formatJeu"])
   $(id).onchange = () => {
     prefs[id] = $(id).type === "checkbox" ? $(id).checked : $(id).value;
     applyPrefs();

@@ -8,7 +8,7 @@ const $ = (id) => document.getElementById(id),
 const skins = [
   {
     id: "nova",
-    name: "Le classique",
+    name: "Violet",
     price: 0,
     body: "#9364d2",
     trim: "#f5d2ab",
@@ -19,7 +19,7 @@ const skins = [
   },
   {
     id: "ice",
-    name: "Le skieur",
+    name: "Bleu clair",
     price: 35,
     body: "#70b9cc",
     trim: "#c78d65",
@@ -30,7 +30,7 @@ const skins = [
   },
   {
     id: "bee",
-    name: "Le skateur",
+    name: "Jaune",
     price: 65,
     body: "#e9be55",
     trim: "#e9b68c",
@@ -41,7 +41,7 @@ const skins = [
   },
   {
     id: "orbit",
-    name: "L’explorateur",
+    name: "Vert",
     price: 100,
     body: "#77956e",
     trim: "#986342",
@@ -52,7 +52,7 @@ const skins = [
   },
   {
     id: "ember",
-    name: "Le sportif",
+    name: "Rouge",
     price: 145,
     body: "#d45b58",
     trim: "#f2cfac",
@@ -63,7 +63,7 @@ const skins = [
   },
   {
     id: "prism",
-    name: "Le peintre",
+    name: "Crème",
     price: 200,
     body: "#e7dfc9",
     trim: "#c88d68",
@@ -76,7 +76,7 @@ const skins = [
 const worlds = [
   {
     id: "nebula",
-    name: "Nébuleuse",
+    name: "Violet foncé",
     price: 0,
     top: "#171226",
     bottom: "#302044",
@@ -85,7 +85,7 @@ const worlds = [
   },
   {
     id: "arctic",
-    name: "Aurore boréale",
+    name: "Bleu foncé",
     price: 55,
     top: "#101e32",
     bottom: "#244454",
@@ -94,7 +94,7 @@ const worlds = [
   },
   {
     id: "sunrise",
-    name: "Ciel ambré",
+    name: "Bordeaux",
     price: 110,
     top: "#281a35",
     bottom: "#63374b",

@@ -1,3 +1,4 @@
+from photo_test import photo_test
 from test_parties import ORIGIN,serve
 from playwright.sync_api import sync_playwright
 import os
@@ -10,10 +11,11 @@ def verifier(page):
         page.evaluate("label=>gameMenu.find(x=>x.label===label).run()",label)
     page.goto(ORIGIN)
     page.fill("#monPseudo","Test")
+    photo_test(page)
     page.click("#profilSauver")
     for bouton, cible in [
         ("#ouvrirClassements", "#classements"), ("#ouvrirProfil", "#fiche"), ("#mathProgressHome", "#mathProgressDialog"),
-        ("[data-dialog=settings]", "#settings"), ("[data-dialog=updates]", "#updates"),
+        ("[data-dialog=settings]", "#settings"),
         ("[data-dialog=idea]", "#idea")
     ]:
         page.click("#ouvrirMenu")
@@ -28,11 +30,15 @@ def verifier(page):
        sessionStorage.setItem('arcade.actif','second')
     }""")
     page.reload()
-    page.click('#profilSauver')
+    if page.is_visible('#fiche'):
+        photo_test(page)
+        page.click('#profilSauver')
     assert page.evaluate("stockageJeux.getItem('jeux_favs')") is None
     page.evaluate("sessionStorage.removeItem('arcade.actif')")
     page.reload()
-    page.click('#profilSauver')
+    if page.is_visible('#fiche'):
+        photo_test(page)
+        page.click('#profilSauver')
     assert page.evaluate("stockageJeux.getItem('jeux_favs')")=='["favori"]'
     print('Menu et profils OK',flush=True)
     jeu('morpion')

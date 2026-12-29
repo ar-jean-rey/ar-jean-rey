@@ -454,11 +454,7 @@ main {
 .season-mark:empty {
   display: none;
 }
-#seasonLogo {
-  font-size: 18px;
-  margin-left: 6px;
-  letter-spacing: 0;
-}
+
 .season-mark {
   font-size: 36px;
   margin: 10px;
@@ -933,8 +929,7 @@ body:not([data-season="classic"]) #listTitle::before {
     grid-column: span 2;
   }
 }
-#settings summary,
-#updates summary {
+#settings summary {
   cursor: pointer;
   padding: 12px 0;
   font-weight: 650;
@@ -978,7 +973,7 @@ body:not([data-season="classic"]) #listTitle::before {
   font-size: 11px;
 }
 #settings,
-#updates {
+#compte {
   max-height: 90dvh;
   overflow: auto;
 }
@@ -988,7 +983,7 @@ body:not([data-season="classic"]) #listTitle::before {
   gap:4px 14px; padding:16px; border:1px solid var(--line); border-radius:18px;
   background:linear-gradient(115deg,#9275fa30,#5ee2bb12);
 }
-#carteProfil :is(canvas,img) {grid-row:span 2; background:#14162d; border-radius:50%}
+#carteProfil img {grid-row:span 2; background:#14162d; border-radius:50%}
 #nomProfil {font-size:1.2rem;overflow-wrap:anywhere}
 #resumeProfil {margin:0;line-height:1.5;font-size:.92rem}
 #carteProfil button {grid-column:1/-1}
@@ -999,7 +994,6 @@ body:not([data-season="classic"]) #listTitle::before {
 
 #actionsPhoto {display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 #imageProfil {object-fit:cover}
-#aidePhoto {display:block;line-height:1.55;margin:5px 0 12px}
 #fiche #profilSauver {width:100%;margin:8px 0;background:var(--accent,#8b5cf6);color:white}
 #etatLocal {overflow-wrap:anywhere}
 
@@ -1067,7 +1061,6 @@ body:not([data-season="classic"]) #listTitle::before {
 /* Le catalogue reste masqué jusqu'au choix du profil. */
 body.avantProfil > :is(main,aside,#player),
 .avantProfil #fiche :is([data-close],#voirCompte,#resumeProfil),
-.avantProfil #mathProgressDialog > :not(#compte,#mathProgressClose),
 body:not(.avantProfil) .marqueEntree {display:none!important}
 .avantProfil #fiche::backdrop {
   background:radial-gradient(ellipse at 50% 10%,color-mix(in srgb,var(--accent) 23%,var(--bg)),var(--bg) 75%);
@@ -1077,12 +1070,11 @@ body:not(.avantProfil) .marqueEntree {display:none!important}
 .marqueEntree span {color:var(--accent)}
 .avantProfil #titreProfil {font-size:27px;letter-spacing:-.7px}
 .avantProfil #carteProfil {padding:10px 14px;min-height:82px}
-.avantProfil #carteProfil :is(canvas,img) {grid-row:auto}
+.avantProfil #carteProfil img {grid-row:auto}
 .avantProfil #nomProfil {font-size:18px}
 .avantProfil #compteEntree {width:100%}
 .avantProfil #profilSauver {min-height:46px}
 .avantProfil #etatLocal:empty {display:none}
-.avantProfil #mathProgressDialog #compte {margin:0 0 16px}
 
 .modeLibre {display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:14px;margin:12px 0;background:var(--panel);border:1px solid var(--line);border-radius:14px}
 .modeLibre small {flex:1;min-width:170px;color:var(--muted)}
@@ -1222,17 +1214,6 @@ dialog::backdrop{background:#05040bbe;backdrop-filter:blur(6px)}
 .game .fav.on{font-size:24px;color:#ffbd66}
 #palmaresModes button[aria-pressed=true],#palmaresRecord button[aria-pressed=true],dialog button[aria-pressed=true],#filtres button[aria-pressed=true],#nav button.active{
  background:#a6f0c4!important;color:#10271c!important;border-color:#a6f0c4!important;text-shadow:none}
-#nav button:before,#raccourcis button:before{display:inline-block;min-width:28px;font-size:18px;line-height:1;text-align:center;margin-right:6px;content:"◇"/""}
-#nav button:first-child:before{content:"⌂"/""}
-#nav button:nth-child(2):before{content:"♡"/""}
-#nav button:nth-child(3):before{content:"◷"/""}
-#nav button:nth-child(4):before{content:"✧"/""}
-#nav button:nth-child(5):before{content:"⚭"/""}
-#raccourcis button:nth-child(2):before{content:"☆"/""}
- #raccourcis button:nth-child(3):before{content:"♧"/""}
-#raccourcis button:nth-child(4):before{content:"≣"/""}
-#raccourcis button:nth-child(5):before{content:"⚙"/""}
-#raccourcis button:nth-child(6):before{content:"↻"/""}#raccourcis button:nth-child(7):before{content:"?"/""}
 #replier{padding:4px 11px;font-size:24px}
 body.railFerme>aside{display:none}body.railFerme main{margin-left:0}body.railFerme #mobileMenu{display:block}
 #carteProfil{background:linear-gradient(125deg,#39336f,#202637);color:white}
@@ -1250,7 +1231,7 @@ body:not(.avantProfil) #mathProgressDialog{width:min(94vw,1060px);max-width:94vw
 #carteProfil[data-cadre=bronze]{--cadre:#f3a277}
 #carteProfil[data-cadre=argent]{--cadre:#c7e9ff}
 #carteProfil[data-cadre=or]{--cadre:#ffcf61}
-#carteProfil :is(canvas,img){box-shadow:0 0 0 3px var(--cadre,#ffffff26)}
+#carteProfil img{box-shadow:0 0 0 3px var(--cadre,#ffffff26)}
 #choixPrive:not([hidden]){display:flex;align-items:center;gap:8px}
 #choixPrive input{width:auto}
 #fiche [hidden],#presentation [hidden],#classements [hidden],#mathProgressDialog [hidden]{display:none!important}
@@ -1260,3 +1241,12 @@ body:not(.avantProfil) #mathProgressDialog{width:min(94vw,1060px);max-width:94vw
 #player[data-format=portrait] .frame,#player[data-format=paysage] .frame{width:min(390px,100%);max-height:800px;margin:auto;flex:1 1 800px}
 #player[data-format=paysage] .frame{width:min(800px,100%);max-height:390px;flex-basis:390px}
 #player:not([data-format=auto]) .playerbar{flex-shrink:0}
+
+#carteProfil:has(#imageProfil[hidden]){grid-template-columns:1fr}
+#carteProfil img{grid-row:1/5}
+#actionsPhoto button{width:100%}
+#compte [hidden]{display:none!important}
+#compte form:not([hidden]){display:grid;gap:10px}
+#compte button:not([data-close]){margin:6px 0}
+#confidentialite{display:block;color:var(--muted);margin:6px 0 12px}
+#listeProfils input{grid-column:1/-1}

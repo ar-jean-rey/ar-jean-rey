@@ -134,8 +134,7 @@
   $("actualiserTop").onclick = () => afficher(true);
   $("connexionTop").onclick = () => {
     dialog.close();
-    $("compte").open = true;
-    $("mathProgressHome").click();
+    $("compte").showModal();
   };
   dialog.addEventListener("close",()=>{ ++requete; });
 })();

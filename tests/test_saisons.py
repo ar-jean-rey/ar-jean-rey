@@ -68,7 +68,7 @@ if __name__ == '__main__':
         browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM'), args=['--enable-unsafe-swiftshader'])
         page = browser.new_page(service_workers='block',viewport=dict(width=800,height=600))
         page.route('**/*', serve)
-        page.add_init_script("""if (location.pathname.includes('/jeux/') && !localStorage.getItem('profilPublic')) localStorage.setItem('profilPublic',JSON.stringify({pseudo:'Test'}))""")
+        page.add_init_script("""if (location.pathname.includes('/jeux/') && !localStorage.getItem('profilPublic')) localStorage.setItem('profilPublic',JSON.stringify({pseudo:'Test',photo:document.createElement('canvas').toDataURL('image/jpeg')}))""")
         errors = []
         page.on('pageerror', lambda error: errors.append(str(error)))
         for date, saison in [('01-15','winter'), ('03-15','spring'), ('07-15','summer'), ('09-15','autumn'),

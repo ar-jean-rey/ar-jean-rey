@@ -32,7 +32,7 @@ const db={auth:{
   async getUser(){return {data:{user:{id:admin?"admin":"autre"}}}}
 }};
 const env={$,db,stockageJeux:{uid:user.id}};
-vm.runInNewContext(read("compte.js"),env);
+vm.runInNewContext(read("portail/compte/compte.js"),env);
 const submit=()=>form.onsubmit({preventDefault(){}});
 (async()=>{
   notify("INITIAL_SESSION",{user});
@@ -52,7 +52,7 @@ const submit=()=>form.onsubmit({preventDefault(){}});
   await submit();
   assert.equal(calls,2);
   assert.equal(changes,2);
-  const code=read("administration.js");
+  const code=read("portail/admin/administration.js");
   $("admin").close=()=>{};
   $("mathProgressHome").click=()=>{};
   const scope=vm.createContext({$,db,stockageJeux:{uid:"admin"},ADMIN_ID:"admin",adminStatus(){}});

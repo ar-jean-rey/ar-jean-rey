@@ -1,6 +1,6 @@
 const assert=require("node:assert/strict"), fs=require("node:fs"),vm=require("node:vm");
 const read=f=>fs.readFileSync(f,"utf8");
-const html=read("index.html"),css=read("style.css"),code=read("progression.js");
+const html=read("index.html"),css=read("style.css"),code=read("portail/compte/progression.js");
 assert(!/id="(mathProgressButton|version|reload|next|report)"/.test(html));
 assert(!html.match(/<header>[\s\S]*?<\/header>/)[0].includes("ambiance"));
 assert(!css.includes("attr(data-icone)"));

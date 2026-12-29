@@ -20,7 +20,7 @@ const db={from(){return this},select(){return this},eq(){return this},order(){re
   }};
 let sent;
 const window={};
-vm.runInNewContext(read("cadeaux.js"),{window,db,GAMES,el,$,ADMIN_ID:"admin",stockageJeux:{uid:"admin"},setInterval(){},
+vm.runInNewContext(read("profils.js").slice(read("profils.js").indexOf("const nomsCouleurs"))+read("portail/admin/cadeaux.js"),{window,db,GAMES,el,$,ADMIN_ID:"admin",stockageJeux:{uid:"admin"},setInterval(){},
   crypto:require("node:crypto"),confirm:()=>true,Option:class{constructor(n,v){this.textContent=n;this.value=v}}});
 (async()=>{
   await window.ouvrirCadeaux({joueur:"joueur-test",pseudo:"Test"});

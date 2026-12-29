@@ -75,7 +75,7 @@
     for(const [id,[titre]] of Object.entries(catalogue.catalog[jeu.value]?.items||{}))
       objet.add(new Option(titre,id));
     for(const [id,titre] of Object.entries(catalogue.skins))
-      objet.add(new Option("Thème · "+titre,id));
+      objet.add(new Option("Thème · "+(nomsCouleurs[id] || titre),id));
     quantite();
   }
   jeu.onchange=objets;

@@ -1,3 +1,4 @@
+from photo_test import photo_test
 import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -23,6 +24,7 @@ with sync_playwright() as pw:
         page.click("#profilSauver")
         assert not page.is_visible("main")
         page.fill("#monPseudo","Test")
+        photo_test(page)
         page.click("#profilSauver")
         print(width,errors, page.locator('#games .play').count(),flush=True)
         assert page.locator('#games .play').count()==32
@@ -49,7 +51,7 @@ with sync_playwright() as pw:
         assert page.inner_text('#count')=='1 jeu'
         page.click('#games .fav')
         page.reload()
-        page.click("#profilSauver")
+        page.wait_for_selector("#games")
         assert page.locator('#games .fav.on').count()==1
         for query in ['ping-pong', 'cassebrique', 'echecs', 'village']:
             page.fill('#search',query)

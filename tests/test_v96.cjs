@@ -70,7 +70,7 @@ const doc={body:element(),documentElement:element(),createElement:element,queryS
  getElementById:id=>ids[id],querySelectorAll:()=>[],addEventListener(){}};
 doc.body.classList.contains=()=>gate;
 doc.body.classList.remove=()=>{gate=false};
-const storeMock={getItem(){return null},setItem(){},removeItem(){}};
+const storeMock={getItem(k){return k==="profilPublic"?JSON.stringify({pseudo:"Test",photo:"data:image/jpeg;base64,QUJD"}):null},setItem(){},removeItem(){}};
 const portal=vm.createContext({document:doc,console,URL,location:new URL("https://example.test/"),navigator:{},
   Option:class{},localStorage:storeMock,sessionStorage:storeMock,addEventListener(){},setTimeout,clearTimeout,setInterval(){},
   getComputedStyle:()=>({getPropertyValue:()=>""})});

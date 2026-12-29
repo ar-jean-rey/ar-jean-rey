@@ -1,3 +1,4 @@
+from photo_test import photo_test
 from test_parties import ORIGIN, serve
 from playwright.sync_api import sync_playwright, expect
 import os
@@ -5,6 +6,7 @@ import os
 def verifier(page):
     page.goto(ORIGIN)
     page.fill("#monPseudo","Test")
+    photo_test(page)
     page.click("#profilSauver")
     jeux = page.evaluate("GAMES.filter(g => g.dossier).map(g => g.dossier)")
     assert len(jeux) == 31

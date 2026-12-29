@@ -34,13 +34,9 @@
   }
   panneau.addEventListener("cancel", e => { if (entree()) e.preventDefault(); });
   panneau.addEventListener("close", () => { if (entree() && !panneau.open) panneau.showModal(); });
-  $("infoClassement").hidden = !s.uid;
   $("compteEntree").hidden = !db;
   $("compteEntree").textContent = s.uid ? "Changer de compte" : "Se connecter";
-  $("compteEntree").onclick = () => {
-    $("compte").open = true;
-    $("mathProgressDialog").showModal();
-  };
+  $("compteEntree").onclick = () => $("compte").showModal();
   $("monPseudo").addEventListener("keydown", e => {
     if (e.key === "Enter" && !e.isComposing) {
       e.preventDefault();
@@ -71,11 +67,7 @@
     resume();
     $("fiche").showModal();
   };
-  $("voirCompte").onclick=()=>{
-    $("fiche").close();
-    $("compte").open=true;
-    $("mathProgressHome").click();
-  };
+  $("voirCompte").onclick = () => $("compte").showModal();
   const profil = read("profilPublic", {}) || {};
   if (!s.uid) {
     const local = s.profils.find(p => p.id === s.actif);
@@ -88,7 +80,7 @@
     if($("pseudoHaut")){
       const publicProfile=read("profilPublic",{})||{};
       $("pseudoHaut").textContent=publicProfile.pseudo||"Invité";
-      $("avatarHaut").textContent=({Renard:"🦊",Hibou:"🦉",Loutre:"🦦",Dragon:"🐉",Panda:"🐼",Lynx:"🐱",Ours:"🐻"})[publicProfile.avatar]||"🦊";
+      $("avatarHaut").textContent="";
       if(/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(publicProfile.photo||"") && $("avatarHaut").replaceChildren){
         const vignette=document.createElement("img");
         vignette.src=publicProfile.photo;
@@ -121,35 +113,28 @@
   const etat = $("etatLocal");
   const fichier = $("photoAvatar");
   const image = $("imageProfil");
-  const messagePhoto = "JPG, PNG ou WebP · 10 Mo max. ";
-  $("aidePhoto").textContent = messagePhoto + (s.uid
-    ? "Enregistre pour synchroniser la photo."
-    : "Sur cet appareil uniquement.");
   let photo = "", modification = 0, importEnCours = false;
   function montrerPhoto(valeur) {
     photo = typeof valeur === "string" && valeur.length < 180000 &&
       /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(valeur) ? valeur : "";
-    image.hidden = $("retirerPhoto").hidden = !photo;
-    $("portrait").hidden = Boolean(photo);
+    image.hidden = !photo;
     $("choisirPhoto").textContent = photo ? "Changer la photo" : "Importer une photo";
     if (photo) image.src = photo;
     else image.removeAttribute("src");
   }
   function fiche() {
-    return {prive:!!$("prive").checked,banniere:$("banniere").value,pseudo: $("monPseudo").value.trim(), avatar: $("avatar").value,
+    return {prive:!!$("prive").checked,banniere:$("banniere").value,pseudo: $("monPseudo").value.trim(),
       ...(photo ? {photo} : {})};
   }
   function afficherProfil(data) {
     $("monPseudo").value = String(data?.pseudo || "").slice(0,24);
-    $("avatar").value = data?.avatar || "Renard";
-    if (!$("avatar").value) $("avatar").value = "Renard";
     $("choixPrive").hidden=!s.uid;
     $("prive").checked=data?.prive===true;
     $("banniere").value=data?.banniere||"aurore";
     $("banniere").onchange=()=>$("carteProfil").dataset.fond=$("banniere").value;
     $("banniere").onchange();
     montrerPhoto(data?.photo);
-    dessiner();
+    visibilite();
     resume();
   }
   let profilDistant;
@@ -169,41 +154,18 @@
       if (!modification) etat.textContent = "Profil local affiché. Synchronisation indisponible.";
     }
   }
-  const dessiner = () => {
-    const c = $("portrait").getContext("2d"),
-      i = Math.max(0, $("avatar").selectedIndex);
-    c.clearRect(0, 0, 72, 72);
-    function rond(x, y, r, couleur) {
-      c.fillStyle = couleur;
-      c.beginPath();
-      c.arc(x, y, r, 0, Math.PI * 2);
-      c.fill();
-    }
-    const couleur = ["#f78a4c", "#a798ee", "#b98869", "#55ceb0","#dce4ef","#eab15d","#9f6849"][i];
-    for (const x of [18, 54]) {
-      if ([2,4,6].includes(i)) rond(x, 20, 10, couleur);
-      else {
-        c.fillStyle = couleur;
-        c.beginPath();
-        c.moveTo(x - 9, 29);
-        c.lineTo(x + (x - 36) * 0.38, i === 3 ? 0 : 6);
-        c.lineTo(x + 10, 29);
-        c.fill();
-      }
-    }
-    rond(36, 38, 27, couleur);
-    for (const x of [25, 47]) {
-      rond(x, 34, i === 1 ? 11 : 7, "#fff");
-      rond(x, 35, 4, "#142031");
-    }
-    rond(36, 49, 9, i === 1 ? "#ffcf52" : "#f5ddd1");
-    rond(36, 47, 4, "#142031");
-  };
+  function visibilite(){
+    $("confidentialite").hidden=!s.uid;
+    $("confidentialite").textContent=$("prive").checked
+      ? "Hors des classements. Enregistre ton profil pour confirmer."
+      : "Pseudo et résultats visibles dans les classements. Enregistre ton profil pour confirmer.";
+  }
   afficherProfil(profil);
-  if (entree() && !s.uid) entrer();
+  if (entree() && !s.uid && profil.pseudo && photo) entrer();
   if (entree()) {
     panneau.showModal();
-    if (profil.pseudo) $("profilSauver").focus({preventScroll:true});
+    if (profil.pseudo && !photo) $("choisirPhoto").focus({preventScroll:true});
+    else if (profil.pseudo) $("profilSauver").focus({preventScroll:true});
     else $("monPseudo").focus({preventScroll:true});
   }
   let lecture = !!(s.uid && db);
@@ -218,18 +180,17 @@
     modification++;
     etat.textContent = entree() ? "" : "Modifications non enregistrées.";
   }
-  $("prive").addEventListener("change",modifier);
+  $("prive").addEventListener("change",()=>{visibilite();modifier()});
   $("banniere").addEventListener("change",modifier);
   $("monPseudo").addEventListener("input",modifier);
-  $("avatar").onchange = () => { montrerPhoto(""); dessiner(); modifier(); };
-  $("retirerPhoto").onclick = () => { montrerPhoto(""); dessiner(); modifier(); };
   $("choisirPhoto").onclick = () => fichier.click();
   fichier.onchange = async () => {
     const source = fichier.files[0];
     fichier.value = "";
     if (!source) return;
+    modification++;
     importEnCours = true;
-    const controles = [$("avatar"),$("choisirPhoto"),$("retirerPhoto"),$("profilSauver")];
+    const controles = [$("choisirPhoto"),$("profilSauver")];
     controles.forEach(b => b.disabled = true);
     const url = URL.createObjectURL(source);
     try {
@@ -263,6 +224,11 @@
     if (!snapshot.pseudo.replace(/[\u200B-\u200F\u2060\uFEFF]/g,"").trim()) {
       etat.textContent = "Choisis un pseudo pour jouer.";
       $("monPseudo").focus();
+      return;
+    }
+    if (!snapshot.photo || importEnCours) {
+      etat.textContent = "Importe une photo ou un dessin pour jouer.";
+      $("choisirPhoto").focus();
       return;
     }
     const version = ++modification;
