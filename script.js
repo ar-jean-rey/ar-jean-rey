@@ -125,7 +125,7 @@ function presenter(g){
   const rec=read("math.v71.progress",{})[id];
   const mode=duel?"Solo · Deux sur cet appareil · En ligne":["agario","slitherio","diepio"].includes(id)?"Solo contre des bots":!id?"Jeu externe":id==="echecs"?"Solo · Deux sur cet appareil":"Solo";
   const lines=[({desktop:"Ordinateur",mobile:"Mobile",both:"Ordinateur · Mobile"})[g.device]||"Compatibilité non vérifiée",mode];
-  if(capacitesClub[id])lines.push("Salon · 2 à "+capacitesClub[id]+" joueurs"+(g.places||duel?"":" · Variante rapide"));
+  if(capacitesClub[id])lines.push("Salon · "+(capacitesClub[id]===2?"2":"2 à "+capacitesClub[id])+" joueurs"+(GAMES.find(j=>j.dossier===id)?.places||duel?"":" · Variante rapide"));
   if(id==="croquis")lines[1]="Deux sur cet écran ou en ligne";
   if(id){
     const ts=tropheesJeu(id,rec);
@@ -147,6 +147,7 @@ function presenter(g){
   $("presentation").showModal();
 }
 function partieExistante(g){
+  if(GAMES.some(j=>j.places&&j.dossier===g.dossier))return read("jeux.club."+g.dossier,null)?.game;
   const cle={echecs:"math.v71.chess",memory:"math.v7.memory",morpion:"math.morpion.partie","2048":"math.v7.2048","gere-ton-village":"ferme1"}[g.dossier];
   return cle && read(cle,null);
 }
@@ -218,16 +219,26 @@ function render() {
   $("count").textContent = a.length + (a.length === 1 ? " jeu" : " jeux");
   $("listTitle").textContent = page === "Accueil" ? "Tous les jeux" : page;
   $("empty").hidden = !!a.length;
+  $("suggestionsJeux").replaceChildren(...a.slice(0,8).map(g=>new Option(g.name,g.name)));
   $("recent").replaceChildren();
   if (page === "Accueil" && cat === "Tous" && !$("search").value) {
     let r = recent
       .slice(0, 3)
       .map((u) => games.find((g) => g.url === u && !g.hidden && !g.deleted_at))
       .filter(Boolean);
+    const visible=games.filter(g=>!g.hidden&&!g.deleted_at);
+    const pins=visible.filter(g=>favs.includes(g.url)).slice(0,3);
+    const top=(window.topClub||[]).map(id=>visible.find(g=>g.dossier===id)).filter(Boolean);
     if (r.length) {
       let grid = el("div", "", "grid");
       grid.append(...r.map(g=>card(g,true)));
-      $("recent").append(el("h2", "Récents"), grid);
+      $("recent").append(el("h2", "Reprendre"), grid);
+    }
+    for(const [name,list] of [["Favoris",pins],["Populaires cette semaine",top]]){
+      if(!list.length)continue;
+      const line=el("div","","ligneClub");
+      line.append(el("strong",name),...list.map(g=>button(g.name,()=>presenter(g))));
+      $("recent").append(line)
     }
   }
 }
@@ -251,6 +262,8 @@ function openGame(g) {
     record();
   }
   current = g;
+  if(g.dossier&&db&&stockageJeux.uid&&!modeLibre)
+    Promise.resolve(db.rpc("club",{action:"debut",param:g.dossier})).catch(()=>{});
   save("reprise.derniere", dossierJeu(g.url) || null);
   $("frame").dataset.libre = modeLibre ? "1" : "0";
   $("frame").dataset.profil = stockageJeux.actif;
@@ -427,6 +440,7 @@ function applyPrefs() {
   document.documentElement.style.setProperty("--accent", prefs.accent);
   $("theme").value = prefs.theme;
   $("accent").value = prefs.accent;
+  $("vibrer").checked=!!prefs.vibrer;
   $("sfx").checked = prefs.sfx !== false;
   $("motion").checked = prefs.motion;
   $("formatJeu").value=prefs.formatJeu||"auto";
@@ -437,7 +451,7 @@ function applyPrefs() {
   save("jeux_prefs", prefs);
   applySeason();
 }
-for (let id of ["theme", "accent", "motion","sfx","formatJeu"])
+for (let id of ["theme", "accent", "motion","sfx","vibrer","formatJeu"])
   $(id).onchange = () => {
     prefs[id] = $(id).type === "checkbox" ? $(id).checked : $(id).value;
     applyPrefs();

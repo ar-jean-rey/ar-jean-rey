@@ -106,8 +106,38 @@
       const v=Number(combats.wins)||0,d=Number(combats.losses)||0;
       $("combatsProfil").textContent="Clash Royale · "+v+(v===1?" victoire":" victoires")+" · "+d+(d===1?" défaite":" défaites");
     }
-    $("carteProfil").dataset.cadre=n>=100?"or":n>=30?"argent":n>=10?"bronze":"";
-    $("palierProfil").textContent="Niveau "+(1+Math.floor(n/10))+" · "+(n>=100?"Légende":n>=30?"Expert":n>=10?"Explorateur":"Recrue")+" · "+m+(m===1?" jeu maîtrisé":" jeux maîtrisés");
+    const obtenus=listes.flat().filter(t=>t[3]);
+    const niveau=1+Math.floor(n/10),titre=niveau>=100?"Légende":niveau>=30?"Expert":niveau>=10?"Explorateur":"Recrue";
+    const carte=$("carteProfil");
+    carte.dataset.cadre=niveau>=75?"anime":niveau>=50?"or":niveau>=30?"argent":niveau>=10?"bronze":"";
+    $("palierProfil").textContent="Niveau "+niveau+" · "+titre+" · "+m+(m===1?" jeu maîtrisé":" jeux maîtrisés");
+    const dates=records.flatMap(([id,r],i)=>listes[i].filter(t=>t[3]).map(t=>r.dates?.[t[1]])).filter(x=>x>0&&x<=Date.now());
+    const jours=new Set(dates.map(x=>Math.floor(x/86400000))),semaines=new Map();
+    for(const x of dates){
+      const k=Math.floor((x/86400000+3)/7);
+      semaines.set(k,1+(semaines.get(k)||0));
+    }
+    const semainesFinies=[...semaines.values()].filter(v=>v>=5).length;
+    const gain=n*5+obtenus.filter(t=>t[0]==="Platine").length*100+jours.size*10+semainesFinies*50;
+    const offres=[["vert","Vert",50],["rose","Rose",100],["jaune","Jaune",200],["bleu-nuit","Bleu nuit",0,5],["lilas","Violet clair",0,20]];
+    const achats=read("couleursProfil",[]);
+    const solde=gain-offres.reduce((n,[k,,prix])=>n+(achats.includes(k)?prix:0),0);
+    const today=Math.floor(Date.now()/86400000),week=Math.floor((today+3)/7);
+    $("xp").value=n%10*10;
+    $("solde").textContent=n*10+" XP · "+Math.max(0,solde)+" pièces · 1 trophée par jour +10 ("+Number(jours.has(today))+"/1) · 5 par semaine +50 ("+Math.min(5,semaines.get(week)||0)+"/5)";
+    const favori=games.filter(g=>stats[g.url]?.seconds>0).sort((a,b)=>stats[b.url].seconds-stats[a.url].seconds)[0];
+    $("favoriProfil").textContent=favori?"Le plus joué · "+favori.name+" · "+Math.floor(stats[favori.url].seconds/60)+" min":"";
+    $("boutique").replaceChildren(...offres.map(([k,label,prix,seuil])=>{
+      const acquis=achats.includes(k)||niveau>=seuil;
+      const b=button(label+" · "+(acquis?"Équiper":seuil?"Niveau "+seuil:prix+" pièces"),()=>{
+        if(!acquis&&!save("couleursProfil",[...achats,k]))return;
+        $("banniere").value=k;$("banniere").onchange();modifier();resume()
+      });
+      b.type="button";b.disabled=!acquis&&(!!seuil||solde<prix);
+      const o=$("banniere").querySelector('option[value="'+k+'"]');
+      if(o)o.disabled=!acquis;
+      return b
+    }));
   }
   $("monPseudo").oninput=resume;
   const etat = $("etatLocal");

@@ -100,7 +100,8 @@ const ArcadeClub=(()=>{
    if(col<0||col>7||row<0||row>7)return;
    if(id==='flotte'){
     if(k in s.shots[i])return;
-    if(s.shots[i][k]=s.fleets[1-i][k]){if(++p.score===9)s.win=i}else s.turn=1-i;
+    s.shots[i][k]=s.fleets[1-i][k];
+    if(s.shots[i][k]){if(++p.score===9)s.win=i}else s.turn=1-i;
     return
    }
    const legal=id==='echecs'?MathChess.legal(s.chess):moves(s);
@@ -145,6 +146,7 @@ const ArcadeClub=(()=>{
    const j=s.items.find(q=>dist(q,{x,y})<32);if(j&&!p.cd){p.score+=j.v;j.x=30;j.y=60+rnd(330);p.cd=9}return
   }
   if(id==='gere-ton-village'){
+   if(x>=800)return;
    if(y>375){if(p.stock>0){p.stock--;a[(i+1)%s.n].stock++}return}
    const j=Math.floor(y/125)*4+Math.floor(x/200);
    if(j>=12)return;
@@ -226,7 +228,7 @@ const ArcadeClub=(()=>{
    }
    if(id==='fish'||id==='2048'||id==='gere-ton-village'||id==='clash-royal'||id==='tower-defence')continue;
    const snake=['snake','slitherio'].includes(id);
-   if(p.tx!=null||snake){
+   if((p.tx!=null||snake)&&!(id==='cache-cache'&&!i&&s.t<90)){
     if(p.tx!=null)p.dir=Math.atan2(p.ty-p.y,p.tx-p.x);
     const v=snake?4:Math.min(Math.hypot(p.tx-p.x,p.ty-p.y),id==='ping-pong'?11:id==='cache-cache'&&!i?5.3:4.7);
     const x=p.x,y=p.y;

@@ -40,7 +40,7 @@ const SceneClub=(()=>{
   if(id==='croquis'){
    rect(5,5,790,355,'#f9f1df',14);
    for(const [x,y] of s.strokes)circle(x,y,5,navy);
-   if(me===s.turn){rect(690,6,104,42,navy,8);text(742,27,'Effacer');text(400,405,'Dessine '+s.choices[s.secret],28)}
+   if(me===s.turn&&s.secret!=null){rect(690,6,104,42,navy,8);text(742,27,'Effacer');text(400,405,'Dessine '+s.choices[s.secret],28)}
    else s.choices.forEach((w,i)=>{rect(i*134+2,374,125,67,s.guessed.includes(me)?'#888':color(i),10);text(i*134+64,407,w,19,navy)});
    return
   }

@@ -1,5 +1,5 @@
 -- Classements des comptes. Les seuils suivent objectifsJeux et paliersJeux.
-create or replace function public.arcade_classement(p_jeu text, p_mesure text)
+create or replace function public.arcade_resultats(p_jeu text, p_mesure text, proches boolean)
 returns table(place bigint, pseudo text, valeur bigint, moi boolean)
 language plpgsql stable security definer set search_path = '' as $classement$
 declare
@@ -21,7 +21,10 @@ begin
     select s.user_id, left(btrim(p.snapshot->>'pseudo'),24) as nom
     from public.math_v71_saves s join public.math_v71_saves p
       on p.user_id=s.user_id and p.game='profil'
-    where s.game='classement' and s.snapshot->'compte'='true'::jsonb
+    where (not proches or s.user_id=auth.uid() or exists(
+      select from public.jeux_liens l where l.accepte and
+       ((l.source=auth.uid() and l.cible=s.user_id) or (l.cible=auth.uid() and l.source=s.user_id))))
+      and s.game='classement' and s.snapshot->'compte'='true'::jsonb
       and jsonb_typeof(p.snapshot->'pseudo')='string' and btrim(p.snapshot->>'pseudo')<>''
   ), donnees as (
     select p.user_id, p.nom, g.progress as d, regles->g.game as r,
@@ -73,6 +76,18 @@ begin
   where l.ligne<=50 or l.personnel order by l.ligne;
 end
 $classement$;
+revoke all on function public.arcade_resultats(text,text,boolean) from public,anon,authenticated;
+create or replace function public.arcade_classement(p_jeu text,p_mesure text)
+returns table(place bigint,pseudo text,valeur bigint,moi boolean)
+language sql stable security definer set search_path='' as $f$
+ select * from public.arcade_resultats(p_jeu,p_mesure,false);
+$f$;
 revoke all on function public.arcade_classement(text,text) from public,anon,authenticated;
 grant execute on function public.arcade_classement(text,text) to authenticated;
-
+create or replace function public.arcade_classement_amis(p_jeu text,p_mesure text)
+returns table(place bigint,pseudo text,valeur bigint,moi boolean)
+language sql stable security definer set search_path='' as $f$
+ select * from public.arcade_resultats(p_jeu,p_mesure,true);
+$f$;
+revoke all on function public.arcade_classement_amis(text,text) from public,anon,authenticated;
+grant execute on function public.arcade_classement_amis(text,text) to authenticated;

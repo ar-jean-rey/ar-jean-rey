@@ -143,6 +143,9 @@ async function refreshAdmin() {
   $("inbox").hidden = !allowed;
   if (!allowed) basculerLibre(false);
   if (!allowed) return adminStatus(data.user ? "Compte non autorisé" : "");
+  Promise.resolve(db.rpc("club",{action:"bilan"})).then(({data:d})=>{
+    if(d)$("activiteAdmin").textContent=d.presents+" en ligne · "+d.salons+" salons · "+d.visiteurs+" joueurs connectés sur 7 jours"
+  }).catch(()=>{});
   chargerAide();
   let c = await db
     .from("catalog_config")

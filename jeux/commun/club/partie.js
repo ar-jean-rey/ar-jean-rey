@@ -19,10 +19,13 @@ function partieClub(root,id,options={}){
  const debut=button(s.t?'Reprendre':'Jouer',()=>{started=true;canvas.focus();controls()});
  const duo=button('Sur cet écran',()=>{local=started=true;s=engine.start(id,2);controls()});
  const online=button('En ligne',()=>{if(parent!==window)parent.ouvrirClub?.(id);else location.href='../../?club='+id});
+ let guess=-1;
+ const pass=button('Faire deviner',()=>{guess=s.turn;pass.hidden=true});
  const pause=button('Pause',()=>{paused=!paused;pause.textContent=paused?'Reprendre':'Pause';save()});
- const again=button('Rejouer',()=>{if(net)return options.again();s=local?engine.start(id,2):fresh();done=paused=false;started=true;pause.textContent='Pause';save();controls()});
+ const again=button('Rejouer',()=>{if(net)return options.again();guess=-1;s=local?engine.start(id,2):fresh();done=paused=false;started=true;pause.textContent='Pause';save();controls()});
  const leave=button('Retour',()=>options.leave?.());
  function controls(){
+  pass.hidden=!local||id!=='croquis'||done||guess===s.turn;
   debut.hidden=started||id==='croquis';duo.hidden=started||!['billard','mini-golf','dames','croquis'].includes(id);
   online.hidden=started;pause.hidden=!!net||!started||done;again.hidden=net?(!done||me!==0):!started;leave.hidden=!net
  }
@@ -33,8 +36,15 @@ function partieClub(root,id,options={}){
  }
  function finish(){
   done=true;
-  if(!net&&!local){
-   stats.fin++;if(s.win===0||s.win===-3&&s.players[0].hp){stats.wins++;stats.run++}else stats.run=0;
+  const victory=s.win===-4||s.win===-3&&me>0&&s.players[me]?.hp||s.win>=0&&s.win===(['mini-foot','clash-royal'].includes(id)?me%2:me);
+  if(me>=0){
+   const portal=net?window:parent;
+   try{portal.effetArcade?.(victory?'victoire':s.win===-1?'clic':'defaite',net?100:confortJeu.reg.volume);
+    if(portal.prefsVibration?.())navigator.vibrate?.(60)
+   }catch{}
+  }
+  if(!net&&(!local||id==='croquis')){
+   stats.fin++;if(victory){stats.wins++;stats.run++}else stats.run=0;
    stats.best=Math.max(stats.best,stats.run);save();MathV7.terminer()
   }
   controls()
@@ -48,7 +58,7 @@ function partieClub(root,id,options={}){
   if(!started||paused||done)return;
   const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*800/r.width,y=(e.clientY-r.top)*450/r.height;
   const [u,v]=SceneClub.point(id,x,y);
-  const seat=local?(id==='croquis'&&v>=370?1-s.turn:s.turn):me;
+  const seat=local?(id==='croquis'&&guess===s.turn?1-s.turn:s.turn):me;
   if(id==='croquis'&&lastPoint&&seat===s.turn&&y<365){
    const count=Math.min(24,Math.ceil(Math.hypot(u-lastPoint[0],v-lastPoint[1])/6));
    for(let j=1;j<count;j++)command(seat,lastPoint[0]+(u-lastPoint[0])*j/count,lastPoint[1]+(v-lastPoint[1])*j/count)
@@ -73,7 +83,8 @@ function partieClub(root,id,options={}){
  }
  const badges=s.players.map((_,i)=>{const b=document.createElement('span');row.append(b);return b});
  function paint(){
-  SceneClub.draw(ctx,s,view);
+  if(local&&id==='croquis')pass.hidden=done||guess===s.turn;
+  SceneClub.draw(ctx,s,local&&id==='croquis'?(guess===s.turn?1-s.turn:s.turn):view);
   badges.forEach((b,i)=>{
    const p=s.players[i];b.className=i===(engine.turns.includes(id)||id==='croquis'?s.turn:me)?'actif':'';
    b.textContent=name(i)+' · '+(id==='mini-golf'?'⛳ '+p.strokes+' / 10 · ':'')+p.score+(id==='blindes'||id==='diepio'||id==='survit-au-zombit'?' · ♥ '+p.hp:'')
@@ -82,6 +93,7 @@ function partieClub(root,id,options={}){
   const result=won===-1?'Égalité':won===-2?'Défaite':won===-3?'Les joueurs cachés gagnent':won===-4?'Mission réussie':(['mini-foot','clash-royal'].includes(id)?won?'Rouges':'Bleus':name(won))+' · Victoire';
   const timer=id==='croquis'?s.until-s.t:1800-s.t;
   let info=engine.turns.includes(id)?(s.rolling?'En mouvement…':name(s.turn)+' joue')+(id==='mini-golf'?' · Piste '+s.round+'/5':''):(id==='croquis'?name(s.turn)+' dessine · ':'')+Math.max(0,Math.ceil(timer/30))+' s';
+  if(id==='croquis'&&local&&guess===s.turn)info='À '+name(1-s.turn)+' de deviner';
   if(id==='cache-cache'&&me>0&&s.t<90)info='Cache-toi ! '+Math.ceil((90-s.t)/30);
   msg.textContent=!started?guidesJeux[id].join(' '):paused?'Pause':done?result+' '+s.info:info+' · '+(options.hint||guidesJeux[id][1]);
  }

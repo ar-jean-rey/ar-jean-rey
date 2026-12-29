@@ -19,16 +19,38 @@ alter table public.club_salons enable row level security;
 alter table public.club_presence enable row level security;
 alter table public.club_blocages enable row level security;
 revoke all on public.club_salons,public.club_presence,public.club_blocages from public,anon,authenticated;
+create table public.club_visites(
+ jour date not null default current_date,jeu text not null,joueur uuid references auth.users on delete cascade,
+ primary key(jour,jeu,joueur)
+);
+alter table public.club_visites enable row level security;
+revoke all on public.club_visites from public,anon,authenticated;
 create or replace function public.club(action text, param text default '', ami text default '')
 returns jsonb language plpgsql security definer set search_path='' as $club$
 declare
  moi uuid:=auth.uid(); autre uuid; salon public.club_salons; limite int; idx integer;
 begin
  if moi is null then raise insufficient_privilege; end if;
+ if action='debut' then
+   if param ~ '^[a-z0-9-]{1,60}$' and exists(select from public.games where url like '%/jeux/'||param||'/' and not hidden and deleted_at is null)
+      or param in ('agario','snake','slitherio','candy-crush','block-blast','geometry-dash','sudoku','echecs','clash-royal','2048','flappy-birth','puzzle','tetris','morpion','ping-pong','memory','casse-brique','invasion','taupe','pendu','clickers','dino','puissance-4','traineau-du-pere-noel','jeu-de-voiture','survit-au-zombit','tower-defence','fish','gere-ton-village','diepio','doodle') then
+    delete from public.club_visites where jour<current_date-6;
+    insert into public.club_visites(jeu,joueur) values(param,moi) on conflict do nothing;
+   end if;
+   return '{}'::jsonb;
+ end if;
+ if action='bilan' then
+   if moi<>'2a5cdc8d-8e86-4b50-9dfc-f3666cb3a95f'::uuid then raise insufficient_privilege;end if;
+   return jsonb_build_object('salons',(select count(*) from public.club_salons where expire>now()),
+    'presents',(select count(*) from public.club_presence where vu>now()-interval '75 seconds'),
+    'visiteurs',(select count(distinct joueur) from public.club_visites where jour>=current_date-6));
+ end if;
  if action='presence' then
    insert into public.club_presence values(moi,now(),nullif(left(param,50),''))
    on conflict(joueur) do update set vu=now(),jeu=excluded.jeu;
-   return jsonb_build_object('total',(select count(*) from public.club_presence where vu>now()-interval '75 seconds'),
+   return jsonb_build_object('populaires',(select coalesce(jsonb_agg(jeu order by n desc,jeu),'[]'::jsonb)
+     from (select jeu,count(distinct joueur) n from public.club_visites where jour>=current_date-6 group by jeu order by n desc,jeu limit 3) topjeux),
+    'total',(select count(*) from public.club_presence where vu>now()-interval '75 seconds'),
     'amis',(select coalesce(jsonb_object_agg(l.id,coalesce(p.jeu,'')),'{}'::jsonb) from public.jeux_liens l
      join public.club_presence p on p.joueur=case when l.source=moi then l.cible else l.source end
      where l.accepte and moi in(l.source,l.cible) and p.vu>now()-interval '75 seconds'

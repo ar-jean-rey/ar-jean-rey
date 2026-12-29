@@ -1,4 +1,5 @@
 (()=>{
+ window.prefsVibration=()=>!!prefs.vibrer;
  const modal=$('multiclub'),body=$('salon'),status=$('statutClub'),uid=stockageJeux.uid;
  const key='salon.'+uid;
  const title=id=>games.find(g=>g.dossier===id)?.name||id;
@@ -153,11 +154,12 @@
   try{
    const data=await call('presence',room?.jeu||current?.dossier||'');
    window.amisClub=data.amis;
-   $('presents').textContent=data.total+' en ligne · '+Object.keys(data.amis).length+' ami(s)';
+   if(data.populaires&&String(window.topClub)!==String(data.populaires)){window.topClub=data.populaires;render()}
+   $('presents').textContent=data.total+' en ligne · '+Object.keys(data.amis).length+(Object.keys(data.amis).length===1?' ami':' amis');
    $('invitations').replaceChildren(...data.invitations.map(v=>button((v.nom||'Invitation')+' · '+title(v.jeu)+' · Rejoindre',()=>{ouvrirClub(v.jeu);act('entrer',v.code)})))
   }catch{$('presents').textContent=''}
  }
  presence();setInterval(presence,30000);
- const game=location.searchParams?.get('club')||new URL(location.href).searchParams.get('club');
+ const game=new URL(location.href).searchParams.get('club');
  if(uid&&capacitesClub[game])ouvrirClub(game)
 })();
