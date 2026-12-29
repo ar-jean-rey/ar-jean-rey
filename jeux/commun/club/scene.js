@@ -41,6 +41,7 @@ const SceneClub=(()=>{
    text(370,32,a[0].score,24,color(0));text(400,32,'–',20);text(430,32,a[1].score,24,color(1));
    s.team.forEach((p,i)=>{
     const side=+(i>=7),blue=!side;
+    if(i===s.receiver)circle(p.x,p.y,29+Math.sin(s.t/5)*2,'#ffcf52');
     circle(p.x+2,p.y+5,22,'#08243280');
     circle(p.x,p.y,22,side===s.turn%2&&!s.rolling?white:'#12323c');
     circle(p.x,p.y,19,blue?'#1567ce':'#c13342');
@@ -146,10 +147,40 @@ const SceneClub=(()=>{
    }
    box(0,0,800,450,0,golf?'#299060':'#516581');
    for(let i=0;i<8;i+=2)box(i*100,0,100,450,0,'#ffffff0d');
+   if(golf){
+    const map=ArcadeClub.courses[s.round-1];
+    for(const [x,y,w,h] of map.water||[]){
+     box(x,y,w,h,0,'#1ea7db');
+     for(let v=y+12;v<y+h;v+=26){
+      const offset=9+Math.sin(v+s.t*.09)*6;
+      line(...project(x+offset,v),...project(x+offset+24,v), '#b1f5ff',2)
+     }
+    }
+    for(const [x,y] of map.trees||[]){
+     const [u,v]=project(x,y);circle(u,v,31,'#09432675');
+     rect(u-4,v-19,8,19,'#794830');
+     for(let i=0;i<3;i++){
+      const d=23-i*4,l=v-9-i*13;
+      poly([[u-d,l],[u,l-26],[u+d,l]],['#084538','#106147','#48b875'][i])
+     }
+    }
+    for(const k of [0,2]){
+     if(map.portal){
+      const [x,y]=project(map.portal[k],map.portal[k+1]);
+      circle(x,y,23,k?'#ffbb51':'#ba85ff');circle(x,y,18,'#321e54');
+      for(let j=0;j<4;j++){const r=s.t/12+j*Math.PI/2;circle(x+14*Math.cos(r),y+14*Math.sin(r),3,white)}
+     }
+     if(map.tunnel){
+      const [x,y]=project(map.tunnel[k],map.tunnel[k+1]);
+      circle(x,y,24,'#c69c65');circle(x,y,19,'#0e1c27');
+      text(x,y,'›',28,k?'#88edaf':white)
+     }
+    }
+   }
    if(golf){const [x,y]=project(s.cup.x,s.cup.y);circle(x,y,10,navy);line(x,y,x,y-54,white);poly([[x,y-54],[x+30,y-44],[x,y-34]],color(1))}
    const objects=s.walls.map(w=>({y:w[1]+w[3],paint:()=>box(...w,golf?23:104,golf?'#f9dda4':'#8fa6c3')}));
    a.forEach((p,i)=>{
-    if(!p.hp||golf&&s.turn!==i)return;
+    if(!p.hp||golf&&(s.turn!==i||p.tunnel))return;
     if(!golf&&!me&&i&&s.walls.some(([x,y,w,h])=>Array.from({length:48},(_,k)=>k/48).some(t=>{
      const u=p.x*t+a[0].x*(1-t),v=p.y*t+a[0].y*(1-t);return u>x&&u<x+w&&v>y&&v<y+h
     })))return;
@@ -198,10 +229,11 @@ const SceneClub=(()=>{
   const pos=(x,y)=>id==='mini-golf'?project(x,y):[x,y];
   const [x,y]=pos(b.x,b.y),[u,v]=pos(b.x+dx*205,b.y+dy*205);
   c.save();c.translate(x,y);c.rotate(Math.atan2(v-y,u-x));
-  c.strokeStyle='#fff';c.lineWidth=2.6;c.setLineDash([6,7]);c.beginPath();c.moveTo(15,0);c.lineTo(182,0);c.stroke();
-  c.fillStyle='#ffdc78';c.beginPath();c.moveTo(195,0);c.lineTo(174,-8);c.lineTo(174,8);c.fill();
+  const len=31+160*power;
+  c.strokeStyle=power>.8?'#ffb14d':'#fff';c.lineWidth=3.5;c.setLineDash([6,7]);c.beginPath();c.moveTo(15,0);c.lineTo(len-10,0);c.stroke();
+  c.fillStyle='#ffdc78';c.beginPath();c.moveTo(len,0);c.lineTo(len-13,-8);c.lineTo(len-13,8);c.fill();
   if(id==='billard'){const tip=-16-30*power;c.fillStyle='#e7ba77';c.fillRect(tip-160,-3,160,6);c.fillStyle='#64e3ff';c.fillRect(tip-4,-3,5,6)}
   c.restore()
  }
- return {draw,point,aim}
+ return {draw,point,aim,project}
 })();

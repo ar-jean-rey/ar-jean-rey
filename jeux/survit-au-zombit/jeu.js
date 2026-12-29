@@ -838,6 +838,7 @@ function damage(o, d) {
     drop(o.x, o.z, ["heart", "heart", "bomb", "ice"][(Math.random() * 4) | 0]);
 }
 function explode(x, z, r, d, foe) {
+    window.MathV7?.effet?.("explosion");
   noise(0.7, 700, 0.5);
   burst(x, 1, z, 0xff7a18, 24, 10);
   burst(x, 1, z, 0xfde047, 12, 8);

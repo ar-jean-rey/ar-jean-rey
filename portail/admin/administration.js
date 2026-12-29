@@ -300,13 +300,13 @@ async function supprimerCompte(ligne,b){
 async function chargerProfils(){
   const zone=$("listeProfils");
   zone.textContent="Chargement…";
-  const {data,error}=await db.rpc("arcade_profils");
-  if(error) {zone.textContent="Profils indisponibles. Vérifie supabase/supabase-v88.sql.";return;}
+  const {data,error}=await db.rpc("arcade_annuaire");
+  if(error) {zone.textContent="Annuaire indisponible. Réessaie.";return;}
   function afficher(){
     const filtre=norm($("filtreProfil").value);
     zone.replaceChildren();
     for(const ligne of data){
-      if(!norm(ligne.pseudo+" "+ligne.joueur).includes(filtre)) continue;
+      if(!norm(ligne.pseudo+" "+ligne.joueur+" "+(ligne.email||"")).includes(filtre)) continue;
       const carte=el("article","","adminItem"), nom=document.createElement("input");
       nom.maxLength=24; nom.value=ligne.pseudo;
       nom.placeholder="Pseudo"; nom.setAttribute("aria-label","Pseudo");
@@ -320,7 +320,7 @@ async function chargerProfils(){
       });
       const ouvrir=button("Cadeaux et compte",()=>window.ouvrirCadeaux(ligne));
       ouvrir.className="gestionJoueur";
-      carte.append(el("small",ligne.joueur),nom,valider,ouvrir);
+      carte.append(el("strong",ligne.email||"Sans adresse"),el("small",(ligne.confirme?"E-mail confirmé":"En attente")+" · "+new Date(ligne.creation).toLocaleDateString("fr")),el("small",ligne.joueur),nom,valider,ouvrir);
       window.gererSalons?.(ligne,carte);
       if(ligne.joueur!==ADMIN_ID){
         const del=button("Supprimer le compte",()=>supprimerCompte(ligne,del));

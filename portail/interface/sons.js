@@ -5,6 +5,10 @@
     defaite: [360, 90, .32, .05],
     Bronze: [330,590,.12,.055], Argent:[430,880,.16,.055],
     Or:[550,1240,.2,.06], Platine:[720,1720,.27,.055],
+    explosion:[175,32,.43,.105], impact:[150,48,.09,.08], eau:[690,160,.25,.04],
+    portail:[240,1600,.29,.05], tunnel:[350,63,.32,.045], frappe:[125,44,.12,.1],
+    passe:[420,795,.135,.045], but:[280,1120,.36,.065], trou:[550,92,.16,.055],
+    bille:[1400,540,.048,.045], tir:[250,73,.088,.058],
     clic: [460, 270, .045, .045],
     jeu: [240, 680, .12, .06],
     favori: [710, 1080, .09, .04],
@@ -21,11 +25,21 @@
       audio ??= new Audio();
       if (audio.state === "suspended") audio.resume().catch(()=>{});
       const t = audio.currentTime;
-      if (t - dernier < .075 && type !== "succes") return;
+      if (t - dernier < .075 && ["clic","action","impact","bille"].includes(type)) return;
       dernier = t;
       const [debut, fin, duree, niveau] = effets[type];
       const son = audio.createOscillator(), sortie = audio.createGain();
-      son.type = "sine";
+      if(["explosion","impact","eau"].includes(type)){
+        const buf=audio.createBuffer(1,Math.ceil(audio.sampleRate*duree),audio.sampleRate);
+        const samples=buf.getChannelData(0);
+        let sample=0;
+        for(let i=0;i<samples.length;i++){
+          sample=.68*sample+.32*(2*Math.random()-1);samples[i]=sample*1.6
+        }
+        const noise=audio.createBufferSource();noise.buffer=buf;
+        noise.connect(sortie);noise.start(t)
+      }
+      son.type = type==="bille"?"triangle":"sine";
       son.frequency.setValueAtTime(debut,t);
       son.frequency.exponentialRampToValueAtTime(fin,t+duree);
       sortie.gain.setValueAtTime(.0001,t);

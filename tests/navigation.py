@@ -94,6 +94,42 @@ async def run():
                         await p.locator("#match canvas").click()
                     await p.wait_for_timeout(450)
                     assert await p.locator("#match .consigne").inner_text()
+                    await p.locator("#match footer").get_by_text("Pause",exact=True).click()
+                    await p.locator("#match footer").get_by_text("Reprendre",exact=True).click()
+                    await p.locator("#match footer").get_by_text("Rejouer",exact=True).click()
+                # Vérifications des boutons communs sur chaque jeu, avec stockage isolé.
+                await p.locator('#ouvrir').click()
+                await p.locator('#confort').click()
+                await p.locator('#quitterConfort').click()
+                await p.locator('#ouvrir').click()
+                await p.locator('button#open').click()
+                await p.locator('#reload').click()  # Playwright annule la confirmation
+                assert await p.locator('#options').is_visible()
+                await p.locator('#full').click()
+                if await p.evaluate("!!document.fullscreenElement"):
+                    await p.evaluate("document.exitFullscreen()")
+                if await p.locator('#options').is_visible():
+                    await p.locator('#close').click()
+                # Actions visibles du jeu, sans réseau, sans accord pour les confirmations.
+                boutons=await p.locator('body button:visible:enabled').evaluate_all("""bs=>bs.filter(b=>b.getRootNode()===document).map(b=>b.innerText.trim()).filter(Boolean)""")
+                essais=0
+                for label in dict.fromkeys(boutons):
+                    if label in ['En ligne','Retour'] or len(label)>70:continue
+                    choix=p.get_by_role('button',name=label,exact=True).first
+                    if await choix.is_visible() and await choix.is_enabled():
+                        try:
+                            await choix.click(timeout=650)
+                            essais+=1
+                        except Exception as e:
+                            if 'Timeout' not in str(e):raise
+                print('Contrôle',name,essais,'actions propres au jeu',flush=True)
+                await p.reload()
+                await p.locator('#ouvrir').click()
+                await p.locator('button#open').click()
+                await p.locator('#pausePartie').click()
+                reprise=p.locator('.commandesJeu dialog[open] button').first
+                await reprise.click()
+                assert await reprise.is_disabled() or not await reprise.is_visible()
             except Exception as e: errors.append(str(e)[:175])
             finally: await p.close()
             print(name,errors or 'OK',flush=True)

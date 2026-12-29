@@ -104,6 +104,7 @@ function play(c) {
   if (w || hist.length == 42) {
     over = true;
     score[w ? turn : 0]++;
+    if(w&&(!bot||turn===1))window.MathV7?.celebrer?.();
     if (w) w.forEach((i) => cells[i].classList.add("win"));
     $("msg").textContent = w
       ? bot

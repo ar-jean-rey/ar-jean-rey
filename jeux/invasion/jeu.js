@@ -136,6 +136,7 @@
     a.hp -= n;
     if (a.hp <= 0) {
       score += a.g ? 30 : a.t === "2" ? 25 : 10;
+    window.MathV7?.effet?.("explosion");
       if (a.g || Math.random() < 0.06) drop(a.x + 12, a.y + 14);
     }
   }

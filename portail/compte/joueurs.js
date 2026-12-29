@@ -4,6 +4,8 @@
   const entree = () => document.body.classList.contains("avantProfil");
   const panneau = $("fiche");
   function entrer() {
+    $("inscriptionProfil").hidden=$("creerProfil").hidden=true;
+    $("nouveauSecret").value="";
     document.body.classList.remove("avantProfil");
     panneau.close();
     $("titreProfil").textContent = "Profil";
@@ -174,6 +176,14 @@
       const {data,error} = await db.from("math_v71_saves").select("snapshot")
         .eq("user_id",s.uid).eq("game","profil").maybeSingle();
       if (error) throw error;
+      if(!data?.snapshot&&!modification&&typeof localStorage!=="undefined"){
+        const key="arcade.inscription."+s.uid;
+        const pending=JSON.parse(localStorage.getItem(key)||"null");
+        if(pending?.expire>Date.now()&&pending.profil?.photo){
+          afficherProfil(pending.profil);
+          etat.textContent="Ton profil est prêt. Appuie sur Jouer.";
+        }else localStorage.removeItem(key)
+      }
       if (data?.snapshot && !modification) {
         afficherProfil(data.snapshot);
         profilDistant = JSON.stringify(fiche());
@@ -249,7 +259,46 @@
       $("profilSauver").disabled = lecture;
     }
   };
+  const creation=$("creerProfil"),champs=$("inscriptionProfil");
+  function proposerInscription(){
+    champs.hidden=creation.hidden=!!s.uid||!db||!entree();
+    if(!champs.hidden)$("profilSauver").textContent="Jouer sur cet appareil";
+  }
+  proposerInscription();
+  window.ouvrirInscription=()=>{
+    if(s.uid||!db)return;
+    if(!$("fiche").open)$("fiche").showModal();
+    champs.hidden=creation.hidden=false;
+    $("monPseudo").focus();
+  };
+  creation.onclick=async()=>{
+    if(creation.disabled||!db||s.uid)return;
+    const profile=fiche(),mail=$("nouvelEmail"),secret=$("nouveauSecret");
+    if(!profile.pseudo.replace(/[\u200B-\u200F\u2060\uFEFF]/g,"").trim()){
+      etat.textContent="Choisis un pseudo.";$("monPseudo").focus();return
+    }
+    if(!mail.reportValidity()||!secret.reportValidity())return;
+    if(!profile.photo||importEnCours){etat.textContent="Choisis une photo ou un dessin.";return}
+    const controls=[...panneau.querySelectorAll("button,input,select")].filter(b=>!b.disabled);
+    controls.forEach(b=>b.disabled=true);
+    window.inscriptionEnCours=true;
+    etat.textContent="Création du compte…";
+    try{
+      const {data,error}=await db.auth.signUp({email:mail.value.trim(),password:secret.value,options:{data:{pseudo:profile.pseudo}}});
+      if(error)throw error;
+      if(data.user?.id&&data.user.identities?.length!==0){
+        try{localStorage.setItem("arcade.inscription."+data.user.id,JSON.stringify({profil:profile,expire:Date.now()+86400000}))}catch{}
+      }
+      if(data.session){location.reload();return}
+      etat.textContent="Vérifie tes e-mails pour confirmer ton compte. Si tu as déjà un compte, connecte-toi.";
+    }catch(e){
+      etat.textContent=e.status===429?"Attends un peu avant de réessayer.":e.code==="weak_password"?"Choisis un mot de passe plus fort.":"Création impossible. Vérifie ton adresse ou connecte-toi.";
+    }finally{
+      secret.value="";window.inscriptionEnCours=false;controls.forEach(b=>b.disabled=false)
+    }
+  };
   $("profilSauver").onclick = async () => {
+    if(!champs.hidden&&$("nouveauSecret").value){creation.click();return}
     const snapshot = fiche();
     if (!snapshot.pseudo.replace(/[\u200B-\u200F\u2060\uFEFF]/g,"").trim()) {
       etat.textContent = "Choisis un pseudo pour jouer.";
@@ -286,6 +335,7 @@
       const {error} = await window.inscriptionClassement;
       if (error) throw error;
       profilDistant = JSON.stringify(snapshot);
+      try{localStorage.removeItem("arcade.inscription."+s.uid)}catch{}
       if (version === modification) {
         etat.textContent = "Profil enregistré.";
         if (entree()) entrer();

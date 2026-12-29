@@ -88,7 +88,7 @@ section button,select{width:100%;white-space:normal}
 label{display:grid;gap:5px;color:#c5cce2}
 #close{background:color-mix(in srgb,var(--accent) 65%,white);color:#111522}
 output{border-radius:8px;margin-bottom:6px}
-button[aria-pressed=true]{color:#10271c!important;background:#a6f0c4!important}</style><button id="ouvrir" aria-label="Menu du jeu" aria-expanded="false">Menu</button><div id="launchers" hidden><button id="personalize">Modes et skins</button><button id="open" aria-expanded="false"> <svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><path d="M1 6h4m5 0h9M1 14h10m5 0h3"/><circle cx="7.5" cy="6" r="2.5"/><circle cx="13.5" cy="14" r="2.5"/></svg>Options</button></div><section id="settings" hidden><button id="done">Fermer</button></section><section id="options" hidden><button id="pausePartie">Pause</button><button id="full">Plein écran</button><button id="reload">Recommencer</button><details id="aide"><summary>Comment jouer ?</summary><p id="objectif"></p><p id="commandes"></p></details><button id="close">Fermer</button></section>`;
+button[aria-pressed=true]{color:#10271c!important;background:#a6f0c4!important}</style><button id="ouvrir" aria-label="Menu du jeu" aria-expanded="false">Menu</button><div id="launchers" hidden><button id="personalize">Modes et skins</button><button id="open" aria-expanded="false"> Options</button></div><section id="settings" hidden><button id="done">Fermer</button></section><section id="options" hidden><button id="pausePartie">Pause</button><button id="full">Plein écran</button><button id="reload">Recommencer</button><details id="aide"><summary>Comment jouer ?</summary><p id="objectif"></p><p id="commandes"></p></details><button id="close">Fermer</button></section>`;
     const q = (selector) => root.querySelector(selector);
     if (racineJeu.dataset.mathGame === "memory")
       q("#personalize").textContent = "Modes et thèmes";
@@ -97,14 +97,14 @@ button[aria-pressed=true]{color:#10271c!important;background:#a6f0c4!important}<
     const guide = guidesJeux[document.documentElement.dataset.mathGame];
     if (guide) {
       q("#objectif").textContent = guide[0];
-      q("#commandes").textContent = guide[1];
+      q("#commandes").textContent = guide[1]+" Pour faire une pause, ouvre Menu puis Options et Pause.";
     } else q("#aide").hidden = true;
     if (terrainJeu) {
       for (const panel of [settings, options]) {
         const titre = document.createElement("strong");
         titre.className = "saison";
         titre.textContent =
-          SEASONS[saisonJeu].icon + " " + SEASONS[saisonJeu].name;
+          SEASONS[saisonJeu].name;
         panel.prepend(titre);
       }
     }
