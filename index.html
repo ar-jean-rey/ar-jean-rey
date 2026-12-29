@@ -8,37 +8,37 @@
     />
     <meta name="theme-color" content="#101016" />
     <title>ar-jean-rey</title>
-    <link rel="stylesheet" href="style.css?v=117" />
+    <link rel="stylesheet" href="style.css?v=118" />
     <link rel="manifest" href="manifest.json" />
     <script
       defer
       src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
     ></script>
-    <script defer src="jeux.js?v=117"></script>
-    <script defer src="portail/interface/interface.js?v=117"></script>
-    <script defer src="jeux/commun/calendrier.js?v=117"></script>
-    <script defer src="profils.js?v=117"></script>
-    <script defer src="accueil-jeux.js?v=117"></script>
-    <script defer src="script.js?v=117"></script>
-    <script defer src="portail/interface/sons.js?v=117"></script>
-    <script defer src="portail/admin/administration.js?v=117"></script>
-    <script defer src="portail/interface/arcade.js?v=117"></script>
-    <script defer src="portail/interface/saisons.js?v=117"></script>
-    <script defer src="jeux/commun/paliers.js?v=117"></script>
-    <script defer src="jeux/commun/trophees.js?v=117"></script>
-    <script defer src="portail/compte/compte.js?v=117"></script>
-    <script defer src="portail/compte/progression.js?v=117"></script>
-    <script defer src="portail/compte/classements.js?v=117"></script>
-    <script defer src="portail/compte/joueurs.js?v=117"></script>
-    <script defer src="portail/admin/cadeaux.js?v=117"></script>
-      <link rel="stylesheet" href="jeux/commun/club/club.css?v=117">
-    <link rel="stylesheet" href="portail/club.css?v=117">
-    <script defer src="jeux/echecs/chess-engine.js?v=117"></script>
-    <script defer src="jeux/commun/club/moteur.js?v=117"></script>
-    <script defer src="jeux/commun/club/scene.js?v=117"></script>
-    <script defer src="jeux/commun/club/partie.js?v=117"></script>
-    <script defer src="portail/club.js?v=117"></script>
-    <script defer src="portail/admin/moderation.js?v=117"></script>
+    <script defer src="jeux.js?v=118"></script>
+    <script defer src="portail/interface/interface.js?v=118"></script>
+    <script defer src="jeux/commun/calendrier.js?v=118"></script>
+    <script defer src="profils.js?v=118"></script>
+    <script defer src="accueil-jeux.js?v=118"></script>
+    <script defer src="script.js?v=118"></script>
+    <script defer src="portail/interface/sons.js?v=118"></script>
+    <script defer src="portail/admin/administration.js?v=118"></script>
+    <script defer src="portail/interface/arcade.js?v=118"></script>
+    <script defer src="portail/interface/saisons.js?v=118"></script>
+    <script defer src="jeux/commun/paliers.js?v=118"></script>
+    <script defer src="jeux/commun/trophees.js?v=118"></script>
+    <script defer src="portail/compte/compte.js?v=118"></script>
+    <script defer src="portail/compte/progression.js?v=118"></script>
+    <script defer src="portail/compte/classements.js?v=118"></script>
+    <script defer src="portail/compte/joueurs.js?v=118"></script>
+    <script defer src="portail/admin/cadeaux.js?v=118"></script>
+      <link rel="stylesheet" href="jeux/commun/club/club.css?v=118">
+    <link rel="stylesheet" href="portail/club.css?v=118">
+    <script defer src="jeux/echecs/chess-engine.js?v=118"></script>
+    <script defer src="jeux/commun/club/moteur.js?v=118"></script>
+    <script defer src="jeux/commun/club/scene.js?v=118"></script>
+    <script defer src="jeux/commun/club/partie.js?v=118"></script>
+    <script defer src="portail/club.js?v=118"></script>
+    <script defer src="portail/admin/moderation.js?v=118"></script>
   </head>
   <body class="avantProfil">
     <div id="seasonDecor" aria-hidden="true"></div>
@@ -78,6 +78,11 @@
         <input id="search" list="suggestionsJeux" type="search" placeholder="Rechercher un jeu…" aria-label="Rechercher un jeu">
         <button id="profilHaut"><span id="avatarHaut"></span><span id="pseudoHaut">Invité</span></button>
       </header>
+      <section id="seasonBanner" aria-labelledby="seasonTitle" hidden>
+        <h2 id="seasonTitle">Joyeuses fêtes !</h2>
+        <p id="seasonSubtitle"></p>
+        <div><button id="decouvrir">Découvrir les jeux</button><button id="random">Aléatoire</button></div>
+      </section>
       <p id="annonce" hidden></p><button id="ouvrirArbitrage" hidden>Modération</button>
       <dialog id="arbitrage"><div class="enteteMenu"><h2>Modération</h2><button data-close>Fermer</button></div><p role="status" id="avisArbitre"></p><div id="dossiersModeration"></div></dialog>
       <div class="ligneClub"><button id="enLigne">Salons en ligne</button><small id="presents"></small><span id="invitations"></span></div>
@@ -114,14 +119,14 @@
 
       <section>
         <div class="sectionhead">
-          <h2 id="listTitle">Tous les jeux</h2>
+          <h2 tabindex="-1" id="listTitle">Tous les jeux</h2>
           <small id="count"></small>
         </div>
         <div id="filtres"></div>
         <div id="games" class="grid"></div>
-        <p id="empty" hidden>Aucun jeu trouvé.</p>
+        <div id="empty" hidden><p id="messageVide">Aucun jeu trouvé.</p><button id="resetRecherche">Voir tous les jeux</button></div>
       </section>
-      <footer>jeux. <button id="voirBande">Bande-annonce</button> <button data-dialog="admin">Administration</button></footer>
+      <footer>jeux. <button data-dialog="admin">Administration</button></footer>
     </main>
     <section id="player" hidden>
       <div class="playerbar">
@@ -228,10 +233,6 @@
         Effacer l’historique et les stats</button
       ><button id="install" hidden>Installer</button
       ><button data-close>Fermer</button>
-    </dialog>
-    <dialog id="bande"><div class="enteteMenu"><strong>ar-jean-rey</strong><button data-close>Fermer</button></div>
-      <canvas id="film" width="960" height="540" aria-label="Bande-annonce des jeux, des salons et des récompenses"></canvas>
-      <progress id="tempsFilm" max="18" value="0"></progress><button id="pauseFilm">Pause</button><button id="revoirFilm">Revoir</button>
     </dialog>
     <dialog id="presentation" aria-labelledby="titreJeu">
       <div class="enteteMenu"><small id="typeJeu"></small><button data-close aria-label="Fermer">×</button></div>

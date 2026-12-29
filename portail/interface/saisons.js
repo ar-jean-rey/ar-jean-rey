@@ -44,6 +44,7 @@ function applySeason() {
   } else root.style.setProperty("--accent", prefs.accent || "#8b5cf6");
 
   $("adminSeason").value = mode;
+  $("seasonTitle").textContent=["christmas","winter"].includes(key) ? "Joyeuses fêtes !" : t.title || "À toi de jouer !";
 
   document
     .querySelectorAll(".season-mark")

@@ -20,13 +20,13 @@ body {
   padding: 40px 60px;
   border-radius: 20px;
   text-align: center;
-  box-shadow: 0 0 50px rgba(0, 0, 0, 0.7);
+  box-shadow: none;
 }
 #menu h1 {
   font-size: 3rem;
   margin-bottom: 30px;
   color: #ee00ff;
-  text-shadow: 2px 2px 5px #000;
+  text-shadow: none;
 }
 #menu label {
   display: block;
@@ -60,7 +60,7 @@ body {
 }
 #menu button:hover {
   transform: scale(1.1);
-  box-shadow: 0 0 20px rgba(255, 105, 180, 0.8);
+  box-shadow: none;
 }
 
 #gameCanvas {

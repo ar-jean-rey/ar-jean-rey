@@ -77,7 +77,7 @@ const guidesJeux = {
   ],
   "flappy-birth": [
     "Passe entre les obstacles.",
-    "Touche l’écran ou appuie sur Espace pour remonter. Laisse retomber le personnage entre deux appuis. La flèche du haut fonctionne aussi."
+    "Touche l’écran ou appuie sur Espace pour remonter. Laisse retomber le personnage entre deux appuis. La flèche du haut fonctionne aussi. Après une défaite, appuie sur Espace pour rejouer."
   ],
   "puzzle": [
     "Remets l’image dans le bon ordre.",
@@ -92,8 +92,8 @@ const guidesJeux = {
     "Touche une case vide ou déplace le curseur avec les flèches et confirme avec Entrée. Les lignes, colonnes et diagonales comptent."
   ],
   "ping-pong": [
-    "Marque sept points avant ton adversaire.",
-    "Déplace ta raquette au doigt, à la souris ou avec les flèches haut et bas. À deux au clavier, utilise W et S pour l’autre raquette."
+    "Atteins le score choisi avant ton adversaire.",
+    "Déplace ta raquette avec les flèches, la souris ou le doigt. À deux, posez un doigt chacun sur votre moitié. Au clavier, utilise Z ou W et S à gauche, les flèches à droite."
   ],
   "memory": [
     "Retrouve les cartes identiques.",

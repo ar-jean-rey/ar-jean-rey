@@ -30,7 +30,7 @@ canvas {
   font-size: 18px;
   font-weight: bold;
   pointer-events: none;
-  text-shadow: 0 2px 6px #000;
+  text-shadow: none;
 }
 #banner {
   position: fixed;
@@ -40,7 +40,7 @@ canvas {
   font-size: 26px;
   font-weight: bold;
   pointer-events: none;
-  text-shadow: 0 2px 8px #000;
+  text-shadow: none;
 }
 #menu {
   position: fixed;

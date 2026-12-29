@@ -516,8 +516,16 @@ html[data-math-game="gere-ton-village"] :is(#acts,#seeds,#menu) button.on{
  background:var(--math-accent,#bb9cff);color:#110f19
 }
 
-html[data-season]:not([data-season=classic]) :is(.color-picker,.menuGroup:has(.skinBtn),#skinSelect,label:has(+ #skinSelect),[data-tab=skins],[data-tab=worlds]){display:none!important}
+html[data-season]:not([data-season=classic]) :is(.color-picker,.menuGroup:has(.skinBtn),.menuGroup:has(.colorBtn),#skinSelect,label:has(+ #skinSelect),[data-tab=skins],[data-tab=worlds]){display:none!important}
 html[data-season]:not([data-season=classic]) #match{background:transparent}
 html:is([data-season=winter],[data-season=christmas]) body{
   background:var(--foret) bottom center / auto clamp(100px,22vh,215px) repeat-x fixed,#081f1c!important
+}
+
+/* Les contours restent visibles au clavier, même sans halo. */
+html[data-math-game] :is(h1,h2,h3,h4,.title,.titre,button,button *,[role=button],.playButton,.colorBtn){
+  text-shadow:none!important;filter:none!important
+}
+html[data-math-game] :is(button,[role=button],.playButton,.colorBtn):focus-visible{
+  outline:2px solid currentColor!important;outline-offset:3px
 }

@@ -1189,12 +1189,12 @@ label[hidden]:has(#theme,#accent){display:none!important}
 .titreJeu .actifs{font-size:12px;line-height:1.35;display:block;margin-top:5px;overflow-wrap:anywhere;white-space:normal}
 .titreJeu .actifs[data-enjeu]{color:var(--accent)}
 #presentation{width:min(490px,94vw);padding:clamp(18px,4vw,36px);background:var(--panel)}
-#presentation::backdrop,#bande::backdrop{background:var(--bg)}
+#presentation::backdrop{background:var(--bg)}
 #presentation #titreJeu{font-size:clamp(29px,5vw,44px);line-height:1.12;letter-spacing:-.04em;margin-top:20px}
 #typeJeu{color:var(--accent);font-weight:700}
 #butJeu{line-height:1.5;color:var(--muted);margin:10px 0 25px}
 #preparation{padding:24px 0 50px;color:var(--muted)}
-#ligneJeu,#tempsFilm,#xp{appearance:none;display:block;width:100%;height:8px;margin:12px 0;border:none;border-radius:20px;overflow:hidden;accent-color:var(--accent)}
+#ligneJeu,#xp{appearance:none;display:block;width:100%;height:8px;margin:12px 0;border:none;border-radius:20px;overflow:hidden;accent-color:var(--accent)}
 progress::-webkit-progress-bar{background:var(--line)}
 progress::-webkit-progress-value{background:var(--accent);transition:width .25s ease}
 #choixPartie>button{width:100%;margin:0 0 10px;min-height:49px;font-weight:700}
@@ -1202,8 +1202,6 @@ progress::-webkit-progress-value{background:var(--accent);transition:width .25s 
 
 .secondaires{display:flex;gap:8px;flex-wrap:wrap}
 .secondaires button{flex:auto;font-size:13px}
-#bande{width:min(96vw,960px);padding:14px}
-#film{width:100%;max-height:68dvh;object-fit:contain;display:block;margin-top:12px;border-radius:14px}
 #jeuxDirect>div{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);padding:10px 0}
 #jeuxDirect strong{flex:1 1 156px}
 #jeuxDirect small{min-width:115px;color:var(--muted)}
@@ -1289,4 +1287,26 @@ progress::-webkit-progress-value{background:var(--accent);transition:width .25s 
   #palmaresListe li{font-size:14px}
   #palmaresListe b,#colonnesTop{font-size:12px}
   #infosJeu div{grid-template-columns:1fr;gap:2px}
+}
+
+/* Accueil */
+#seasonBanner:not([hidden]){
+  display:grid;justify-items:start;gap:8px;
+  padding:clamp(20px,3vw,34px);margin:0 0 22px;
+  background:var(--panel);border:1px solid var(--line);border-radius:20px
+}
+#seasonTitle{margin:0;font-size:clamp(30px,4vw,48px);line-height:1.12;letter-spacing:-.05em}
+#seasonSubtitle{margin:0;color:var(--muted);font-size:16px}
+#seasonBanner>div{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+#seasonBanner button,#resetRecherche{min-height:44px;font-weight:650;padding:11px 16px}
+#decouvrir{color:#10271c;background:#a6f0c4;border-color:#a6f0c4}
+#decouvrir:hover{background:#c9f8db}
+#random{background:var(--bg);color:var(--text)}
+#random:hover{border-color:var(--accent)}
+#listTitle{scroll-margin-top:16px}
+#empty:not([hidden]){padding:24px;text-align:center;border:1px solid var(--line);border-radius:16px}
+:is(button,[role=button],h1,h2,h3,h4,.titreJeu,.titreJeu strong){text-shadow:none!important;box-shadow:none!important;filter:none!important}
+@media(max-width:480px){
+  #seasonBanner>div{width:100%;display:grid;grid-template-columns:1fr}
+  #seasonBanner button{width:100%}
 }

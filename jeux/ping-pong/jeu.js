@@ -30,7 +30,14 @@
     aimOff = 0,
     aiErr = 0,
     tgt = H / 2;
+  let echanges=0,maximum=0;
+  const cotes=new Map();
+  function renvoi(){
+    echanges++;
+    maximum=Math.max(maximum,echanges);
+  }
   function serve(d) {
+    echanges=0;
     bx = W / 2;
     by = H / 2;
     vx = 4 * d;
@@ -46,7 +53,8 @@
     up = down = mathUp = mathDown = false;
     py = ay = H / 2 - PH / 2;
     ps = as = 0;
-    frame = 0;
+    frame = maximum = 0;
+    cotes.clear();
     serve(manches && (manches[0] + manches[1]) % 2 ? -1 : 1);
     state = "play";
     msg.classList.add("hide");
@@ -118,6 +126,7 @@
       by > py - 4 &&
       by < py + PH + 4
     ) {
+      renvoi();
       vx = Math.min(9, -vx * 1.06);
       MathV7.verifier();
       vy += (by - (py + PH / 2)) * 0.12;
@@ -130,6 +139,7 @@
       by > ay - 4 &&
       by < ay + PH + 4
     ) {
+      renvoi();
       vx = -Math.min(9, vx * 1.06);
       vy += (by - (ay + PH / 2)) * 0.12;
       bx = W - 16 - PW - 6;
@@ -164,6 +174,7 @@
         go.textContent = fin ? "Rejouer" : "Manche suivante";
         if (fin) manches = null;
       } else go.textContent = "Rejouer";
+      if(maximum)t.textContent+=" · "+maximum+(maximum===1?" renvoi":" renvois")+" au mieux";
       msg.classList.remove("hide");
     }
   }
@@ -193,6 +204,10 @@
     x.textAlign = "center";
     x.fillText(ps, W / 2 - 50, 50);
     x.fillText(as, W / 2 + 50, 50);
+    if(echanges){
+      x.font="bold 14px system-ui";
+      x.fillText(echanges+(echanges===1?" renvoi":" renvois"),W/2,H-17);
+    }
   }
   function loop() {
     if (state === "play") update();
@@ -202,11 +217,21 @@
   function move(e) {
     var r = cv.getBoundingClientRect();
     const pos = clamp(((e.clientY - r.top) * H) / r.height - PH / 2, 0, H - PH);
-    if (mathLocal && e.clientX > r.left + r.width / 2) ay = pos;
+    if(state!=="play"||confortJeu.pause)return;
+    const droite=cotes.get(e.pointerId)??(e.clientX>r.left+r.width/2);
+    if (mathLocal && droite) ay = pos;
     else py = pos;
   }
   cv.addEventListener("pointermove", move);
-  cv.addEventListener("pointerdown", move);
+  cv.addEventListener("pointerdown",e=>{
+    if(state!=="play")return;
+    const r=cv.getBoundingClientRect();
+    cotes.set(e.pointerId,e.clientX>r.left+r.width/2);
+    cv.setPointerCapture(e.pointerId);
+    move(e);
+  });
+  for(const type of ["pointerup","pointercancel","lostpointercapture"])
+    cv.addEventListener(type,e=>cotes.delete(e.pointerId));
   document.addEventListener("keydown", function (e) {
     if (mathLocal) return;
     if (e.key === "ArrowUp") {
@@ -283,21 +308,23 @@
   );
   MathV7.choice(
     "Adversaire",
-    ["Ordinateur", "Deux joueurs : W/S et flèches"],
+    ["Ordinateur", "Deux joueurs sur cet écran"],
     0,
     (v) => {
       mathLocal = !!v;
+      document.querySelector(".hint").textContent=mathLocal?"Un doigt de chaque côté, ou Z/W et S à gauche et les flèches à droite.":"Bouge la raquette avec les flèches, la souris ou le doigt.";
       if (state === "play") start();
     },
   );
   MathV7.choice("Points pour gagner", ["5", "7", "11"], 1, (v) => {
     mathTarget = [5, 7, 11][v];
+    document.querySelector(".hint").textContent=mathLocal?"À gauche, Z ou W et S. À droite, flèches haut et bas.":"Bouge la raquette avec les flèches, la souris ou le doigt.";
     t.textContent = "Premier à " + mathTarget + " points";
     if (state === "play") start();
   });
   addEventListener("keydown", (e) => {
     if (!mathLocal) return;
-    if (e.code === "KeyW") up = true;
+    if (["w","z"].includes(e.key.toLowerCase())) up = true;
     if (e.code === "KeyS") down = true;
     if (e.code === "ArrowUp") {
       mathUp = true;
@@ -309,7 +336,7 @@
     }
   });
   addEventListener("keyup", (e) => {
-    if (e.code === "KeyW") up = false;
+    if (["w","z"].includes(e.key.toLowerCase())) up = false;
     if (e.code === "KeyS") down = false;
     if (e.code === "ArrowUp") mathUp = false;
     if (e.code === "ArrowDown") mathDown = false;
