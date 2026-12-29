@@ -233,6 +233,17 @@ async def run():
                         await p.wait_for_function("document.querySelector('#match progress').value>.18",timeout=3000)
                         await p.mouse.up()
                         await p.wait_for_function("document.querySelector('#match .consigne').textContent.includes('mouvement')",timeout=2000)
+                    elif name in ['bowling','basket','flechettes']:
+                        cv=p.locator('#match canvas')
+                        await cv.scroll_into_view_if_needed()
+                        box=await cv.bounding_box()
+                        await p.mouse.move(box['x']+box['width']/2,box['y']+box['height']*.86)
+                        await p.mouse.down()
+                        await p.mouse.move(box['x']+box['width']/2,box['y']+box['height']*.47,steps=6)
+                        await p.wait_for_function("document.querySelector('#match progress').value>.42")
+                        await p.mouse.up()
+                        await p.wait_for_function("document.querySelector('#match .consigne').textContent.includes('Robot 1 joue')")
+                        print('Glisser et lancer',name,'OK')
                     elif name=='flotte':
                         for label in ['Au hasard','Tourner','Prêt']:
                             await p.get_by_text(label,exact=True).click()

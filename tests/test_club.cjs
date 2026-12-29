@@ -6,7 +6,7 @@ const {a,b}=vm.runInNewContext(read('jeux/commun/club/disciplines.js')+read('jeu
 const c=new Proxy({save(){},restore(){},translate(){},rotate(){},scale(){},createLinearGradient:()=>({addColorStop(){}})},{get:(t,k)=>t[k]||((...args)=>{for(const n of args)if(typeof n==='number')assert(Number.isFinite(n),k)})});
 for(const [id,n] of Object.entries(max)){
  const s=a.start(id,n);
- for(let t=0;t<3000&&s.win===null;t++){
+ for(let t=0;t<3800&&s.win===null;t++){
   if(t%13===0)for(let i=0;i<n;i++)a.input(s,i,(t*37+i*21)%801,(t*7+i*19)%451);
   a.step(s);
   if(t%100===0)b.draw(c,s,n-1)
@@ -98,9 +98,15 @@ for(let i=0;i<a.courses.length;i++){
 console.log("Passes, quinze parcours, tunnels, portails, eau et sapins OK");
 for(const id of a.extension.ids){
  let state=a.start(id,2);
- for(let t=0;t<3100&&state.win===null;t++){
+ for(let t=0;t<3800&&state.win===null;t++){
   for(let i=0;i<2;i++){
-   if(a.extension.coop.includes(id)){
+   if(id==='restaurant'){
+    const p=state.players[i],q=state.tables[i];
+    if(!p.route.length&&!q.ok&&state.t>=q.arrive+35&&!(p.cuit>state.t)){
+     if(p.main===q.plat)a.input(state,i,q.x,q.y);
+     else a.input(state,i,300+q.plat%3*100,q.plat<3?201:277)
+    }
+   }else if(id==='evasion'){
     const suite=state.commande||state.code;
     const width=720/(state.code?6:5);
     if(i===t%2)a.input(state,i,40+width*(suite[state.index]+.5),300)
@@ -116,7 +122,22 @@ for(const id of a.extension.ids){
 }
 s=a.start('bowling',2);
 a.input(s,1,400,225);assert(!s.tir);
-a.input(s,0,400,225);assert.equal(s.tir.points,10);
+a.input(s,0,400,162,400,1);assert.equal(s.tir.points,10);
 for(let t=0;t<45;t++)a.step(s);
 assert.equal(s.players[0].score,10);assert.equal(s.turn,1);
 console.log('Dix fins de partie, coopération, reprise réseau et strike vérifiés.');
+s=a.start('badminton',2);
+a.input(s,0,180,160,'marche');
+for(let t=0;t<66;t++)a.step(s);
+assert.equal(s.players[0].x,180);assert.equal(s.players[0].y,160);
+assert(s.ball.vx<0);a.input(s,0,180,160,'frappe');assert(s.ball.vx>0);
+s=a.start('air-hockey',2);
+a.extension.bot(s,1,1);assert.equal(s.players[1].vitesse,5);
+s=a.start('flechettes',2);
+a.input(s,0,400,225);assert.equal(s.tir.points,50);
+s=a.start('restaurant',1);
+for(let t=0;t<40;t++)a.step(s);
+a.input(s,0,92,105);
+for(let t=0;t<30;t++)a.step(s);
+assert.equal(s.servis,0);
+console.log('Badminton, air hockey, lancer centré et service à vide vérifiés.');

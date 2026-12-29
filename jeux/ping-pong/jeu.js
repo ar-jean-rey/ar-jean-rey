@@ -234,19 +234,19 @@
     cv.addEventListener(type,e=>cotes.delete(e.pointerId));
   document.addEventListener("keydown", function (e) {
     if (mathLocal) return;
-    if (e.key === "ArrowUp") {
+    if (e.key === "ArrowUp" || e.key.toLowerCase()==="z") {
       up = true;
       e.preventDefault();
     }
-    if (e.key === "ArrowDown") {
+    if (e.key === "ArrowDown" || e.key.toLowerCase()==="s") {
       down = true;
       e.preventDefault();
     }
   });
   document.addEventListener("keyup", function (e) {
     if (mathLocal) return;
-    if (e.key === "ArrowUp") up = false;
-    if (e.key === "ArrowDown") down = false;
+    if (e.key === "ArrowUp" || e.key.toLowerCase()==="z") up = false;
+    if (e.key === "ArrowDown" || e.key.toLowerCase()==="s") down = false;
   });
   go.onclick = start;
   py = ay = H / 2 - PH / 2;

@@ -124,7 +124,7 @@
     const gain=n*5+obtenus.filter(t=>t[0]==="Platine").length*100+jours.size*10+semainesFinies*50;
     const offres=[["menthe","Vert clair",0,2],["cuivre","Cuivre",0,3],["argent","Argent",0,8],["or","Or",0,15],["vert","Vert",50],["rose","Rose",100],["jaune","Jaune",200],["bleu-nuit","Bleu nuit",0,5],["lilas","Violet clair",0,20]];
     const achats=read("couleursProfil",[]);
-    const solde=gain-offres.reduce((n,[k,,prix])=>n+(achats.includes(k)?prix:0),0);
+    const avantTitres=gain-offres.reduce((n,[k,,prix])=>n+(achats.includes(k)?prix:0),0);
     const today=Math.floor(Date.now()/86400000),week=Math.floor((today+3)/7);
     $("xp").value=n%10*10;
     const reste=10-n%10;
@@ -133,15 +133,28 @@
     const fetes=new Set(dates.map(x=>automaticSeason(new Date(x))));
     fetes.delete("classic");
     badges.push(["Champion",m,5],["Fidèle",semainesFinies,10],["En fête",fetes.size,3]);
-    const titres=["","Explorateur","Stratège","Pilote"];
-    if(m>=5)titres.push("Champion");
-    if(semainesFinies>=10)titres.push("Fidèle");
-    for(const k of fetes)titres.push(SEASONS[k].icon+" "+SEASONS[k].name);
+    const compte=id=>listes[records.findIndex(([k])=>k===id)]?.filter(t=>t[3]).length||0;
+    const defis=[
+      ["Explorateur",n,5,"trophées",25],
+      ["Stratège",compte("dames")+compte("echecs"),6,"trophées aux Dames ou aux Échecs",50],
+      ["Pilote",compte("regate")+compte("jeu-de-voiture"),5,"trophées en bateau ou en kart",50],
+      ["Chef",compte("restaurant"),3,"trophées au Restaurant",35],
+      ["Tireur",compte("flechettes")+compte("basket")+compte("bowling"),8,"trophées de lancer",60],
+      ["Champion",m,5,"jeux maîtrisés",150],
+      ["Fidèle",semainesFinies,10,"missions de semaine",100],
+      ...[...fetes].map(k=>[SEASONS[k].icon+" "+SEASONS[k].name,1,1,"fête",20])
+    ];
+    const debloques=defis.filter(([,v,but])=>v>=but);
+    const prime=debloques.reduce((t,d)=>t+d[4],0),solde=avantTitres+prime;
+    const titres=["",...debloques.map(d=>d[0])];
+    $("bonusTitre").textContent="Bonus acquis · "+prime+" pièces. Équipe Chef pour gagner 15 s au Restaurant ou Tireur pour gagner 4 s par lancer en solo.";
+    badges.push(...defis.map(([nom,v,but,objectif,prix])=>[nom+" · "+objectif+" · +"+prix+" pièces",v,but]));
     const select=$("styleTitre");
     select.replaceChildren(...titres.map(v=>new Option(v||"Automatique",v)));
     select.value=titres.includes(choixTitre)?choixTitre:"";
+    const actuel=read("profilPublic",{})?.titre;
     $("titreEquipe").textContent=select.value||titre;
-    $("titreHaut").textContent=read("profilPublic",{})?.titre||titre;
+    $("titreHaut").textContent=titres.includes(actuel)&&actuel||titre;
     select.onchange=()=>{choixTitre=select.value;$("titreEquipe").textContent=choixTitre||titre;modifier()};
     const historique=read("jeux.historique",[]);
     const rows=games.filter(g=>stats[g.url]?.plays||records.some(([id])=>id===g.dossier)).map(g=>{
@@ -182,7 +195,7 @@
     else image.removeAttribute("src");
   }
   function fiche() {
-    return {...(choixTitre?{titre:choixTitre}:{}),prive:!!$("prive").checked,banniere:$("banniere").value,pseudo: $("monPseudo").value.trim(),
+    return {...($("styleTitre").value?{titre:$("styleTitre").value}:{}),prive:!!$("prive").checked,banniere:$("banniere").value,pseudo: $("monPseudo").value.trim(),
       ...(photo ? {photo} : {})};
   }
   function afficherProfil(data) {

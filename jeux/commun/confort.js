@@ -66,7 +66,9 @@ const confortJeu = (() => {
           e.target.closest?.(".commandesJeu")
         )
           return;
-        const key = reg.touches[e.key.toLowerCase()];
+        const alias=["2048","doodle","invasion","casse-brique","diepio","tetris","geometry-dash","flappy-birth","dino"].includes(id)
+          ? {z:"ArrowUp",q:"ArrowLeft",s:"ArrowDown",d:"ArrowRight"} : {};
+        const key = reg.touches[e.key.toLowerCase()]||alias[e.key.toLowerCase()];
         if (key) {
           e.preventDefault();
           e.stopImmediatePropagation();
