@@ -42,7 +42,7 @@
   $("monPseudo").addEventListener("keydown", e => {
     if (e.key === "Enter" && !e.isComposing) {
       e.preventDefault();
-      $("profilSauver").click();
+      if(!$("creerProfil").hidden)$("creerProfil").click();else $("profilSauver").click();
     }
   });
   options.add(new Option("Profil principal", ""));
@@ -259,6 +259,11 @@
       $("profilSauver").disabled = lecture;
     }
   };
+  panneau.addEventListener("close",()=>{
+    $("nouveauSecret").value="";
+    $("nouvelEmail").value="";
+    if(!entree())$("creerProfil").hidden=$("inscriptionProfil").hidden=true;
+  });
   const creation=$("creerProfil"),champs=$("inscriptionProfil");
   function proposerInscription(){
     champs.hidden=creation.hidden=!!s.uid||!db||!entree();
@@ -298,7 +303,7 @@
     }
   };
   $("profilSauver").onclick = async () => {
-    if(!champs.hidden&&$("nouveauSecret").value){creation.click();return}
+    if(!champs.hidden)$("nouveauSecret").value="";
     const snapshot = fiche();
     if (!snapshot.pseudo.replace(/[\u200B-\u200F\u2060\uFEFF]/g,"").trim()) {
       etat.textContent = "Choisis un pseudo pour jouer.";

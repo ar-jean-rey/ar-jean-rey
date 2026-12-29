@@ -14,15 +14,16 @@ assert(!readSource("jeux/fish/jeu.js").includes("Carnet des lacs"));
 
 let saved={},remote=null,draw;
 const jpg="data:image/jpeg;base64,QUJD";
-function mount(){
+let inscrit=null,stock={};
+function mount(uid="test"){
   const nodes = {};
   let gate=true;
   const ctx = {beginPath(){},fill(){},clearRect(){},arc(){},moveTo(){},lineTo(){},fillRect(){},drawImage(_, ...args){draw=args}};
-  for(const [,id] of html.matchAll(/ id="([^"]+)"/g)) nodes[id]={querySelector(){},replaceChildren(...args){this.children=args},dataset:{},value:"",selectedOptions:[{}],focus(){},showModal(){this.open=true},close(){this.open=false},add(){},addEventListener(){},getContext:()=>ctx,closest(){return this},removeAttribute(k){delete this[k]}};
+  for(const [,id] of html.matchAll(/ id="([^"]+)"/g)) nodes[id]={querySelectorAll(){return []},reportValidity(){return true},querySelector(){},replaceChildren(...args){this.children=args},dataset:{},value:"",selectedOptions:[{}],focus(){},showModal(){this.open=true},close(){this.open=false},add(){},addEventListener(){},getContext:()=>ctx,closest(){return this},removeAttribute(k){delete this[k]}};
   const table = {select(){return this},eq(){return this},maybeSingle:async()=>({data:remote}),upsert:async row=>{assert.equal(row.at(-1).snapshot.compte,true);if(row.length===2) remote=row[0];return {}}};
   vm.runInNewContext(readSource("portail/compte/joueurs.js"),{
     $:id=>nodes[id],read:(k,d)=>saved[k]??d,save:(k,v)=>{saved[k]=v;return true},
-    window:{},db:{from:()=>table},stockageJeux:{uid:"test",profils:[],getItem:()=>null},games:[],stats:{},button:(text,onclick)=>({text,onclick}),GAMES:[],bilanLocal:()=>"",Option:class {},
+    window:{},localStorage:{getItem:k=>stock[k],setItem:(k,v)=>stock[k]=v,removeItem:k=>delete stock[k]},db:{from:()=>table,auth:{signUp:async v=>{inscrit=v;return {data:{user:{id:"neuf",identities:[{}]}}}}}},stockageJeux:{uid,profils:[],getItem:()=>null},games:[],stats:{},button:(text,onclick)=>({text,onclick}),GAMES:[],bilanLocal:()=>"",Option:class {},
     setTimeout,clearTimeout,location:{href:"https://example.test/"},URL:class extends URL {static createObjectURL(){return "blob:test"} static revokeObjectURL(){}},
     Image:class {naturalWidth=600;naturalHeight=400;async decode(){}},
     document:{body:{classList:{contains:()=>gate,remove:()=>{gate=false}}},createElement:()=>({getContext:()=>ctx,toDataURL:()=>jpg})}
@@ -61,5 +62,19 @@ function mount(){
   assert(!ui.avatar && !ui.portrait && !ui.retirerPhoto);
   assert(!html.includes("Mises à jour"));
   assert(!html.split('id="mathProgressDialog"')[1].includes('id="compte"'));
-  console.log("Menus et profil simulé vérifiés.");
+  saved={};remote=null;ui=mount("");
+  assert(!ui.inscriptionProfil.hidden);
+  ui.monPseudo.value="Test";ui.nouvelEmail.value="test@example.invalid";ui.nouveauSecret.value="test-fictif-114";
+  ui.photoAvatar.files=[{type:"image/png",size:500}];await ui.photoAvatar.onchange();
+  await ui.creerProfil.onclick();
+  assert.equal(inscrit.email,"test@example.invalid");
+  assert.equal(inscrit.options.data.pseudo,"Test");
+  assert.equal(ui.nouveauSecret.value,"");
+  assert(!JSON.stringify(stock).includes("test-fictif-114"));
+  ui=mount("neuf");await new Promise(r=>setImmediate(r));
+  assert.equal(ui.monPseudo.value,"Test");assert.equal(ui.imageProfil.src,jpg);
+  assert(ui.inscriptionProfil.hidden);
+  await ui.profilSauver.onclick();
+  assert.equal(stock["arcade.inscription.neuf"],undefined);
+  console.log("Inscription simulée, photo, profil et absence de mot de passe en stockage local vérifiés.");
 })().catch(err=>{console.error(err);process.exitCode=1});

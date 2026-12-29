@@ -297,10 +297,20 @@ async function supprimerCompte(ligne,b){
   }catch(err){adminStatus(err.message)}finally{b.disabled=false}
 }
 
+let lectureAnnuaire=0;
+$("admin").addEventListener("close",()=>{
+  lectureAnnuaire++;
+  $("listeProfils").replaceChildren();
+  $("filtreProfil").oninput=null;
+  $("filtreProfil").value=$("mailInvitation").value="";
+  $("profilsAdmin").hidden=true;
+});
 async function chargerProfils(){
+  const numero=++lectureAnnuaire;
   const zone=$("listeProfils");
   zone.textContent="Chargement…";
   const {data,error}=await db.rpc("arcade_annuaire");
+  if(numero!==lectureAnnuaire||!$("admin").open)return;
   if(error) {zone.textContent="Annuaire indisponible. Réessaie.";return;}
   function afficher(){
     const filtre=norm($("filtreProfil").value);

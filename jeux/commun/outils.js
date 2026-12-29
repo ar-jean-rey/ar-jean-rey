@@ -217,7 +217,7 @@ button[aria-pressed=true]{color:#10271c!important;background:#a6f0c4!important}<
       const collecte = document.createElement("p");
       const afficher = () =>
         (collecte.textContent =
-          "Album de Pâques — " + album().length + " sur 31");
+          "Album de Pâques — " + album().length + " sur 40");
       afficher();
       settings.insertBefore(collecte, q("#done"));
       const id = racineJeu.dataset.mathGame;

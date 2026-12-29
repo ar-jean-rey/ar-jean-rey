@@ -5,7 +5,7 @@ const guidesJeux = {
   ],
   "mini-golf": [
     "Mets la balle dans le trou en dix coups maximum par piste.",
-    "Glisse depuis la balle et relâche pour tirer. La longueur de la flèche règle la force. Vise l’entrée du tunnel ou un portail. Les sapins ralentissent, l’eau te renvoie au départ. Termine les huit pistes."
+    "Glisse depuis la balle et relâche pour tirer. La longueur de la flèche règle la force. Vise l’entrée du tunnel ou un portail. Les sapins ralentissent, l’eau te renvoie au départ. Termine les huit pistes. Pour annuler, reviens sur la balle avant de relâcher."
   ],
   "mini-foot": [
     "Marque trois buts. Les bleus vont à droite, les rouges à gauche.",
@@ -37,7 +37,7 @@ const guidesJeux = {
   ],
   "2048": [
     "Réunis les nombres identiques pour obtenir 2048.",
-    "Glisse sur la grille ou utilise les quatre flèches. Toutes les tuiles bougent ensemble. Deux tuiles identiques qui se touchent fusionnent."
+    "Glisse sur la grille ou utilise les quatre flèches. Toutes les tuiles bougent ensemble. Deux tuiles identiques qui se touchent fusionnent. ZQSD et WASD fonctionnent aussi. Ctrl ou Cmd et Z annulent le dernier coup."
   ],
   "agario": [
     "Mange les petites cellules et évite les plus grosses.",
@@ -65,11 +65,11 @@ const guidesJeux = {
   ],
   "sudoku": [
     "Remplis la grille avec les chiffres de 1 à 9.",
-    "Choisis une case vide puis un chiffre. Chaque chiffre doit apparaître une seule fois par ligne, colonne et carré de trois cases sur trois."
+    "Choisis une case vide puis un chiffre. Chaque chiffre doit apparaître une seule fois par ligne, colonne et carré de trois cases sur trois. Au clavier, déplace-toi avec les flèches. Tape un chiffre de 1 à 9. Efface avec 0, Suppr ou Retour arrière."
   ],
   "echecs": [
     "Bloque le roi adverse pour gagner.",
-    "Choisis une pièce puis sa case de destination. Touche une pièce adverse accessible pour la prendre. Si ton roi est en échec, protège-le avant tout autre coup."
+    "Choisis une pièce puis sa case de destination. Touche une pièce adverse accessible pour la prendre. Si ton roi est en échec, protège-le avant tout autre coup. Au clavier, déplace-toi avec les flèches et confirme avec Entrée ou Espace."
   ],
   "clash-royal": [
     "Détruis les tours adverses et protège les tiennes.",
@@ -77,7 +77,7 @@ const guidesJeux = {
   ],
   "flappy-birth": [
     "Passe entre les obstacles.",
-    "Touche l’écran ou appuie sur Espace pour remonter. Laisse retomber le personnage entre deux appuis."
+    "Touche l’écran ou appuie sur Espace pour remonter. Laisse retomber le personnage entre deux appuis. La flèche du haut fonctionne aussi."
   ],
   "puzzle": [
     "Remets l’image dans le bon ordre.",
@@ -157,6 +157,6 @@ const guidesJeux = {
   ],
   "doodle": [
     "Monte de plateforme en plateforme.",
-    "Les sauts sont automatiques. Utilise les flèches gauche et droite pour te diriger. P met le jeu en pause."
+    "Les sauts sont automatiques. Utilise les flèches gauche et droite pour te diriger. P met le jeu en pause. Q et D déplacent aussi ton personnage. Espace ou clic pour tirer. Échap pour la pause."
   ]
 };

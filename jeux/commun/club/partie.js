@@ -129,7 +129,10 @@ function partieClub(root,id,options={}){
     if(score>best){best=score;shot=[p.x+8*Math.cos(angle),p.y+8*Math.sin(angle),null,strength]}
    }
   }
-  engine.input(s,i,...shot)
+  // Un léger écart de visée pour éviter un robot infaillible.
+  const error=Math.random()*.09-.045;
+  const angle=Math.atan2(shot[1]-p.y,shot[0]-p.x)+error;
+  engine.input(s,i,p.x+8*Math.cos(angle),p.y+8*Math.sin(angle),null,shot[3]+Math.random()*.06-.03)
  }
  function poolBot(i){
   const cue=s.balls[0],targets=s.balls.filter(b=>!b.out&&b.num>8);
@@ -179,7 +182,8 @@ function partieClub(root,id,options={}){
  }
  function effects(){
   const now=performance.now(),fx=s.fx;
-  const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||document.body.classList.contains('reduce')||parent.document.body.classList.contains('reduce');
+  let reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||document.body.classList.contains('reduce');
+  try{reduced||=parent.document.body.classList.contains('reduce')}catch{}
   if(fx&&seen!==fx.seq){
    seen=fx.seq;
    if(s.t-fx.t<24){

@@ -97,15 +97,24 @@ async def run():
                     await p.locator("#match footer").get_by_text("Pause",exact=True).click()
                     await p.locator("#match footer").get_by_text("Reprendre",exact=True).click()
                     await p.locator("#match footer").get_by_text("Rejouer",exact=True).click()
+                else:
+                    await p.locator('#close').click()
                 # Vérifications des boutons communs sur chaque jeu, avec stockage isolé.
                 await p.locator('#ouvrir').click()
                 await p.locator('#confort').click()
+                for key in ['zqsd','wasd','']:
+                    await p.locator(f'button[data-clavier="{key}"]').click()
+                for b in await p.locator('#actionsTouches button').all():
+                    await b.click()
+                    await p.keyboard.press('Escape')
                 await p.locator('#quitterConfort').click()
+                await p.locator('#launchers').wait_for(state='hidden')
                 await p.locator('#ouvrir').click()
                 await p.locator('button#open').click()
-                await p.locator('#reload').click()  # Playwright annule la confirmation
+                await p.locator('.commandesJeu #reload').click()  # Playwright annule la confirmation
                 assert await p.locator('#options').is_visible()
                 await p.locator('#full').click()
+                await p.wait_for_timeout(160)
                 if await p.evaluate("!!document.fullscreenElement"):
                     await p.evaluate("document.exitFullscreen()")
                 if await p.locator('#options').is_visible():
@@ -123,7 +132,7 @@ async def run():
                         except Exception as e:
                             if 'Timeout' not in str(e):raise
                 print('Contrôle',name,essais,'actions propres au jeu',flush=True)
-                await p.reload()
+                await p.goto("https://test.local/jeux/"+name+"/index.html")
                 await p.locator('#ouvrir').click()
                 await p.locator('button#open').click()
                 await p.locator('#pausePartie').click()
