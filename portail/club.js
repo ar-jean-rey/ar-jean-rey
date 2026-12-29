@@ -1,5 +1,5 @@
 (()=>{
- window.prefsVibration=()=>!!prefs.vibrer;
+
  const modal=$('multiclub'),body=$('salon'),status=$('statutClub'),uid=stockageJeux.uid;
  const key='salon.'+uid;
  let tournoi='';
@@ -26,7 +26,7 @@
   channels.splice(0).forEach(ch=>db.removeChannel(ch))
  }
  function reset(){stop();token++;busy=false;room=null;status.textContent='';body.replaceChildren()}
- modal.onclose=reset;
+ modal.onclose=()=>{reset();presence()};
  async function call(action,param='',ami=''){
   const {data,error}=await db.rpc('club',{action,param,ami});
   if(error)throw Error(error.code==='P0001'?error.message:'Connexion interrompue. Réessaie.');
@@ -107,6 +107,7 @@
   match=partieClub(root,r.jeu,{net:r,name:title(r.jeu)+(seat<0?' · Spectateur':''),hint:hints[r.jeu],
    send:(x,y,cmd,power)=>{if(buffer.length<64)buffer.push([x,y,cmd,power])},sync,again:()=>act('lancer'),
    leave:()=>{if(tournoi===r.code){reset();clan();return}if(host&&!confirm('Fermer la partie pour tous ?'))return;act('quitter')}});
+  presence();
   if(host){try{match.set(JSON.parse(sessionStorage.getItem(cache)))}catch{}}
   else{
    const id=setInterval(()=>{
@@ -194,13 +195,15 @@
  async function presence(){
   if(!db||!uid||document.hidden)return;
   try{
-   const data=await call('presence',room?.jeu||current?.dossier||'');
+   const data=await call('presence',(match&&room?.jeu)||current?.dossier||'');
+   window.actualiserActifs?.();
    window.amisClub=data.amis;
    if(data.populaires&&String(window.topClub)!==String(data.populaires)){window.topClub=data.populaires;render()}
    $('presents').textContent=data.total+' en ligne · '+Object.keys(data.amis).length+(Object.keys(data.amis).length===1?' ami':' amis');
    $('invitations').replaceChildren(...data.invitations.map(v=>button((v.nom||'Invitation')+' · '+title(v.jeu)+' · Rejoindre',()=>{ouvrirClub(v.jeu);act('entrer',v.code)})))
   }catch{$('presents').textContent=''}
  }
+ window.majPresence=presence;
  presence();setInterval(presence,30000);
  const game=new URL(location.href).searchParams.get('club');
  if(uid&&capacitesClub[game])ouvrirClub(game)

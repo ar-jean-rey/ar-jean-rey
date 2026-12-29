@@ -31,7 +31,7 @@
       url.searchParams.delete("jeu");
       history.replaceState(null,"",url);
       const cible = games.find(g => !g.hidden && !g.deleted_at && dossierJeu(g.url) === id);
-      if (cible) openGame(cible);
+      if (cible) salon ? openGame(cible) : presenter(cible);
     }
   }
   panneau.addEventListener("cancel", e => { if (entree()) e.preventDefault(); });
@@ -121,11 +121,16 @@
     }
     const semainesFinies=[...semaines.values()].filter(v=>v>=5).length;
     const gain=n*5+obtenus.filter(t=>t[0]==="Platine").length*100+jours.size*10+semainesFinies*50;
-    const offres=[["vert","Vert",50],["rose","Rose",100],["jaune","Jaune",200],["bleu-nuit","Bleu nuit",0,5],["lilas","Violet clair",0,20]];
+    const offres=[["menthe","Vert clair",0,2],["cuivre","Cuivre",0,3],["argent","Argent",0,8],["or","Or",0,15],["vert","Vert",50],["rose","Rose",100],["jaune","Jaune",200],["bleu-nuit","Bleu nuit",0,5],["lilas","Violet clair",0,20]];
     const achats=read("couleursProfil",[]);
     const solde=gain-offres.reduce((n,[k,,prix])=>n+(achats.includes(k)?prix:0),0);
     const today=Math.floor(Date.now()/86400000),week=Math.floor((today+3)/7);
     $("xp").value=n%10*10;
+    const reste=10-n%10;
+    $("palierSuivant").textContent="Niveau "+(niveau+1)+" dans "+reste+(reste===1?" trophée":" trophées");
+    const badges=[["Premier trophée",n,1],["Collection",n,25],["Maîtrise",m,1],["Assiduité",jours.size,7],["Platine",obtenus.filter(t=>t[0]==="Platine").length,1]];
+    $("badges").replaceChildren(...badges.map(([nom,v,but])=>el("span",nom+" · "+(v>=but?"Obtenu":v+"/"+but),v>=but?"gagne":"")));
+
     $("solde").textContent=n*10+" XP · "+Math.max(0,solde)+" pièces · 1 trophée par jour +10 ("+Number(jours.has(today))+"/1) · 5 par semaine +50 ("+Math.min(5,semaines.get(week)||0)+"/5)";
     const favori=games.filter(g=>stats[g.url]?.seconds>0).sort((a,b)=>stats[b.url].seconds-stats[a.url].seconds)[0];
     $("favoriProfil").textContent=favori?"Le plus joué · "+favori.name+" · "+Math.floor(stats[favori.url].seconds/60)+" min":"";
@@ -135,6 +140,7 @@
         if(!acquis&&!save("couleursProfil",[...achats,k]))return;
         $("banniere").value=k;$("banniere").onchange();modifier();resume()
       });
+      b.dataset.fond=k;
       b.type="button";b.disabled=!acquis&&(!!seuil||solde<prix);
       const o=$("banniere").querySelector('option[value="'+k+'"]');
       if(o)o.disabled=!acquis;
@@ -354,7 +360,7 @@
   const reprise = read("reprise.derniere", null);
   const jeu = GAMES.find((g) => g.dossier && g.dossier === reprise);
   if (jeu && !nouvellesManches.has(jeu.dossier)) {
-    const b = button("Rouvrir " + jeu.name, () => openGame(jeu));
+    const b = button("Rouvrir " + jeu.name, () => presenter(jeu));
     b.id = "rouvrir";
     $("random").before(b);
   }

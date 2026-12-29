@@ -34,6 +34,12 @@
       "B3....3B",
     ],
   );
+  LV.push(
+    ["...BB...","..2332..",".231132.","23.11.32","B..22..B","23.11.32",".231132."],
+    ["333..333","2B1..1B2","2..33..2","1.3223.1","..1BB1..",".32..23.","33....33"],
+    ["B22..22B",".33..33.","..3113..","...BB...","..3113..",".33..33.","B22..22B"],
+    ["332BB233","3......3","3.3223.3","2.2BB2.2","2.3333.2","3......3","333..333"]
+  );
   const citrouille = [
     "....2...",
     "..1111..",
@@ -398,9 +404,17 @@
       x.fillText(c.t, c.x, c.y + 4);
     });
     x.fillStyle = fx.wide > 0 ? "#38bdf8" : MathV7.color("#8b5cf6");
-    x.fillRect(pad.x, pad.y, pad.w, pad.h);
+    x.beginPath();
+    x.roundRect(pad.x,pad.y,pad.w,pad.h,pad.h/2);
+    x.fill();
+    x.fillStyle="#ffffffaa";
+    x.fillRect(pad.x+6,pad.y+2,pad.w-12,2);
     balls.forEach(function (b) {
-      x.fillStyle = fx.fire > 0 ? "#fb923c" : "#fff";
+      const reflet=x.createRadialGradient(b.x-b.r*.3,b.y-b.r*.4,0,b.x,b.y,b.r);
+      reflet.addColorStop(0,"#fff");
+      reflet.addColorStop(.55,fx.fire>0?"#ffd162":"#dfedff");
+      reflet.addColorStop(1,fx.fire>0?"#ff5317":"#879bd0");
+      x.fillStyle=reflet;
       x.beginPath();
       x.arc(b.x, b.y, b.r, 0, Math.PI * 2);
       x.fill();

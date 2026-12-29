@@ -95,7 +95,7 @@
       if (numero !== requete) return;
       if (error || !Array.isArray(data)) throw Error();
       const moi = data.find(row=>row.moi);
-      if (moi && data.indexOf(moi)>=50) {
+      if (moi) {
         $("monRang").textContent = "Ton rang · #"+moi.place+" — "+valeur(moi.valeur,jeu,mesure);
         $("monRang").hidden = false;
       }
@@ -112,12 +112,21 @@
   $("periode").onchange=()=>afficher();
   function ouvrir(jeu) {
     choix.value = jeu || "tous";
-    mode = jeu ? "record" : "trophees";
+    mode = jeu ? "record" : $("topDefaut")?.value || "trophees";
+    if($("cercle"))$("cercle").value=$("groupeDefaut")?.value||"";
     options();
     dialog.showModal();
     dialog.scrollTop = 0;
     afficher(true);
   }
+  window.voirTop=ouvrir;
+  for(const id of ["topDefaut","groupeDefaut"]){
+    const input=$(id);
+    if(!input)continue;
+    input.value=read("jeux."+id,input.value);
+    input.onchange=()=>save("jeux."+id,input.value);
+  }
+  if($("topReglages"))$("topReglages").onclick=()=>ouvrir();
   $("ouvrirClassements").onclick = () => ouvrir();
   $("classementJeu").onclick = () => ouvrir(current && dossierJeu(current.url));
   choix.onchange = () => { options(); afficher(); };

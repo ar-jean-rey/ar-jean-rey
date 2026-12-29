@@ -119,7 +119,7 @@ function presenter(g){
   $("butJeu").textContent=guide[0];
   $("commandesJeu").textContent=guide[1];
   if(["morpion","puissance-4"].includes(g.dossier))
-    $("commandesJeu").textContent+=" En ligne, ouvre Menu, puis Modes et skins et Multijoueur.";
+    $("commandesJeu").textContent+=" Choisis Jouer avec des amis pour créer un salon.";
   else if(["agario","slitherio","diepio"].includes(g.dossier))
     $("commandesJeu").textContent+=" Contre des bots en solo.";
   const id=g.dossier, duel=["morpion","puissance-4"].includes(id);
@@ -137,7 +137,7 @@ function presenter(g){
   } else lines.push("Ce jeu externe ne transmet ni records ni trophées au site.");
   $("infosJeu").replaceChildren(...lines.map(t=>el("div",t)));
   $("ouvrirSalon").hidden=!capacitesClub[id];
-  $("ouvrirSalon").textContent=duel?"Salon privé":"Multijoueur";
+  $("ouvrirSalon").textContent="Jouer avec des amis";
   $("ouvrirSalon").onclick=!duel?()=>{$("presentation").close();ouvrirClub(id)}:()=>{$("presentation").close();$("frame").dataset.salon="ouvrir";openGame(g)};
   const favori=$("favoriJeu");
   const label=()=>favori.textContent=favs.includes(g.url)?"Retirer des favoris":"Ajouter aux favoris";
@@ -145,6 +145,10 @@ function presenter(g){
   favori.onclick=()=>{basculerFavori(g);label()};
   $("lancerJeu").textContent=partieExistante(g)?"Reprendre":"Jouer";
   $("lancerJeu").onclick=()=>{$("presentation").close();openGame(g)};
+  $("topPartie").hidden=!id;
+  $("topPartie").onclick=()=>window.voirTop(id);
+  $("guidePartie").open=false;
+  preparerMenu(g);
   $("presentation").showModal();
 }
 function partieExistante(g){
@@ -159,11 +163,16 @@ function basculerFavori(g){
   if(save("jeux_favs",next)){favs=next;render();toast(existe?"Retiré des favoris":"Ajouté aux favoris");}
 }
 function card(g,rapide=false) {
-  const a=el("article","","game"),p=button("",()=>rapide?openGame(g):presenter(g));
+  const a=el("article","","game"),p=button("",()=>presenter(g));
   p.className="play";
   const titre=el("span","","titreJeu");
   titre.append(el("strong",g.name),el("small",rapide && partieExistante(g)?"Reprendre":g.cat));
   if(fresh(g) && !rapide) titre.append(el("small","Nouveau","nouveau"));
+  if(g.dossier){
+    const compteur=el("small",libelleActifs(g.dossier),"actifs");
+    compteur.dataset.actifs=g.dossier;
+    titre.append(compteur);
+  }else titre.append(el("small","Jeu externe"));
   p.append(titre);
   const f=button(favs.includes(g.url)?"♥":"♡",()=>basculerFavori(g));
   f.className = "fav" + (favs.includes(g.url) ? " on" : "");
@@ -264,6 +273,7 @@ function openGame(g) {
     record();
   }
   current = g;
+  window.majPresence?.();
   if(g.dossier&&db&&stockageJeux.uid&&!modeLibre)
     Promise.resolve(db.rpc("club",{action:"debut",param:g.dossier})).catch(()=>{});
   save("reprise.derniere", nouvellesManches.has(g.dossier) ? null : dossierJeu(g.url) || null);
@@ -329,7 +339,7 @@ function loadFrame() {
     if (current !== lancement || frame.dataset.lancement !== numero) return;
     $("frame").src =
     dossier
-      ? new URL("jeux/" + dossier + "/index.html?v=115", document.baseURI).href
+      ? new URL("jeux/" + dossier + "/index.html?v=116", document.baseURI).href
       : current.url;
   };
   if (local) Promise.allSettled([premierDecor,window.restaurerJeu?.(dossier)]).then(charger);
@@ -345,6 +355,7 @@ function closeGame() {
   if (!current || !sortieConfirmee()) return;
   record();
   current = null;
+  window.majPresence?.();
   delete $("frame").dataset.salon;
   stockageJeux.removeItem("reprise.derniere");
   $("rouvrir")?.remove();
@@ -365,7 +376,7 @@ $("search").onkeydown = (event) => {
     const matches = filtered();
     if (matches.length === 1) {
       event.preventDefault();
-      openGame(matches[0]);
+      presenter(matches[0]);
     }
   }
 };
@@ -442,7 +453,7 @@ function applyPrefs() {
   document.documentElement.style.setProperty("--accent", prefs.accent);
   $("theme").value = prefs.theme;
   $("accent").value = prefs.accent;
-  $("vibrer").checked=!!prefs.vibrer;
+
   $("sfx").checked = prefs.sfx !== false;
   $("motion").checked = prefs.motion;
   $("formatJeu").value=prefs.formatJeu||"auto";
@@ -453,7 +464,7 @@ function applyPrefs() {
   save("jeux_prefs", prefs);
   applySeason();
 }
-for (let id of ["theme", "accent", "motion","sfx","vibrer","formatJeu"])
+for (let id of ["theme", "accent", "motion","sfx","formatJeu"])
   $(id).onchange = () => {
     prefs[id] = $(id).type === "checkbox" ? $(id).checked : $(id).value;
     applyPrefs();
