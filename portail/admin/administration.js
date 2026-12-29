@@ -266,6 +266,37 @@ $("gameForm").onsubmit = async (e) => {
 };
 
 
+async function gererCompte(body){
+  const {data,error}=await db.functions.invoke("arcade-comptes",{body});
+  if(!error&&data?.ok)return;
+  const code=error?.context?.status;
+  throw Error(({403:"Accès réservé à l’administrateur.",404:"Compte introuvable.",409:"Ce compte existe déjà.",429:"Trop de demandes. Réessaie plus tard."})[code]||"Opération impossible. Actualise les profils et réessaie.");
+}
+$("creationCompte").onsubmit=async e=>{
+  e.preventDefault();
+  const champ=$("mailInvitation"),email=champ.value.trim(),b=$("inviterCompte");
+  if(b.disabled||!champ.reportValidity()||!confirm("Créer le compte et envoyer une invitation à "+email+" ?"))return;
+  b.disabled=true;
+  try{
+    await gererCompte({action:"inviter",email});
+    champ.value="";$("filtreProfil").value="";
+    adminStatus("Invitation envoyée. Le joueur choisira son mot de passe.");
+    await chargerProfils();
+  }catch(err){adminStatus(err.message)}finally{b.disabled=false}
+};
+async function supprimerCompte(ligne,b){
+  const code="SUPPRIMER "+ligne.joueur.slice(-6);
+  const confirmation=prompt("Supprimer définitivement "+(ligne.pseudo||"ce compte sans pseudo")+" ?\n"+ligne.joueur+
+    "\nLes sauvegardes en ligne, trophées et liens d’amitié seront effacés. Cette action est irréversible.\nTape "+code+" pour confirmer.");
+  if(confirmation===null)return;
+  if(confirmation!==code)return adminStatus("Confirmation incorrecte. Compte conservé.");
+  b.disabled=true;
+  try{
+    await gererCompte({action:"supprimer",joueur:ligne.joueur,confirmation});
+    adminStatus("Compte supprimé.");await chargerProfils();
+  }catch(err){adminStatus(err.message)}finally{b.disabled=false}
+}
+
 async function chargerProfils(){
   const zone=$("listeProfils");
   zone.textContent="Chargement…";
@@ -291,6 +322,10 @@ async function chargerProfils(){
       ouvrir.className="gestionJoueur";
       carte.append(el("small",ligne.joueur),nom,valider,ouvrir);
       window.gererSalons?.(ligne,carte);
+      if(ligne.joueur!==ADMIN_ID){
+        const del=button("Supprimer le compte",()=>supprimerCompte(ligne,del));
+        del.className="dangerCompte";carte.append(del);
+      }
       zone.append(carte);
     }
     if(!zone.children.length) zone.textContent="Aucun profil trouvé.";

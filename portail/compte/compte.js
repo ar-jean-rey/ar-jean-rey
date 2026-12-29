@@ -37,7 +37,15 @@
       "Hors connexion. Records gardés ici.";
     return;
   }
+  let invitationTraitee=false;
   db.auth.onAuthStateChange((event, session) => {
+    if(!invitationTraitee && typeof lienInvitation!=="undefined" && lienInvitation && session?.user?.invited_at){
+      invitationTraitee=true;
+      afficher(session);
+      edition(true,true);
+      etat.textContent="Bienvenue ! Choisis ton mot de passe.";
+      return;
+    }
     if ((session?.user?.id || "") !== stockageJeux.uid) {
       if (!recuperation && event !== "PASSWORD_RECOVERY") {
         setTimeout(() => location.reload(), 10);

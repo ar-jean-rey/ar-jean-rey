@@ -72,7 +72,7 @@
  }
  function filteredState(s,i){
   if(s.id==='memory')return {...s,cards:s.cards.map((v,k)=>s.flips.includes(k)||k in s.done?v:null)};
-  if(s.id==='flotte')return {...s,fleets:s.fleets.map((a,j)=>j===i?a:[])};
+  if(s.id==='flotte')return {...s,selected:s.selected.map((n,j)=>j===i?n:0),fleets:s.fleets.map((a,j)=>j===i?a:[])};
   if(s.id==='croquis'&&i!==s.turn)return {...s,secret:null};
   return s
  }
@@ -90,7 +90,7 @@
     const out=channel(id,'commande',({points})=>{
      if(room!==r||!match||!Array.isArray(points)||Date.now()-prev<35)return;
      prev=Date.now();
-     for(const p of points.slice(0,64))if(Array.isArray(p)&&Number.isFinite(p[0])&&Number.isFinite(p[1]))match.move(i,p[0],p[1])
+     for(const p of points.slice(0,64))if(Array.isArray(p)&&Number.isFinite(p[0])&&Number.isFinite(p[1]))match.move(i,p[0],p[1],p[2],p[3]??undefined)
     });
     if(hidden||r.noms.length<=4)senders.push([i,out])
    })
@@ -105,7 +105,7 @@
    if(now-saved>2000){try{sessionStorage.setItem(cache,JSON.stringify(s))}catch{}saved=now}
   }
   match=partieClub(root,r.jeu,{net:r,name:title(r.jeu)+(seat<0?' · Spectateur':''),hint:hints[r.jeu],
-   send:(x,y)=>{if(buffer.length<64)buffer.push([x,y])},sync,again:()=>act('lancer'),
+   send:(x,y,cmd,power)=>{if(buffer.length<64)buffer.push([x,y,cmd,power])},sync,again:()=>act('lancer'),
    leave:()=>{if(tournoi===r.code){reset();clan();return}if(host&&!confirm('Fermer la partie pour tous ?'))return;act('quitter')}});
   if(host){try{match.set(JSON.parse(sessionStorage.getItem(cache)))}catch{}}
   else{

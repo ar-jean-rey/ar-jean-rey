@@ -19,7 +19,7 @@ const ArcadeClub=(()=>{
   const s={id,n,t:0,turn:0,win:null,info:'',players:seq(n,i=>({x:i%2?700:100,y:100+250*((i>>1)%2),hp:4,score:0,cd:0})),balls:[],walls:[],items:[],round:1};
   if(id==='dames')s.board=seq(64,i=>(i+(i>>3))%2?(i<24?-1:i>=40?1:0):0);
   if(id==='echecs'){s.chess=MathChess.initial();s.clock=[300,300];s.history=[]}
-  if(id==='flotte'){s.fleets=[fleet(),fleet()];s.shots=[{},{}]}
+  if(id==='flotte'){s.ready=[false,false];s.selected=[4,4];s.fleets=[fleet(),fleet()];s.shots=[{},{}]}
   if(id==='memory'){s.cards=shuffle(seq(24,i=>i>>1));s.flips=[];s.done={}}
   if(id==='morpion'||id==='puissance-4')s.grid=Array(id==='morpion'?9:42).fill(0);
   if(id==='croquis')newWord(s);
@@ -31,7 +31,8 @@ const ArcadeClub=(()=>{
   if(id==='mini-golf')course(s);
   if(id==='obstacles'||id==='jeu-de-voiture'){s.players.forEach(p=>{p.x=0;p.y=2});s.items=seq(24,i=>({x:240+i*150,y:rnd(5),boost:i%4===2}))}
   if(['blindes','cache-cache','diepio','survit-au-zombit'].includes(id))s.walls=maps;
-  if(['mini-foot','ping-pong'].includes(id))s.ball={x:400,y:225,vx:5,vy:1};
+  if(id==='mini-foot'){formation(s);s.rounds=[0,0];nextSeat(s,rnd(2))}
+  if(id==='ping-pong')s.ball={x:400,y:225,vx:5,vy:1};
   if(id==='ping-pong')s.players.forEach((p,i)=>{p.x=i?760:40;p.y=225});
   if(['snake','agario','slitherio','diepio','blindes','cache-cache','survit-au-zombit'].includes(id)){
    s.players.forEach((p,i)=>{p.x=90+i%5*148;p.y=50+Math.floor(i/5)*103;p.trail=[];p.dir=i%2?Math.PI:0});
@@ -75,10 +76,87 @@ const ArcadeClub=(()=>{
   }
   if(p.board.join()!==old)spawn(p)
  }
- const turns=['morpion','puissance-4','echecs','dames','flotte','billard','mini-golf','memory'];
- function input(s,i,x,y){
+ const turns=['mini-foot','morpion','puissance-4','echecs','dames','flotte','billard','mini-golf','memory'];
+ function formation(s){
+  s.ball={x:400,y:225,vx:0,vy:0,r:11};
+  s.team=seq(14,i=>{
+   const [x,y]=[[49,225],[155,119],[155,331],[245,225],[308,62],[308,388],[342,225]][i%7];
+   return {x:i<7?x:800-x,y,vx:0,vy:0,r:21}
+  });
+ }
+ function nextSeat(s,side){
+  const seats=s.players.map((_,i)=>i).filter(i=>i%2===side);
+  s.turn=seats[s.rounds[side]++%seats.length];
+ }
+ function football(s){
+  const all=[...s.team,s.ball];
+  for(let tick=0;tick<4;tick++){
+   for(const p of all){p.x+=p.vx/4;p.y+=p.vy/4}
+   for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++){
+    const a=all[i],b=all[j],d=dist(a,b),over=a.r+b.r-d;
+    if(over<=0)continue;
+    const nx=d?(b.x-a.x)/d:1,ny=d?(b.y-a.y)/d:0;
+    const ratio=b===s.ball?.27:.5;
+    const impulse=Math.max(0,1.88*((a.vx-b.vx)*nx+(a.vy-b.vy)*ny));
+    a.x-=nx*over*ratio;a.y-=ny*over*ratio;b.x+=nx*over*(1-ratio);b.y+=ny*over*(1-ratio);
+    a.vx-=impulse*nx*ratio;a.vy-=impulse*ny*ratio;b.vx+=impulse*nx*(1-ratio);b.vy+=impulse*ny*(1-ratio)
+   }
+   for(const p of all){
+    const goal=p===s.ball&&Math.abs(p.y-225)<77;
+    if(goal&&(p.x<=8||p.x>=792)){
+     const side=Number(p.x<400);
+     s.players.forEach((v,i)=>{if(i%2===side)v.score++});
+     s.rolling=false;formation(s);
+     if(s.players[side].score>=3)s.win=side;else nextSeat(s,1-side);
+     return
+    }
+    for(const [k,max] of [['x',800],['y',450]]){
+     if(k==='x'&&goal)continue;
+     const v='v'+k,low=10+p.r,high=max-low;
+     if(p[k]<low||p[k]>high){
+      if((p[k]<low)===(p[v]<0))p[v]*=-.77;
+      p[k]=clamp(p[k],low,high)
+     }
+    }
+   }
+  }
+  for(const p of all){
+   const f=p===s.ball?.969:.945;
+   p.vx*=f;p.vy*=f;if(Math.hypot(p.vx,p.vy)<.18)p.vx=p.vy=0
+  }
+  if(all.every(p=>!p.vx&&!p.vy)){s.rolling=false;nextSeat(s,1-s.turn%2)}
+ }
+ function deploy(s,i,x,y,cmd){
+  if(s.ready[i])return;
+  if(cmd==='ready'){s.ready[i]=true;return}
+  if(cmd==='random'){s.fleets[i]=fleet();return}
+  const a=s.fleets[i],n=s.selected[i],first=a.indexOf(n),k=Math.floor((y-25)/50)*8+Math.floor((x-200)/50);
+  const rotate=cmd==='rotate';
+  if(!rotate&&(x<200||x>=600||y<25||y>=425))return;
+  if(!rotate&&a[k]){s.selected[i]=a[k];return}
+  const vertical=(a[first+1]!==n)!==rotate;
+  const start=rotate?first:k;
+  const col=Math.min(start%8,vertical?7:8-n),row=Math.min(start>>3,vertical?8-n:7);
+  const target=seq(n,j=>row*8+col+j*(vertical?8:1));
+  if(target.some(k=>a[k]&&a[k]!==n))return;
+  s.fleets[i]=a.map((v,k)=>target.includes(k)?n:v===n?0:v)
+ }
+ function input(s,i,x,y,cmd,power=0.76){
   const {id,players:a}=s,p=a[i];
-  if(!p||s.win!==null||!Number.isFinite(x+y)||x<0||x>800||y<0||y>450||turns.includes(id)&&s.turn!==i)return;
+  if(!p||s.win!==null||!Number.isFinite(x+y)||x<0||x>800||y<0||y>450||!Number.isFinite(power))return;
+  if(id==='flotte'&&!s.ready.every(Boolean))return deploy(s,i,x,y,cmd);
+  if(turns.includes(id)&&s.turn!==i)return;
+  if(id==='flotte'&&cmd)return;
+  if(['mini-foot','mini-golf','billard'].includes(id)){
+   if(s.rolling)return;
+   if(id==='mini-foot'&&(!Number.isInteger(cmd)||cmd<0||cmd>=14||Math.floor(cmd/7)!==i%2))return;
+   const b=id==='mini-foot'?s.team[cmd]:id==='billard'?s.balls[0]:p;
+   const len=dist(b,{x,y});if(len<.01)return;
+   const f=(2+clamp(power,0,1)*(id==='mini-foot'?24:id==='mini-golf'?17:18))/len;
+   b.vx=(x-b.x)*f;b.vy=(y-b.y)*f;s.rolling=true;s.extra=false;s.foul=false;
+   if(id==='mini-golf')p.strokes++;
+   return
+  }
   if(s.grid){
    const w=id==='morpion'?3:7,h=s.grid.length/w,size=400/h;
    const col=Math.floor((x-400)/size+w/2);
@@ -134,12 +212,6 @@ const ArcadeClub=(()=>{
     if(s.guessed.length===s.n-1)s.until=s.t+20
    }return
   }
-  if(id==='mini-golf'||id==='billard'){
-   if(s.rolling)return;
-   const b=id==='billard'?s.balls[0]:p;
-   if(dist(b,{x,y})<4)return;
-   const f=Math.min(.07,18/dist(b,{x,y}));b.vx=(x-b.x)*f;b.vy=(y-b.y)*f;s.rolling=true;s.extra=false;s.foul=false;if(id==='mini-golf')p.strokes++;return
-  }
   if(id==='2048'){if(!p.cd){swipe(p,Math.min(3,Math.floor(x/200)));p.cd=3}return}
   if(id==='obstacles'||id==='jeu-de-voiture'){p.y=Math.min(4,Math.floor(y/90));return}
   if(id==='fish'){
@@ -187,7 +259,7 @@ const ArcadeClub=(()=>{
    if(holes.some(h=>dist(h,b)<21)){
     b.out=true;b.vx=b.vy=0;
     if(!b.num)s.foul=true;
-    else if(b.num===8){s.win=p.score===7&&!s.foul?s.turn:1-s.turn;return}
+    else if(b.num===8)s.black=p.score===7;
     else{const owner=+(b.num>8);s.players[owner].score++;if(owner===s.turn)s.extra=true}
     continue
    }
@@ -199,6 +271,7 @@ const ArcadeClub=(()=>{
    }
   }
   if(s.balls.some(b=>b.vx||b.vy))return;
+  if(s.black!=null){s.win=s.black&&!s.foul?s.turn:1-s.turn;return}
   if(s.foul)Object.assign(s.balls[0],{x:210,y:225,out:false});
   if(!s.extra||s.foul)s.turn=1-s.turn;s.rolling=false
  }
@@ -208,7 +281,7 @@ const ArcadeClub=(()=>{
  function step(s){
   if(s.win!==null)return;
   const {id,players:a}=s;s.t++;
-  if(s.rolling)return table(s);
+  if(s.rolling)return id==='mini-foot'?football(s):table(s);
   if(id==='echecs'&&s.t%30===0&&!--s.clock[s.turn])s.win=1-s.turn;
   if(id==='memory'&&s.flips.length===2&&s.t>=s.until){
    const [x,y]=s.flips;s.flips=[];
@@ -244,21 +317,16 @@ const ArcadeClub=(()=>{
     a.forEach((q,j)=>{if(q.hp&&j!==i&&(snake?q.trail.some(r=>dist(r,p)<10):q.score>p.score+2&&dist(q,p)<24)){p.hp=0;q.score+=3}})
    }
    if(id==='cache-cache'&&i&&s.t>90&&dist(a[0],p)<32){p.hp=0;a[0].score++}
-   if(id==='mini-foot'&&dist(p,s.ball)<32){
-    let r=Math.atan2(s.ball.y-p.y,s.ball.x-p.x);s.ball.vx=10*Math.cos(r);s.ball.vy=10*Math.sin(r)
-   }
   }
   if(id==='fish')for(const q of s.items)q.x=(q.x+q.v)%800;
   if(s.ball){
-   const b=s.ball,foot=id==='mini-foot';b.x+=b.vx;b.y+=b.vy;
+   const b=s.ball;b.x+=b.vx;b.y+=b.vy;
    if(b.y<14||b.y>436){b.vy*=-1;b.y=clamp(b.y,14,436)}
-   if(foot){b.vx*=.985;b.vy*=.985}
-   else for(const p of a)if(Math.abs(p.x-b.x)<17&&Math.abs(p.y-b.y)<60&&b.vx*(p.x-400)>0){b.vx*=-1.05;b.vy=(b.y-p.y)*.14}
+   for(const p of a)if(Math.abs(p.x-b.x)<17&&Math.abs(p.y-b.y)<60&&b.vx*(p.x-400)>0){b.vx*=-1.05;b.vy=(b.y-p.y)*.14}
    if(b.x<10||b.x>790){
-    if(foot&&Math.abs(b.y-225)>86){b.vx*=-1;b.x=clamp(b.x,10,790)}
-    else{
+    {
      const side=+(b.x<10);a.forEach((p,i)=>{if(i%2===side)p.score++});
-     Object.assign(b,{x:400,y:225,vx:foot?0:side?6:-6,vy:1});if(a[side].score>=3)s.win=side
+     Object.assign(b,{x:400,y:225,vx:side?6:-6,vy:1});if(a[side].score>=3)s.win=side
     }
    }
   }

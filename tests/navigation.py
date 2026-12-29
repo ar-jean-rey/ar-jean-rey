@@ -24,6 +24,7 @@ async def run():
         p.on('pageerror',lambda e: errors.append(str(e)[:180]))
         await p.add_init_script("""localStorage.profilPublic=JSON.stringify({pseudo:'Test',photo:document.createElement('canvas').toDataURL('image/jpeg')})""")
         await p.goto('https://test.local/')
+        assert await p.title()=="ar-jean-rey"
         assert await p.locator('#games .game').count()==41
         await p.click('#enLigne')
         assert 'Connecte-toi' in await p.inner_text('#statutClub')
@@ -67,8 +68,30 @@ async def run():
                 assert await p.locator('#commandes').inner_text()
                 if await p.locator("#match canvas").count():
                     await p.locator("#close").click()
-                    await p.locator("#match footer button:visible").first.click()
-                    await p.locator("#match canvas").click()
+                    if name=='mini-foot':
+                        await p.get_by_text("Sur cet écran",exact=True).click()
+                    else:
+                        await p.locator("#match footer button:visible").first.click()
+                    if name in ['mini-golf','billard','mini-foot']:
+                        cv=p.locator('#match canvas')
+                        await cv.scroll_into_view_if_needed()
+                        box=await cv.bounding_box()
+                        start=210 if name=='billard' else 150
+                        if name=='mini-foot':
+                            start=342 if 'Joueur 1' in await p.locator('.scores .actif').inner_text() else 458
+                        await p.mouse.move(box['x']+box['width']*start/800,box['y']+box['height']/2)
+                        await p.mouse.down()
+                        await p.mouse.move(box['x']+box['width']*.50,box['y']+box['height']*.43,steps=6)
+                        await p.wait_for_function("document.querySelector('#match progress').value>.18",timeout=3000)
+                        await p.mouse.up()
+                        await p.wait_for_function("document.querySelector('#match .consigne').textContent.includes('mouvement')",timeout=2000)
+                    elif name=='flotte':
+                        for label in ['Au hasard','Tourner','Prêt']:
+                            await p.get_by_text(label,exact=True).click()
+                        await p.wait_for_function("document.querySelector('#match .consigne').textContent.includes('joue')",timeout=3000)
+                        await p.locator("#match canvas").click()
+                    else:
+                        await p.locator("#match canvas").click()
                     await p.wait_for_timeout(450)
                     assert await p.locator("#match .consigne").inner_text()
             except Exception as e: errors.append(str(e)[:175])
