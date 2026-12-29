@@ -114,6 +114,9 @@ async def run():
                 await p.wait_for_function('id=>document.documentElement.dataset.mathGame===id',arg=name)
                 if name=='tower-defence':
                     await p.locator('#menu [data-a="play"]').click(timeout=15000)
+                    pause=await p.locator('#top [data-a="pause"]').element_handle()
+                    await p.wait_for_timeout(350)
+                    assert await pause.evaluate('b=>b.isConnected')
                     await p.locator('#top [data-a="pause"]').click()
                     assert await p.locator('#top [data-a="wave"]').is_disabled()
                     await p.locator('#top [data-a="pause"]').click()
