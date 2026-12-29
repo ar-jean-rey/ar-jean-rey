@@ -8,7 +8,7 @@
     />
     <meta name="theme-color" content="#101016" />
     <title>jeux.</title>
-    <link rel="stylesheet" href="style.css?v=108" />
+    <link rel="stylesheet" href="style.css?v=109" />
     <link rel="manifest" href="manifest.json" />
     <script
       defer
@@ -25,7 +25,7 @@
     <script defer src="jeux/commun/paliers.js?v=108"></script>
     <script defer src="jeux/commun/trophees.js?v=108"></script>
     <script defer src="compte.js?v=108"></script>
-    <script defer src="progression.js?v=108"></script>
+    <script defer src="progression.js?v=109"></script>
     <script defer src="classements.js?v=108"></script>
     <script defer src="joueurs.js?v=108"></script>
     <script defer src="cadeaux.js?v=108"></script>
@@ -186,7 +186,7 @@
       <h3>v100 · 28 décembre 2026</h3><p>Trophées en grand format.</p>
       <h3>v99 · 28 décembre 2026</h3><p>Salons privés depuis les fiches, trophées par rareté et nouveaux décors dans Réglages.</p>
       <h3>v98 · 28 décembre 2026</h3><p>Ton pseudo te suit dans les jeux intégrés.</p>
-      <h3>v97 · 28 décembre 2026</h3><p>Ouvre Trophées pour voir tes médailles et tes prochains objectifs.</p>
+      <h3>v97 · 28 décembre 2026</h3><p>Ouvre Trophées pour voir tes médailles et ta progression.</p>
       <button data-close>Fermer</button>
     </dialog>
     <dialog id="fiche" aria-labelledby="titreProfil">
@@ -402,8 +402,6 @@
         <h3>Progression</h3>
         <div id="bilan"><span id="obtenus"></span><span id="fraction"></span></div>
         <progress id="progressionTotale" aria-label="Progression totale"></progress>
-        <h3>Prochains trophées</h3>
-        <div id="prochains"></div>
       </section>
       <ul id="vitrine"></ul>
       <details id="compte">
@@ -427,9 +425,9 @@
         <button id="deconnexion" hidden>Se déconnecter</button>
         <p id="etatCompte" role="status"></p>
       </details>
-      <section id="recentsT"></section><small>Subway Surfers est externe. Ses résultats ne sont pas transmis au site.</small><details open id="tousTrophees"><summary>Tous les trophées par jeu</summary>
+      <small>Subway Surfers est externe. Ses résultats ne sont pas transmis au site.</small><details open id="tousTrophees"><summary>Tous les trophées par jeu</summary>
       <div class="rechercheTrophees">
-        <select id="rarete" aria-label="Rareté"><option value="">Tous les métaux</option><option>Bronze</option><option>Argent</option><option>Or</option><option>Platine</option></select><input id="rechercheTrophees" type="search" aria-label="Rechercher un jeu dans les trophées" placeholder="Rechercher un jeu">
+        <select id="rarete" aria-label="Rareté"><option value="">Tous les trophées</option><option>Bronze</option><option>Argent</option><option>Or</option><option>Platine</option></select><input id="rechercheTrophees" type="search" aria-label="Rechercher un jeu dans les trophées" placeholder="Rechercher un jeu">
         <label><input id="aGagner" type="checkbox"> Masquer les trophées gagnés</label>
       </div>
       <p id="aucunTrophee" hidden>Aucun jeu trouvé.</p>
