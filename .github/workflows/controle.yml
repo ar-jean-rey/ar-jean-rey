@@ -1,0 +1,16 @@
+name: Vérification des jeux
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  catalogue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install playwright==1.51.0 && python -m playwright install --with-deps chromium
+      - run: python tests/navigation.py
+      - run: for f in tests/*.cjs; do node "$f" || exit 1; done
+        if: always()
