@@ -1,6 +1,7 @@
 const ADMIN_ID = "2a5cdc8d-8e86-4b50-9dfc-f3666cb3a95f";
 let catalogReady = false,
   adminRows = [];
+const jeuDisponible = g => !/\/jeux\/(brise|geode|veille)(?:[/?#]|$)/i.test(g.url);
 async function fetchGames() {
   if (!db) return;
   try {
@@ -12,11 +13,10 @@ async function fetchGames() {
     let { data, error } = await db.from("games").select("*");
     if (error) throw error;
     if (c.error) throw c.error;
+    data = data.filter(jeuDisponible);
     if (c.data?.ready) {
       catalogReady = true;
       games = data.filter((g) => !g.hidden && !g.deleted_at).map(jeuCatalogue);
-      for(const g of GAMES.filter(g=>["brise","geode","veille"].includes(g.dossier)))
-        if(!data.some(row=>row.url===g.url)) games.push({...g,device:"both"});
       render();
     } else {
       catalogReady = false;
@@ -156,7 +156,7 @@ async function refreshAdmin() {
     .select("*")
     .order("name");
   if (ge) return adminStatus(ge.message);
-  adminRows = rows;
+  adminRows = rows.filter(jeuDisponible);
   renderAdminGames();
   let { data: items, error } = await db
     .from("suggestions")

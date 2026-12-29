@@ -160,7 +160,7 @@
     if (progressDialog.open) showProgress();
   }
   const pictos = {
-    brise:"🏝️",geode:"⛏️",veille:"🔦",snake:"🐍",echecs:"♟️","jeu-de-voiture":"🏎️",fish:"🐟",morpion:"❌",
+    snake:"🐍",echecs:"♟️","jeu-de-voiture":"🏎️",fish:"🐟",morpion:"❌",
     "2048":"🔢","gere-ton-village":"🌾",tetris:"🧱",dino:"🦖",agario:"🫧",
     slitherio:"🐛","block-blast":"🟪","candy-crush":"🍬","casse-brique":"🏓",
     "clash-royal":"👑",clickers:"💎",diepio:"🎯",doodle:"🚀","flappy-birth":"🐤",
@@ -276,11 +276,10 @@
       vue.append(titre);
       jeu.append(vue);
       for (const [metal, cle, critere, ok, n, max] of liste) {
-        const secret = !ok && cle==="Expertise" && ["brise","geode","veille"].includes(id);
         const ligne = el("p", "", ok ? "gagne" : "verrouille");
         ligne.append(
           el("strong", ({Bronze:"🥉",Argent:"🥈",Or:"🥇",Platine:"🏆"}[metal]||"")+" "+metal),
-          el("span",secret?"Secret · Termine l’aventure pour le découvrir":critere),
+          el("span",critere),
           el("small", ok ? "Obtenu" : "À gagner"),
         );
         ligne.dataset.metal=metal;
