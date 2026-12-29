@@ -27,6 +27,26 @@ async def run():
         await p.evaluate("()=>{retenirDecor('winter');applySeason()}")
         assert await p.locator('#accent').is_disabled()
         assert await p.locator('#theme').is_disabled()
+        assert not await p.locator('#seasonBanner,#seasonIcon').count()
+        await p.locator('#ouvrirClassements').evaluate('b=>b.click()')
+        await p.click('#palmaresModes [data-mode=record]')
+        await p.select_option('#palmaresJeu','clash-royal')
+        await p.evaluate("""()=>{
+          const liste=document.querySelector('#palmaresListe');
+          for(let i=1;i<=5;i++){
+            const l=document.createElement('li');
+            l.dataset.place=i;
+            l.innerHTML='<b>#'+i+'</b><span>JoueurAvecUnTresLongPseudo</span><strong>12 345 678</strong>';
+            liste.append(l);
+          }
+        }""")
+        for largeur in [320,390,1100]:
+            await p.set_viewport_size(dict(width=largeur,height=740))
+            assert await p.locator('#classements').evaluate('d=>d.scrollWidth<=d.clientWidth+1')
+            assert await p.locator('#palmaresListe').evaluate('d=>d.scrollWidth<=d.clientWidth+1')
+        await p.keyboard.press('Escape')
+        await p.set_viewport_size(dict(width=1280,height=720))
+        print('Classement avec pseudos longs et écrans étroits OK')
         assert await p.title()=="ar-jean-rey"
         assert await p.locator('#games .game').count()==41
         await p.click('#enLigne')
@@ -41,6 +61,12 @@ async def run():
         await p.locator('#lancerJeu').wait_for()
         assert await p.locator('#player').is_hidden()
         assert await p.locator('#ligneJeu').evaluate('e=>e.value')==100
+        await p.click('#guidePartie summary')
+        assert await p.locator('#commandesJeu').is_visible()
+        assert await p.locator('#infosJeu').is_hidden()
+        await p.click('#specPartie summary')
+        assert 'Ordinateur' in await p.inner_text('#infosJeu')
+        assert 'Salon' in await p.inner_text('#infosJeu')
         assert await p.locator('#ouvrirSalon').inner_text()=='Jouer avec des amis'
         await p.click('#ouvrirSalon')
         await p.keyboard.press('Escape')
@@ -49,6 +75,9 @@ async def run():
             await game.click()
             assert await p.locator('#titreJeu').inner_text()
             assert await p.locator('#butJeu').inner_text()
+            assert await p.locator('#specPartie summary').text_content()=='Spécificités'
+            assert await p.locator('#guidePartie summary').text_content()=='Comment jouer ?'
+            assert 'Appareils' in await p.locator('#infosJeu').text_content()
             await p.locator('#presentation [data-close]').click()
         print('41 fiches de jeux ouvertes et fermées')
         await p.fill('#search','dames')
@@ -83,6 +112,26 @@ async def run():
             try:
                 await p.goto('https://test.local/jeux/'+name+'/index.html')
                 await p.wait_for_function('id=>document.documentElement.dataset.mathGame===id',arg=name)
+                if name=='tower-defence':
+                    await p.locator('#menu [data-a="play"]').click(timeout=15000)
+                    pause=await p.locator('#top [data-a="pause"]').element_handle()
+                    await p.wait_for_timeout(350)
+                    assert await pause.evaluate('b=>b.isConnected')
+                    await p.locator('#top [data-a="pause"]').click()
+                    assert await p.locator('#top [data-a="wave"]').is_disabled()
+                    await p.locator('#top [data-a="pause"]').click()
+                    await p.locator('#top [data-a="wave"]').click()
+                    assert await p.locator('#top [data-a="wave"]').is_disabled()
+                    await p.locator('#top [data-a="spd"]').click()
+                    assert '2x' in await p.inner_text('#top')
+                    print("Tower Defense, pause, vague et vitesse OK")
+                if name=='2048':
+                    before=await p.inner_text('#tiles')
+                    await p.keyboard.press('Control+d')
+                    assert await p.inner_text('#tiles')==before
+                    for key in ['ArrowLeft','ArrowUp','ArrowDown','ArrowRight']:
+                        await p.keyboard.press(key)
+                    assert await p.locator('#tiles .tile').count()>=2
                 if name=='clash-royal':
                     for tab in ['shop','deck','prof','play']:
                         await p.locator(f'#tabs [data-t="{tab}"]').click(timeout=15000)

@@ -357,11 +357,4 @@
       $("profilSauver").disabled = $("choisirPhoto").disabled = false;
     }
   };
-  const reprise = read("reprise.derniere", null);
-  const jeu = GAMES.find((g) => g.dossier && g.dossier === reprise);
-  if (jeu && !nouvellesManches.has(jeu.dossier)) {
-    const b = button("Rouvrir " + jeu.name, () => presenter(jeu));
-    b.id = "rouvrir";
-    $("random").before(b);
-  }
 })();

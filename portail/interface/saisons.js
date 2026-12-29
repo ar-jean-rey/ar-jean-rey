@@ -45,11 +45,6 @@ function applySeason() {
 
   $("adminSeason").value = mode;
 
-  $("seasonBanner").hidden = page!=="Accueil" || !!$("search").value || cat!=="Tous";
-  $("seasonTitle").textContent = t.title || "À toi de jouer.";
-  $("seasonSubtitle").textContent = games.length+" jeux à découvrir";
-  $("seasonIcon").textContent = ["winter","christmas"].includes(key) ? "🎄🎁" : decor ? t.icon : "";
-
   document
     .querySelectorAll(".season-mark")
     .forEach((e) => (e.textContent = decor ? t.icon : ""));

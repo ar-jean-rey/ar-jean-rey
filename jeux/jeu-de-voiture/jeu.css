@@ -62,7 +62,7 @@ canvas {
 #bar {
   height: 8px;
   border-radius: 4px;
-  background: linear-gradient(90deg, #4ade80, #facc15, #ef4444);
+  background: #4ade80;
 }
 #msg {
   position: fixed;

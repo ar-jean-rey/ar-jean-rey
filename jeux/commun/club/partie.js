@@ -110,7 +110,9 @@ function partieClub(root,id,options={}){
  canvas.onpointerup=e=>{if(aim)aiming(e)};
  canvas.onlostpointercapture=canvas.onpointercancel=e=>{lastPoint=null;if(aim?.pointer===e.pointerId)cancel()};
  function golfBot(i,p){
-  const map=engine.courses[s.round-1],gate=map.tunnel||map.portal;
+  const map=engine.courses[s.round-1];
+  const gates=[map.tunnel,map.portal].filter(Boolean);
+  const gate=gates.find(g=>p.x<g[0]+45);
   const target=gate&&p.x<gate[0]+45?{x:gate[0],y:gate[1]}:s.cup;
   let best=-Infinity,shot;
   for(let j=0;j<40;j++){
@@ -125,6 +127,7 @@ function partieClub(root,id,options={}){
      if(!q.tunnel&&!q.vx&&!q.vy)break
     }
     score??=sim.fx?.type==='eau'?-2000:-engine.dist(q,s.cup)-(gate&&q.x<gate[0]+45?engine.dist(q,target)*.65:0);
+    if(score<0&&gate&&q.x>gate[0]+45)score+=160;
     score+=Math.random()*12;
     if(score>best){best=score;shot=[p.x+8*Math.cos(angle),p.y+8*Math.sin(angle),null,strength]}
    }

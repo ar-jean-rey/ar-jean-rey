@@ -1186,7 +1186,7 @@ function hurt(o, dmg) {
 
 let vagueTest = null;
 function startWave() {
-  if (running) return;
+  if (running || paused || !playing) return;
   running = true;
   queue = vagueTest?.slice() || waveList(wave);
   vagueTest = null;
@@ -1279,7 +1279,7 @@ function menu() {
           <div class="panel">
             
             <h1>Tower Defense 3D</h1>
-            <p class="sub">Place des tours, améliore-les et repousse les vagues sur 8 cartes. </p>
+            <p class="sub">Place tes tours avant la première vague. Améliore-les entre les vagues. </p>
             <div class="chip" style="margin-bottom:14px"><span class="gem"></span> ${
               S.gems || 0
             } Gemmes, Meilleure vague (${MAPS[map].n}) : ${bestMap}</div>
@@ -1310,6 +1310,13 @@ function menu() {
         `;
 }
 
+// Préserver le focus et le défilement horizontal pendant le jeu.
+function panneauTour(id,html){
+  const node=$(id);
+  if(node.contenuTour===html)return;
+  node.contenuTour=html;
+  node.innerHTML=html;
+}
 function ui() {
   if (!playing) return;
   const boss = mobs.find((o) => !o.dead && o.kind == "boss");
@@ -1325,33 +1332,41 @@ function ui() {
       )
     : 0;
 
-  $("top").innerHTML = `
-          <span class="chip"><span class="coin"></span> ${
-            admin ? "∞" : Math.floor(gold)
-          }</span>
-          <span class="chip"><span class="heart"></span> ${
-            god ? "∞" : Math.max(0, lives)
-          }</span>
-          <span class="chip">Vague ${wave}</span>
-          <div class="prog ${boss ? "boss" : ""}"><i style="width:${
-            boss ? Math.max(0, (boss.hp / boss.maxHp) * 100) : pct
-          }%"></i></div>
-          <button data-a="wave" class="${running ? "no" : "on"}">${
-            running ? "En cours" : "Vague"
-          }</button>
-          <button data-a="spd" class="${
-            speed > 1 ? "on" : ""
-          }">${speed}x</button>
-          <button data-a="pause" class="${paused ? "on" : ""}">${
-            paused ? "Reprendre" : "Pause"
-          }</button>
-          <button data-a="menu">Menu</button>
-        `;
+  const barre=$("top");
+  if (!barre.childElementCount) {
+    barre.innerHTML=`
+      <span class="chip"><span class="coin"></span><span id="soldeTour"></span></span>
+      <span class="chip"><span class="heart"></span><span id="viesTour"></span></span>
+      <span class="chip" id="numeroVague"></span>
+      <div class="prog" id="etatVague"><i></i></div>
+      <button data-a="wave"></button><button data-a="spd"></button>
+      <button data-a="pause"></button><button data-a="menu">Menu</button>`;
+  }
+  const texte=(node,valeur)=>{
+    if(node.textContent!==String(valeur))node.textContent=valeur;
+  };
+  texte($("soldeTour"),admin?"∞":Math.floor(gold));
+  texte($("viesTour"),god?"∞":Math.max(0,lives));
+  texte($("numeroVague"),"Vague "+wave);
+  const jauge=$("etatVague");
+  jauge.classList.toggle("boss",!!boss);
+  jauge.firstElementChild.style.width=(boss?Math.max(0,100*boss.hp/boss.maxHp):pct)+"%";
+  const lancer=barre.querySelector('[data-a="wave"]');
+  const vitesse=barre.querySelector('[data-a="spd"]');
+  const pause=barre.querySelector('[data-a="pause"]');
+  lancer.disabled=paused||running;
+  lancer.classList.toggle("no",lancer.disabled);
+  lancer.classList.toggle("on",!lancer.disabled);
+  texte(lancer,running?"En cours":"Lancer la vague");
+  vitesse.classList.toggle("on",speed>1);
+  texte(vitesse,speed+"x");
+  pause.classList.toggle("on",paused);
+  texte(pause,paused?"Reprendre":"Pause");
 
   if (sel) {
     const [tName] = TOWERS[sel.k];
     const cost = upCost(sel);
-    $("sel").innerHTML = `
+    panneauTour("sel",`
             <span class="chip">${tName}, Niv.${sel.lv}/3</span>
             <button data-a="up" class="${
               sel.lv >= 3 || (!admin && gold < cost) ? "no" : "on"
@@ -1359,9 +1374,9 @@ function ui() {
             <button data-a="cible">Cible : ${["Premier", "Proche", "Résistant"][sel.priorite || 0]}</button>
             <button data-a="sell">Vendre (+${sellv(sel)})</button>
             <button data-a="desel">Fermer</button>
-          `;
+          `);
   } else {
-    $("sel").innerHTML = `
+    panneauTour("sel",`
             <button data-a="pow:0" class="${cd[0] > 0 ? "no" : ""}">Météores ${
               cd[0] > 0 ? Math.ceil(cd[0]) + "s" : ""
             }</button>
@@ -1373,16 +1388,16 @@ function ui() {
             }</button>
             <button data-a="ally:drone">Drone (250)</button>
             <button data-a="ally:golem">Golem (350)</button>
-          `;
+          `);
   }
 
-  $("shop").innerHTML = TOWERS.map(([n, c, , , , col], i) => {
+  panneauTour("shop",TOWERS.map(([n, c, , , , col], i) => {
     const hex = "#" + col.toString(16).padStart(6, "0");
     const cant = !admin && gold < c;
     return `<button data-a="pick:${i}" class="${pick == i ? "on" : ""} ${
       cant ? "no" : ""
     }"><span class="sw" style="background:${hex}"></span>${n}<br><small>${c}</small></button>`;
-  }).join("");
+  }).join(""));
 }
 
 document.addEventListener("click", (e) => {

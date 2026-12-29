@@ -15,11 +15,6 @@
 #recompenses{margin:12px 0}
 #recompenses progress{width:100%;accent-color:var(--accent)}
 #boutique{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
-#carteProfil[data-fond=vert]{background:linear-gradient(125deg,#18604d,#133735)}
-#carteProfil[data-fond=rose]{background:linear-gradient(125deg,#903f65,#512443)}
-#carteProfil[data-fond=jaune]{background:linear-gradient(125deg,#805e14,#442f10)}
-#carteProfil[data-fond=bleu-nuit]{background:linear-gradient(125deg,#173e80,#080e29)}
-#carteProfil[data-fond=lilas]{background:linear-gradient(125deg,#c7b1f8,#ece2fa);color:#28174c}
 #carteProfil[data-cadre=anime]{--cadre:#f3cb6e}
 @media(prefers-reduced-motion:no-preference){
 body:not(.reduce) #carteProfil[data-cadre=anime] img{animation:reflet 2s infinite alternate}

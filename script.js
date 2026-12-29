@@ -124,18 +124,30 @@ function presenter(g){
     $("commandesJeu").textContent+=" Contre des bots en solo.";
   const id=g.dossier, duel=["morpion","puissance-4"].includes(id);
   const rec=read("math.v71.progress",{})[id];
-  const mode=duel?"Solo · Deux sur cet appareil · En ligne":["agario","slitherio","diepio"].includes(id)?"Solo contre des bots":!id?"Jeu externe":id==="echecs"?"Solo · Deux sur cet appareil":"Solo";
-  const lines=[({desktop:"Ordinateur",mobile:"Mobile",both:"Ordinateur · Mobile"})[g.device]||"Compatibilité non vérifiée",mode];
-  if(capacitesClub[id])lines.push("Salon · "+(capacitesClub[id]===2?"2":"2 à "+capacitesClub[id])+" joueurs"+(GAMES.find(j=>j.dossier===id)?.places||duel?"":" · Variante rapide"));
-  if(id==="croquis")lines[1]="Deux sur cet écran ou en ligne";
+  const appareil={desktop:"Ordinateur",mobile:"Mobile",both:"Ordinateur · Mobile"};
+  let mode="Solo";
+  if(!id)mode="Jeu externe";
+  else if(id==="croquis")mode="Deux sur cet écran ou en ligne";
+  else if(["agario","slitherio","diepio"].includes(id))mode="Solo contre des bots";
+  else if(duel||["billard","mini-foot","mini-golf","dames","echecs"].includes(id))mode="Solo · Deux sur cet appareil";
+  const lignes=[["Appareils",appareil[g.device]||"Compatibilité non vérifiée"],["Modes",mode]];
+  const places=capacitesClub[id];
+  if(places){
+    const variante=GAMES.find(j=>j.dossier===id)?.places||duel?"":" · Variante rapide";
+    lignes.push(["Salon",(places===2?"2":"2 à "+places)+" joueurs"+variante]);
+  }
   if(id){
     const ts=tropheesJeu(id,rec);
-    lines.push(ts.filter(t=>t[3]).length+" / "+ts.length+" trophées",
-      rec ? "Record · "+objectifsJeux[id].metric+" · "+rec.best : "Aucun record",
-      partieExistante(g)?"Partie sauvegardée · Reprise disponible":"Records et trophées sauvegardés automatiquement");
-    if(stats[g.url]) lines.push(bilanLocal([stats[g.url]]));
-  } else lines.push("Ce jeu externe ne transmet ni records ni trophées au site.");
-  $("infosJeu").replaceChildren(...lines.map(t=>el("div",t)));
+    lignes.push(["Trophées",ts.filter(t=>t[3]).length+" / "+ts.length],
+      ["Record",rec ? objectifsJeux[id].metric+" · "+rec.best : "Aucun record"],
+      ["Sauvegarde",partieExistante(g)?"Reprise disponible":"Records et trophées automatiques"]);
+    if(stats[g.url])lignes.push(["Bilan",bilanLocal([stats[g.url]])]);
+  }else lignes.push(["Suivi","Ce jeu externe ne transmet ni records ni trophées au site."]);
+  $("infosJeu").replaceChildren(...lignes.map(([label,texte])=>{
+    const ligne=el("div","");
+    ligne.append(el("small",label),el("span",texte));
+    return ligne;
+  }));
   $("ouvrirSalon").hidden=!capacitesClub[id];
   $("ouvrirSalon").textContent="Jouer avec des amis";
   $("ouvrirSalon").onclick=!duel?()=>{$("presentation").close();ouvrirClub(id)}:()=>{$("presentation").close();$("frame").dataset.salon="ouvrir";openGame(g)};
@@ -147,7 +159,7 @@ function presenter(g){
   $("lancerJeu").onclick=()=>{$("presentation").close();openGame(g)};
   $("topPartie").hidden=!id;
   $("topPartie").onclick=()=>window.voirTop(id);
-  $("guidePartie").open=false;
+  $("guidePartie").open=$("specPartie").open=false;
   preparerMenu(g);
   $("presentation").showModal();
 }
@@ -224,8 +236,6 @@ function render() {
     b.setAttribute("aria-pressed",String(c===cat));
     return b;
   }));
-  $("seasonBanner").hidden=page!=="Accueil" || !!$("search").value || cat!=="Tous";
-  $("seasonSubtitle").textContent=games.filter(g=>!g.hidden&&!g.deleted_at).length+" jeux à découvrir";
   $("games").replaceChildren(...a.map(g=>card(g)));
   $("count").textContent = a.length + (a.length === 1 ? " jeu" : " jeux");
   $("listTitle").textContent = page === "Accueil" ? "Tous les jeux" : page;
@@ -339,7 +349,7 @@ function loadFrame() {
     if (current !== lancement || frame.dataset.lancement !== numero) return;
     $("frame").src =
     dossier
-      ? new URL("jeux/" + dossier + "/index.html?v=116", document.baseURI).href
+      ? new URL("jeux/" + dossier + "/index.html?v=117", document.baseURI).href
       : current.url;
   };
   if (local) Promise.allSettled([premierDecor,window.restaurerJeu?.(dossier)]).then(charger);
@@ -358,7 +368,7 @@ function closeGame() {
   window.majPresence?.();
   delete $("frame").dataset.salon;
   stockageJeux.removeItem("reprise.derniere");
-  $("rouvrir")?.remove();
+
   clearTimeout(timer);
   $("frame").onload = null;
   $("frame").src = "about:blank";
@@ -385,12 +395,9 @@ $("home").onclick = (e) => {
   e.preventDefault();
   navigate("Accueil");
 };
-$("decouvrir").onclick=()=>$("listTitle").scrollIntoView({block:"start"});
+
 $("profilHaut").onclick=()=>$("ouvrirProfil").click();
 $("mobileMenu").onclick=()=>$("ouvrirMenu").click();
-$("random").onclick=()=>{
-  const a=filtered();presenter(a[Math.floor(Math.random()*a.length)]);
-};
 $("back").onclick = closeGame;
 function afficherPartie() {
   $("gameLoading").hidden = true;
