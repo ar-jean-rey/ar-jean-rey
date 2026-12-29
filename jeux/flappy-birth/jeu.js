@@ -53,7 +53,7 @@
     pipes.push({ x: W, top: top, gap: GAP, passed: false });
   }
   function flap() {
-    if (state === "ready") {
+    if (state === "ready" || state === "over") {
       begin();
       return;
     }
@@ -281,7 +281,7 @@
     if (state === "play") raf = confortJeu.animer(loop);
   }
   document.addEventListener("keydown", function (e) {
-    if (e.repeat) return;
+    if (e.repeat || e.defaultPrevented || confortJeu.pause || e.target.closest?.("input,select,textarea,dialog")) return;
     if (e.code === "Space" || e.key === "ArrowUp") {
       e.preventDefault();
       flap();

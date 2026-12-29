@@ -71,7 +71,7 @@ canvas {
   text-align: center;
   font-size: 54px;
   font-weight: bold;
-  text-shadow: 0 3px 8px #000;
+  text-shadow: none;
   pointer-events: none;
 }
 #menu {

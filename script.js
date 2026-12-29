@@ -129,7 +129,7 @@ function presenter(g){
   if(!id)mode="Jeu externe";
   else if(id==="croquis")mode="Deux sur cet écran ou en ligne";
   else if(["agario","slitherio","diepio"].includes(id))mode="Solo contre des bots";
-  else if(duel||["billard","mini-foot","mini-golf","dames","echecs"].includes(id))mode="Solo · Deux sur cet appareil";
+  else if(duel||["billard","mini-foot","mini-golf","dames","echecs","ping-pong"].includes(id))mode="Solo · Deux sur cet appareil";
   const lignes=[["Appareils",appareil[g.device]||"Compatibilité non vérifiée"],["Modes",mode]];
   const places=capacitesClub[id];
   if(places){
@@ -179,7 +179,8 @@ function card(g,rapide=false) {
   p.className="play";
   const titre=el("span","","titreJeu");
   titre.append(el("strong",g.name),el("small",rapide && partieExistante(g)?"Reprendre":g.cat));
-  if(fresh(g) && !rapide) titre.append(el("small","Nouveau","nouveau"));
+  if(partieExistante(g)&&!rapide)titre.append(el("small","Reprendre","nouveau"));
+  else if(fresh(g) && !rapide) titre.append(el("small","Nouveau","nouveau"));
   if(g.dossier){
     const compteur=el("small",libelleActifs(g.dossier),"actifs");
     compteur.dataset.actifs=g.dossier;
@@ -231,6 +232,9 @@ function render() {
     (value) => (tri = value),
   );
   let a = filtered();
+  $("seasonBanner").hidden=page!=="Accueil"||cat!=="Tous"||!!$("search").value.trim();
+  $("seasonSubtitle").textContent=a.length+(a.length===1?" jeu à découvrir":" jeux à découvrir");
+  $("random").disabled=!a.length;
   $("filtres").replaceChildren(...["Tous",...categories].map(c=>{
     const b=button(c,()=>{cat=c;render()});
     b.setAttribute("aria-pressed",String(c===cat));
@@ -240,6 +244,11 @@ function render() {
   $("count").textContent = a.length + (a.length === 1 ? " jeu" : " jeux");
   $("listTitle").textContent = page === "Accueil" ? "Tous les jeux" : page;
   $("empty").hidden = !!a.length;
+  if(!a.length){
+    $("messageVide").textContent=$("search").value||cat!=="Tous"?"Aucun jeu trouvé.":
+      page==="Favoris"?"Utilise le cœur pour ajouter un jeu à tes favoris.":
+      page==="Récents"?"Tes dernières parties apparaîtront ici.":"Aucun jeu disponible.";
+  }
   $("suggestionsJeux").replaceChildren(...a.slice(0,8).map(g=>new Option(g.name,g.name)));
   $("recent").replaceChildren();
   if (page === "Accueil" && cat === "Tous" && !$("search").value) {
@@ -349,7 +358,7 @@ function loadFrame() {
     if (current !== lancement || frame.dataset.lancement !== numero) return;
     $("frame").src =
     dossier
-      ? new URL("jeux/" + dossier + "/index.html?v=117", document.baseURI).href
+      ? new URL("jeux/" + dossier + "/index.html?v=118", document.baseURI).href
       : current.url;
   };
   if (local) Promise.allSettled([premierDecor,window.restaurerJeu?.(dossier)]).then(charger);
@@ -380,6 +389,19 @@ function closeGame() {
       .catch(() => toast("Quitte le plein écran avec Échap."));
   render();
 }
+function allerAuCatalogue(){
+  $("listTitle").focus({preventScroll:true});
+  $("listTitle").scrollIntoView({block:"start"});
+}
+$("decouvrir").onclick=allerAuCatalogue;
+$("resetRecherche").onclick=()=>{navigate("Accueil");allerAuCatalogue()};
+let dernierHasard;
+$("random").onclick=()=>{
+  const liste=filtered();
+  const choix=liste.length>1?liste.filter(g=>g.url!==dernierHasard):liste;
+  const jeu=choix[Math.floor(Math.random()*choix.length)];
+  if(jeu){dernierHasard=jeu.url;presenter(jeu)}
+};
 $("search").oninput = render;
 $("search").onkeydown = (event) => {
   if (event.key === "Enter" && !event.isComposing && !event.repeat) {

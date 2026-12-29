@@ -52,7 +52,7 @@ button:active:not(.no) {
 button.on {
   background: #9333ea;
   border-color: #c4b5fd;
-  box-shadow: 0 0 14px rgba(139, 92, 246, 0.55);
+  box-shadow: none;
 }
 button.admin-btn {
   background: #a855f7;
@@ -110,7 +110,7 @@ button.no {
   pointer-events: none;
   font-weight: 800;
   color: var(--gold);
-  text-shadow: 0 2px 6px #000;
+  text-shadow: none;
   animation: up 0.8s forwards;
   z-index: 20;
 }
@@ -135,7 +135,7 @@ button.no {
   height: 13px;
   border-radius: 50%;
   background: #d97706;
-  box-shadow: 0 0 6px rgba(250, 204, 21, 0.6);
+  box-shadow: none;
 }
 .heart {
   width: 10px;
@@ -149,7 +149,7 @@ button.no {
   height: 10px;
   background: #a855f7;
   transform: rotate(45deg);
-  box-shadow: 0 0 6px rgba(168, 85, 247, 0.8);
+  box-shadow: none;
 }
 .prog {
   width: min(320px, 76vw);
@@ -194,9 +194,7 @@ button.no {
   font-size: 28px;
   font-weight: 900;
   color: #fff;
-  text-shadow:
-    0 3px 12px rgba(139, 92, 246, 0.8),
-    0 2px 6px #000;
+  text-shadow: none;
   pointer-events: none;
   z-index: 15;
 }

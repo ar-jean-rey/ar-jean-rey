@@ -27,7 +27,12 @@ async def run():
         await p.evaluate("()=>{retenirDecor('winter');applySeason()}")
         assert await p.locator('#accent').is_disabled()
         assert await p.locator('#theme').is_disabled()
-        assert not await p.locator('#seasonBanner,#seasonIcon').count()
+        assert not await p.locator('#seasonIcon,#voirBande,#film').count()
+        assert await p.inner_text('#seasonTitle')=='Joyeuses fêtes !'
+        assert await p.inner_text('#seasonSubtitle')=='41 jeux à découvrir'
+        for width in [320,390,1280]:
+            await p.set_viewport_size(dict(width=width,height=740))
+            assert await p.locator('#seasonBanner').evaluate('b=>b.scrollWidth<=b.clientWidth+1')
         await p.locator('#ouvrirClassements').evaluate('b=>b.click()')
         await p.click('#palmaresModes [data-mode=record]')
         await p.select_option('#palmaresJeu','clash-royal')
@@ -52,11 +57,19 @@ async def run():
         await p.click('#enLigne')
         assert 'Connecte-toi' in await p.inner_text('#statutClub')
         await p.keyboard.press('Escape')
-        await p.locator('#voirBande').click()
-        await p.wait_for_function("document.querySelector('#tempsFilm').value>4")
-        await p.click('#pauseFilm')
-        await p.click('#revoirFilm')
-        await p.click('#bande [data-close]')
+        await p.click('#decouvrir')
+        assert await p.evaluate("document.activeElement.id==='listTitle'")
+        picks=[]
+        for _ in range(2):
+            await p.click('#random')
+            picks.append(await p.inner_text('#titreJeu'))
+            await p.click('#presentation [data-close]')
+        assert picks[0]!=picks[1]
+        await p.fill('#search','introuvablexyz')
+        assert await p.locator('#seasonBanner').is_hidden()
+        await p.click('#resetRecherche')
+        assert await p.locator('#seasonBanner').is_visible()
+        assert await p.locator('#games .game').count()==41
         await p.locator('#games [data-actifs=mini-foot]').first.click()
         await p.locator('#lancerJeu').wait_for()
         assert await p.locator('#player').is_hidden()
@@ -70,7 +83,7 @@ async def run():
         assert await p.locator('#ouvrirSalon').inner_text()=='Jouer avec des amis'
         await p.click('#ouvrirSalon')
         await p.keyboard.press('Escape')
-        print('Bande-annonce, préchargement et menu sans partie OK')
+        print('Accueil, recherche, jeu aléatoire, préchargement et menu sans partie OK')
         for game in await p.locator('#games .play').all():
             await game.click()
             assert await p.locator('#titreJeu').inner_text()
@@ -112,6 +125,13 @@ async def run():
             try:
                 await p.goto('https://test.local/jeux/'+name+'/index.html')
                 await p.wait_for_function('id=>document.documentElement.dataset.mathGame===id',arg=name)
+                assert await p.evaluate("""()=>Array.from(document.querySelectorAll('h1,h2,h3,button')).every(n=>getComputedStyle(n).textShadow==='none')""")
+                if name=='flappy-birth':
+                    await p.keyboard.press('Space')
+                    await p.wait_for_function("document.querySelector('#go').textContent==='Rejouer'",timeout=14000)
+                    await p.keyboard.press('Space')
+                    assert await p.locator('#msg').is_hidden()
+                    print("Flappy Bird, nouvelle partie au clavier OK")
                 if name=='tower-defence':
                     await p.locator('#menu [data-a="play"]').click(timeout=15000)
                     pause=await p.locator('#top [data-a="pause"]').element_handle()
