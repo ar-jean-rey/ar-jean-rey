@@ -304,7 +304,7 @@ function partieClub(root,id,options={}){
   if(msg.textContent!==message)msg.textContent=message;
  }
  const held=new Set(),bindings={z:'up',q:'left',s:'down',d:'right',arrowup:'up',arrowleft:'left',arrowdown:'down',arrowright:'right',' ':'action'};
- const mobile=['badminton','restaurant','parkour','air-hockey','robots','blindes','cache-cache','obstacles'].includes(id);
+ const mobile=['snake','slitherio','agario','diepio','survit-au-zombit','2048','jeu-de-voiture','ping-pong','badminton','restaurant','parkour','air-hockey','robots','blindes','cache-cache','obstacles'].includes(id);
  const keys=new AbortController();
  let lastMove=0;
  function clavier(e){
@@ -314,15 +314,20 @@ function partieClub(root,id,options={}){
   if(!started||paused||done||me<0||e.altKey||e.ctrlKey||e.metaKey||e.target.closest?.('input,select,textarea,[contenteditable=true]')||(!net&&confortJeu.pause))return;
   e.preventDefault();if(e.repeat)return;
   const p=s.players[me];
-  if(id==='parkour'||id==='obstacles'){
+  if(id==='2048'){
+   const sens=['left','up','right','down'].indexOf(k);
+   if(sens>=0)command(me,100+sens*200,225);
+   return
+  }
+  if(id==='parkour'||id==='obstacles'||id==='jeu-de-voiture'){
    const lane=id==='parkour'?p.lane:p.y;
    const n=id==='parkour'?3:5;
-   const pos=Math.max(0,Math.min(n-1,lane+(k==='right'||k==='down'?1:k==='left'||k==='up'&&id==='obstacles'?-1:0)));
+   const pos=Math.max(0,Math.min(n-1,lane+(k==='right'||k==='down'?1:k==='left'||k==='up'&&id!=='parkour'?-1:0)));
    if(id==='parkour')command(me,(pos+.5)*800/n,240);
    else command(me,400,(pos+.5)*90);
    return
   }
-  if(k==='action'){if(id==='restaurant'||id==='badminton')command(me,p.x,p.y,'frappe');return}
+  if(k==='action'){if(id==='restaurant'||id==='badminton'){held.clear();command(me,p.x,p.y,'frappe')}return}
   held.add(k)
  }
  if(mobile){
@@ -333,12 +338,13 @@ function partieClub(root,id,options={}){
   if(!held.size||!started||done||paused||me<0||t-lastMove<45)return;
   lastMove=t;
   const p=s.players[me],dx=held.has('right')-held.has('left'),dy=held.has('down')-held.has('up');
-  const step=net?58:21;
+  if(!dx&&!dy)return;
+  const step=['snake','slitherio'].includes(id)?850:net?58:21;
   command(me,Math.min(800,Math.max(0,p.x+dx*step)),Math.min(450,Math.max(0,p.y+dy*step)),'marche')
  }
  function frame(t){
   if(!net&&document.hidden){old=0;raf=requestAnimationFrame(frame);return}
-  if(!net&&confortJeu.pause){old=t;raf=requestAnimationFrame(frame);return}
+  if(!net&&confortJeu.pause){held.clear();old=t;raf=requestAnimationFrame(frame);return}
   marche(t);
   delta+=Math.min(150,t-(old||t));old=t;
   if(started&&!paused&&!done&&me===0){

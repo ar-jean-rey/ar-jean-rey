@@ -357,7 +357,7 @@ document.addEventListener("keydown", (e) => {
     return;
   }
 
-  if (e.code === "KeyW") {
+  if (e.key.toLowerCase() === "w") {
     ejectMass();
     return;
   }

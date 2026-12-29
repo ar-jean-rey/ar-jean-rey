@@ -47,19 +47,19 @@ const guidesJeux = {
   ],
   "2048": [
     "Réunis les nombres identiques pour obtenir 2048.",
-    "Glisse sur la grille ou utilise les quatre flèches. Toutes les tuiles bougent ensemble. Deux tuiles identiques qui se touchent fusionnent. ZQSD et WASD fonctionnent aussi. Ctrl ou Cmd et Z annulent le dernier coup."
+    "Glisse sur la grille ou utilise ZQSD ou les flèches. Toutes les tuiles bougent ensemble. Deux tuiles identiques qui se touchent fusionnent. ZQSD et WASD fonctionnent aussi. Ctrl ou Cmd et Z annulent le dernier coup."
   ],
   "agario": [
     "Mange les petites cellules et évite les plus grosses.",
-    "Déplace la souris pour diriger ta cellule. Espace la divise. W éjecte de la masse."
+    "Dirige ta cellule avec ZQSD, les flèches ou la souris. Espace la divise. W éjecte de la masse."
   ],
   "snake": [
     "Mange des fruits sans heurter ta queue.",
-    "Glisse dans la direction à prendre ou utilise les quatre flèches. Tu ne peux pas faire demi-tour sur place."
+    "Glisse dans la direction à prendre ou utilise ZQSD ou les flèches. Tu ne peux pas faire demi-tour sur place."
   ],
   "slitherio": [
     "Grandis sans toucher un autre serpent avec ta tête.",
-    "Vise avec la souris. Maintiens Maj pour accélérer et relâche pour retrouver ta vitesse normale."
+    "Dirige-toi avec ZQSD, les flèches ou la souris. Maintiens Maj pour accélérer et relâche pour retrouver ta vitesse normale."
   ],
   "candy-crush": [
     "Aligne trois fruits identiques ou plus.",
@@ -95,7 +95,7 @@ const guidesJeux = {
   ],
   "tetris": [
     "Complète des lignes sans atteindre le haut.",
-    "Flèches gauche et droite pour bouger, haut pour tourner et bas pour descendre. Espace pose la pièce immédiatement."
+    "Q et D pour bouger, Z pour tourner et S pour descendre. Les flèches fonctionnent aussi. Espace pose la pièce immédiatement."
   ],
   "morpion": [
     "Aligne trois symboles.",
@@ -103,7 +103,7 @@ const guidesJeux = {
   ],
   "ping-pong": [
     "Atteins le score choisi avant ton adversaire.",
-    "Déplace ta raquette avec les flèches, la souris ou le doigt. À deux, posez un doigt chacun sur votre moitié. Au clavier, utilise Z ou W et S à gauche, les flèches à droite."
+    "Déplace ta raquette avec Z et S, les flèches, la souris ou le doigt. À deux, posez un doigt chacun sur votre moitié. Au clavier, utilise Z ou W et S à gauche, les flèches à droite."
   ],
   "memory": [
     "Retrouve les cartes identiques.",
@@ -115,7 +115,7 @@ const guidesJeux = {
   ],
   "invasion": [
     "Détruis les envahisseurs et évite leurs tirs.",
-    "Maintiens le clic ou le doigt pour tirer. Au clavier, déplace-toi avec les flèches et tire avec Espace."
+    "Maintiens le clic ou le doigt pour tirer. Au clavier, déplace-toi avec Q et D ou les flèches et tire avec Espace."
   ],
   "taupe": [
     "Touche un maximum de taupes avant la fin.",
@@ -163,7 +163,7 @@ const guidesJeux = {
   ],
   "diepio": [
     "Détruis les formes et améliore ton char.",
-    "Bouge avec les flèches, vise avec la souris et active le tir automatique avec E. Les chiffres améliorent les capacités. P met en pause."
+    "Bouge avec ZQSD ou les flèches, vise avec la souris et active le tir automatique avec E. Les chiffres améliorent les capacités. P met en pause."
   ],
   "doodle": [
     "Monte de plateforme en plateforme.",
