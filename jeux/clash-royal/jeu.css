@@ -81,7 +81,7 @@ body {
 #ef {
   height: 100%;
   width: 50%;
-  background: linear-gradient(90deg, #8a2be2, #e07bff);
+  background: #8a2be2;
   transition: width 0.1s;
 }
 #et {
@@ -107,7 +107,7 @@ body {
   height: 92px;
   border-radius: 10px;
   border: 3px solid #cbd5e1;
-  background: linear-gradient(160deg, #e8f1ff, #9db8dc);
+  background: #e8f1ff;
   color: #14213d;
   display: flex;
   flex-direction: column;
@@ -190,7 +190,7 @@ body {
   font-weight: 800;
   font-size: 22px;
   font-family: inherit;
-  background: linear-gradient(#ffd94e, #ee9e20);
+  background: #ffd94e;
   color: #422700;
   box-shadow: 0 6px 0 #9c5b0e;
   cursor: pointer;
@@ -251,7 +251,7 @@ body {
 #xf {
   height: 100%;
   width: 0;
-  background: linear-gradient(90deg, #3b82f6, #7ec8ff);
+  background: #3b82f6;
 }
 #xt {
   font-size: 12px;
@@ -331,7 +331,7 @@ body {
   font-weight: 700;
 }
 #ov #tabs button.on {
-  background: linear-gradient(#ffd94e, #ee9e20);
+  background: #ffd94e;
   color: #422700;
 }
 .grid {
@@ -409,7 +409,7 @@ body {
 #lf {
   height: 100%;
   width: 0;
-  background: linear-gradient(90deg, #ffd94e, #ee9e20);
+  background: #ffd94e;
 }
 #st {
   position: absolute;
@@ -605,7 +605,7 @@ body {
 #cm button {
   font-size: 18px;
   padding: 10px 30px;
-  background: linear-gradient(#ffd94e, #ee9e20);
+  background: #ffd94e;
   color: #422700;
 }
 #adm input {

@@ -22,14 +22,14 @@ button {
   border-radius: 12px;
   padding: 8px 11px;
   margin: 3px;
-  background: linear-gradient(#c98a3d, #92561d);
+  background: #c98a3d;
   color: #fff;
   cursor: pointer;
   box-shadow: 0 3px 0 #3b2208;
   text-shadow: 0 1px 2px #000;
 }
 button.on {
-  background: linear-gradient(#4ade80, #15803d);
+  background: #4ade80;
 }
 button.no {
   opacity: 0.5;

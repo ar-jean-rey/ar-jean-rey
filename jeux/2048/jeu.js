@@ -233,11 +233,13 @@
     s: "down",
   };
   document.addEventListener("keydown", function (e) {
+    if (e.target.closest?.("input,textarea,select,dialog,[contenteditable=true]") || e.defaultPrevented) return;
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
       e.preventDefault();
       if (!e.repeat) undo.click();
       return;
     }
+    if(e.ctrlKey||e.metaKey||e.altKey)return;
     var d = keys[e.key.toLowerCase()] || keys[e.key];
     if (d) {
       e.preventDefault();
@@ -250,6 +252,7 @@
   wrap.addEventListener(
     "touchstart",
     function (e) {
+      if(e.touches.length!==1){sx=null;return;}
       sx = e.touches[0].clientX;
       sy = e.touches[0].clientY;
     },
@@ -258,6 +261,7 @@
   wrap.addEventListener(
     "touchend",
     function (e) {
+      if(sx==null||e.touches.length)return;
       var dx = e.changedTouches[0].clientX - sx,
         dy = e.changedTouches[0].clientY - sy;
       if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
@@ -266,6 +270,7 @@
     },
     { passive: true },
   );
+  wrap.addEventListener("touchcancel",()=>{sx=null});
   var undo = document.createElement("button");
   undo.textContent = "Annuler";
   undo.type = "button";

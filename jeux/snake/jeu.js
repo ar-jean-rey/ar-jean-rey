@@ -199,18 +199,8 @@ function segmentColor(index, total) {
     const theme = SEASONS[selectedSkin];
     return index % 3 === 0 ? theme.accent : universJeux[selectedSkin].arbre;
   }
-  if (selectedSkin === "bee") return index % 2 ? "#f59e0b" : "#fff2bb";
-  if (selectedSkin === "ice")
-    return ["#ecfeff", "#22d3ee", "#0891b2"][index % 3];
-  if (selectedSkin === "rainbow") {
-    const hue = (index * 28) % 360;
-    return `hsl(${hue}, 85%, 58%)`;
-  }
-  if (selectedSkin === "gradient") {
-    const factor = Math.max(0.45, 1 - index / Math.max(total + 2, 1));
-    ctx.save();
-    ctx.globalAlpha = factor;
-  }
+  const teintes={bee:"#facc15",ice:"#67e8f9",orange:"#fb923c",pink:"#f472b6"};
+  if(teintes[selectedSkin])return teintes[selectedSkin];
   return selectedColor;
 }
 
@@ -255,8 +245,14 @@ function draw() {
       idx === 0 ? 7 : 5,
     );
     ctx.fill();
-    if (selectedSkin === "gradient") {
-      ctx.restore();
+    if(idx===0){
+      const dx=Math.sign(seg.x-(snake[1]?.x??seg.x)),dy=Math.sign(seg.y-(snake[1]?.y??seg.y));
+      ctx.fillStyle="#101923";
+      for(const cote of [-1,1]){
+        ctx.beginPath();
+        ctx.arc((seg.x+.5)*gridSize+dx*3-dy*cote*3,(seg.y+.5)*gridSize+dy*3+dx*cote*3,1.8,0,Math.PI*2);
+        ctx.fill();
+      }
     }
   });
 }

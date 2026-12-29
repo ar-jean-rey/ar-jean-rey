@@ -17,7 +17,7 @@ body {
   min-height: 100%;
   font-family: Arial, Helvetica, sans-serif;
   color: #fff;
-  background: linear-gradient(135deg, #1f1f1f, #1a1a1a 50%, #000) fixed;
+  background: #11151d;
   display: flex;
   flex-direction: column;
   align-items: center;

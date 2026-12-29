@@ -50,12 +50,12 @@ button:active:not(.no) {
   transform: translateY(0);
 }
 button.on {
-  background: linear-gradient(135deg, #9333ea, #7c3aed);
+  background: #9333ea;
   border-color: #c4b5fd;
   box-shadow: 0 0 14px rgba(139, 92, 246, 0.55);
 }
 button.admin-btn {
-  background: linear-gradient(135deg, #a855f7, #4c1d95);
+  background: #a855f7;
   border-color: var(--gold);
 }
 button.no {
@@ -121,7 +121,7 @@ button.no {
   }
 }
 .chip {
-  background: linear-gradient(145deg, #1a1f2e, #10131c);
+  background: #1a1f2e;
   border: 1px solid rgba(139, 92, 246, 0.45);
   border-radius: 999px;
   padding: 5px 12px;
@@ -134,7 +134,7 @@ button.no {
   width: 13px;
   height: 13px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #fef08a, #d97706);
+  background: #d97706;
   box-shadow: 0 0 6px rgba(250, 204, 21, 0.6);
 }
 .heart {
@@ -162,11 +162,11 @@ button.no {
 .prog i {
   display: block;
   height: 100%;
-  background: linear-gradient(90deg, #8b5cf6, #facc15);
+  background: #8b5cf6;
   transition: width 0.2s ease;
 }
 .prog.boss i {
-  background: linear-gradient(90deg, #ef4444, #a855f7);
+  background: #ef4444;
 }
 .sw {
   display: block;
@@ -204,11 +204,7 @@ button.no {
   position: fixed;
   inset: 0;
   overflow: auto;
-  background: radial-gradient(
-    circle at 50% 0%,
-    rgba(139, 92, 246, 0.18),
-    rgba(11, 13, 16, 0.96) 55%
-  );
+  background: #11151d;
   text-align: center;
   padding: 28px 16px 40px;
   touch-action: pan-y;
@@ -252,11 +248,11 @@ button.no {
 #menu button.big {
   font-size: 16px;
   padding: 12px 20px;
-  background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+  background: #8b5cf6;
   border-color: #a78bfa;
 }
 #menu button.big:hover {
-  background: linear-gradient(135deg, #9f7aea, #7c3aed);
+  background: #9f7aea;
 }
 input {
   font: inherit;

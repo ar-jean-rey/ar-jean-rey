@@ -40,11 +40,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: radial-gradient(
-    circle at 50% 0%,
-    rgba(139, 92, 246, 0.2),
-    rgba(11, 13, 16, 0.96) 58%
-  );
+  background: #11151d;
   z-index: 20;
   padding: 16px;
 }
@@ -132,7 +128,7 @@ button:hover {
 }
 
 button.on {
-  background: linear-gradient(135deg, #9333ea, #7c3aed);
+  background: #9333ea;
   border-color: #c4b5fd;
   box-shadow: 0 0 14px rgba(139, 92, 246, 0.55);
 }
@@ -140,7 +136,7 @@ button.on {
 .playButton {
   font-size: 16px;
   padding: 12px 28px;
-  background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+  background: #8b5cf6;
   border-color: #a78bfa;
 }
 
@@ -164,7 +160,7 @@ button.on {
 }
 
 .chip {
-  background: linear-gradient(145deg, #1a1f2e, #10131c);
+  background: #1a1f2e;
   border: 1px solid rgba(139, 92, 246, 0.45);
   border-radius: 999px;
   padding: 6px 13px;

@@ -1186,7 +1186,7 @@ function hurt(o, dmg) {
 
 let vagueTest = null;
 function startWave() {
-  if (running) return;
+  if (running || paused || !playing) return;
   running = true;
   queue = vagueTest?.slice() || waveList(wave);
   vagueTest = null;
@@ -1279,7 +1279,7 @@ function menu() {
           <div class="panel">
             
             <h1>Tower Defense 3D</h1>
-            <p class="sub">Place des tours, améliore-les et repousse les vagues sur 8 cartes. </p>
+            <p class="sub">Place tes tours avant la première vague. Améliore-les entre les vagues. </p>
             <div class="chip" style="margin-bottom:14px"><span class="gem"></span> ${
               S.gems || 0
             } Gemmes, Meilleure vague (${MAPS[map].n}) : ${bestMap}</div>
@@ -1336,8 +1336,8 @@ function ui() {
           <div class="prog ${boss ? "boss" : ""}"><i style="width:${
             boss ? Math.max(0, (boss.hp / boss.maxHp) * 100) : pct
           }%"></i></div>
-          <button data-a="wave" class="${running ? "no" : "on"}">${
-            running ? "En cours" : "Vague"
+          <button data-a="wave" ${paused || running ? "disabled" : ""} class="${running ? "no" : "on"}">${
+            running ? "En cours" : "Lancer la vague"
           }</button>
           <button data-a="spd" class="${
             speed > 1 ? "on" : ""

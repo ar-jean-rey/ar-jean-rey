@@ -69,7 +69,7 @@
 
       b.setAttribute("aria-pressed", String(b.dataset.mode === mode));
     }
-    $("periode").hidden=mode!=="trophees";
+    $("champPeriode").hidden=$("periode").hidden=mode!=="trophees";
     record.hidden = mode !== "record";
     for (const b of record.children) b.setAttribute("aria-pressed",String(b.dataset.id === mesure));
     $("mesureTop").textContent = mode === "record" ? titre : mode === "temps" ? "Temps de jeu" : "Trophées";
@@ -77,6 +77,7 @@
     $("palmaresEntete").hidden = $("colonnesTop").hidden = $("palmaresAide").hidden = !uid;
     liste.replaceChildren();
     $("monRang").hidden = true;
+    $("colonnesTop").hidden=true;
     if (!uid) {
       etat.textContent = "Connecte-toi pour voir les classements et participer.";
       return;
@@ -94,6 +95,7 @@
       const {data,error} = await db.rpc($("cercle")?.value?"arcade_classement_amis":"arcade_classement",{p_jeu:jeu,p_mesure:mode==="trophees" ? $("periode").value||mesure : mesure});
       if (numero !== requete) return;
       if (error || !Array.isArray(data)) throw Error();
+      $("colonnesTop").hidden=!data.length;
       const moi = data.find(row=>row.moi);
       if (moi) {
         $("monRang").textContent = "Ton rang · #"+moi.place+" — "+valeur(moi.valeur,jeu,mesure);
@@ -112,6 +114,7 @@
   $("periode").onchange=()=>afficher();
   function ouvrir(jeu) {
     choix.value = jeu || "tous";
+    $("periode").value="trophees";
     mode = jeu ? "record" : $("topDefaut")?.value || "trophees";
     if($("cercle"))$("cercle").value=$("groupeDefaut")?.value||"";
     options();

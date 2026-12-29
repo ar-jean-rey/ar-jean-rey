@@ -427,30 +427,7 @@ main {
   position: relative;
   z-index: 1;
 }
-#seasonBanner {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  padding: 24px;
-  margin: 0 0 22px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: var(--panel);
-}
-#seasonBanner h2 {
-  margin: 0;
-  color: var(--accent);
-  font-size: clamp(20px, 3vw, 30px);
-  letter-spacing: -0.7px;
-}
-#seasonBanner p {
-  margin: 4px 0 0;
-  color: var(--muted);
-}
-#seasonIcon {
-  font-size: 40px;
-}
-#seasonIcon:empty,
+
 .season-mark:empty {
   display: none;
 }
@@ -472,13 +449,7 @@ main {
   }
 }
 @media (max-width: 650px) {
-  #seasonBanner {
-    padding: 16px;
-    gap: 12px;
-  }
-  #seasonIcon {
-    font-size: 30px;
-  }
+
   .season-particle:nth-child(n + 13) {
     display: none;
   }
@@ -580,31 +551,7 @@ nav button {
 .bottom button:hover {
   color: var(--text);
 }
-#random {
-  background: color-mix(in srgb, var(--accent) 70%, white);
-  color: #141323;
-  font-weight: 750;
-  border: 0;
-  padding: 11px 20px;
-}
-#random:hover {
-  background: color-mix(in srgb, var(--accent) 55%, white);
-}
-#seasonBanner {
-  position: relative;
-  overflow: hidden;
-  background: linear-gradient(
-    112deg,
-    var(--panel),
-    color-mix(in srgb, var(--accent) 19%, var(--panel))
-  );
-  min-height: 120px;
-}
-#seasonBanner div {
-  position: relative;
-  z-index: 1;
-  max-width: 57%;
-}
+
 .search {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
@@ -726,12 +673,7 @@ nav button {
   .search input {
     grid-column: span 2;
   }
-  #seasonBanner {
-    min-height: 104px;
-  }
-  #seasonBanner p {
-    font-size: 13px;
-  }
+
   .play {
     flex-direction: column;
     align-items: start;
@@ -775,9 +717,7 @@ nav button {
 .compact #gameInfo {
   display: none;
 }
-#seasonBanner div {
-  max-width: 100%;
-}
+
 header {
   justify-content: flex-end;
   margin-bottom: 12px;
@@ -981,7 +921,7 @@ body:not([data-season="classic"]) #listTitle::before {
 #carteProfil {
   display:grid; grid-template-columns:72px minmax(0,1fr); align-items:center;
   gap:4px 14px; padding:16px; border:1px solid var(--line); border-radius:18px;
-  background:linear-gradient(115deg,#9275fa30,#5ee2bb12);
+  background:var(--panel);
 }
 #carteProfil img {grid-row:span 2; background:#14162d; border-radius:50%}
 #nomProfil {font-size:1.2rem;overflow-wrap:anywhere}
@@ -1063,7 +1003,7 @@ body.avantProfil > :is(main,aside,#player),
 .avantProfil #fiche :is([data-close],#voirCompte,#resumeProfil),
 body:not(.avantProfil) .marqueEntree {display:none!important}
 .avantProfil #fiche::backdrop {
-  background:radial-gradient(ellipse at 50% 10%,color-mix(in srgb,var(--accent) 23%,var(--bg)),var(--bg) 75%);
+  background:var(--bg);
 }
 .avantProfil #fiche {padding:clamp(16px,4vw,27px);max-height:94dvh;border-radius:22px}
 .marqueEntree {font-size:23px;font-weight:850;letter-spacing:-1px;margin-bottom:8px}
@@ -1114,18 +1054,10 @@ header{margin-bottom:24px;gap:12px}
 #profilHaut{display:flex;align-items:center;gap:9px;min-width:0;max-width:200px}
 #avatarHaut{font-size:22px}#avatarHaut img{display:block;border-radius:50%}
 #pseudoHaut{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#seasonBanner{isolation:isolate;min-height:296px;border-radius:26px;padding:clamp(22px,4vw,60px);background:radial-gradient(ellipse at 82% 50%,#7751cf77,transparent 58%),linear-gradient(112deg,#261841,#41266b);color:#faf5ff}
-body[data-season=classic] #seasonBanner:before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-radial-gradient(circle at 79% 50%,transparent 0 42px,#ffffff0b 43px 44px)}
-#seasonBanner h2{color:inherit;font-size:clamp(32px,4.2vw,66px);letter-spacing:-.06em;line-height:1.04}
-#seasonBanner p{color:#ece5f8;margin:14px 0 24px;font-size:16px}
-#seasonBanner button,#lancerJeu{border-radius:13px;font-weight:720;padding:12px 17px;margin:3px 4px 3px 0}
-#decouvrir,#lancerJeu{background:var(--accent);border:1px solid transparent;color:#130e1d}
-#seasonBanner #random,#seasonBanner #rouvrir{background:#ffffff10;color:white;border:1px solid #ffffff50}
-#seasonBanner #random:hover,#seasonBanner #rouvrir:hover{background:#ffffff25}
-#manette,#seasonIcon{position:absolute;width:37%;max-width:395px;right:4%;top:50%;transform:translateY(-50%);filter:drop-shadow(0 18px 16px #0f053860);pointer-events:none}
-#seasonIcon{font-size:clamp(52px,8vw,130px);letter-spacing:-.26em;text-align:center;padding-right:.28em}
-#seasonBanner>div{max-width:62%}
-body[data-season=christmas] #seasonBanner{background:radial-gradient(ellipse at 80% 47%,#34745977,transparent 56%),linear-gradient(114deg,#15302b,#1d5140)}
+
+#lancerJeu{border-radius:13px;font-weight:720;padding:12px 17px;margin:3px 4px 3px 0}
+#lancerJeu{background:var(--accent);border:1px solid transparent;color:#130e1d}
+
 #seasonDecor .season-particle:nth-child(n+7){display:block;font-size:14px;animation:neiger 16s linear var(--delay) infinite}
 @keyframes neiger{from{top:-3%;transform:translateX(-12px)}to{top:103%;transform:translateX(26px)}}
 #category{display:none}
@@ -1155,16 +1087,13 @@ dialog::backdrop{background:#05040bbe;backdrop-filter:blur(6px)}
 #demandesAide article{display:grid;gap:8px;grid-template-columns:1fr auto}
 #demandesAide :is(strong,small){grid-column:1/-1}
 @media(min-width:1550px){.grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
-@media(max-width:1150px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}#seasonBanner>div{max-width:65%}}
-@media(max-width:950px){body>aside{display:none}main{margin:0;padding:16px}#mobileMenu{display:block}#seasonBanner{min-height:235px}}
+@media(max-width:1150px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:950px){body>aside{display:none}main{margin:0;padding:16px}#mobileMenu{display:block}}
 @media(max-width:675px){
   header{gap:6px;flex-wrap:wrap;margin-bottom:15px}
   #search{order:5;flex-basis:100%;max-width:none}
   #mobileMenu{margin-right:auto}#profilHaut{padding:8px;height:44px;max-width:38vw}
-  #seasonBanner{min-height:215px;padding:22px 16px}#seasonBanner>div{max-width:100%}
-  #seasonBanner h2{max-width:69%;font-size:34px}#seasonBanner p{font-size:13px;margin:10px 0 18px}
-  #seasonBanner button{font-size:13px;padding:10px}
-  #manette,#seasonIcon{width:32%;top:35%;right:2%;font-size:10vw}
+
   .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
   .play{padding:12px 0 12px 12px;justify-content:center;align-items:start}
   .titreJeu strong{font-size:14px}.fav{padding:8px;min-width:38px}
@@ -1200,9 +1129,7 @@ dialog::backdrop{background:#05040bbe;backdrop-filter:blur(6px)}
 @media(max-width:425px){#medailles small{font-size:11px}#bilan{font-size:13px}}
 
 /* Fiches, navigation et progression */
-#seasonBanner{min-height:226px;padding:clamp(20px,3vw,40px)}
-#seasonBanner h2{font-size:clamp(30px,3.8vw,56px)}
-#seasonBanner p{margin:10px 0 16px}
+
 #infosJeu{display:grid;gap:8px;padding:16px 0;border-block:1px solid var(--line);font-size:14px}
 #lancerJeu{width:100%;margin:12px 0}
 #favoriJeu,#ouvrirSalon{width:100%}
@@ -1214,9 +1141,7 @@ dialog::backdrop{background:#05040bbe;backdrop-filter:blur(6px)}
  background:#a6f0c4!important;color:#10271c!important;border-color:#a6f0c4!important;text-shadow:none}
 #replier{padding:4px 11px;font-size:24px}
 body.railFerme>aside{display:none}body.railFerme main{margin-left:0}body.railFerme #mobileMenu{display:block}
-#carteProfil{background:linear-gradient(125deg,#39336f,#202637);color:white}
-#carteProfil[data-fond=ocean]{background:linear-gradient(125deg,#126072,#152440)}
-#carteProfil[data-fond=braise]{background:linear-gradient(125deg,#8c4135,#401e39)}
+
 #resumeProfil{white-space:pre-line;color:white}
 #combatsProfil,#palierProfil{grid-column:1/-1;color:#e3f9ff}
 body:not(.avantProfil) #mathProgressDialog{width:min(94vw,1060px);max-width:94vw;height:94dvh;max-height:94dvh;overflow:auto}
@@ -1225,7 +1150,7 @@ body:not(.avantProfil) #mathProgressDialog{width:min(94vw,1060px);max-width:94vw
 #amisListe>div{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
 #amisListe span{overflow-wrap:anywhere;flex:1}
 #amis input{width:100%;margin-block:10px}
-@media(max-width:950px){#replier{display:none}#seasonBanner{min-height:185px;padding:18px}}
+@media(max-width:950px){#replier{display:none}}
 #carteProfil[data-cadre=bronze]{--cadre:#f3a277}
 #carteProfil[data-cadre=argent]{--cadre:#c7e9ff}
 #carteProfil[data-cadre=or]{--cadre:#ffcf61}
@@ -1254,23 +1179,16 @@ body:not(.avantProfil) #mathProgressDialog{width:min(94vw,1060px);max-width:94vw
 #fiche:has(#creerProfil:not([hidden])) #profilSauver{background:var(--panel);color:var(--text);border:1px solid var(--line)}
 #listeProfils strong{overflow-wrap:anywhere}
 
-body[data-season]:not([data-season=classic]) #match{background:linear-gradient(155deg,var(--panel),var(--bg))}
-body:is([data-season=winter],[data-season=christmas]) #seasonBanner{
-  background:linear-gradient(90deg,#10382ee6,transparent 85%),var(--foret) bottom right / auto 88% repeat-x,linear-gradient(145deg,#144d3e,#08251e)
-}
+body[data-season]:not([data-season=classic]) #match{background:var(--bg)}
+
 body:is([data-season=winter],[data-season=christmas]){--rail:#0c241e}
 label[hidden]:has(#theme,#accent){display:none!important}
 
 /* Accueil et menus */
-body #seasonBanner{background:none!important;box-shadow:none;border:0;color:var(--text);padding-inline:0;min-height:180px}
-body #seasonBanner::before,body #seasonBanner::after{content:none!important}
-body #seasonBanner p{color:var(--muted)}
-body #seasonBanner #random{color:var(--text);background:var(--panel);border-color:var(--line)}
-body #seasonBanner #rouvrir{display:none}
-body #seasonIcon{letter-spacing:0;font-size:clamp(34px,6.6vw,88px);padding:0}
+
 .titreJeu .actifs{font-size:12px;line-height:1.35;display:block;margin-top:5px;overflow-wrap:anywhere;white-space:normal}
 .titreJeu .actifs[data-enjeu]{color:var(--accent)}
-#presentation{width:min(490px,94vw);padding:clamp(18px,4vw,36px);background:radial-gradient(ellipse at 95% -35%,color-mix(in srgb,var(--accent) 26%,transparent),transparent 65%),var(--panel)}
+#presentation{width:min(490px,94vw);padding:clamp(18px,4vw,36px);background:var(--panel)}
 #presentation::backdrop,#bande::backdrop{background:var(--bg)}
 #presentation #titreJeu{font-size:clamp(29px,5vw,44px);line-height:1.12;letter-spacing:-.04em;margin-top:20px}
 #typeJeu{color:var(--accent);font-weight:700}
@@ -1281,9 +1199,7 @@ progress::-webkit-progress-bar{background:var(--line)}
 progress::-webkit-progress-value{background:var(--accent);transition:width .25s ease}
 #choixPartie>button{width:100%;margin:0 0 10px;min-height:49px;font-weight:700}
 #ouvrirSalon{border:1px solid var(--accent);color:var(--text);background:transparent}
-#guidePartie{margin:12px 0;padding:14px 0;border-block:1px solid var(--line);line-height:1.55}
-#guidePartie summary{cursor:pointer}
-#guidePartie #infosJeu{border:0;color:var(--muted);padding:0}
+
 .secondaires{display:flex;gap:8px;flex-wrap:wrap}
 .secondaires button{flex:auto;font-size:13px}
 #bande{width:min(96vw,960px);padding:14px}
@@ -1294,7 +1210,7 @@ progress::-webkit-progress-value{background:var(--accent);transition:width .25s 
 #monRang:not([hidden]){display:block;font-weight:700;padding:12px;margin:12px 0}
 #settings select,#settings #topReglages{width:100%}
 #settings #topReglages{background:var(--accent);color:#12111a}
-#carteProfil[data-fond],#boutique button[data-fond]{background:linear-gradient(125deg,var(--teinte,#46327b),#15182b);color:white}
+#carteProfil[data-fond],#boutique button[data-fond]{background:var(--teinte,#46327b);color:white}
 [data-fond=ocean]{--teinte:#08677a}
 [data-fond=braise]{--teinte:#993947}
 [data-fond=noir]{--teinte:#08080b}
@@ -1318,4 +1234,59 @@ progress::-webkit-progress-value{background:var(--accent);transition:width .25s 
 #badges .gagne{background:var(--accent);color:#15151a}
 #boutique{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:7px;margin-bottom:12px}
 #boutique button{font-size:13px;min-height:58px}
-@media(max-width:600px){body #seasonIcon{font-size:9vw}#seasonBanner>div{max-width:100%}.titreJeu .actifs{font-size:11px}}
+@media(max-width:600px){.titreJeu .actifs{font-size:11px}}
+
+/* Fiches de jeu */
+#presentation details{margin:0;border-bottom:1px solid var(--line);line-height:1.55}
+#presentation summary{padding:16px 2px;cursor:pointer;font-weight:650}
+#presentation details[open] summary{color:var(--accent)}
+#presentation .secondaires{margin-top:20px}
+#commandesJeu{margin:0 0 16px}
+#infosJeu{display:grid;gap:14px;border:0;padding:0 0 18px;font-size:14px}
+#infosJeu div{display:grid;grid-template-columns:30% 1fr;gap:12px;align-items:baseline}
+#infosJeu small{font-size:13px;color:var(--muted)}
+#infosJeu span{overflow-wrap:anywhere}
+
+/* Classements */
+#classements{
+  width:min(94vw,740px);max-width:94vw;max-height:92dvh;
+  padding:clamp(16px,3vw,32px);border-radius:22px;background:var(--bg);
+  color:var(--text);font-variant-numeric:tabular-nums;box-sizing:border-box
+}
+#titreClassements{font-size:clamp(23px,4vw,32px);letter-spacing:-.04em;margin:0}
+#palmaresModes{gap:6px;padding:5px;margin:22px 0 20px;background:var(--panel)}
+#palmaresModes button{border-radius:9px;font-weight:650;min-width:0;min-height:44px;color:var(--muted)}
+#classements #palmaresModes button[aria-pressed=true],
+#classements #palmaresRecord button[aria-pressed=true]{background:var(--accent);color:#111219;border-color:transparent}
+#filtresTop{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:16px}
+#filtresTop label{margin:0;display:grid;gap:8px;min-width:0;color:var(--muted);font-size:13px;font-weight:600}
+#filtresTop select{margin:0;height:46px;color:var(--text);background:var(--panel);padding:0 10px;text-overflow:ellipsis;font-size:15px}
+#palmaresRecord:not([hidden]){gap:9px;margin:18px 0}
+#palmaresRecord button{background:var(--panel);color:var(--text);padding:9px 14px;min-height:38px}
+#palmaresEntete{margin:24px 0 12px;border-top:1px solid var(--line);padding-top:18px;font-size:19px}
+#actualiserTop{font-size:13px;padding:9px 14px}
+#colonnesTop,#palmaresListe li{
+  display:grid;grid-template-columns:46px minmax(0,1fr) minmax(0,34%);
+  gap:14px;align-items:center;padding:14px 16px;border:0;line-height:1.4
+}
+#colonnesTop{margin:0;padding-block:6px;font-size:13px}
+#palmaresListe{display:grid;gap:8px;max-height:42dvh;margin:8px 0 16px;overscroll-behavior:contain}
+#palmaresListe li{background:var(--panel);border-radius:13px;min-height:58px;font-size:16px}
+#palmaresListe li.monScore{outline:2px solid var(--accent);outline-offset:-2px}
+#palmaresListe b{display:grid;place-items:center;min-height:32px;font-size:14px}
+#palmaresListe strong,#colonnesTop strong{overflow-wrap:anywhere;text-align:right}
+#palmaresListe span{font-weight:600;min-width:0}
+#classements #palmaresEtat:not(:empty){padding:20px 0;font-size:15px;line-height:1.6}
+#classements #palmaresAide{margin-top:16px;line-height:1.5}
+#classements #monRang:not([hidden]){padding:16px;background:var(--panel);border-left:4px solid var(--accent)}
+@media(max-width:520px){
+  #filtresTop{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  #filtresTop label:last-child{grid-column:1/-1}
+  #filtresTop:has(#champPeriode[hidden]) label:last-child{grid-column:auto}
+  #palmaresModes{gap:3px;padding:4px}
+  #palmaresModes button{font-size:12px;white-space:normal;line-height:1.3}
+  #colonnesTop,#palmaresListe li{grid-template-columns:34px minmax(0,1fr) minmax(0,33%);gap:8px;padding:12px 8px}
+  #palmaresListe li{font-size:14px}
+  #palmaresListe b,#colonnesTop{font-size:12px}
+  #infosJeu div{grid-template-columns:1fr;gap:2px}
+}

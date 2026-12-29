@@ -8,37 +8,37 @@
     />
     <meta name="theme-color" content="#101016" />
     <title>ar-jean-rey</title>
-    <link rel="stylesheet" href="style.css?v=116" />
+    <link rel="stylesheet" href="style.css?v=117" />
     <link rel="manifest" href="manifest.json" />
     <script
       defer
       src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
     ></script>
-    <script defer src="jeux.js?v=116"></script>
-    <script defer src="portail/interface/interface.js?v=116"></script>
-    <script defer src="jeux/commun/calendrier.js?v=116"></script>
-    <script defer src="profils.js?v=116"></script>
-    <script defer src="accueil-jeux.js?v=116"></script>
-    <script defer src="script.js?v=116"></script>
-    <script defer src="portail/interface/sons.js?v=116"></script>
-    <script defer src="portail/admin/administration.js?v=116"></script>
-    <script defer src="portail/interface/arcade.js?v=116"></script>
-    <script defer src="portail/interface/saisons.js?v=116"></script>
-    <script defer src="jeux/commun/paliers.js?v=116"></script>
-    <script defer src="jeux/commun/trophees.js?v=116"></script>
-    <script defer src="portail/compte/compte.js?v=116"></script>
-    <script defer src="portail/compte/progression.js?v=116"></script>
-    <script defer src="portail/compte/classements.js?v=116"></script>
-    <script defer src="portail/compte/joueurs.js?v=116"></script>
-    <script defer src="portail/admin/cadeaux.js?v=116"></script>
-      <link rel="stylesheet" href="jeux/commun/club/club.css?v=116">
-    <link rel="stylesheet" href="portail/club.css?v=116">
-    <script defer src="jeux/echecs/chess-engine.js?v=116"></script>
-    <script defer src="jeux/commun/club/moteur.js?v=116"></script>
-    <script defer src="jeux/commun/club/scene.js?v=116"></script>
-    <script defer src="jeux/commun/club/partie.js?v=116"></script>
-    <script defer src="portail/club.js?v=116"></script>
-    <script defer src="portail/admin/moderation.js?v=116"></script>
+    <script defer src="jeux.js?v=117"></script>
+    <script defer src="portail/interface/interface.js?v=117"></script>
+    <script defer src="jeux/commun/calendrier.js?v=117"></script>
+    <script defer src="profils.js?v=117"></script>
+    <script defer src="accueil-jeux.js?v=117"></script>
+    <script defer src="script.js?v=117"></script>
+    <script defer src="portail/interface/sons.js?v=117"></script>
+    <script defer src="portail/admin/administration.js?v=117"></script>
+    <script defer src="portail/interface/arcade.js?v=117"></script>
+    <script defer src="portail/interface/saisons.js?v=117"></script>
+    <script defer src="jeux/commun/paliers.js?v=117"></script>
+    <script defer src="jeux/commun/trophees.js?v=117"></script>
+    <script defer src="portail/compte/compte.js?v=117"></script>
+    <script defer src="portail/compte/progression.js?v=117"></script>
+    <script defer src="portail/compte/classements.js?v=117"></script>
+    <script defer src="portail/compte/joueurs.js?v=117"></script>
+    <script defer src="portail/admin/cadeaux.js?v=117"></script>
+      <link rel="stylesheet" href="jeux/commun/club/club.css?v=117">
+    <link rel="stylesheet" href="portail/club.css?v=117">
+    <script defer src="jeux/echecs/chess-engine.js?v=117"></script>
+    <script defer src="jeux/commun/club/moteur.js?v=117"></script>
+    <script defer src="jeux/commun/club/scene.js?v=117"></script>
+    <script defer src="jeux/commun/club/partie.js?v=117"></script>
+    <script defer src="portail/club.js?v=117"></script>
+    <script defer src="portail/admin/moderation.js?v=117"></script>
   </head>
   <body class="avantProfil">
     <div id="seasonDecor" aria-hidden="true"></div>
@@ -78,15 +78,6 @@
         <input id="search" list="suggestionsJeux" type="search" placeholder="Rechercher un jeu…" aria-label="Rechercher un jeu">
         <button id="profilHaut"><span id="avatarHaut"></span><span id="pseudoHaut">Invité</span></button>
       </header>
-      <section id="seasonBanner" hidden>
-        <span id="seasonIcon" aria-hidden="true"></span>
-        <div>
-          <h2 id="seasonTitle"></h2>
-          <p id="seasonSubtitle"></p>
-          <button id="decouvrir">Découvrir les jeux</button>
-          <button id="random">Au hasard</button>
-        </div>
-      </section>
       <p id="annonce" hidden></p><button id="ouvrirArbitrage" hidden>Modération</button>
       <dialog id="arbitrage"><div class="enteteMenu"><h2>Modération</h2><button data-close>Fermer</button></div><p role="status" id="avisArbitre"></p><div id="dossiersModeration"></div></dialog>
       <div class="ligneClub"><button id="enLigne">Salons en ligne</button><small id="presents"></small><span id="invitations"></span></div>
@@ -248,7 +239,8 @@
       <div id="preparation" role="status"><span id="etatChargement">Chargement…</span><progress id="ligneJeu" max="100" value="0"></progress></div>
       <div id="choixPartie" hidden>
         <button id="lancerJeu">Jouer</button><button id="ouvrirSalon" hidden>Jouer avec des amis</button>
-        <details id="guidePartie"><summary>Comment jouer ?</summary><p id="commandesJeu"></p><div id="infosJeu"></div></details>
+        <details id="guidePartie"><summary>Comment jouer ?</summary><p id="commandesJeu"></p></details>
+        <details id="specPartie"><summary>Spécificités</summary><div id="infosJeu"></div></details>
         <div class="secondaires"><button id="favoriJeu"></button><button id="topPartie">Classement</button></div>
       </div>
     </dialog>
@@ -405,15 +397,19 @@
         <button data-mode="temps">Temps de jeu</button>
         <button data-mode="record">Par jeu</button>
       </div>
-      <select id="periode" aria-label="Période des trophées"><option value="trophees">Depuis le début</option><option value="semaine">7 derniers jours</option><option value="mois">30 derniers jours</option></select>
-      <select id="cercle" aria-label="Joueurs"><option value="">Monde</option><option value="amis">Mes amis</option></select><select id="palmaresJeu" aria-label="Choisir un jeu"></select>
+      <div id="filtresTop">
+        <label id="champPeriode">Période<select id="periode" aria-label="Période des trophées"><option value="trophees">Depuis le début</option><option value="semaine">7 derniers jours</option><option value="mois">30 derniers jours</option></select></label>
+        <label>Joueurs<select id="cercle" aria-label="Joueurs"><option value="">Monde</option><option value="amis">Mes amis</option></select></label>
+        <label>Jeu<select id="palmaresJeu" aria-label="Choisir un jeu"></select></label>
+      </div>
       <div id="palmaresRecord" role="group" aria-label="Type de record" hidden></div>
+      <div id="palmaresEntete"><strong>Top 50</strong><button id="actualiserTop">Actualiser</button></div>
       <div id="colonnesTop"><span>Rang</span><span>Pseudo</span><strong id="mesureTop"></strong></div>
       <p role="status" id="palmaresEtat"></p>
       <ol aria-label="Classement des joueurs" id="palmaresListe"></ol>
       <div id="monRang" hidden></div>
       <button id="connexionTop" hidden>Se connecter</button>
-      <div id="palmaresEntete"><strong>Top 50</strong><button id="actualiserTop">Actualiser</button></div>
+
       <p id="palmaresAide"></p>
     </dialog>
     <dialog id="compte" aria-labelledby="titreCompte">
