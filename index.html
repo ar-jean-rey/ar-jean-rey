@@ -7,7 +7,7 @@
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
     <meta name="theme-color" content="#101016" />
-    <title>jeux.</title>
+    <title>ar-jean-rey</title>
     <link rel="stylesheet" href="style.css?v=111" />
     <link rel="manifest" href="manifest.json" />
     <script
@@ -18,25 +18,25 @@
     <script defer src="portail/interface/interface.js?v=111"></script>
     <script defer src="jeux/commun/calendrier.js?v=111"></script>
     <script defer src="profils.js?v=111"></script>
-    <script defer src="accueil-jeux.js?v=111"></script>
-    <script defer src="script.js?v=112"></script>
+    <script defer src="accueil-jeux.js?v=113"></script>
+    <script defer src="script.js?v=113"></script>
     <script defer src="portail/interface/sons.js?v=111"></script>
-    <script defer src="portail/admin/administration.js?v=112"></script>
+    <script defer src="portail/admin/administration.js?v=113"></script>
     <script defer src="portail/interface/saisons.js?v=111"></script>
     <script defer src="jeux/commun/paliers.js?v=111"></script>
     <script defer src="jeux/commun/trophees.js?v=111"></script>
-    <script defer src="portail/compte/compte.js?v=111"></script>
+    <script defer src="portail/compte/compte.js?v=113"></script>
     <script defer src="portail/compte/progression.js?v=111"></script>
     <script defer src="portail/compte/classements.js?v=111"></script>
     <script defer src="portail/compte/joueurs.js?v=111"></script>
     <script defer src="portail/admin/cadeaux.js?v=111"></script>
-      <link rel="stylesheet" href="jeux/commun/club/club.css?v=111">
-    <link rel="stylesheet" href="portail/club.css?v=111">
+      <link rel="stylesheet" href="jeux/commun/club/club.css?v=113">
+    <link rel="stylesheet" href="portail/club.css?v=113">
     <script defer src="jeux/echecs/chess-engine.js?v=111"></script>
-    <script defer src="jeux/commun/club/moteur.js?v=111"></script>
-    <script defer src="jeux/commun/club/scene.js?v=111"></script>
-    <script defer src="jeux/commun/club/partie.js?v=111"></script>
-    <script defer src="portail/club.js?v=111"></script>
+    <script defer src="jeux/commun/club/moteur.js?v=113"></script>
+    <script defer src="jeux/commun/club/scene.js?v=113"></script>
+    <script defer src="jeux/commun/club/partie.js?v=113"></script>
+    <script defer src="portail/club.js?v=113"></script>
     <script defer src="portail/admin/moderation.js?v=112"></script>
   </head>
   <body class="avantProfil">
@@ -287,6 +287,11 @@
           <small>Trophées et équipement pour cette session. Les parties et les classements restent intacts.</small>
         </div>
         <section id="profilsAdmin" hidden><h3>Profils</h3>
+          <form id="creationCompte">
+            <label>E-mail du joueur<input id="mailInvitation" type="email" required maxlength="254" autocomplete="off"></label>
+            <button id="inviterCompte">Créer et inviter</button>
+            <small>Le joueur reçoit un lien pour choisir son mot de passe.</small>
+          </form>
           <input type="search" id="filtreProfil" placeholder="Pseudo ou identifiant" aria-label="Rechercher un profil">
           <div id="listeProfils"></div></section>
         <section id="messages" hidden>

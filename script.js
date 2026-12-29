@@ -1,6 +1,7 @@
 const SUPABASE_URL = "https://woxljspqzqtzzkkypxdd.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_c50eC6bQtx7QLPvCeROmmg_hVQBvTcn";
 
+const lienInvitation = typeof location!=="undefined" && /(?:#|&)type=invite(?:&|$)/.test(location.hash||"");
 const supabaseReady =
   window.supabase &&
   SUPABASE_URL.startsWith("https://") &&
@@ -327,7 +328,7 @@ function loadFrame() {
     if (current !== lancement || frame.dataset.lancement !== numero) return;
     $("frame").src =
     dossier
-      ? new URL("jeux/" + dossier + "/index.html?v=111", document.baseURI).href
+      ? new URL("jeux/" + dossier + "/index.html?v=113", document.baseURI).href
       : current.url;
   };
   if (local && window.restaurerJeu) window.restaurerJeu(dossier).finally(charger);

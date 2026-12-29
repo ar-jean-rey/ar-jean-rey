@@ -3,7 +3,7 @@ const read=f=>fs.readFileSync(f,'utf8');
 const max=JSON.parse(read('script.js').match(/const capacitesClub = (.*);/)[1]);
 assert.deepEqual(max,JSON.parse(read('supabase/club.sql').match(/limite:=\('(.*?)'/)[1]));
 const {a,b}=vm.runInNewContext(read('jeux/commun/club/moteur.js')+read('jeux/commun/club/scene.js')+';({a:ArcadeClub,b:SceneClub})',{MathChess:require('../jeux/echecs/chess-engine.js')});
-const c=new Proxy({createLinearGradient:()=>({addColorStop(){}})},{get:(t,k)=>t[k]||((...args)=>{for(const n of args)if(typeof n==='number')assert(Number.isFinite(n),k)})});
+const c=new Proxy({save(){},restore(){},translate(){},rotate(){},scale(){},createLinearGradient:()=>({addColorStop(){}})},{get:(t,k)=>t[k]||((...args)=>{for(const n of args)if(typeof n==='number')assert(Number.isFinite(n),k)})});
 for(const [id,n] of Object.entries(max)){
  const s=a.start(id,n);
  for(let t=0;t<1850&&s.win===null;t++){
@@ -21,6 +21,45 @@ s=a.start('echecs',2);
 for(const y of [350,250])a.input(s,0,425,y);
 assert.equal(s.turn,1);
 s=a.start('flotte',2);
+for(let i=0;i<2;i++)a.input(s,i,0,0,'ready');
 for(let k=0;k<64;k++)if(s.fleets[1][k])a.input(s,0,225+k%8*50,50+(k>>3)*50);
 assert.equal(s.win,0);
 console.log('25 modes simulés à capacité maximale, dessins et coups vérifiés');
+for(const id of ['billard','mini-golf']){
+ const power=p=>{
+  const g=a.start(id,2);
+  a.input(g,0,490,225,null,p);
+  assert(g.rolling);
+  return (g.balls[0]||g.players[0]).vx
+ };
+ assert(power(1)>4*power(.1))
+}
+for(let n=2;n<=4;n++){
+ const f=a.start('mini-foot',n);
+ assert.equal(f.team.length,14);
+ assert.equal(f.ball.x,400);assert.equal(f.ball.vx,0);
+ const start=f.turn;
+ a.input(f,start,400,225,start?6:13,1);assert(!f.rolling);
+ a.input(f,start,400,225,start?10:3,.12);assert(f.rolling);
+ for(let t=0;t<500&&f.rolling;t++)a.step(f);
+ assert(!f.rolling);assert.equal(f.turn%2,1-start);
+ for(let goal=1;goal<=3;goal++){
+   Object.assign(f.ball,{x:783,y:225,vx:15,vy:0});f.rolling=true;
+   for(let j=0;j<4&&f.rolling;j++)a.step(f);
+   assert.equal(f.players[0].score,goal);assert.equal(f.ball.x,400);
+   assert.equal(f.win,goal===3?0:null)
+ }
+}
+s=a.start('flotte',2);
+s.fleets[0]=[4,4,4,4,0,0,0,0,3,3,3,0,0,0,0,0,2,2,...Array(46).fill(0)];
+a.input(s,0,425,250);
+assert.equal(s.fleets[0][36],4);
+a.input(s,0,0,0,'rotate');
+assert.equal(s.fleets[0][60],4);
+a.input(s,0,0,0,'ready');
+const snapshot=s.fleets[0].join();
+a.input(s,0,0,0,'random');assert.equal(s.fleets[0].join(),snapshot);
+assert.equal(Object.keys(s.shots[0]).length,0);
+a.input(s,1,0,0,'ready');a.input(s,0,225,50);
+assert.equal(Object.keys(s.shots[0]).length,1);
+console.log("Charge, placement naval, équipes, alternance et fin à 3 buts validés");

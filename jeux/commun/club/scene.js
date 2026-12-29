@@ -21,19 +21,88 @@ const SceneClub=(()=>{
    const w=id==='morpion'?3:7,size=400*w/s.grid.length;
    s.grid.forEach((v,i)=>{const x=400+((i%w)-w/2+.5)*size,y=25+(Math.floor(i/w)+.5)*size;circle(x,y,size*.45,v?color(v-1):'#ffffff22');if(v&&w===3)text(x,y,v===1?'×':'○',65,navy)});return
   }
-  if(['echecs','dames','flotte'].includes(id)){
-   const sea=id==='flotte',board=s.chess?.board||s.board;
+  if(id==='mini-foot'){
+   rect(0,0,800,450,'#082e34');
+   for(let i=0;i<12;i++)rect(10+i*65,10,65,430,i%2?'#158265':'#17785f');
+   const chalk='#c7f7dcaa';
+   c.strokeStyle=chalk;c.lineWidth=2;
+   c.strokeRect(10,10,780,430);
+   line(400,10,400,440,chalk,2);
+   c.beginPath();c.arc(400,225,65,0,2*Math.PI);c.stroke();
+   circle(400,225,4,white);
+   for(const side of [0,1]){
+    c.strokeStyle=chalk;c.strokeRect(side?660:10,82,130,286);c.strokeRect(side?734:10,147,56,156);
+    circle(side?694:106,225,3,white);
+    rect(side?790:0,137,10,176,side?'#70dcff':'#ff8777');
+    for(let i=0;i<=16;i++)rect(side?790:0,137+i*11,10,2,white);
+    for(const y of [137,313])circle(side?790:10,y,6,white)
+   }
+   rect(337,13,126,37,'#082637',9);
+   text(370,32,a[0].score,24,color(0));text(400,32,'–',20);text(430,32,a[1].score,24,color(1));
+   s.team.forEach((p,i)=>{
+    const side=+(i>=7),blue=!side;
+    circle(p.x+2,p.y+5,22,'#08243280');
+    circle(p.x,p.y,22,side===s.turn%2&&!s.rolling?white:'#12323c');
+    circle(p.x,p.y,19,blue?'#1567ce':'#c13342');
+    circle(p.x,p.y,16,blue?'#27a9ff':'#ff6360');
+    text(p.x,p.y,i%7+1,19)
+   });
+   const {x,y}=s.ball;
+   circle(x+1,y+3,12,'#001c2888');circle(x,y,12,white);
+   const patch=(u,v,r)=>poly(Array.from({length:5},(_,k)=>[u+r*Math.cos(k*1.257),v+r*Math.sin(k*1.257)]),navy);
+   patch(x,y,4.7);
+   for(let i=0;i<5;i++)patch(x+9*Math.cos(i*1.257),y+9*Math.sin(i*1.257),2.7);
+   return
+  }
+  if(id==='flotte'){
+   const setup=!s.ready.every(Boolean),own=s.fleets[me],hits=s.shots[1-me];
+   function grid(x,y,size,ships,shots){
+    for(let k=0;k<64;k++){
+     const u=x+k%8*size,v=y+(k>>3)*size;
+     rect(u+1,v+1,size-2,size-2,(k+(k>>3))%2?'#166185':'#135778',4);
+     line(u+size*.2,v+size*.68,u+size*.38,v+size*.65,'#72d8ff44',1.4)
+    }
+    for(const n of [4,3,2]){
+     const k=ships.indexOf(n);if(k<0)continue;
+     c.save();c.translate(x+(k%8+.5)*size,y+((k>>3)+.5)*size);
+     if(ships[k+1]!==n)c.rotate(Math.PI/2);
+     c.scale(size,size);
+     const hull=setup&&s.selected[me]===n?'#ffcd58':'#c2d7e5';
+     poly([[-.39,-.27],[n-.99,-.33],[n-.54,0],[n-.99,.33],[-.39,.27]],'#102c44');
+     poly([[-.37,-.29],[n-1,-.34],[n-.55,-.05],[n-1,.24],[-.37,.19]],hull);
+     rect(-.24,-.2,n-1.04,.32,'#597589',.06);
+     rect(.28,-.24,.44,.4,'#c7dee5',.045);rect(.38,-.16,.22,.24,'#1b384a',.03);
+     for(const pos of [0,n-1]){circle(pos,-.05,.14,'#adc7d0');line(pos,-.05,pos+(pos?.28:-.26),-.05,navy,.065)}
+     if(n>=3)rect(1,-.16,.35,.22,'#e4794b',.05);
+     c.restore()
+    }
+    for(const k of Object.keys(shots)){
+     const u=x+(k%8+.5)*size,v=y+((k>>3)+.5)*size;
+     circle(u,v,size*(shots[k]?.26:.1),shots[k]?'#ff664b':white);
+     if(shots[k])text(u,v,'×',size*.46)
+    }
+   }
+   if(setup){
+    grid(200,25,50,own,{});
+    text(100,190,'Ta flotte',25);text(100,228,'3 navires',19,color(0));
+    text(700,190,s.ready[me]?'Prêt':'Sélection',20);
+    text(700,227,s.ready[me]?'En attente':s.selected[me]+' cases',21,color(2))
+   }else{
+    grid(200,25,50,[],s.shots[me]);grid(28,163,19,own,hits);
+    text(103,135,'Ta flotte',21);text(700,194,'Impacts');text(700,232,a[me].score+' / 9',28,color(2));
+    for(let k=0;k<8;k++){text(225+k*50,13,'ABCDEFGH'[k],14);text(188,50+k*50,k+1,14)}
+   }
+   return
+  }
+  if(['echecs','dames'].includes(id)){
+   const board=s.chess?.board||s.board;
    for(let i=0;i<64;i++){
     const x=225+i%8*50,y=50+(i>>3)*50,v=board?.[i];
-    rect(x-24,y-24,48,48,i===s.sel?'#ffcd57':sea?'#236590':(i+(i>>3))%2?'#497194':'#bdd4dc',4);
-    if(sea){
-     if(i in s.shots[me])text(x,y,s.shots[me][i]?'✹':'•',32,s.shots[me][i]?color(1):white);
-     const u=38+i%8*18,w=178+(i>>3)*18;
-     rect(u,w,16,16,i in s.shots[1-me]?color(1):s.fleets[me][i]?color(3):'#355069',3)
-    }else if(v&&s.chess)text(x,y,'♚♛♜♝♞♟'['kqrbnp'.indexOf(v[1])],40,v[0]==='w'?'white':navy);
+    rect(x-24,y-24,48,48,i===s.sel?'#ffcd57':(i+(i>>3))%2?'#497194':'#bdd4dc',4);
+    if(v&&s.chess)text(x,y,'♚♛♜♝♞♟'['kqrbnp'.indexOf(v[1])],40,v[0]==='w'?'white':navy);
     else if(v){glow(x,y,18,v>0?color(0):color(1));if(Math.abs(v)===2)text(x,y,'♛',24,navy)}
    }
-   if(sea)text(109,149,'Ma flotte');else if(s.clock)s.clock.forEach((v,i)=>text(100+i*600,225,Math.floor(v/60)+':'+String(v%60).padStart(2,'0'),35));
+   if(s.clock)s.clock.forEach((v,i)=>text(100+i*600,225,Math.floor(v/60)+':'+String(v%60).padStart(2,'0'),35));
    else for(let i=0;i<2;i++){glow(100+i*600,190,25,color(i));text(100+i*600,242,a[i].score+' prises')}
    return
   }
@@ -56,7 +125,15 @@ const SceneClub=(()=>{
    rect(0,0,800,450,'#8e5539',18);rect(14,14,772,422,'#116a56',12);
    ArcadeClub.holes.forEach(p=>circle(p.x,p.y,21,'#051719'));
    for(const b of s.balls)if(!b.out){
-    glow(b.x,b.y,11,!b.num?white:b.num===8?'#0c101c':color(+(b.num>8)));if(b.num)text(b.x,b.y,b.num,12,b.num===8?white:navy)
+    const {x,y,num}=b,ink=['#ecc120','#1767d3','#e03234','#6930aa','#fb7f20','#168951','#9c2c48','#101421'][(num-1)%8];
+    circle(x+1,y+3,11,'#02181888');
+    circle(x,y,11,num?ink:white);
+    if(num>8){
+     c.save();c.beginPath();c.arc(x,y,11,0,Math.PI*2);c.clip();
+     rect(x-12,y-11,24,5,white);rect(x-12,y+6,24,5,white);c.restore()
+    }
+    if(num){circle(x,y,5.9,white);text(x,y,num,num>9?8:10,navy)}
+    circle(x-5,y-6,2.4,'#ffffffaa')
    }return
   }
   if(perspective(id)){
@@ -117,5 +194,14 @@ const SceneClub=(()=>{
    if(i===me)text(p.x,p.y-32,'TOI',14)
   })
  }
- return {draw,point}
+ function aim(c,id,b,dx,dy,power){
+  const pos=(x,y)=>id==='mini-golf'?project(x,y):[x,y];
+  const [x,y]=pos(b.x,b.y),[u,v]=pos(b.x+dx*205,b.y+dy*205);
+  c.save();c.translate(x,y);c.rotate(Math.atan2(v-y,u-x));
+  c.strokeStyle='#fff';c.lineWidth=2.6;c.setLineDash([6,7]);c.beginPath();c.moveTo(15,0);c.lineTo(182,0);c.stroke();
+  c.fillStyle='#ffdc78';c.beginPath();c.moveTo(195,0);c.lineTo(174,-8);c.lineTo(174,8);c.fill();
+  if(id==='billard'){const tip=-16-30*power;c.fillStyle='#e7ba77';c.fillRect(tip-160,-3,160,6);c.fillStyle='#64e3ff';c.fillRect(tip-4,-3,5,6)}
+  c.restore()
+ }
+ return {draw,point,aim}
 })();
