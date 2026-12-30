@@ -149,7 +149,7 @@ function presenter(g){
     ligne.append(el("small",label),el("span",texte));
     return ligne;
   }));
-  $("ouvrirSalon").hidden=!capacitesClub[id];
+  $("ouvrirSalon").hidden=!!g.maintenance||!capacitesClub[id];
   $("ouvrirSalon").textContent="Jouer avec des amis";
   $("ouvrirSalon").onclick=!duel?()=>{$("presentation").close();ouvrirClub(id)}:()=>{$("presentation").close();$("frame").dataset.salon="ouvrir";openGame(g)};
   const favori=$("favoriJeu");
@@ -157,6 +157,8 @@ function presenter(g){
   label();
   favori.onclick=()=>{basculerFavori(g);label()};
   $("lancerJeu").textContent=partieExistante(g)?"Reprendre":"Jouer";
+  $("lancerJeu").disabled=!!g.maintenance;
+  if(g.maintenance)$("lancerJeu").textContent="En maintenance";
   $("lancerJeu").onclick=()=>{$("presentation").close();openGame(g)};
   $("topPartie").hidden=!id;
   $("topPartie").onclick=()=>window.voirTop(id);

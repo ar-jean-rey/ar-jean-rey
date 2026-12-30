@@ -38,6 +38,15 @@ async def run():
         await p.add_init_script("""localStorage.profilPublic=JSON.stringify({pseudo:'Test',photo:document.createElement('canvas').toDataURL('image/jpeg')})""")
         await p.goto('https://test.local/')
         await p.evaluate("()=>{retenirDecor('christmas');applySeason()}")
+        await p.evaluate('''()=>{
+          openGame({...games[0],maintenance:true});
+          if(current) throw Error('Maintenance');
+          noterFin('mini-foot','Victoire');
+          noterFin('mini-foot','Défaite');
+          document.getElementById('bilan125').open=true
+        }''')
+        await p.wait_for_function("document.getElementById('historique125').textContent.includes('50 %')")
+        await p.evaluate("document.getElementById('bilan125').open=false")
         assert await p.locator('#accent').is_disabled()
         assert await p.locator('#theme').is_disabled()
         assert not await p.locator('#titreHaut,#titreEquipe,#styleTitre,#bonusTitre').count()
