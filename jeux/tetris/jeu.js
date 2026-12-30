@@ -260,7 +260,7 @@
   function loop(ts) {
     if (state === "play") {
       var d = Math.max(90, 700 - Math.floor(lines / 10) * 60);
-      acc += ts - last;
+      acc += Math.min(120,ts - last);
       last = ts;
       if (acc > d) {
         acc = 0;

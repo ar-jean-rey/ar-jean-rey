@@ -128,7 +128,7 @@ function next() {
     : turn == 1
       ? " Au tour de Rouge"
       : " Au tour de Jaune";
-  if (bot && turn == 2) timer = setTimeout(botMove, 500);
+  if (bot && turn == 2) timer = confortJeu.delai(botMove, 500);
 }
 function draw(last) {
   cells.forEach((e, i) => {
@@ -170,7 +170,7 @@ MathV7.option("Analyser les trois derniers coups", () => {
   curseur.oninput();
 });
 function reset() {
-  clearTimeout(timer);
+  timer?.annuler();
   v = Array(42).fill(0);
   hist = [];
   over = false;
@@ -291,7 +291,7 @@ MathV7.register(
 );
 function mathUndo() {
   if (over || !hist.length) return;
-  clearTimeout(timer);
+  timer?.annuler();
   const count = bot && turn === 1 ? 2 : 1;
   for (let i = 0; i < count && hist.length; i++) {
     v[hist.pop()] = 0;

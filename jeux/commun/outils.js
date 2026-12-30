@@ -98,7 +98,7 @@ button,summary,select{touch-action:manipulation}
 summary{cursor:pointer;padding:11px 12px;border:1px solid var(--fete-line,#414657);border-radius:9px;font-weight:600;background:var(--fete-panel,#262a39)}
 details p{margin:10px 4px;line-height:1.5}
 section button,select{width:100%;white-space:normal}
-label{display:grid;gap:5px;color:#c5cce2}
+label[hidden]{display:none}label{display:grid;gap:5px;color:#c5cce2}
 #close{background:color-mix(in srgb,var(--accent) 65%,white);color:#111522}
 output{border-radius:8px;margin-bottom:6px}
 button[aria-pressed=true]{color:#10271c!important;background:#a6f0c4!important}</style><button id="ouvrir" aria-label="Menu du jeu" aria-expanded="false">Menu</button><div id="launchers" hidden><button id="pauseDirecte">Pause</button><button id="personalize">Modes et skins</button><button id="open" aria-expanded="false"> Options</button></div><section id="settings" hidden><button id="done">Fermer</button></section><section id="options" hidden><button id="pausePartie">Pause</button><button id="full">Plein écran</button><button id="reload">Recommencer</button><details id="aide"><summary>Comment jouer ?</summary><p id="objectif"></p><p id="commandes"></p></details><button id="close">Fermer</button></section>`;
@@ -116,7 +116,7 @@ button[aria-pressed=true]{color:#10271c!important;background:#a6f0c4!important}<
     const guide = guidesJeux[document.documentElement.dataset.mathGame];
     if (guide) {
       q("#objectif").textContent = guide[0];
-      q("#commandes").textContent = guide[1]+" Pour faire une pause, ouvre Menu puis Options et Pause.";
+      q("#commandes").textContent = guide[1]+" Pause avec Menu → Pause.";
     } else q("#aide").hidden = true;
     if (terrainJeu) {
       for (const panel of [settings, options]) {
@@ -175,6 +175,7 @@ button[aria-pressed=true]{color:#10271c!important;background:#a6f0c4!important}<
       if(window.recommencerManche) window.recommencerManche();
       else location.reload();
     };
+    if(!window.gameMenu.length&&!terrainJeu)q("#personalize").hidden=true;
     q("#pauseDirecte").onclick=()=>q("#pausePartie").click();
     document.addEventListener("fullscreenchange",()=>{
       q("#full").textContent=document.fullscreenElement?"Quitter le plein écran":"Plein écran";

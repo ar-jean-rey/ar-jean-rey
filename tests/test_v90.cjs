@@ -25,4 +25,4 @@ for(const jeu of jeux){
   assert(fs.existsSync("jeux/"+jeu+"/index.html"),jeu);
   assert.equal(guides[jeu].length,2);
 }
-console.log("6 entrées, 40 jeux, guides et cache vérifiés.");
+console.log("6 entrées, 50 jeux, guides et cache vérifiés.");

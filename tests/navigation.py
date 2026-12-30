@@ -168,7 +168,9 @@ async def run():
             await p.close()
             assert not errors,errors
         print("Calendrier, aperçu admin et Carnaval sur sept jeux OK")
-        for path in sorted(ROOT.glob('jeux/*/index.html')):
+        chemins=sorted(ROOT.glob('jeux/*/index.html'))
+        assert len(chemins)==50
+        for path in chemins:
             name=path.parent.name
             p=await page()
             errors=[]
@@ -179,6 +181,16 @@ async def run():
                 await p.goto('https://test.local/jeux/'+name+'/index.html')
                 await p.wait_for_function('id=>document.documentElement.dataset.mathGame===id',arg=name)
                 assert await p.evaluate("""()=>Array.from(document.querySelectorAll('h1,h2,h3,button')).every(n=>getComputedStyle(n).textShadow==='none')""")
+                if name=='memory':
+                    await p.evaluate("""()=>{
+                      const cartes=[...document.querySelectorAll('.card')];
+                      cartes[0].click();cartes.find(b=>b.dataset.e!==cartes[0].dataset.e).click();
+                      confortJeu.reg.instant=true;confortJeu.suspendre()
+                    }""")
+                    await p.wait_for_timeout(900)
+                    assert await p.locator('.card.on').count()==2
+                    await p.locator('#pauseRapide button').click()
+                    await p.wait_for_function("document.querySelectorAll('.card.on').length===0")
                 if name=='flappy-birth':
                     await p.keyboard.press('Space')
                     await p.wait_for_function("document.querySelector('#go').textContent==='Rejouer'",timeout=14000)
@@ -338,10 +350,19 @@ async def run():
                 else:
                     await p.locator('button#open').click()
                     await p.locator('#pausePartie').click()
+                avant=await p.evaluate('MathV7.tempsSession()')
+                await p.wait_for_timeout(90)
+                assert avant==await p.evaluate('MathV7.tempsSession()'), 'Temps ajouté pendant la pause'
                 assert await p.locator('#pauseRapide progress').evaluate('n=>n.max>1 && n.value<=n.max')
                 reprise=p.locator('.commandesJeu dialog[open] button').first
                 await reprise.click()
                 assert await reprise.is_disabled() or not await reprise.is_visible()
+                actions=await p.locator('#actionsTactiles button').all_text_contents()
+                if name in ['2048','puzzle','morpion','mini-golf','billard','memory','flotte','echecs','regate']:
+                    assert not actions,actions
+                if name in ['badminton','restaurant','parkour','dino','invasion']:
+                    assert actions==['Action'],actions
+                print('Pause stable et commandes',name,actions,flush=True)
             except Exception as e: errors.append(str(e)[:175])
             finally: await p.close()
             print(name,errors or 'OK',flush=True)

@@ -47,7 +47,7 @@
     f.style.left = hl.offsetLeft + hl.offsetWidth / 2 + "px";
     f.style.top = hl.offsetTop + hl.offsetHeight * 0.25 + "px";
     g.appendChild(f);
-    setTimeout(function () {
+    confortJeu.delai(function () {
       f.remove();
     }, 850);
   }
@@ -77,18 +77,18 @@
       if (type === "g") hl.classList.add("gold");
       if (type === "b") hl.classList.add("boom");
       st[k] = { up: true, type: type };
-      st[k].t = setTimeout(function () {
+      st[k].t = confortJeu.delai(function () {
         sink(k);
       }, vis);
     }
-    spawnT = setTimeout(spawn, Math.max(380, 850 - score * 9));
+    spawnT = confortJeu.delai(spawn, Math.max(380, 850 - score * 9));
   }
   function hit(k) {
     if (!playing) return;
     var m = st[k],
       el = holes[k];
     if (m && m.up) {
-      clearTimeout(m.t);
+      m.t?.annuler();
       m.up = false;
       el.classList.remove("up", "gold", "boom");
       retrigger(el, "hit");
@@ -98,7 +98,7 @@
         floatText(k, "−3", "bad");
         retrigger(g, "shake");
         g.classList.add("fail");
-        setTimeout(function () {
+        confortJeu.delai(function () {
           g.classList.remove("fail", "shake");
         }, 450);
       } else {
@@ -127,9 +127,9 @@
   function end() {
     playing = false;
     clearInterval(tick);
-    clearTimeout(spawnT);
+    spawnT?.annuler();
     for (var i = 0; i < 9; i++) {
-      if (st[i]) clearTimeout(st[i].t);
+      if (st[i]) st[i].t?.annuler();
       holes[i].classList.remove("up", "gold", "boom");
     }
     var rec = score > best;
@@ -178,17 +178,17 @@
   function start() {
     goBtn.disabled = true;
     clearInterval(tick);
-    clearTimeout(spawnT);
+    spawnT?.annuler();
     var n = 3;
     ov.classList.add("show");
     (function cd() {
       if (n > 0) {
         ov.innerHTML = '<div class="big">' + n + "</div>";
         n--;
-        setTimeout(cd, 700);
+        confortJeu.delai(cd, 700);
       } else {
         ov.innerHTML = '<div class="big">Go !</div>';
-        setTimeout(run, 450);
+        confortJeu.delai(run, 450);
       }
     })();
   }
@@ -217,7 +217,7 @@
   document.addEventListener("pointerdown", function (e) {
     moveHam(e);
     ham.classList.add("swing");
-    setTimeout(function () {
+    confortJeu.delai(function () {
       ham.classList.remove("swing");
     }, 110);
   });
@@ -241,9 +241,9 @@
       texte.textContent = "Observe les " + suite.length + " cases";
       for (const i of suite) {
         if (!d.open) return;
-        await new Promise((ok) => setTimeout(ok, 220));
+        await new Promise((ok) => confortJeu.delai(ok, 220));
         g.children[i].textContent = "●";
-        await new Promise((ok) => setTimeout(ok, 450));
+        await new Promise((ok) => confortJeu.delai(ok, 450));
         g.children[i].textContent = String(i + 1);
       }
       pret = true;
