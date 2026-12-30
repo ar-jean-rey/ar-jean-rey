@@ -211,7 +211,7 @@ async def run():
                     await p.locator('#top [data-a="wave"]').click()
                     avant=await p.evaluate('confortJeu.temps()')
                     await p.wait_for_timeout(100)
-                    assert avant==await p.evaluate('confortJeu.temps()')
+                    assert avant<await p.evaluate('confortJeu.temps()')
                     assert await p.locator('#top [data-a="wave"]').is_disabled()
                     await p.locator('#top [data-a="spd"]').click()
                     assert '2x' in await p.inner_text('#top')
