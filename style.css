@@ -1155,8 +1155,6 @@ body:not(.avantProfil) #mathProgressDialog{width:min(94vw,1060px);max-width:94vw
 #carteProfil[data-cadre=argent]{--cadre:#c7e9ff}
 #carteProfil[data-cadre=or]{--cadre:#ffcf61}
 #carteProfil img{box-shadow:0 0 0 3px var(--cadre,#ffffff26)}
-#choixPrive:not([hidden]){display:flex;align-items:center;gap:8px}
-#choixPrive input{width:auto}
 #fiche [hidden],#presentation [hidden],#classements [hidden],#mathProgressDialog [hidden]{display:none!important}
 #carteProfil #voirCompte{color:var(--text);background:var(--panel)}
 #nav,#raccourcis{flex-shrink:0}body>aside{overflow:auto}

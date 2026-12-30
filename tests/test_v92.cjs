@@ -20,9 +20,12 @@ $("palmaresModes").querySelectorAll=()=>modes;
 assert(!$("pseudoTop"));
 let last;
 const db={
-  async rpc(fn,args) {
+  rpc(fn,args) {
     assert.equal(fn,"arcade_classement"); last=args;
-    return {data:Array.from({length:51},(_,i)=>({place:i+1,pseudo:"Test"+i,valeur:3661,moi:i===50}))};
+    return {async range(a,b){
+      const rows=Array.from({length:501},(_,i)=>({place:i+1,pseudo:"Test"+i,valeur:i===500?0:3661,moi:i===50}));
+      return {data:rows.slice(a,b+1)};
+    }};
   }
 };
 vm.runInNewContext(read("portail/compte/classements.js"),{$,el,db,GAMES,objectifsJeux,paliersJeux,read:(k,d)=>d,save:()=>true,
@@ -33,7 +36,8 @@ const tick=()=>new Promise(r=>setImmediate(r));
   $("ouvrirClassements").onclick(); await tick();
   assert.equal($("palmaresJeu").children.length,51);
   assert.equal(last.p_mesure,"trophees");
-  assert.equal($("palmaresListe").children.length,50);
+  assert.equal($("palmaresListe").children.length,501);
+  assert.equal($("palmaresListe").children[500].children[2].textContent,"0");
   assert.match($("monRang").textContent,/#51/);
   modes[1].onclick();await tick();
   assert.match($("monRang").textContent,/1 h 1 min 1 s/);
@@ -52,5 +56,5 @@ const tick=()=>new Promise(r=>setImmediate(r));
       assert(last.p_mesure==="record" || paliersJeux[g.dossier][+last.p_mesure[1]]);
     }
   }
-  console.log("Classements, rang hors top 50, temps, records et participation vérifiés.");
+  console.log("Classements, 501 profils sur deux pages, temps, records et participation vérifiés.");
 })().catch(err=>{console.error(err);process.exitCode=1});

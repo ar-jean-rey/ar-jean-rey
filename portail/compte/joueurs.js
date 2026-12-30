@@ -174,22 +174,19 @@
     else image.removeAttribute("src");
   }
   function fiche() {
-    return {prive:!!$("prive").checked,banniere:$("banniere").value,pseudo: $("monPseudo").value.trim(),
+    return {banniere:$("banniere").value,pseudo: $("monPseudo").value.trim(),
       ...(photo ? {photo} : {})};
   }
   function afficherProfil(data) {
 
     $("monPseudo").value = String(data?.pseudo || "").slice(0,24);
-    $("choixPrive").hidden=!s.uid;
-    $("prive").checked=data?.prive===true;
     $("banniere").value=data?.banniere||"aurore";
     $("banniere").onchange=()=>$("carteProfil").dataset.fond=$("banniere").value;
     $("banniere").onchange();
     montrerPhoto(data?.photo);
-    visibilite();
+    $("confidentialite").hidden=!s.uid;
     resume();
   }
-  let profilDistant;
   async function chargerProfil() {
     if (!db || !s.uid) return;
     try {
@@ -206,19 +203,12 @@
       }
       if (data?.snapshot && !modification) {
         afficherProfil(data.snapshot);
-        profilDistant = JSON.stringify(fiche());
         save("profilPublic",fiche());
         resume();
       }
     } catch {
       if (!modification) etat.textContent = "Profil local affiché. Synchronisation indisponible.";
     }
-  }
-  function visibilite(){
-    $("confidentialite").hidden=!s.uid;
-    $("confidentialite").textContent=$("prive").checked
-      ? "Hors des classements. Enregistre ton profil pour confirmer."
-      : "Pseudo et résultats visibles dans les classements. Enregistre ton profil pour confirmer.";
   }
   afficherProfil(profil);
   if (entree() && !s.uid && profil.pseudo && photo) entrer();
@@ -240,7 +230,6 @@
     modification++;
     etat.textContent = entree() ? "" : "Modifications non enregistrées.";
   }
-  $("prive").addEventListener("change",()=>{visibilite();modifier()});
   $("banniere").addEventListener("change",modifier);
   $("monPseudo").addEventListener("input",modifier);
   $("choisirPhoto").onclick = () => fichier.click();
@@ -297,7 +286,7 @@
     $("avecCompte").setAttribute?.("aria-pressed",String(compte));
     $("enLocal").setAttribute?.("aria-pressed",String(!compte));
     $("aideProfil").hidden=false;
-    $("aideProfil").textContent=compte?"Retrouve tes parties sur tes autres appareils.":"Tes parties restent dans ce navigateur. Aucun e-mail requis.";
+    $("aideProfil").textContent=compte?"Tes parties sont synchronisées. Tous les joueurs connectés voient ton pseudo et tes résultats dans les classements.":"Tes parties restent dans ce navigateur. Tu ne participes pas aux classements en ligne.";
     if(!compte)$("nouveauSecret").value="";
     etat.textContent="";
   }
@@ -365,16 +354,11 @@
     $("profilSauver").disabled = $("choisirPhoto").disabled = true;
     try {
       const base = {user_id:s.uid,updated_at:new Date().toISOString()};
-      const lignes = [
-        {...base,game:"profil",snapshot},
-        {...base,game:"classement",snapshot:{compte:!snapshot.prive}}
-      ];
-      if (profilDistant === JSON.stringify(snapshot)) lignes.shift();
+      const lignes = [{...base,game:"profil",snapshot}];
       window.inscriptionClassement = Promise.resolve(db.from("math_v71_saves")
         .upsert(lignes,{onConflict:"user_id,game"})).catch(error=>({error}));
       const {error} = await window.inscriptionClassement;
       if (error) throw error;
-      profilDistant = JSON.stringify(snapshot);
       try{localStorage.removeItem("arcade.inscription."+s.uid)}catch{}
       if (version === modification) {
         etat.textContent = "Profil enregistré.";
