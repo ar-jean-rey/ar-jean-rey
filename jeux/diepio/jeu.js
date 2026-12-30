@@ -296,6 +296,7 @@ function start() {
   for (let i = 0; i < get("map")[4] * 5; i++) block();
   run = true;
   paused = false;
+  confortJeu.etatPartie?.(paused);
   ups();
   $("menu").hidden = true;
   $("game").hidden = false;
@@ -1428,6 +1429,7 @@ function panel() {
   return;
   /* Ancien panneau admin désactivé */ keys = {};
   paused = run || paused;
+  confortJeu.etatPartie?.(paused);
   const a = $("adm");
   a.hidden = false;
   a.innerHTML = admin
@@ -1458,6 +1460,7 @@ $("adm").onclick = (e) => {
   if (a == "x") {
     $("adm").hidden = true;
     paused = false;
+    confortJeu.etatPartie?.(paused);
   }
 };
 addEventListener("keydown", (e) => {
@@ -1467,7 +1470,10 @@ addEventListener("keydown", (e) => {
     if (run) e.preventDefault();
   }
   if (e.code == "KeyI") (panel(), e.preventDefault());
-  if (e.code == "KeyP" || e.code == "Escape") paused = !paused;
+  if (e.code == "KeyP" || e.code == "Escape") {
+    paused = !paused;
+    confortJeu.etatPartie?.(paused);
+  }
   if (e.code == "KeyE") toggleAuto();
   if (e.code.startsWith("Digit")) up((+e.code[5] + 9) % 10);
 });
@@ -1477,7 +1483,10 @@ addEventListener("keyup", (e) => {
 addEventListener("blur", () => {
   keys = {};
   mouse.down = false;
-  if (run) paused = true;
+  if (run) {
+    paused = true;
+    confortJeu.etatPartie?.(paused);
+  }
 });
 function aim(e) {
   const r = $("cv").getBoundingClientRect();
@@ -1515,6 +1524,7 @@ $("play").onclick = (e) => {
 $("pause").onclick = (e) => {
   e.target.blur();
   paused = !paused;
+  confortJeu.etatPartie?.(paused);
 };
 $("auto").onclick = (e) => {
   e.target.blur();

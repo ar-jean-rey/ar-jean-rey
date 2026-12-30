@@ -203,9 +203,15 @@ async def run():
                     await p.wait_for_timeout(350)
                     assert await pause.evaluate('b=>b.isConnected')
                     await p.locator('#top [data-a="pause"]').click()
+                    avant=await p.evaluate('confortJeu.temps()')
+                    await p.wait_for_timeout(100)
+                    assert avant==await p.evaluate('confortJeu.temps()')
                     assert await p.locator('#top [data-a="wave"]').is_disabled()
                     await p.locator('#top [data-a="pause"]').click()
                     await p.locator('#top [data-a="wave"]').click()
+                    avant=await p.evaluate('confortJeu.temps()')
+                    await p.wait_for_timeout(100)
+                    assert avant==await p.evaluate('confortJeu.temps()')
                     assert await p.locator('#top [data-a="wave"]').is_disabled()
                     await p.locator('#top [data-a="spd"]').click()
                     assert '2x' in await p.inner_text('#top')
@@ -313,11 +319,14 @@ async def run():
                 # Vérifications des boutons communs sur chaque jeu, avec stockage isolé.
                 await p.locator('#ouvrir').click()
                 await p.locator('#confort').click()
-                for key in ['zqsd','wasd','']:
-                    await p.locator(f'button[data-clavier="{key}"]').click()
-                for b in await p.locator('#actionsTouches button').all():
-                    await b.click()
-                    await p.keyboard.press('Escape')
+                if name=='pendu':
+                    assert await p.locator('#actionsTouches').is_hidden()
+                else:
+                    for key in ['zqsd','wasd','']:
+                        await p.locator(f'button[data-clavier="{key}"]').click()
+                    for b in await p.locator('#actionsTouches button').all():
+                        await b.click()
+                        await p.keyboard.press('Escape')
                 await p.locator('#quitterConfort').click()
                 await p.locator('#launchers').wait_for(state='hidden')
                 await p.locator('#ouvrir').click()
@@ -343,7 +352,18 @@ async def run():
                         except Exception as e:
                             if 'Timeout' not in str(e):raise
                 print('Contrôle',name,essais,'actions propres au jeu',flush=True)
+                if name=='dino':
+                    await p.evaluate("stockageJeux.setItem('confort.dino',JSON.stringify({pad:true}))")
+                    await p.set_viewport_size(dict(width=390,height=780))
                 await p.goto("https://test.local/jeux/"+name+"/index.html")
+                if name=='dino':
+                    await p.evaluate('''()=>{
+                      window.gestes=[];
+                      for (const type of ['keydown','keyup'])
+                        window.addEventListener(type,e=>gestes.push(e.code),true)
+                    }''')
+                    await p.locator('#actionsTactiles button').click()
+                    assert await p.evaluate('gestes')==['Space','Space']
                 await p.locator('#ouvrir').click()
                 if name in ['badminton','restaurant','basket']:
                     await p.locator('#pauseDirecte').click()

@@ -616,6 +616,7 @@ function init() {
   };
   generate();
   state = "playing";
+  confortJeu.etatPartie?.(state === "paused");
   keys = {};
   touchDir = 0;
   fireTouch = false;
@@ -923,12 +924,14 @@ function finish(msg) {
 function pause() {
   if (state === "playing") {
     state = "paused";
+    confortJeu.etatPartie?.(state === "paused");
     keys = {};
     touchDir = 0;
     fireTouch = false;
     openModal("Pause", "Ta progression est en attente.", "Reprendre", pause);
   } else if (state === "paused") {
     state = "playing";
+    confortJeu.etatPartie?.(state === "paused");
     $("overlay").hidden = true;
     last = performance.now();
     acc = 0;
@@ -937,6 +940,7 @@ function pause() {
 function menu() {
   bank();
   state = "menu";
+  confortJeu.etatPartie?.(state === "paused");
   G = null;
   keys = {};
   touchDir = 0;

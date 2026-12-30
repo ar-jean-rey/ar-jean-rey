@@ -82,6 +82,7 @@ const confortJeu = (() => {
       (e) => {
         if (
           !e.isTrusted ||
+          id === "pendu" ||
           e.metaKey ||
           e.ctrlKey ||
           e.altKey ||
@@ -287,7 +288,7 @@ const confortJeu = (() => {
       );
       for (const b of pad.children)
         b.style.cssText =
-          "padding:0;width:" +
+          "padding:0;min-width:50px;width:" +
           taille +
           "px;height:" +
           taille +
@@ -318,6 +319,10 @@ const confortJeu = (() => {
     if(!boutons.length){
       for(const nom of ["pad","gauche","taillePad"])q('[data-reg="'+nom+'"]').closest("label").hidden=true;
     }
+    if (id === "pendu") q("#actionsTouches").closest("details").hidden = true;
+    if (id !== "jeu-de-voiture") q('[data-reg="ambiance"]').closest("label").hidden = true;
+    if (!["jeu-de-voiture","fish","tower-defence","survit-au-zombit","traineau-du-pere-noel","gere-ton-village"].includes(id))
+      q('[data-reg="pixels"]').closest("label").hidden = true;
     pad.id="actionsTactiles";
     boutons.forEach(([key, titre]) => {
       const b = document.createElement("button");

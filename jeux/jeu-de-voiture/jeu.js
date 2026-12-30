@@ -1454,6 +1454,7 @@ function panel() {
 function toggle(on) {
   if (on) return;
   paused = on;
+  confortJeu.etatPartie?.(paused);
   keys = {};
   $("adm").style.display = on ? "block" : "none";
   if (on) {

@@ -116,6 +116,7 @@ function spawnFood() {
 function pauseGame(value) {
   if (!inGame || isGameOver) return;
   paused = value;
+  confortJeu.etatPartie?.(paused);
   document.getElementById("pause").textContent = paused ? "Reprendre" : "Pause";
 }
 document.getElementById("pause").onclick = () => pauseGame(!paused);
@@ -152,6 +153,7 @@ function startLoop() {
 
 function initGame() {
   paused = false;
+  confortJeu.etatPartie?.(paused);
   document.getElementById("pause").textContent = "Pause";
   document.getElementById("gameOver").textContent = "Partie terminée";
   snake = [
