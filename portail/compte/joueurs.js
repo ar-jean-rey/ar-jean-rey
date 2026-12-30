@@ -187,6 +187,7 @@
     $("confidentialite").hidden=!s.uid;
     resume();
   }
+  let profilDistant;
   async function chargerProfil() {
     if (!db || !s.uid) return;
     try {
@@ -203,6 +204,7 @@
       }
       if (data?.snapshot && !modification) {
         afficherProfil(data.snapshot);
+        profilDistant = JSON.stringify(fiche());
         save("profilPublic",fiche());
         resume();
       }
@@ -355,10 +357,12 @@
     try {
       const base = {user_id:s.uid,updated_at:new Date().toISOString()};
       const lignes = [{...base,game:"profil",snapshot}];
-      window.inscriptionClassement = Promise.resolve(db.from("math_v71_saves")
+      const identique = profilDistant === JSON.stringify(snapshot);
+      window.inscriptionClassement = identique ? Promise.resolve({}) : Promise.resolve(db.from("math_v71_saves")
         .upsert(lignes,{onConflict:"user_id,game"})).catch(error=>({error}));
       const {error} = await window.inscriptionClassement;
       if (error) throw error;
+      profilDistant = JSON.stringify(snapshot);
       try{localStorage.removeItem("arcade.inscription."+s.uid)}catch{}
       if (version === modification) {
         etat.textContent = "Profil enregistré.";
