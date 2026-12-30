@@ -237,13 +237,16 @@ function render() {
   $("seasonSubtitle").textContent=a.length+(a.length===1?" jeu à découvrir":" jeux à découvrir");
   $("random").disabled=!a.length;
   $("filtres").replaceChildren(...["Tous",...categories].map(c=>{
-    const b=button(c,()=>{cat=c;render()});
+    const b=button(c,()=>{
+      cat=c;render();
+      $("filtres").querySelector('[aria-pressed="true"]')?.focus({preventScroll:true})
+    });
     b.setAttribute("aria-pressed",String(c===cat));
     return b;
   }));
   $("games").replaceChildren(...a.map(g=>card(g)));
   $("count").textContent = a.length + (a.length === 1 ? " jeu" : " jeux");
-  $("listTitle").textContent = page === "Accueil" ? "Tous les jeux" : page;
+  $("listTitle").textContent = $("search").value.trim() ? "Résultats" : cat!=="Tous" ? devices[cat]||cat : page==="Accueil" ? "Tous les jeux" : page;
   $("empty").hidden = !!a.length;
   if(!a.length){
     $("messageVide").textContent=$("search").value||cat!=="Tous"?"Aucun jeu trouvé.":
@@ -360,7 +363,7 @@ function loadFrame() {
     if (current !== lancement || frame.dataset.lancement !== numero) return;
     $("frame").src =
     dossier
-      ? new URL("jeux/" + dossier + "/index.html?v=122", document.baseURI).href
+      ? new URL("jeux/" + dossier + "/index.html?v=123", document.baseURI).href
       : current.url;
   };
   if (local) Promise.allSettled([premierDecor,window.restaurerJeu?.(dossier)]).then(charger);

@@ -1331,3 +1331,64 @@ progress::-webkit-progress-value{background:var(--accent);transition:width .25s 
 #pilotage label{display:grid;gap:4px;margin:.7rem 0}
 #pilotage input{min-width:0;width:100%}
 #avisMaintenance{padding:.4rem;background:#ffe69a;color:#352711;border-radius:6px}
+
+/* Première visite et navigation du catalogue */
+:root{--surface-action:#a6f0c4;--encre-action:#10271c;--focus-site:#79d6ff}
+html,body{overflow-x:clip}
+:where(button,select,input,summary,a,[tabindex]):focus-visible{
+ outline:3px solid var(--focus-site);outline-offset:3px;transition:none
+}
+.enteteProfil{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.enteteProfil .marqueEntree{margin:0}
+body:not(.avantProfil) .enteteProfil{justify-content:end}
+.avantProfil #fiche{width:min(94vw,508px);max-height:96dvh;padding:clamp(16px,3vw,26px);scroll-padding:16px}
+.avantProfil #fiche #compteEntree{width:auto;min-height:44px;background:transparent;color:var(--text);font-weight:600}
+.avantProfil #titreProfil{margin:8px 0 14px;font-size:clamp(25px,4vw,32px);line-height:1.13}
+#modeProfil{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+#modeProfil button{min-width:0;min-height:44px;padding:8px 5px;line-height:1.2;font-size:14px}
+#modeProfil button[aria-pressed=true],.avantProfil #fiche :is(#creerProfil,#profilSauver){
+ color:var(--encre-action);background:var(--surface-action);border-color:var(--surface-action);font-weight:720
+}
+#aideProfil,#formatPhoto{color:var(--muted);font-size:14px;line-height:1.4;margin:8px 0}
+.avantProfil #fiche :is(#palierProfil,#combatsProfil,#nouveauJoueur){display:none}
+.avantProfil #fiche #carteProfil{display:flex;gap:16px;min-height:64px;border:0;border-radius:12px}
+.avantProfil #carteProfil img{width:48px;height:48px}
+.avantProfil #fiche #carteProfil:has(img[hidden]){display:none}
+#fiche #actionsPhoto{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+#fiche #choisirPhoto{width:auto;min-height:44px;font-weight:600}
+#formatPhoto{flex:1 1 152px;font-size:13px}
+.avantProfil #fiche label{font-weight:600;gap:4px;margin-top:10px}
+#fiche :is(input:not([type=checkbox]),select){min-height:44px;font-size:16px;font-weight:400}
+#fiche input::placeholder{color:var(--muted);opacity:1}
+#fiche :is(#creerProfil,#profilSauver){min-height:48px;margin:18px 0 0}
+#fiche #etatLocal:not(:empty){font-weight:600;overflow-wrap:anywhere;margin:12px 0 0}
+#seasonBanner:not([hidden]){padding:clamp(18px,2.4vw,30px);row-gap:5px}
+#seasonTitle,#titreJeu,.titreJeu strong,#listTitle{min-width:0;overflow-wrap:break-word}
+#filtres button{min-height:40px;font-size:14px}
+#count{font-variant-numeric:tabular-nums;color:var(--muted)}
+.grid .play{min-width:0;text-align:left}
+.grid .fav{min-width:44px;min-height:44px;padding:6px;flex-shrink:0}
+.grid .titreJeu strong{white-space:normal;overflow-wrap:anywhere}
+body #games .game:focus-within,body #recent .game:focus-within{border-color:var(--focus-site)}
+@media(min-width:1120px){
+ #seasonBanner:not([hidden]){grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:18px}
+ #seasonBanner .titreFete,#seasonSubtitle{grid-column:1}
+ #seasonBanner>div:last-child{grid-column:2;grid-row:1/3;justify-content:end;margin:0}
+ #seasonTitle{font-size:clamp(30px,3vw,43px)}
+}
+@media(max-width:600px){
+ #filtres button{min-height:44px}
+ #fiche #actionsPhoto{gap:4px}
+ #fiche #choisirPhoto{width:100%}
+ #formatPhoto{margin:0 0 3px;text-align:center}
+ #fiche input,#fiche select,#search{font-size:16px}
+}
+@media(max-width:380px){
+ .grid{grid-template-columns:minmax(0,1fr)}
+ body #games .game,body #recent .game{min-height:78px}
+ .grid .titreJeu strong{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){
+ body .grid .game:hover{transform:none}
+ body #games .game,body #recent .game{transition:none}
+}

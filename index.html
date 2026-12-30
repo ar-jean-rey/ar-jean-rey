@@ -8,38 +8,38 @@
     />
     <meta name="theme-color" content="#101016" />
     <title>ar-jean-rey</title>
-    <link rel="stylesheet" href="style.css?v=122" />
+    <link rel="stylesheet" href="style.css?v=123" />
     <link rel="manifest" href="manifest.json" />
     <script
       defer
       src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
     ></script>
-    <script defer src="jeux.js?v=122"></script>
-    <script defer src="portail/interface/interface.js?v=122"></script>
-    <script defer src="jeux/commun/calendrier.js?v=122"></script>
-    <script defer src="profils.js?v=122"></script>
-    <script defer src="accueil-jeux.js?v=122"></script>
-    <script defer src="script.js?v=122"></script>
-    <script defer src="portail/interface/sons.js?v=122"></script>
-    <script defer src="portail/admin/administration.js?v=122"></script>
-    <script defer src="portail/interface/arcade.js?v=122"></script>
-    <script defer src="portail/interface/saisons.js?v=122"></script>
-    <script defer src="jeux/commun/paliers.js?v=122"></script>
-    <script defer src="jeux/commun/trophees.js?v=122"></script>
-    <script defer src="portail/compte/compte.js?v=122"></script>
-    <script defer src="portail/compte/progression.js?v=122"></script>
-    <script defer src="portail/compte/classements.js?v=122"></script>
-    <script defer src="portail/compte/joueurs.js?v=122"></script>
-    <script defer src="portail/admin/cadeaux.js?v=122"></script>
-      <link rel="stylesheet" href="jeux/commun/club/club.css?v=122">
-    <link rel="stylesheet" href="portail/club.css?v=122">
-    <script defer src="jeux/echecs/chess-engine.js?v=122"></script>
-    <script defer src="jeux/commun/club/disciplines.js?v=122"></script>
-    <script defer src="jeux/commun/club/moteur.js?v=122"></script>
-    <script defer src="jeux/commun/club/scene.js?v=122"></script>
-    <script defer src="jeux/commun/club/partie.js?v=122"></script>
-    <script defer src="portail/club.js?v=122"></script>
-    <script defer src="portail/admin/moderation.js?v=122"></script>
+    <script defer src="jeux.js?v=123"></script>
+    <script defer src="portail/interface/interface.js?v=123"></script>
+    <script defer src="jeux/commun/calendrier.js?v=123"></script>
+    <script defer src="profils.js?v=123"></script>
+    <script defer src="accueil-jeux.js?v=123"></script>
+    <script defer src="script.js?v=123"></script>
+    <script defer src="portail/interface/sons.js?v=123"></script>
+    <script defer src="portail/admin/administration.js?v=123"></script>
+    <script defer src="portail/interface/arcade.js?v=123"></script>
+    <script defer src="portail/interface/saisons.js?v=123"></script>
+    <script defer src="jeux/commun/paliers.js?v=123"></script>
+    <script defer src="jeux/commun/trophees.js?v=123"></script>
+    <script defer src="portail/compte/compte.js?v=123"></script>
+    <script defer src="portail/compte/progression.js?v=123"></script>
+    <script defer src="portail/compte/classements.js?v=123"></script>
+    <script defer src="portail/compte/joueurs.js?v=123"></script>
+    <script defer src="portail/admin/cadeaux.js?v=123"></script>
+      <link rel="stylesheet" href="jeux/commun/club/club.css?v=123">
+    <link rel="stylesheet" href="portail/club.css?v=123">
+    <script defer src="jeux/echecs/chess-engine.js?v=123"></script>
+    <script defer src="jeux/commun/club/disciplines.js?v=123"></script>
+    <script defer src="jeux/commun/club/moteur.js?v=123"></script>
+    <script defer src="jeux/commun/club/scene.js?v=123"></script>
+    <script defer src="jeux/commun/club/partie.js?v=123"></script>
+    <script defer src="portail/club.js?v=123"></script>
+    <script defer src="portail/admin/moderation.js?v=123"></script>
   </head>
   <body class="avantProfil">
     <div id="seasonDecor" aria-hidden="true"></div>
@@ -121,9 +121,9 @@
       <section>
         <div class="sectionhead">
           <h2 tabindex="-1" id="listTitle">Tous les jeux</h2>
-          <small id="count"></small>
+          <small id="count" role="status" aria-live="polite"></small>
         </div>
-        <div id="filtres"></div>
+        <div id="filtres" role="group" aria-label="Catégories"></div>
         <div id="games" class="grid"></div>
         <div id="empty" hidden><p id="messageVide">Aucun jeu trouvé.</p><button id="resetRecherche">Voir tous les jeux</button></div>
       </section>
@@ -182,26 +182,33 @@
       <button data-close>Fermer</button>
     </dialog>
     <dialog id="fiche" aria-labelledby="titreProfil">
-      <div class="marqueEntree">jeux<span>.</span></div>
+      <div class="enteteProfil"><div class="marqueEntree">jeux<span>.</span></div>
+        <button id="compteEntree" type="button">Se connecter</button>
+      </div>
       <h2 id="titreProfil">Qui joue ?</h2>
+      <div id="modeProfil" role="group" aria-label="Mode de jeu" hidden>
+        <button type="button" id="avecCompte" aria-pressed="true" aria-controls="inscriptionProfil">Avec un compte</button>
+        <button type="button" id="enLocal" aria-pressed="false" aria-controls="inscriptionProfil">Sur cet appareil</button>
+      </div>
+      <p id="aideProfil" hidden></p>
       <div id="carteProfil"><img id="imageProfil" width="72" height="72" hidden alt="Aperçu de la photo de profil"><strong id="nomProfil"></strong><p id="resumeProfil"></p><small id="palierProfil"></small><small id="combatsProfil" hidden></small><button id="voirCompte">Compte</button></div>
+      <div id="actionsPhoto">
+        <input hidden required type="file" id="photoAvatar" accept="image/jpeg,image/png,image/webp">
+        <button type="button" id="choisirPhoto" aria-describedby="formatPhoto">Importer une photo</button><small id="formatPhoto">Photo ou dessin obligatoire. JPG, PNG ou WebP, 10 Mo max.</small>
+      </div>
       <label id="choixLocal">Profil local<select id="joueurLocal"></select></label><button id="nouveauJoueur">Créer un profil</button>
-      <label>Pseudo<input id="monPseudo" maxlength="20" autocomplete="nickname" placeholder="Ton pseudo" required></label>
+      <label>Pseudo<input id="monPseudo" autocapitalize="off" spellcheck="false" maxlength="20" autocomplete="nickname" placeholder="Ton pseudo" required></label>
       <div id="inscriptionProfil" hidden>
         <label>E-mail<input id="nouvelEmail" type="email" placeholder="Ton adresse e-mail" autocomplete="username" maxlength="254" required></label>
         <label>Mot de passe<input id="nouveauSecret" type="password" placeholder="8 caractères minimum" autocomplete="new-password" minlength="8" required></label>
       </div>
       <label>Bannière<select id="banniere"><option value="aurore">Violet</option><option value="ocean">Bleu</option><option value="braise">Rouge</option><option value="noir">Noir</option><option value="turquoise">Turquoise</option><option value="orange">Orange</option><option value="menthe">Vert clair</option><option value="cuivre">Cuivre</option><option value="argent">Argent</option><option value="or">Or</option><option value="vert">Vert</option><option value="rose">Rose</option><option value="jaune">Jaune</option><option value="bleu-nuit">Bleu nuit</option><option value="lilas">Violet clair</option></select></label>
       <details id="recompenses"><summary>Récompenses</summary><p id="solde"></p><progress id="xp" max="100"></progress><p id="favoriProfil"></p><p id="palierSuivant"></p><div id="badges"></div><div id="boutique"></div><small>Les achats restent sur ce profil et cet appareil.</small></details>
-      <div id="actionsPhoto">
-        <input hidden required type="file" id="photoAvatar" accept="image/jpeg,image/png,image/webp">
-        <button type="button" id="choisirPhoto">Importer une photo</button>
-      </div>
       <button type="button" id="creerProfil" hidden>Créer mon compte</button>
       <button type="button" id="profilSauver">Jouer</button>
       <button id="mesCadeaux" hidden>Mes cadeaux</button>
       <button id="secretProfil" hidden type="button">Changer mon mot de passe</button>
-      <button id="compteEntree" type="button">Se connecter</button>
+
       <p role="status" id="etatLocal"></p>
       <button data-close>Fermer</button>
     </dialog>
@@ -254,7 +261,7 @@
           <label>Jeu<select id="jeuCadeau" required></select></label>
           <label>Cadeau<select id="objetCadeau" required></select></label>
           <label id="champNombre">Quantité<input id="nombreCadeau" type="number" min="1" max="1000000" step="1" value="100" required></label>
-          <label>Message facultatif<input id="motCadeau" maxlength="122" placeholder="Bravo pour ta partie !"></label>
+          <label>Message facultatif<input id="motCadeau" maxlength="123" placeholder="Bravo pour ta partie !"></label>
           <button type="submit" id="envoyerCadeau">Offrir</button>
         </form>
         <button id="lienCompte">Envoyer un lien de réinitialisation</button>

@@ -19,6 +19,19 @@ async def run():
             await p.route('**/*',route)
             return p
         failures=[]
+        first=await page()
+        await first.goto('https://test.local/')
+        await first.locator('#fiche').wait_for()
+        for w in (320,390,1280):
+            await first.set_viewport_size(dict(width=w,height=720))
+            assert await first.locator('#fiche').evaluate('d=>d.scrollWidth<=d.clientWidth+1')
+            assert await first.locator('#profilSauver').is_visible()
+            assert await first.locator('#inscriptionProfil').is_hidden()
+        await first.fill('#monPseudo','Essai')
+        await first.click('#profilSauver')
+        assert 'photo' in await first.inner_text('#etatLocal')
+        await first.close()
+        print('Profil local, petite largeur et photo obligatoire OK')
         p=await page()
         errors=[]
         p.on('pageerror',lambda e: errors.append(str(e)[:180]))
@@ -81,6 +94,9 @@ async def run():
             picks.append(await p.inner_text('#titreJeu'))
             await p.click('#presentation [data-close]')
         assert picks[0]!=picks[1]
+        await p.fill('#search','echecs')
+        assert await p.inner_text('#listTitle')=='Résultats'
+        assert await p.locator('#games .game').count()==1
         await p.fill('#search','introuvablexyz')
         assert await p.locator('#seasonBanner').is_hidden()
         await p.click('#resetRecherche')
