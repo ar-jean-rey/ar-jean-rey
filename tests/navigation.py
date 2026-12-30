@@ -374,9 +374,13 @@ async def run():
                 await p.wait_for_timeout(90)
                 assert avant==await p.evaluate('MathV7.tempsSession()'), 'Temps ajouté pendant la pause'
                 assert await p.locator('#pauseRapide progress').evaluate('n=>n.max>1 && n.value<=n.max')
-                reprise=p.locator('.commandesJeu dialog[open] button').first
+                reprise=p.locator('#pauseRapide button')
                 await reprise.click()
-                assert await reprise.is_disabled() or not await reprise.is_visible()
+                if await p.evaluate('confortJeu.reg.instant'):
+                    assert not await reprise.is_visible()
+                    assert not await p.evaluate('confortJeu.pause')
+                else:
+                    assert await reprise.is_disabled()
                 actions=await p.locator('#actionsTactiles button').all_text_contents()
                 if name in ['2048','puzzle','morpion','mini-golf','billard','memory','flotte','echecs','regate']:
                     assert not actions,actions
