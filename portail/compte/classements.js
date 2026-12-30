@@ -75,6 +75,7 @@
     $("mesureTop").textContent = mode === "record" ? titre : mode === "temps" ? "Temps de jeu" : "Trophées";
     $("connexionTop").hidden = !!uid || !db;
     $("palmaresEntete").hidden = $("colonnesTop").hidden = $("palmaresAide").hidden = !uid;
+    $("totalClassement").textContent="Joueurs";
     liste.replaceChildren();
     $("monRang").hidden = true;
     $("colonnesTop").hidden=true;
@@ -92,9 +93,17 @@
       const inscription = await window.inscriptionClassement;
       const aJour = actualiser && uid ? await window.actualiserRecords() : true;
       if (numero !== requete) return;
-      const {data,error} = await db.rpc($("cercle")?.value?"arcade_classement_amis":"arcade_classement",{p_jeu:jeu,p_mesure:mode==="trophees" ? $("periode").value||mesure : mesure});
-      if (numero !== requete) return;
-      if (error || !Array.isArray(data)) throw Error();
+      const fn = $("cercle")?.value ? "arcade_classement_amis" : "arcade_classement";
+      const params = {p_jeu:jeu,p_mesure:mode==="trophees" ? $("periode").value||mesure : mesure};
+      const data = [], taille = 500;
+      while (true) {
+        const {data:page,error} = await db.rpc(fn,params).range(data.length,data.length+taille-1);
+        if (numero !== requete) return;
+        if (error || !Array.isArray(page)) throw Error();
+        data.push(...page);
+        if (page.length < taille) break;
+      }
+      $("totalClassement").textContent=nombre.format(data.length)+(data.length===1?" joueur":" joueurs");
       $("colonnesTop").hidden=!data.length;
       const moi = data.find(row=>row.moi);
       if (moi) {
@@ -104,7 +113,7 @@
       etat.textContent = !data.length ? "Aucun résultat pour le moment." : "";
       if (inscription?.error) etat.textContent = "Profil non synchronisé. Enregistre ton profil pour réessayer.";
       else if (!aJour) etat.textContent += " Derniers résultats en ligne.";
-      liste.replaceChildren(...data.slice(0,50).map(row=>ligne(row,jeu,mesure)));
+      liste.replaceChildren(...data.map(row=>ligne(row,jeu,mesure)));
       liste.scrollTop = 0;
     } catch {
       if (numero === requete) etat.textContent = "Classement indisponible. Réessaie plus tard.";

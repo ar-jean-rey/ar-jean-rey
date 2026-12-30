@@ -20,7 +20,7 @@ function mount(uid="test"){
   let gate=true;
   const ctx = {beginPath(){},fill(){},clearRect(){},arc(){},moveTo(){},lineTo(){},fillRect(){},drawImage(_, ...args){draw=args}};
   for(const [,id] of html.matchAll(/ id="([^"]+)"/g)) nodes[id]={querySelectorAll(){return []},reportValidity(){return true},querySelector(){},replaceChildren(...args){this.children=args},dataset:{},value:"",selectedOptions:[{}],focus(){},showModal(){this.open=true},close(){this.open=false},add(){},addEventListener(){},getContext:()=>ctx,closest(){return this},removeAttribute(k){delete this[k]}};
-  const table = {select(){return this},eq(){return this},maybeSingle:async()=>({data:remote}),upsert:async row=>{assert.equal(row.at(-1).snapshot.compte,true);if(row.length===2) remote=row[0];return {}}};
+  const table = {select(){return this},eq(){return this},maybeSingle:async()=>({data:remote}),upsert:async row=>{assert.equal(row.length,1);assert.equal(row[0].game,"profil");assert(!("prive" in row[0].snapshot));remote=row[0];return {}}};
   vm.runInNewContext(readSource("portail/compte/joueurs.js"),{
     el:(tag,textContent,className)=>({tag,textContent,className}),$:id=>nodes[id],read:(k,d)=>saved[k]??d,save:(k,v)=>{saved[k]=v;return true},
     window:{},localStorage:{getItem:k=>stock[k],setItem:(k,v)=>stock[k]=v,removeItem:k=>delete stock[k]},db:{from:()=>table,auth:{signUp:async v=>{inscrit=v;return {data:{user:{id:"neuf",identities:[{}]}}}}}},stockageJeux:{uid,profils:[],getItem:()=>null},games:[],stats:{},button:(text,onclick)=>({text,onclick,dataset:{}}),GAMES:[],bilanLocal:()=>"",Option:class {},
