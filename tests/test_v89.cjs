@@ -64,6 +64,13 @@ function mount(uid="test"){
   assert(!html.split('id="mathProgressDialog"')[1].includes('id="compte"'));
   saved={};remote=null;ui=mount("");
   assert(!ui.inscriptionProfil.hidden);
+  assert(ui.profilSauver.hidden);
+  ui.nouveauSecret.value="test-local";
+  ui.enLocal.onclick();
+  assert(ui.inscriptionProfil.hidden&&ui.creerProfil.hidden&&!ui.profilSauver.hidden);
+  assert.equal(ui.nouveauSecret.value,"");
+  ui.avecCompte.onclick();
+  assert(!ui.inscriptionProfil.hidden&&!ui.creerProfil.hidden&&ui.profilSauver.hidden);
   ui.monPseudo.value="Test";ui.nouvelEmail.value="test@example.invalid";ui.nouveauSecret.value="test-fictif-114";
   ui.photoAvatar.files=[{type:"image/png",size:500}];await ui.photoAvatar.onchange();
   await ui.creerProfil.onclick();

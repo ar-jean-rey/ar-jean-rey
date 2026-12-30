@@ -4,6 +4,8 @@
   const entree = () => document.body.classList.contains("avantProfil");
   const panneau = $("fiche");
   function entrer() {
+    $("modeProfil").hidden=$("aideProfil").hidden=true;
+    $("profilSauver").hidden=false;
     $("inscriptionProfil").hidden=$("creerProfil").hidden=true;
     $("nouveauSecret").value="";
     document.body.classList.remove("avantProfil");
@@ -92,7 +94,7 @@
         $("avatarHaut").replaceChildren(vignette);
       }
     }
-    $("nomProfil").textContent=$("monPseudo").value.trim() || (s.uid?"Joueur connecté":options.selectedOptions[0]?.textContent);
+    $("nomProfil").textContent=$("monPseudo").value.trim() || (entree()?"Ton pseudo":s.uid?"Joueur connecté":options.selectedOptions[0]?.textContent);
     if (typeof modeLibre !== "undefined" && modeLibre) {
       const ids = Object.keys(objectifsJeux);
       $("resumeProfil").textContent = "Mode libre · "+ids.reduce((n,id)=>n+tropheesJeu(id).length,0)+" trophées";
@@ -285,13 +287,28 @@
   const creation=$("creerProfil"),champs=$("inscriptionProfil");
   function proposerInscription(){
     champs.hidden=creation.hidden=!!s.uid||!db||!entree();
-    if(!champs.hidden)$("profilSauver").textContent="Jouer sur cet appareil";
+    $("modeProfil").hidden=champs.hidden;
+    if(!champs.hidden)choisirMode(true);
   }
+  function choisirMode(compte){
+    champs.hidden=creation.hidden=!compte;
+    $("profilSauver").hidden=compte;
+    $("profilSauver").textContent="Jouer sur cet appareil";
+    $("avecCompte").setAttribute?.("aria-pressed",String(compte));
+    $("enLocal").setAttribute?.("aria-pressed",String(!compte));
+    $("aideProfil").hidden=false;
+    $("aideProfil").textContent=compte?"Retrouve tes parties sur tes autres appareils.":"Tes parties restent dans ce navigateur. Aucun e-mail requis.";
+    if(!compte)$("nouveauSecret").value="";
+    etat.textContent="";
+  }
+  $("avecCompte").onclick=()=>choisirMode(true);
+  $("enLocal").onclick=()=>choisirMode(false);
   proposerInscription();
   window.ouvrirInscription=()=>{
     if(s.uid||!db)return;
     if(!$("fiche").open)$("fiche").showModal();
-    champs.hidden=creation.hidden=false;
+    if(entree())choisirMode(true);
+    else champs.hidden=creation.hidden=false;
     $("monPseudo").focus();
   };
   creation.onclick=async()=>{
@@ -301,7 +318,7 @@
       etat.textContent="Choisis un pseudo.";$("monPseudo").focus();return
     }
     if(!mail.reportValidity()||!secret.reportValidity())return;
-    if(!profile.photo||importEnCours){etat.textContent="Choisis une photo ou un dessin.";return}
+    if(!profile.photo||importEnCours){etat.textContent="Choisis une photo ou un dessin.";$("choisirPhoto").focus();return}
     const controls=[...panneau.querySelectorAll("button,input,select")].filter(b=>!b.disabled);
     controls.forEach(b=>b.disabled=true);
     window.inscriptionEnCours=true;
