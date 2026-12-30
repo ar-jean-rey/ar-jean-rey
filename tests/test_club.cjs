@@ -83,7 +83,7 @@ assert.equal(s.receiver,4);assert.equal(s.turn,0);assert.equal(s.fx.type,'passe'
 a.input(s,0,420,225,6,.5);assert(!s.rolling);
 a.input(s,0,780,180,4,.65);assert(s.rolling);assert.equal(s.receiver,null);
 s=a.start('mini-golf',2);
-assert.equal(a.courses.length,20);
+assert.equal(a.courses.length,24);
 for(let i=0;i<a.courses.length;i++){
  s.round=i+1;a.course(s);b.draw(c,s,0);
  const m=a.courses[i],p=s.players[0];
@@ -103,7 +103,7 @@ for(let i=0;i<a.courses.length;i++){
   p.x=m.trees[0][0];p.y=m.trees[0][1];p.vx=10;a.terrain(s,p);assert(p.vx<9)
  }
 }
-console.log("Passes, vingt parcours, tunnels, portails, eau et sapins OK");
+console.log("Passes, 24 parcours, tunnels, portails, eau et sapins OK");
 for(const id of a.extension.ids){
  let state=a.start(id,2);
  for(let t=0;t<3800&&state.win===null;t++){
@@ -159,3 +159,19 @@ for(let t=0;t<230;t++)a.step(s);
 assert.equal(s.servis,1);assert.equal(s.players[0].main,null);
 assert(s.pourboires>0);
 console.log("Livraison programmée pendant la préparation OK");
+{
+ const f=a.start('mini-foot',2);
+ a.penalty(f);
+ const t=f.turn;
+ a.input(f,t,0,0,'droite');
+ a.input(f,t,t?0:800,225,f.receiver,.83);
+ assert(f.rolling);a.step(f);assert.notEqual(f.ball.vy,0);
+ for(let i=0;i<80&&f.rolling;i++)a.step(f);
+ assert(!f.rolling);assert.equal(f.turn,1-t);
+ const g=a.start('mini-golf',2);
+ g.round=21;a.course(g);a.step(g);const y=g.walls[0][1];a.step(g);assert.notEqual(g.walls[0][1],y);
+ const b=a.start('billard',2);
+ a.input(b,0,0,0,'gauche');a.input(b,0,450,225,null,.6);a.step(b);assert(b.balls[0].vy<0);
+ const d=a.start('restaurant',1);
+ d.servis=4;a.step(d);assert.equal(d.tables.length,8);assert(d.aide);
+}

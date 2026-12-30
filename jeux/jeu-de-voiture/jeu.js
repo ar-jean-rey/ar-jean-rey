@@ -161,6 +161,10 @@ const CIRCUITS = [
     p: r.map((v, i) => [Math.cos(i * 0.6283) * v, Math.sin(i * 0.6283) * v]),
   }),
 );
+CIRCUITS.push(
+  {n:"Le port",sky:0x9fe5fa,g:0x4ea2a7,t:0x245869,p:[[0,0],[0,134],[85,182],[165,144],[188,45],[117,68],[80,11],[89,-74],[22,-93]]},
+  {n:"Les dunes",sky:0xffdcc2,g:0xe6b873,t:0x9c6636,p:[[0,0],[0,112],[58,161],[118,104],[203,148],[241,65],[188,0],[145,38],[77,-44]]}
+);
 /* voitures : nom, vitesse, accélération, volant ; skins : nom, prix, carrosserie, déco, motif */
 const KARTS = [
   { n: "Formule", v: 39, acc: 16, turn: 1.95 },
@@ -1633,8 +1637,8 @@ function step(k, dt) {
   if (turn && k.v > 24 && k.me) k.drift += dt * Math.abs(turn);
   else {
     if (k.drift > 1.1) {
-      k.boost = Math.max(k.boost, 0.9);
-      if (k.me) say("Mini-turbo !", 0.7);
+      k.boost = Math.max(k.boost,k.drift>2?1.55:.9);
+      if (k.me) say(k.drift>2?"Super turbo !":"Mini-turbo !", 0.7);
     }
     k.drift = 0;
   }

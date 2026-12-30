@@ -70,13 +70,21 @@ const ArcadeClub=(()=>{
   {name:'Le canyon',cup:[707,224],walls:[[248,0,54,292],[480,163,58,287]],water:[[319,175,89,80]]},
   {name:'Le moulin',cup:[722,364],walls:[[253,0,44,450],[560,0,45,244]],tunnel:[184,124,380,125],trees:[[441,222],[642,345]]},
   {name:'La baie',cup:[699,97],walls:[[545,164,50,286]],water:[[300,0,95,450]],portal:[212,137,469,336],trees:[[460,221],[633,128]]},
-  {name:'Retour au phare',cup:[716,235],walls:[[210,0,38,450],[551,0,48,450]],portal:[159,321,312,202],tunnel:[473,116,655,334],water:[[290,312,220,85]],trees:[[475,248],[636,117]]}
+  {name:'Retour au phare',cup:[716,235],walls:[[210,0,38,450],[551,0,48,450]],portal:[159,321,312,202],tunnel:[473,116,655,334],water:[[290,312,220,85]],trees:[[475,248],[636,117]]},
+  {name:'Les écluses',cup:[720,230],walls:[],mobiles:[[298,95,34,170],[513,95,34,170]]},
+  {name:'La marée',cup:[720,339],walls:[[480,0,45,180]],mobiles:[[342,120,31,122]],water:[[558,230,110,45]]},
+  {name:'Balancier',cup:[722,88],walls:[[222,0,50,232]],mobiles:[[455,95,36,173]],trees:[[597,210]]},
+  {name:'Double passage',cup:[728,230],walls:[[360,0,52,450]],tunnel:[308,300,465,225],mobiles:[[205,86,26,135],[628,100,30,165]]}
  ];
  function signal(s,type,x,y){s.fx={type,x,y,t:s.t,seq:(s.fx?.seq||0)+1}}
  function course(s){
   const map=courses[s.round-1];
   s.walls=map.walls;s.cup={x:map.cup[0],y:map.cup[1]};
   s.players.forEach(p=>Object.assign(p,{x:86,y:225,vx:0,vy:0,strokes:0,done:false,tunnel:0,lock:false}))
+ }
+ function obstacles(s){
+  const m=courses[s.round-1];
+  if(m.mobiles)s.walls=m.walls.concat(m.mobiles.map(([x,y,w,h],j)=>[x,y+45+110*Math.sin(s.t/34+j*Math.PI),w,h]))
  }
  function terrain(s,p){
   const map=courses[s.round-1];
@@ -150,7 +158,23 @@ const ArcadeClub=(()=>{
   s.turn=seats[s.rounds[side]++%seats.length];
  }
  function impulseAllowed(a,b,x,y){return (a.vx-b.vx)*x+(a.vy-b.vy)*y>.08}
+ function penalty(s){
+  s.penalty=true;s.rolling=false;s.disposition='Tirs au but';s.kicked=false;
+  const rouge=s.turn%2,dir=rouge?-1:1;
+  s.receiver=rouge?13:6;
+  s.team.forEach((p,i)=>Object.assign(p,{vx:0,vy:0,x:i===0?48:i===7?752:110+i*43,y:i%7?390:225}));
+  Object.assign(s.team[s.receiver],{x:400+dir*148,y:225});
+  s.ball={x:400+dir*181,y:225,r:11,vx:0,vy:0}
+ }
+ function courber(b){
+  if(!b.spin)return;
+  const a=b.spin*.015,x=b.vx,y=b.vy;
+  b.vx=x*Math.cos(a)-y*Math.sin(a);b.vy=y*Math.cos(a)+x*Math.sin(a);
+  b.spin*=.94
+ }
  function football(s){
+  if(s.kicked)courber(s.ball);
+  if(s.penalty&&s.t-s.tirDebut>60){nextSeat(s,1-s.turn%2);penalty(s);return}
   const all=[...s.team,s.ball];
   // Un gardien encore dans sa surface suit la trajectoire à vitesse limitée.
   for(const i of [0,7]){
@@ -167,7 +191,7 @@ const ArcadeClub=(()=>{
     if(over<=0)continue;
     const nx=d?(b.x-a.x)/d:1,ny=d?(b.y-a.y)/d:0;
     if(b===s.ball&&impulseAllowed(a,b,nx,ny)){
-     if(s.kicked&&i!==s.shooter&&Math.floor(i/7)===s.turn%2){
+     if(!s.penalty&&s.kicked&&i!==s.shooter&&Math.floor(i/7)===s.turn%2){
       for(const q of all)q.vx=q.vy=0;
       const dir=i<7?1:-1;
       b.x=clamp(a.x+dir*33,22,778);b.y=a.y;
@@ -191,7 +215,7 @@ const ArcadeClub=(()=>{
      const side=Number(p.x<400);
      s.players.forEach((v,i)=>{if(i%2===side)v.score++});
      signal(s,'but',p.x,p.y);s.rolling=false;formation(s);
-     if(s.players[side].score>=3)s.win=side;else nextSeat(s,1-side);
+     if(s.players[side].score>=3)s.win=side;else {nextSeat(s,1-side);if(s.penalty)penalty(s)}
      return
     }
     for(const [k,max] of [['x',800],['y',450]]){
@@ -208,7 +232,7 @@ const ArcadeClub=(()=>{
    const f=(p===s.ball?.969:.945)+(s.stade===1?.008:s.stade===2?-.009:0);
    p.vx*=f;p.vy*=f;if(Math.hypot(p.vx,p.vy)<.18)p.vx=p.vy=0
   }
-  if(all.every(p=>!p.vx&&!p.vy)){s.rolling=false;nextSeat(s,1-s.turn%2)}
+  if(all.every(p=>!p.vx&&!p.vy)){s.rolling=false;nextSeat(s,1-s.turn%2);if(s.penalty)penalty(s)}
  }
  function deploy(s,i,x,y,cmd){
   if(s.ready[i])return;
@@ -230,6 +254,9 @@ const ArcadeClub=(()=>{
   if(!p||s.win!==null||!Number.isFinite(x+y)||x<0||x>800||y<0||y>450||!Number.isFinite(power))return;
   if(id==='flotte'&&!s.ready.every(Boolean))return deploy(s,i,x,y,cmd);
   if(turns.includes(id)&&s.turn!==i)return;
+  if((id==='mini-foot'||id==='billard')&&['gauche','droit','droite'].includes(cmd)&&!s.rolling){
+   p.effet=['gauche','droit','droite'].indexOf(cmd)-1;return
+  }
   if(extension?.ids.includes(id))return extension.entree(s,i,x,y,cmd,power);
   if(id==='flotte'&&cmd)return;
   if(['mini-foot','mini-golf','billard'].includes(id)){
@@ -240,7 +267,7 @@ const ArcadeClub=(()=>{
    const len=dist(b,{x,y});if(len<.01)return;
    const f=(2+clamp(power,0,1)*(id==='mini-foot'?24:id==='mini-golf'?17:18))/len;
    if(id==='mini-foot'){
-    s.shooter=cmd;s.kicked=false;
+    s.shooter=cmd;s.kicked=false;s.tirDebut=s.t;s.ball.spin=p.effet||0;
     if(s.receiver!=null){
      s.receiver=null;s.kicked=true;
      s.ball.x=b.x+33*(x-b.x)/len;s.ball.y=b.y+33*(y-b.y)/len;
@@ -250,7 +277,7 @@ const ArcadeClub=(()=>{
    }
    signal(s,id==='mini-foot'?'frappe':'tir',b.x,b.y);
    b.vx=(x-b.x)*f;b.vy=(y-b.y)*f;s.rolling=true;s.extra=false;s.foul=false;
-   if(id==='mini-golf')p.strokes++;
+   if(id==='mini-golf')p.strokes++;if(id==='billard')b.spin=p.effet||0;
    return
   }
   if(s.grid){
@@ -275,6 +302,7 @@ const ArcadeClub=(()=>{
    if(id==='flotte'){
     if(k in s.shots[i])return;
     s.shots[i][k]=s.fleets[1-i][k];
+    s.impact={k,t:s.t,i};
     signal(s,s.shots[i][k]?"explosion":"eau",225+k%8*50,50+(k>>3)*50);
     if(s.shots[i][k]){if(++p.score===9)s.win=i}else s.turn=1-i;
     return
@@ -352,6 +380,7 @@ const ArcadeClub=(()=>{
   }
   for(const b of s.balls){
    if(b.out)continue;
+   if(!b.num)courber(b);
    slide(b,[],11);
    if(holes.some(h=>dist(h,b)<21)){
     signal(s,"trou",b.x,b.y);b.out=true;b.vx=b.vy=0;
@@ -364,6 +393,8 @@ const ArcadeClub=(()=>{
     if(q.out||q===b)continue;
     const d=dist(q,b);if(!d||d>22)continue;
     const x=(q.x-b.x)/d,y=(q.y-b.y)/d,f=(b.vx-q.vx)*x+(b.vy-q.vy)*y;
+    const overlap=(22-d)/2;
+    b.x-=x*overlap;b.y-=y*overlap;q.x+=x*overlap;q.y+=y*overlap;
     if(f>0){if(f>2)signal(s,"bille",q.x,q.y);b.vx-=x*f;b.vy-=y*f;q.vx+=x*f;q.vy+=y*f}
    }
   }
@@ -378,6 +409,7 @@ const ArcadeClub=(()=>{
  function step(s){
   if(s.win!==null)return;
   const {id,players:a}=s;s.t++;
+  if(id==='mini-golf')obstacles(s);
   if(extension?.ids.includes(id))return extension.step(s,rank);
   if(s.rolling)return id==='mini-foot'?football(s):table(s);
   if(id==='echecs'&&s.t%30===0&&!--s.clock[s.turn])s.win=1-s.turn;
@@ -467,5 +499,5 @@ const ArcadeClub=(()=>{
    else rank(s)
   }
  }
- return {extension,start,step,input,moves,turns,holes,rank,dist,courses,course,terrain}
+ return {extension,penalty,obstacles,start,step,input,moves,turns,holes,rank,dist,courses,course,terrain}
 })();

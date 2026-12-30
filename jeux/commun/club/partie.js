@@ -20,20 +20,29 @@ function partieClub(root,id,options={}){
  canvas.setAttribute('aria-label',title);
  const name=i=>net?.noms[i]||(local?'Joueur '+(i+1):i?'Robot '+i:'Toi');
  const button=(label,fn)=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;get('footer').append(b);return b};
- const debut=button(s.t?'Reprendre':'Jouer',()=>{started=true;canvas.focus();controls()});
+ let penalties=false;
+ const debut=button(s.t?'Reprendre':'Jouer',()=>{if(penalties)engine.penalty(s);started=true;canvas.focus();controls()});
  let niveau=1;
  const stade=button('Terrain',()=>{s.stade=((s.stade||0)+1)%4;controls()});
+ const modeFoot=button('Match',()=>{penalties=!penalties;modeFoot.textContent=penalties?'Tirs au but':'Match'});
+ const effet=button('Effet · droit',()=>{
+  const i=local?s.turn:me;
+  if(s.rolling||s.turn!==i||i<0)return;
+  command(i,0,0,['droit','droite','gauche'][(s.players[i].effet||0)+1])
+ });
  const niveauBtn=button('Niveau · Normal',()=>{
   niveau=(niveau+1)%3;niveauBtn.textContent='Niveau · '+['Facile','Normal','Expert'][niveau];
  });
- const duo=button('Sur cet écran',()=>{local=started=true;const terrain=s.stade;s=engine.start(id,2);if(id==='mini-foot')s.stade=terrain;controls()});
+ const duo=button('Sur cet écran',()=>{local=started=true;const terrain=s.stade;s=engine.start(id,2);if(id==='mini-foot')s.stade=terrain;if(penalties)engine.penalty(s);controls()});
  const online=button('En ligne',()=>{if(parent!==window)parent.ouvrirClub?.(id);else location.href='../../?club='+id});
  let guess=-1;
  const pass=button('Faire deviner',()=>{guess=s.turn;pass.hidden=true});
  const pause=button('Pause',()=>{paused=!paused;confortJeu.etatPartie(paused);held.clear();cancel();pause.textContent=paused?'Reprendre':'Pause';save()});
- const again=button(net?me?'Demander une revanche':'Revanche':'Rejouer',()=>{if(net&&me>0)return root.dispatchEvent(new Event('demande127'));if(net)return options.again();guess=-1;const stade=s.stade;s=local?engine.start(id,2):fresh();if(id==='mini-foot')s.stade=stade;done=paused=false;msg.classList.remove('victoire127');confortJeu.etatPartie(false);cancel();held.clear();started=true;pause.textContent='Pause';save();controls()});
+ const again=button(net?me?'Demander une revanche':'Revanche':'Rejouer',()=>{if(net&&me>0)return root.dispatchEvent(new Event('demande127'));if(net)return options.again();guess=-1;const stade=s.stade;s=local?engine.start(id,2):fresh();if(id==='mini-foot')s.stade=stade;if(penalties)engine.penalty(s);done=paused=false;msg.classList.remove('victoire127');confortJeu.etatPartie(false);cancel();held.clear();started=true;pause.textContent='Pause';save();controls()});
  const leave=button('Retour',()=>options.leave?.());
  function controls(){
+  modeFoot.hidden=started||id!=='mini-foot';
+  effet.hidden=!started||done||me<0||!['mini-foot','billard'].includes(id);
   stade.hidden=started||id!=='mini-foot';
   stade.textContent='Terrain · '+['Pelouse','Glace','Terre','Nuit'][s.stade||0];
   pass.hidden=!local||id!=='croquis'||done||guess===s.turn;
@@ -154,10 +163,10 @@ function partieClub(root,id,options={}){
    const angle=Math.atan2(target.y-p.y,target.x-p.x)+Math.ceil(j/2)*(j%2?1:-1)*.157;
    for(const strength of [.18,.43,.72,1,Math.min(1,Math.max(0,(engine.dist(p,target)*.029-2)/17))]){
     const q={...p,vx:Math.cos(angle)*(2+17*strength),vy:Math.sin(angle)*(2+17*strength)};
-    const sim={round:s.round,walls:s.walls};
+    const sim={round:s.round,walls:s.walls,t:s.t};
     let score;
     for(let n=0;n<200;n++){
-     engine.terrain(sim,q);
+     sim.t++;engine.obstacles(sim);engine.terrain(sim,q);
      if(!q.tunnel&&engine.dist(q,s.cup)<19&&Math.hypot(q.vx,q.vy)<10){score=999-n;break}
      if(!q.tunnel&&!q.vx&&!q.vy)break
     }
@@ -214,7 +223,7 @@ function partieClub(root,id,options={}){
   else if(id==='billard')poolBot(i);
   else if(id==='mini-foot'){
    const k=s.receiver??s.team.map((p,j)=>({j,d:engine.dist(p,s.ball)+(p.x<s.ball.x?160:0)})).slice(7).sort((a,b)=>a.d-b.d)[0].j;
-   const goalie=s.team[0],y=niveau===0?135+Math.random()*180:goalie.y>225?168:282;
+   const goalie=s.team[0],y=niveau===0?135+Math.random()*180:goalie.y>225?175:275;
    const ecart=(Math.random()-.5)*[98,28,5][niveau];
    const lane=s.ball.x< s.team[k].x;
    if(s.receiver!=null)engine.input(s,i,0,y,k,.8);
@@ -286,6 +295,11 @@ function partieClub(root,id,options={}){
     meter.value=charge();
     if(!glisse&&aim.valid)SceneClub.aim(ctx,id,aim.b,aim.dx,aim.dy,meter.value)
    }
+  }
+  if(!effet.hidden){
+   effet.disabled=paused||!!s.rolling||(!local&&me!==s.turn);
+   const label='Effet · '+['gauche','droit','droite'][(s.players[local?s.turn:me].effet||0)+1];
+   if(effet.textContent!==label)effet.textContent=label
   }
   const preparing=id==='flotte'&&!s.ready.every(Boolean);
   for(const b of shipButtons)b.hidden=!started||!preparing||me<0||s.ready[me]||paused;

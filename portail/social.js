@@ -96,7 +96,7 @@
   try{await fn()}catch(err){$('avis127').textContent=err.message}finally{b.disabled=false}
  });
  window.gestion127=(p,c)=>{
-  const skin=el('select','');for(const [v,t] of Object.entries({corail:'Corail',glace:'Bleu clair',prune:'Violet foncé'}))skin.add(new Option(t,v));
+  const skin=el('select','');for(const [v,t] of Object.entries({corail:'Brique',glace:'Bleu clair',prune:'Violet foncé'}))skin.add(new Option(t,v));
   c.append(skin,action('Offrir ce skin',async()=>{await appel('offrir',p.joueur,skin.value);adminStatus('Skin offert à '+p.pseudo)}));
   if(p.joueur===uid)return;
   for(const [d,t] of [['24h','Suspendre 24 h'],['168h','Suspendre 7 jours'],['none','Lever la suspension']])

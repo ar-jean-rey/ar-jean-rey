@@ -49,6 +49,8 @@ with sync_playwright() as pw:
         for t in pages:
             t.bring_to_front()
             t.locator('.consigne').filter(has_text='Victoire' if k==4 else ('Luc joue' if k%2 else 'Zoé joue')).wait_for()
+    pages[1].get_by_text('Demander une revanche',exact=True).click()
+    pages[0].locator('.reactions125 output').filter(has_text='Revanche ?').wait_for()
     assert not errors,errors
     print('Morpion terminé avec spectateur après reconnexion : même vainqueur')
     browser.close()

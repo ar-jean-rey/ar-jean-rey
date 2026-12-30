@@ -150,7 +150,7 @@
       missions.append(el('div',titre+' · '+Math.min(fini,max)+'/'+max+' · +'+prix+' pièces'),barre)
     }
     const magasin=$('skins127');magasin.replaceChildren(el('h3','Skins'),el('small','Retrouve tes couleurs dans les jeux compatibles, hors fêtes.'));
-    for(const [cle,nom] of Object.entries({corail:'Corail',glace:'Bleu clair',prune:'Violet foncé'})){
+    for(const [cle,nom] of Object.entries({corail:'Brique',glace:'Bleu clair',prune:'Violet foncé'})){
       const ok=acquis127.includes(cle)||prime.skins.includes(cle);
       const b=button(nom+' · '+(ok?'Obtenu':'50 pièces'),()=>{
         if(!ok&&solde>=50&&save('achats127',[...acquis127,cle]))resume()

@@ -8,18 +8,18 @@ const guidesJeux = {
   "badminton": ["Fais tomber le volant dans le camp adverse.", "ZQSD ou flèches pour bouger. Appuie sur Espace quand le cercle jaune apparaît. Sur écran tactile, glisse pour bouger et touche pour frapper."],
   "flechettes": ["Marque le plus de points en neuf tirs.", "Prends la fléchette en bas. Glisse vers la cible et relâche sur la zone visée. Le centre vaut 50 points."],
   "air-hockey": ["Envoie le palet dans le but adverse.", "Déplace ton palet avec ZQSD, les flèches ou le doigt. Tu peux aussi le faire glisser avec la souris."],
-  "bowling": ["Fais tomber le plus de quilles en cinq lancers.", "Prends la boule en bas. Glisse de côté pour la placer, puis vers les quilles. Relâche pour lancer. Plus tu glisses loin, plus le tir est fort."],
+  "bowling": ["Fais tomber le plus de quilles en cinq lancers.", "Prends la boule en bas. Pars du côté pour donner de l’effet. Glisse de côté pour la placer, puis vers les quilles. Relâche pour lancer. Plus tu glisses loin, plus le tir est fort."],
   "billard": [
     "Rentre tes sept billes, puis la noire.",
-    "Le premier joueur a les pleines, le second les rayées. Glisse depuis la blanche vers ta cible. Plus tu glisses loin, plus tu tires fort. Relâche pour tirer. Reviens sur la blanche pour annuler."
+    "Choisis un effet avant de viser. Le premier joueur a les pleines, le second les rayées. Glisse depuis la blanche vers ta cible. Plus tu glisses loin, plus tu tires fort. Relâche pour tirer. Reviens sur la blanche pour annuler."
   ],
   "mini-golf": [
     "Mets la balle dans le trou en dix coups maximum par piste.",
-    "Glisse depuis la balle et relâche pour tirer. La distance du geste règle la force. Vise l’entrée du tunnel ou un portail. Les sapins ralentissent, l’eau te renvoie au départ. Termine les vingt pistes. Pour annuler, reviens sur la balle avant de relâcher."
+    "Glisse depuis la balle et relâche pour tirer. La distance du geste règle la force. Vise l’entrée du tunnel ou un portail. Les sapins ralentissent, l’eau te renvoie au départ. Il y a 24 pistes. Attends que les barrières se déplacent. Pour annuler, reviens sur la balle avant de relâcher."
   ],
   "mini-foot": [
     "Marque trois buts. Les bleus vont à droite, les rouges à gauche.",
-    "Glisse depuis un de tes sept pions. Glisse plus loin pour tirer plus fort. Relâche pour jouer. Si un coéquipier reçoit le ballon, fais-le tirer avec le pion entouré en jaune. Sinon, c’est au tour adverse."
+    "Clique sur Match pour passer aux tirs au but. Choisis un effet puis glisse depuis un de tes sept pions. Glisse plus loin pour tirer plus fort. Relâche pour jouer. Si un coéquipier reçoit le ballon, fais-le tirer avec le pion entouré en jaune. Sinon, c’est au tour adverse."
   ],
   "flotte": [
     "Coule les trois bateaux adverses.",

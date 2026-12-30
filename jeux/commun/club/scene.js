@@ -85,7 +85,10 @@ const SceneClub=(()=>{
     for(const k of Object.keys(shots)){
      const u=x+(k%8+.5)*size,v=y+((k>>3)+.5)*size;
      circle(u,v,size*(shots[k]?.26:.1),shots[k]?'#ff664b':white);
-     if(shots[k])text(u,v,'×',size*.46)
+     if(shots[k]){
+      const n=shots[k],coule=Object.values(shots).filter(v=>v===n).length===n;
+      text(u,v,coule?'✹':'×',size*.49,coule?'#2a1923':white)
+     }
     }
    }
    if(setup){
@@ -95,6 +98,13 @@ const SceneClub=(()=>{
     text(700,227,s.ready[me]?'En attente':s.selected[me]+' cases',21,color(2))
    }else{
     grid(200,25,50,[],s.shots[me]);grid(28,163,19,own,hits);
+    const tir=s.impact;
+    if(tir&&s.t-tir.t<15){
+     const q=tir.i===me?50:19,x=(tir.i===me?200:28)+(tir.k%8+.5)*q,y=(tir.i===me?25:163)+((tir.k>>3)+.5)*q;
+     const a=Math.min(1,(s.t-tir.t)/11);
+     const u=x+(1-a)*(695-x),v=y+(1-a)*(36-y)-80*Math.sin(a*Math.PI);
+     line(u+15,v-13,u,v,'#ffb34e',5);circle(u,v,6,white)
+    }
     text(103,135,'Ta flotte',21);text(700,194,'Impacts');text(700,232,a[me].score+' / 9',28,color(2));
     for(let k=0;k<8;k++){text(225+k*50,13,'ABCDEFGH'[k],14);text(188,50+k*50,k+1,14)}
    }

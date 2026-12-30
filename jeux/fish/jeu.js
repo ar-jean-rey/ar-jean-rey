@@ -133,6 +133,9 @@ const LAKES = [
 ].forEach(([n, p, water, sky, land, tree, night, fish]) =>
   LAKES.push({ n, p, water, sky, land, tree, night, fish }),
 );
+LAKES[0].fish.push(["Raie des brumes",520,18,0x9eefff,3,1.55]);
+LAKES[1].fish.push(["Brochet solaire",990,31,0xec9735,3,1.85]);
+const profondeur=()=>power>.72?12:power>.35?6:2;
 /* cannes : nom, prix, zone, puissance, chance */
 const RODS = [
   ["Bambou", 0, 0.22, 1, 1],
@@ -934,7 +937,7 @@ function periodePeche(poisson) {
 }
 function pickFish() {
   const luck = RODS[S.rod][4] * (used == 1 ? 2 : 1) * (rain > 0 ? 1.5 : 1),
-    w = CH.map((c, i) => (i ? c * luck : c));
+    w = CH.map((c,i)=>i?c*luck*(i>=2&&profondeur()===12?1.8:1):c);
   let r = Math.random() * w.reduce((a, b) => a + b),
     i = 0;
   while (r > w[i]) r -= w[i++];
@@ -954,7 +957,7 @@ function pickFish() {
     n: f[0],
     col: shiny ? 0xffd700 : f[3],
     rar: f[4],
-    force: f[5] * (shiny ? 1.1 : 1),
+    force: f[5] * (shiny ? 1.1 : 1)*(profondeur()===2?.82:1),
     kg: +(f[2] * (0.15 + 0.85 * k)).toFixed(2),
     value: Math.round(f[1] * (0.6 + k * 1.2) * (shiny ? 5 : 1)),
   };
@@ -1297,7 +1300,7 @@ say("Maintiens pour charger, relâche pour lancer.", 5);
     state != "idle" && state != "charge" && state != "done";
   if (state == "charge") {
     power = (1 - Math.cos(t * 2.6)) / 2;
-    say("Puissance " + ((power * 100) | 0) + " %", 0.2);
+    say("Profondeur · "+profondeur()+" m"+(profondeur()===12?" · Plus de rares":profondeur()===2?" · Prise facile":""),.2);
   }
   if (state == "fly") {
     const k = Math.min(1, t / 0.8);

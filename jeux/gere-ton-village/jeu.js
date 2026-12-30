@@ -17,6 +17,8 @@ const CROPS = [
 ];
 /* produits : nom, prix */
 const EXTRA = {
+  Laine: 85,
+  Tissu: 225,
   Pomme: 45,
   Oeuf: 30,
   Lait: 70,
@@ -39,6 +41,8 @@ const BUILD = [
   ["Verger", 280, 2, "produit des pommes", [-4, 7]],
   ["Entrepôt", 900, 3, "augmente les ventes de 10 % par niveau", [0, 7]],
   ["Allées fleuries", 160, 1, "décore les chemins du village", [4, 7]],
+  ["Bergerie", 520, 3, "les moutons produisent de la laine", [-7, 7]],
+  ["Atelier de tissage", 1350, 4, "2 laines donnent 1 tissu", [7, 7]],
 ];
 const today = new Date().toDateString();
 const nouveauVillage = () => ({
@@ -68,6 +72,7 @@ if (S.day !== today) {
   S.done = [];
 }
 const pluie = new Date().getDay()%3===1;
+const vent=!pluie&&new Date().getDay()%3===2;
 if(pluie) for(const plante of Object.values(S.plots)) plante.w=true;
 const save = () => {
   try {
@@ -306,7 +311,14 @@ function animal(kind, x, z) {
     cow ? 0.35 : 0.2,
     cow ? 0.35 : 0.2,
   );
-  if (cow) {
+  if(kind==="sheep"){
+    P(g,"s",0xfff8ef,0,.4,0,.5,.4,.36);
+    P(g,"s",0x584140,.38,.55,0,.21);
+    for(const z of [-.15,.15]){
+      P(g,"s",0xffe6c1,.42,.71,z,.085);
+      for(const x of [-.24,.24])P(g,"b",0x493739,x,.16,z,.1,.32,.1)
+    }
+  }else if (cow) {
     P(g, "b", 0x1f2937, -0.1, 0.7, 0.02, 0.35, 0.22, 0.52);
     [-0.3, 0.3].forEach((a) =>
       [-0.15, 0.15].forEach((b) =>
@@ -409,6 +421,11 @@ function rebuild() {
       P(g,"s",0x50983b,u,1.6,0,.83);
       for(let f=-1;f<=1;f++)P(g,"s",0xe23a45,u+f*.42,1.5+f*.17,.65,.16);
     }
+    if(i===12){
+      house(g,0xffe0b3,0x765643);
+      for(let j=0;j<l;j++)beasts.push(animal("sheep",x+1.6,z-1+j))
+    }
+    if(i===13){house(g,0xffead5,0xa65847);for(let a=-1;a<=1;a++)P(g,"b",0x258894,a*.55,1,1.1,.35,1,.1)}
     if(i===10)house(g,0xb77343,0x405e75,1.6);
     if(i===11)for(let k=0;k<32;k++){
       const X=k%16*.72-9.4,Z=k<16?-12.45:-1.55;
@@ -596,6 +613,8 @@ function bump(k, n = 1) {
 function newOrders() {
   const L = level(),
     pool = CROPS.filter((c) => c[6] <= L).map((c) => c[0]);
+  if(S.b[12])pool.push("Laine");
+  if(S.b[12]&&S.b[13])pool.push("Tissu");
   if (S.b[9]) pool.push("Pomme");
   if (S.b[2]) pool.push("Oeuf");
   if (S.b[4]) pool.push("Lait");
@@ -668,13 +687,15 @@ function produce() {
       }
     },
     L = (i) => S.b[i] || 0;
+  if(L(12))every("laine",55/L(12),()=>add("Laine"));
+  if(L(13))every("tissu",45/L(13),()=>{if(S.inv.Laine>=2){S.inv.Laine-=2;add("Tissu")}});
   if (L(0)) every("h", 20, () => (S.coins += 3 * L(0)));
   if(L(9)) every("pommes",55/L(9),()=>add("Pomme"));
   if (L(2)) every("e", 45 / L(2), () => add("Oeuf"));
   if (L(4)) every("m", 70 / L(4), () => add("Lait"));
   if (L(6)) every("r", 120 / L(6), () => add("Miel"));
   if (L(3))
-    every("f", 20 / L(3), () => {
+    every("f", (vent?13:20) / L(3), () => {
       if (S.inv["Blé"] >= 2) {
         S.inv["Blé"] -= 2;
         add("Farine");
@@ -705,7 +726,8 @@ const set = (id, h) => {
   }
 };
 const stock = () => Object.entries(S.inv).filter((e) => e[1] > 0);
-const value = () => stock().reduce((a, [n, q]) => a + Math.floor(price(n)*q*(1+(S.b[10]||0)/10)), 0);
+const vente=(n,q)=>Math.floor(price(n)*q*(1+(S.b[10]||0)/10));
+const value = () => stock().reduce((a,[n,q])=>a+vente(n,q),0);
 function hud() {
   const l = level(),
     lo = 40 * (l - 1) ** 2,
@@ -716,7 +738,7 @@ function hud() {
       S.coins
     } pièces</span><span class="chip">Niveau ${l}<span class="xp"><b style="width:${
       (((S.xp - lo) / (hi - lo)) * 100) | 0
-    }%"></b></span></span><span class="chip">${pluie?"Pluie · Arrosage automatique":"Soleil"}</span><span class="chip">${folk.length} habitant${folk.length===1?"":"s"}</span>`,
+    }%"></b></span></span><span class="chip">${pluie?"Pluie · Arrosage automatique":vent?"Vent · Moulin rapide":"Soleil"}</span><span class="chip">${folk.length} habitant${folk.length===1?"":"s"}</span>`,
   );
   set(
     "seeds",
@@ -759,7 +781,7 @@ const views = {
         .map(([n, q]) =>
           row(
             `${n} x${q} (${price(n)} p.)`,
-            `<button data-a="sell:${n}">Vendre ${price(n) * q}</button>`,
+            `<button data-a="sell:${n}">Vendre ${vente(n,q)}</button>`,
           ),
         )
         .join("") || "<p>Ta grange est vide. Récolte d’abord !</p>") +
@@ -879,7 +901,7 @@ function act(d) {
   if (a == "sell" || a == "all") {
     stock().forEach(([n, q]) => {
       if (a == "all" || n == v) {
-        const g = Math.floor(price(n) * q * (1+(S.b[10]||0)/10));
+        const g = vente(n,q);
         S.coins += g;
         S.inv[n] = 0;
         bump("v", g);
