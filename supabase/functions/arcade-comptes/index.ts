@@ -30,6 +30,14 @@ Deno.serve(async req=>{
       return reply(200);
     }
     const uid=body.joueur;
+    if(body.action==="suspension"){
+      if(typeof uid!=="string"||uid===adminId||!/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(uid)
+        ||!["24h","168h","none"].includes(body.duree))return reply(400);
+      const result=await service.auth.admin.updateUserById(uid,{ban_duration:body.duree});
+      if(result.error)return reply(502);
+      await service.from("sport_log").insert({action:"Suspension",detail:uid+" · "+body.duree});
+      return reply(200);
+    }
     if(body.action!=="supprimer"||typeof uid!=="string"||!/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(uid)
         ||uid===adminId||body.confirmation!=="SUPPRIMER "+uid.slice(-6))return reply(400);
     const target=await service.auth.admin.getUserById(uid);
@@ -38,3 +46,4 @@ Deno.serve(async req=>{
     return reply(result.error?502:200);
   }catch{return reply(500)}
 });
+

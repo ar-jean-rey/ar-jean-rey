@@ -118,6 +118,10 @@
     for(const [seuil,key,label,couleur] of [[1,'menthe','Menthe','#54efb8'],[5,'peche','Pêche','#ffac87'],[10,'lilas','Lilas','#d2a2ff']]){
       if(acquis>=seuil){skins[key]=label;colors[key]=couleur}
     }
+    const offres127=[...(safeGet("achats127",[])||[]),...(safeGet("prime127",{})?.skins||[])];
+    for(const [k,n,c] of [["corail","Corail","#ff795f"],["glace","Bleu clair","#8ce5ff"],["prune","Violet foncé","#9055c9"]]){
+      if(offres127.includes(k)){skins[k]=n;colors[k]=c}
+    }
     const preference = safeGet("jeux.skin." + c.id, "auto");
     const autoSkin = terrainJeu ? saisonJeu : skin;
     const selected = Object.hasOwn(skins, preference) ? preference : "auto";

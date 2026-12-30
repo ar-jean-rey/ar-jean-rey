@@ -19,7 +19,7 @@ function mount(uid="test"){
   const nodes = {};
   let gate=true;
   const ctx = {beginPath(){},fill(){},clearRect(){},arc(){},moveTo(){},lineTo(){},fillRect(){},drawImage(_, ...args){draw=args}};
-  for(const [,id] of html.matchAll(/ id="([^"]+)"/g)) nodes[id]={querySelectorAll(){return []},reportValidity(){return true},querySelector(){},replaceChildren(...args){this.children=args},dataset:{},value:"",selectedOptions:[{}],focus(){},showModal(){this.open=true},close(){this.open=false},add(){},addEventListener(){},getContext:()=>ctx,closest(){return this},removeAttribute(k){delete this[k]}};
+  for(const [,id] of html.matchAll(/ id="([^"]+)"/g)) nodes[id]={querySelectorAll(){return []},reportValidity(){return true},querySelector(){},append(...args){(this.children??=[]).push(...args)},replaceChildren(...args){this.children=args},dataset:{},value:"",selectedOptions:[{}],focus(){},showModal(){this.open=true},close(){this.open=false},add(){},addEventListener(){},getContext:()=>ctx,closest(){return this},removeAttribute(k){delete this[k]}};
   const table = {select(){return this},eq(){return this},maybeSingle:async()=>({data:remote}),upsert:async row=>{assert.equal(row.length,1);assert.equal(row[0].game,"profil");assert(!("prive" in row[0].snapshot));remote=row[0];return {}}};
   vm.runInNewContext(readSource("portail/compte/joueurs.js"),{
     el:(tag,textContent,className)=>({tag,textContent,className}),$:id=>nodes[id],read:(k,d)=>saved[k]??d,save:(k,v)=>{saved[k]=v;return true},

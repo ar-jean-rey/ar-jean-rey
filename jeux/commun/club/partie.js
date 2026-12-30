@@ -31,7 +31,7 @@ function partieClub(root,id,options={}){
  let guess=-1;
  const pass=button('Faire deviner',()=>{guess=s.turn;pass.hidden=true});
  const pause=button('Pause',()=>{paused=!paused;confortJeu.etatPartie(paused);held.clear();cancel();pause.textContent=paused?'Reprendre':'Pause';save()});
- const again=button(net?'Revanche':'Rejouer',()=>{if(net)return options.again();guess=-1;const stade=s.stade;s=local?engine.start(id,2):fresh();if(id==='mini-foot')s.stade=stade;done=paused=false;confortJeu.etatPartie(false);cancel();held.clear();started=true;pause.textContent='Pause';save();controls()});
+ const again=button(net?me?'Demander une revanche':'Revanche':'Rejouer',()=>{if(net&&me>0)return root.dispatchEvent(new Event('demande127'));if(net)return options.again();guess=-1;const stade=s.stade;s=local?engine.start(id,2):fresh();if(id==='mini-foot')s.stade=stade;done=paused=false;msg.classList.remove('victoire127');confortJeu.etatPartie(false);cancel();held.clear();started=true;pause.textContent='Pause';save();controls()});
  const leave=button('Retour',()=>options.leave?.());
  function controls(){
   stade.hidden=started||id!=='mini-foot';
@@ -39,7 +39,7 @@ function partieClub(root,id,options={}){
   pass.hidden=!local||id!=='croquis'||done||guess===s.turn;
   niveauBtn.hidden=started||id==='croquis'||engine.extension?.coop.includes(id);
   debut.hidden=started||id==='croquis';duo.hidden=started||!['bowling','flechettes','basket','billard','mini-foot','mini-golf','dames','croquis'].includes(id);
-  online.hidden=started;pause.hidden=!!net||!started||done;again.hidden=net?(!done||me!==0):!started;leave.hidden=!net
+  online.hidden=started;pause.hidden=!!net||!started||done;again.hidden=net?(!done||me<0):!started;leave.hidden=!net
  }
  if(net)started=true;
  function save(){
@@ -50,6 +50,9 @@ function partieClub(root,id,options={}){
   done=true;if(!net)confortJeu.etatPartie(true);
   const victory=s.win===-4||s.win===-3&&me>0&&s.players[me]?.hp||s.win>=0&&s.win===(['mini-foot','clash-royal'].includes(id)?me%2:me);
   if(me>=0){
+   msg.classList.toggle('victoire127',!!victory);
+   if(victory&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&(!net?!confortJeu.reg.repos:true))
+    msg.animate([{transform:'scale(.86)',opacity:.3},{transform:'scale(1.03)'},{transform:'scale(1)',opacity:1}],{duration:540});
    if(net||(!local&&!MathV7.isTest()))try{
     (net?window:parent).noterFin?.(id,s.win===-1?'Nul':victory?'Victoire':'Défaite',net,s.win)
    }catch{}
@@ -301,7 +304,7 @@ function partieClub(root,id,options={}){
   if(s.receiver!=null)info='Passe réussie · '+name(s.turn)+' rejoue avec le numéro '+(s.receiver%7+1);
   if(extra&&engine.turns.includes(id))info+=' · '+s.round+'/'+s.manches+' · '+Math.max(0,Math.ceil((s.fin-s.t)/30))+' s';
   if(aim)info='Puissance · '+Math.round(charge()*100)+' % · Relâche pour tirer';
-  const message=(s.disposition&&!aim&&!done&&!paused?s.disposition+' · ':'')+(!started?guidesJeux[id][0]:paused?'Pause':done?result+' '+s.info:aim||preparing?info:info+' · '+(options.hint||(glisse?'Glisse depuis le bas et relâche.':charged?'Glisse pour viser. Plus loin = plus fort.':id==='flotte'?'Touche une case adverse.':guidesJeux[id][1].split('. ')[0])));
+  const message=(s.disposition&&!aim&&!done&&!paused?s.disposition+' · ':'')+(!started?guidesJeux[id][0]:paused?'Pause':done?result+' · '+s.players.map(p=>p.score).join(' – ')+' · '+Math.floor(s.t/30)+' s '+(s.info||''):aim||preparing?info:info+' · '+(options.hint||(glisse?'Glisse depuis le bas et relâche.':charged?'Glisse pour viser. Plus loin = plus fort.':id==='flotte'?'Touche une case adverse.':guidesJeux[id][1].split('. ')[0])));
   if(msg.textContent!==message)msg.textContent=message;
  }
  const held=new Set(),bindings={z:'up',q:'left',s:'down',d:'right',arrowup:'up',arrowleft:'left',arrowdown:'down',arrowright:'right',' ':'action'};

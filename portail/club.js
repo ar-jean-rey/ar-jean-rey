@@ -28,7 +28,7 @@
  function reset(){stop();token++;busy=false;room=null;status.textContent='';body.replaceChildren()}
  modal.onclose=()=>{reset();presence()};
  async function call(action,param='',ami=''){
-  const {data,error}=await db.rpc('club',{action,param,ami});
+  const {data,error}=action==='suivre'?await db.rpc('social127',{act:'suivre',ref:param}):await db.rpc('club',{action,param,ami});
   if(error)throw Error(error.code==='P0001'?error.message:'Connexion interrompue. Réessaie.');
   return data
  }
@@ -50,10 +50,10 @@
    if(room&&room.manche===data.manche&&room.code===data.code&&room.noms.length===data.noms.length)return;
    stop();room=data;
    if(data.manche)launch(data);else lobby(data);
-   timer=setInterval(()=>act(data.moi<0?'regarder':'voir'),data.manche?5000:2000)
+   timer=setInterval(()=>act(action==='suivre'?'suivre':data.moi<0?'regarder':'voir'),data.manche?5000:2000)
   }catch(e){
    if(t!==token)return;
-   if(e.message.includes('expiré')){
+   if(e.message.includes('expiré')||e.message.includes('complet')||e.message.includes('suspendus')||e.message.includes('refusé')){
     sessionStorage.removeItem(key);ouvrirClub(room?.jeu);
    }
    status.textContent=e.message
@@ -116,7 +116,7 @@
   match=partieClub(root,r.jeu,{net:r,name:title(r.jeu)+(seat<0?' · Spectateur':''),hint:hints[r.jeu],
    send:(x,y,cmd,power)=>{if(buffer.length<64)buffer.push([x,y,cmd,power])},sync,again:()=>act('lancer'),
    leave:()=>{if(tournoi===r.code){reset();clan();return}if(host&&!confirm('Fermer la partie pour tous ?'))return;act('quitter')}});
-  const reactions=['👏','😂','👍','😮','😅'],affiche=el('output','');
+  const reactions=['👏','😂','👍','Bravo !','Bien joué !','Merci !','Revanche ?'],affiche=el('output','');
   let dernier=0,nettoyage;
   const montrer=emoji=>{
    if(!reactions.includes(emoji)||room!==r)return;
@@ -129,7 +129,7 @@
     if(Date.now()-dernier<1300)return;
     dernier=Date.now();montrer(e);envoyer('reaction',{emoji:e})
    }));
-   root.append(barre)
+   root.append(barre);root.addEventListener('demande127',()=>barre.lastElementChild.click())
   }
   presence();
   if(host){try{match.set(JSON.parse(sessionStorage.getItem(cache)))}catch{}}
@@ -150,36 +150,18 @@
    if(error)throw Error(error.code==='P0001'?error.message:'Clan indisponible');
    status.textContent='';
    if(action==='jouer'&&e.salon){tournoi=e.salon;return act('voir',e.salon)}
-   body.replaceChildren(row(el('h2',e.nom||'Clan'),button('Retour',()=>ouvrirClub())));
+   body.replaceChildren(row(el('h2',e.nom||'Équipe'),button('Retour',()=>ouvrirClub())));
    if(!e.code){
     const name=el('input',''),code=el('input','');
-    name.placeholder='Nom du clan';name.maxLength=24;code.placeholder='Code du clan';code.maxLength=8;
-    body.append(el('p','Crée un clan privé avec trois amis pour jouer un tournoi.'),
+    name.placeholder='Nom de l’équipe';name.maxLength=24;code.placeholder='Code de l’équipe';code.maxLength=8;
+    body.append(el('p','Crée une équipe de 4 et partage son code.'),
       row(name,button('Créer',()=>clan('creer',name.value))),
       row(code,button('Rejoindre',()=>clan('rejoindre',code.value))));
     return
    }
-   const nick=k=>k?e.noms[k-1]:'En attente';
    body.append(row(el('strong',e.code,'code'),button('Actualiser',()=>clan())),
     ...e.noms.map((nom,i)=>el('p',(i+1)+' · '+nom+(i===0?' · Capitaine':'')+(i+1===e.place?' · toi':''))));
-   if(e.jeu){
-    body.append(el('h3',title(e.jeu)+' · Tournoi'));
-    [[1,2],[3,4],e.resultats.slice(0,2)].forEach(([a,b],i)=>{
-     body.append(el('p',(i===2?'Finale':'Demi-finale '+(i+1))+' · '+nick(a)+' / '+nick(b)+(e.resultats[i]?' → '+nick(e.resultats[i]):'')))
-    });
-    if(e.resultats[2])body.append(el('strong','Victoire de '+nick(e.resultats[2])));
-    else if(e.duel){
-     body.append(button('Ouvrir mon match',()=>clan('jouer')),el('p','Ouvrez tous les deux le match. Après la partie, le perdant revient ici avec Retour et confirme sa défaite. En cas d’égalité, rejouez.'));
-     if(e.salon)body.append(button('Confirmer ma défaite',()=>{if(confirm('Qualifier ton adversaire ?'))clan('perdu',e.salon)}))
-    }
-   }
-   if(e.noms.length===4&&e.place===1&&(!e.jeu||e.resultats[2])){
-    const select=el('select','');select.setAttribute('aria-label','Jeu du tournoi');
-    for(const id of ['morpion','puissance-4','dames','flotte','echecs','memory','billard','mini-golf','2048','ping-pong'])
-      if(games.some(g=>g.dossier===id&&!g.hidden&&!g.deleted_at))select.add(new Option(title(id),id));
-    body.append(row(select,button('Lancer un tournoi',()=>clan('coupe',select.value))))
-   }
-   body.append(button('Quitter le clan',()=>{if(confirm('Quitter le clan et annuler son tournoi ?'))clan('quitter')}))
+   body.append(button('Quitter l’équipe',()=>{if(confirm('Quitter cette équipe ?'))clan('quitter')}))
   }catch(e){status.textContent=e.message}
  }
  window.ouvrirClub=(id='dames',friend)=>{
@@ -213,7 +195,7 @@
   body.append(row(quick,button('Privé',()=>act('creer',choice.value)),button('Public',()=>act('public',choice.value))),
    row(code,button('Rejoindre',join),button('Regarder',()=>act('regarder',code.value.trim().toUpperCase()))));
   const prev=sessionStorage.getItem(key);if(prev)body.append(button('Reprendre · '+prev,()=>act('voir',prev)));
-  body.append(button('Clan et tournoi',()=>clan()),row(el('h3','Salons publics'),button('Actualiser',refresh)),list)
+  body.append(button('Équipe',()=>clan()),row(el('h3','Salons publics'),button('Actualiser',refresh)),list)
  };
  $('enLigne').onclick=()=>ouvrirClub();
  // Un signal réveille le destinataire. Seul le serveur fournit le code.
@@ -230,6 +212,7 @@
    signaux.set(id,ch)
   }
  }
+ let invitationsVues=new Set();
  async function presence(){
   if(!db||!uid)return;
   try{
@@ -238,9 +221,12 @@
    ecouter(data.amis);window.amisClub=data.amis;window.salonsAmis=data.ouverts;
    if(data.populaires&&String(window.topClub)!==String(data.populaires)){window.topClub=data.populaires;render()}
    $('presents').textContent=data.total+' en ligne · '+Object.keys(data.amis).length+(Object.keys(data.amis).length===1?' ami':' amis');
+   for(const v of data.invitations)if(!invitationsVues.has(v.code))window.toast?.((v.nom||'Un ami')+' t’invite · '+title(v.jeu));
+   invitationsVues=new Set(data.invitations.map(v=>v.code));
    $('invitations').replaceChildren(...data.invitations.map(v=>button((v.nom||'Invitation')+' · '+title(v.jeu)+' · Rejoindre',()=>{ouvrirClub(v.jeu);act('entrer',v.code)})))
   }catch{$('presents').textContent=''}
  }
+ window.observer127=code=>{reset();if(!modal.open)modal.showModal();act('suivre',code)};
  window.majPresence=presence;
  window.rejoindreAmi=code=>{ouvrirClub();act('entrer',code)};
  document.addEventListener('visibilitychange',presence);

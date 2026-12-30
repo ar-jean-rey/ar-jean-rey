@@ -334,7 +334,7 @@ async function chargerProfils(){
       const ouvrir=button("Cadeaux et compte",()=>window.ouvrirCadeaux(ligne));
       ouvrir.className="gestionJoueur";
       carte.append(el("strong",ligne.email||"Sans adresse"),el("small",(ligne.confirme?"E-mail confirmé":"En attente")+" · "+new Date(ligne.creation).toLocaleDateString("fr")),el("small",ligne.joueur),nom,valider,ouvrir);
-      window.gererSalons?.(ligne,carte);
+      window.gererSalons?.(ligne,carte);window.gestion127?.(ligne,carte);
       if(ligne.joueur!==ADMIN_ID){
         const del=button("Supprimer le compte",()=>supprimerCompte(ligne,del));
         del.className="dangerCompte";carte.append(del);

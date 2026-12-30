@@ -141,10 +141,25 @@
       [compte("regate")+compte("jeu-de-voiture"),5,50],[compte("restaurant"),3,35],
       [compte("flechettes")+compte("basket")+compte("bowling"),8,60],
       [m,5,150],[semainesFinies,10,100]];
-    const solde=apresAchats+fetes.size*20+primes.reduce((t,[v,but,prix])=>t+(v>=but?prix:0),0);
+    const prime=read('prime127',{pieces:0,skins:[]}),acquis127=read('achats127',[]);
+    const solde=apresAchats+prime.pieces-50*acquis127.length+fetes.size*20+primes.reduce((t,[v,but,prix])=>t+(v>=but?prix:0),0);
+    const missions=$("missions127");
+    missions.replaceChildren(el('h3','Missions'));
+    for(const [titre,fini,max,prix] of [['Connexion du jour',prime.pieces?1:0,1,5],['Trophée du jour',+jours.has(today),1,10],['Trophées de la semaine',semaines.get(week)||0,5,50]]){
+      const barre=el('progress','');barre.max=max;barre.value=fini;
+      missions.append(el('div',titre+' · '+Math.min(fini,max)+'/'+max+' · +'+prix+' pièces'),barre)
+    }
+    const magasin=$('skins127');magasin.replaceChildren(el('h3','Skins'),el('small','Retrouve tes couleurs dans les jeux compatibles, hors fêtes.'));
+    for(const [cle,nom] of Object.entries({corail:'Corail',glace:'Bleu clair',prune:'Violet foncé'})){
+      const ok=acquis127.includes(cle)||prime.skins.includes(cle);
+      const b=button(nom+' · '+(ok?'Obtenu':'50 pièces'),()=>{
+        if(!ok&&solde>=50&&save('achats127',[...acquis127,cle]))resume()
+      });
+      b.type='button';b.disabled=ok||solde<50;magasin.append(b)
+    }
     $("badges").replaceChildren(...badges.map(([nom,v,but])=>el("span",nom+" · "+(v>=but?"Obtenu":v+"/"+but),v>=but?"gagne":"")));
 
-    $("solde").textContent=n*10+" XP · "+Math.max(0,solde)+" pièces · 1 trophée par jour +10 ("+Number(jours.has(today))+"/1) · 5 par semaine +50 ("+Math.min(5,semaines.get(week)||0)+"/5)";
+    $("solde").textContent=n*10+" XP · "+Math.max(0,solde)+" pièces";
     const favori=games.filter(g=>stats[g.url]?.seconds>0).sort((a,b)=>stats[b.url].seconds-stats[a.url].seconds)[0];
     $("favoriProfil").textContent=favori?"Le plus joué · "+favori.name+" · "+Math.floor(stats[favori.url].seconds/60)+" min":"";
     $("boutique").replaceChildren(...offres.map(([k,label,prix,seuil])=>{
