@@ -32,6 +32,8 @@ with sync_playwright() as pw:
         p.get_by_text("Rejoindre",exact=True).click()
         p.wait_for_selector("canvas")
         pages.append(p)
+    pages[0].get_by_text('👏',exact=True).click()
+    pages[1].locator('.reactions125 output').filter(has_text='👏').wait_for()
     for k in range(5):
         p=pages[k%2]
         p.bring_to_front()

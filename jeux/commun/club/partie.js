@@ -22,10 +22,11 @@ function partieClub(root,id,options={}){
  const button=(label,fn)=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;get('footer').append(b);return b};
  const debut=button(s.t?'Reprendre':'Jouer',()=>{started=true;canvas.focus();controls()});
  let niveau=1;
+ const stade=button('Terrain',()=>{s.stade=((s.stade||0)+1)%4;controls()});
  const niveauBtn=button('Niveau · Normal',()=>{
   niveau=(niveau+1)%3;niveauBtn.textContent='Niveau · '+['Facile','Normal','Expert'][niveau];
  });
- const duo=button('Sur cet écran',()=>{local=started=true;s=engine.start(id,2);controls()});
+ const duo=button('Sur cet écran',()=>{local=started=true;const terrain=s.stade;s=engine.start(id,2);if(id==='mini-foot')s.stade=terrain;controls()});
  const online=button('En ligne',()=>{if(parent!==window)parent.ouvrirClub?.(id);else location.href='../../?club='+id});
  let guess=-1;
  const pass=button('Faire deviner',()=>{guess=s.turn;pass.hidden=true});
@@ -33,6 +34,8 @@ function partieClub(root,id,options={}){
  const again=button(net?'Revanche':'Rejouer',()=>{if(net)return options.again();guess=-1;s=local?engine.start(id,2):fresh();done=paused=false;started=true;pause.textContent='Pause';save();controls()});
  const leave=button('Retour',()=>options.leave?.());
  function controls(){
+  stade.hidden=started||id!=='mini-foot';
+  stade.textContent='Terrain · '+['Pelouse','Glace','Terre','Nuit'][s.stade||0];
   pass.hidden=!local||id!=='croquis'||done||guess===s.turn;
   niveauBtn.hidden=started||id==='croquis'||engine.extension?.coop.includes(id);
   debut.hidden=started||id==='croquis';duo.hidden=started||!['bowling','flechettes','basket','billard','mini-foot','mini-golf','dames','croquis'].includes(id);
@@ -47,6 +50,9 @@ function partieClub(root,id,options={}){
   done=true;
   const victory=s.win===-4||s.win===-3&&me>0&&s.players[me]?.hp||s.win>=0&&s.win===(['mini-foot','clash-royal'].includes(id)?me%2:me);
   if(me>=0){
+   if(net||(!local&&!MathV7.isTest()))try{
+    (net?window:parent).noterFin?.(id,s.win===-1?'Nul':victory?'Victoire':'Défaite',net,s.win)
+   }catch{}
    const portal=net?window:parent;
    try{portal.effetArcade?.(victory?'victoire':s.win===-1?'clic':'defaite',net?100:confortJeu.reg.volume);
 
@@ -205,10 +211,11 @@ function partieClub(root,id,options={}){
   else if(id==='billard')poolBot(i);
   else if(id==='mini-foot'){
    const k=s.receiver??s.team.map((p,j)=>({j,d:engine.dist(p,s.ball)+(p.x<s.ball.x?160:0)})).slice(7).sort((a,b)=>a.d-b.d)[0].j;
-   const goalie=s.team[0],y=goalie.y>225?168:282;
+   const goalie=s.team[0],y=niveau===0?135+Math.random()*180:goalie.y>225?168:282;
+   const ecart=(Math.random()-.5)*[98,28,5][niveau];
    const lane=s.ball.x< s.team[k].x;
    if(s.receiver!=null)engine.input(s,i,0,y,k,.8);
-   else if(lane)engine.input(s,i,s.ball.x,Math.min(450,Math.max(0,s.ball.y+(y-s.ball.y)*.055)),k,.65+Math.random()*.35);
+   else if(lane)engine.input(s,i,s.ball.x,Math.min(450,Math.max(0,s.ball.y+(y-s.ball.y)*.055+ecart)),k,[.45,.65,.83][niveau]+Math.random()*.17);
    else engine.input(s,i,Math.min(777,s.ball.x+50),s.ball.y<230?s.ball.y+58:s.ball.y-58,k,.36)
   }
   else if(id==='blindes'){
@@ -251,7 +258,14 @@ function partieClub(root,id,options={}){
   const elapsed=now-victoryAt;
   if(done&&s.win!==-1&&s.win!==-2&&elapsed<2300){
    ctx.globalAlpha=Math.min(1,(2300-elapsed)/500);
-   for(let j=0;j<90;j++){
+   if(['mini-foot','mini-golf','billard','bowling','basket','badminton','flotte','flechettes'].includes(id)){
+    const icone={'mini-foot':'⚽','mini-golf':'⛳',billard:'🎱',bowling:'🎳',basket:'🏀',badminton:'🏸',flotte:'⚓',flechettes:'🎯'}[id];
+    ctx.font='27px sans-serif';ctx.textAlign='center';
+    for(let i=0;i<15;i++){
+     const a=i*2*Math.PI/15+elapsed/950,r=elapsed*.18;
+     ctx.fillText(icone,400+Math.cos(a)*r,225+Math.sin(a)*r*.65)
+    }
+   }else for(let j=0;j<90;j++){
     const t=elapsed/1000;
     ctx.fillStyle=['#7bfff2','#ffd062','#e18ff7','#48bafc'][j%4];
     ctx.fillRect((j*193)%800+22*Math.sin(t*5+j),t*(250+j%9*13)-j%11*20,6,9*Math.cos(t*7+j))
@@ -295,7 +309,7 @@ function partieClub(root,id,options={}){
  const keys=new AbortController();
  let lastMove=0;
  function clavier(e){
-  const k=bindings[e.key.toLowerCase()];
+  const k=bindings[(net&&window.touche125?.(e.key)||e.key).toLowerCase()];
   if(!k)return;
   if(e.type==='keyup'){held.delete(k);return}
   if(!started||paused||done||me<0||e.altKey||e.ctrlKey||e.metaKey||e.target.closest?.('input,select,textarea,[contenteditable=true]')||(!net&&confortJeu.pause))return;

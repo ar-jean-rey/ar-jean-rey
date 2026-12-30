@@ -111,6 +111,7 @@
       mode === "ai" ? "À toi de jouer." : "Au tour de " + turn + ".";
   }
   function finish(r) {
+    if(mode==="ai")MathV7.resultat?.(r.w==="D"?"Nul":r.w==="X"?"Victoire":"Défaite");
     if(r.w!=="D"&&(mode!=="ai"||r.w==="X"))window.MathV7?.celebrer?.();
     if (mode === "ai" && !stockageJeux.isole) {
       const cle = "bilan.serie.morpion",

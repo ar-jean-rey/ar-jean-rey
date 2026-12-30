@@ -75,7 +75,7 @@ assert.equal(s.receiver,4);assert.equal(s.turn,0);assert.equal(s.fx.type,'passe'
 a.input(s,0,420,225,6,.5);assert(!s.rolling);
 a.input(s,0,780,180,4,.65);assert(s.rolling);assert.equal(s.receiver,null);
 s=a.start('mini-golf',2);
-assert.equal(a.courses.length,15);
+assert.equal(a.courses.length,20);
 for(let i=0;i<a.courses.length;i++){
  s.round=i+1;a.course(s);b.draw(c,s,0);
  const m=a.courses[i],p=s.players[0];
@@ -95,7 +95,7 @@ for(let i=0;i<a.courses.length;i++){
   p.x=m.trees[0][0];p.y=m.trees[0][1];p.vx=10;a.terrain(s,p);assert(p.vx<9)
  }
 }
-console.log("Passes, quinze parcours, tunnels, portails, eau et sapins OK");
+console.log("Passes, vingt parcours, tunnels, portails, eau et sapins OK");
 for(const id of a.extension.ids){
  let state=a.start(id,2);
  for(let t=0;t<3800&&state.win===null;t++){

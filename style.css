@@ -1390,3 +1390,15 @@ body #games .game:focus-within,body #recent .game:focus-within{border-color:var(
  body .grid .game:hover{transform:none}
  body #games .game,body #recent .game{transition:none}
 }
+.avantProfil #bilan125{display:none}
+#bilan125,#admin125,#touches125{margin:10px 0;padding:12px;border:1px solid var(--line);border-radius:12px}
+#touches125,#cadres125{display:flex;flex-wrap:wrap;gap:6px}
+#touches125 small,#cadres125 h3{width:100%}
+#journal125 details{padding:10px 0}
+#journal125 p,#historique125 p,#fiche125 p{padding:10px 0;margin:0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+#pseudo125{width:100%;margin:8px 0}
+#palmaresListe .pseudoTop125{background:none;color:inherit;text-align:left;overflow-wrap:anywhere;min-width:0;padding:5px;border:none}
+#palmaresListe .pseudoTop125:hover{text-decoration:underline}
+#multiclub .reactions125{display:flex;flex-wrap:wrap;justify-content:center;gap:5px}
+.reactions125 output{font-size:26px;min-width:36px}
+#avatarHaut,#imageProfil{outline-offset:1px}

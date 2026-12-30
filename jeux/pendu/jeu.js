@@ -111,6 +111,7 @@
       return found.indexOf(c) >= 0;
     });
     if (won) {
+      MathV7.resultat?.("Victoire");
       over = true;
       wins++;
       lettresGagnees += found.length;
@@ -118,6 +119,7 @@
       document.getElementById("w").textContent = wins;
       h.textContent = "Bravo, tu as trouvé !";
     } else if (errors >= 7) {
+      MathV7.resultat?.("Défaite");
       over = true;
       h.textContent = "Perdu ! Le mot était : " + word;
     }

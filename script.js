@@ -179,6 +179,7 @@ function card(g,rapide=false) {
   const a=el("article","","game"),p=button("",()=>presenter(g));
   p.className="play";
   const titre=el("span","","titreJeu");
+  if(g.maintenance)titre.append(el("small","Maintenance"));
   titre.append(el("strong",g.name),el("small",rapide && partieExistante(g)?"Reprendre":g.cat));
   if(partieExistante(g)&&!rapide)titre.append(el("small","Reprendre","nouveau"));
   else if(fresh(g) && !rapide) titre.append(el("small","Nouveau","nouveau"));
@@ -289,6 +290,7 @@ function sortieConfirmee(){
   return confirm("Quitter cette partie ?");
 }
 function openGame(g) {
+  if(g?.maintenance)return toast("Jeu en maintenance.");
   if(window.maintenanceActive===true&&stockageJeux.uid!==ADMIN_ID)return toast("Maintenance en cours. Réessaie plus tard.");
   if (document.body.classList.contains("avantProfil")) return;
   if (!g) return toast("Aucun jeu disponible");
@@ -363,7 +365,7 @@ function loadFrame() {
     if (current !== lancement || frame.dataset.lancement !== numero) return;
     $("frame").src =
     dossier
-      ? new URL("jeux/" + dossier + "/index.html?v=124", document.baseURI).href
+      ? new URL("jeux/" + dossier + "/index.html?v=125", document.baseURI).href
       : current.url;
   };
   if (local) Promise.allSettled([premierDecor,window.restaurerJeu?.(dossier)]).then(charger);
@@ -579,6 +581,7 @@ async function amis(action="liste",parametre=""){
    if(a.etat==="ami"){
     const online=window.amisClub?.[a.id];
     const code=window.salonsAmis?.[a.id];
+    ligne.append(button("Nos duels",()=>window.duels125(a)));
     if(code)ligne.append(button("Rejoindre",()=>{$("amis").close();window.rejoindreAmi(code)}));
     ligne.append(el("small",online===undefined?"Hors ligne":online==="absent"?"Absent":games.find(g=>g.dossier===online)?.name||"En ligne"),button("Inviter",()=>{$("amis").close();ouvrirClub("dames",a)}),
       button("Bloquer",async()=>{if(confirm("Bloquer les invitations de "+a.pseudo+" ?")){
