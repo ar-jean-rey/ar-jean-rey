@@ -70,6 +70,9 @@
     skin = v;
     document.documentElement.dataset.mathSkin = v;
     habillerJeu(v);
+    if(['menthe','peche','lilas'].includes(v)){
+      document.documentElement.style.setProperty('--math-accent',colors[v]);return
+    }
     if (!terrainJeu && confortJeu.reg.couleur)
       document.documentElement.style.setProperty(
         "--math-accent",
@@ -110,6 +113,10 @@
       ],
     };
     window.gameMenu ??= [];
+    const acquis=safeGet('math.v71.progress.'+c.id,{}).ach?.length||0;
+    for(const [seuil,key,label,couleur] of [[1,'menthe','Menthe','#54efb8'],[5,'peche','Pêche','#ffac87'],[10,'lilas','Lilas','#d2a2ff']]){
+      if(acquis>=seuil){skins[key]=label;colors[key]=couleur}
+    }
     const preference = safeGet("jeux.skin." + c.id, "auto");
     const autoSkin = terrainJeu ? saisonJeu : skin;
     const selected = Object.hasOwn(skins, preference) ? preference : "auto";
@@ -391,9 +398,15 @@
       for(let i=0;i<42;i++){
         const p=document.createElement("span");
         p.style.cssText="position:fixed;top:-14px;width:7px;height:12px;pointer-events:none;z-index:2147483645;left:"+(i*37%100)+"%;background:"+["#ffbe53","#60ebd2","#bda4ff","#ff8c8c"][i%4];
+        const signe={morpion:'×', 'puissance-4':'●', echecs:'♞',pendu:'★','2048':'◆'}[conf?.id];
+        if(signe){p.textContent=signe;p.style.color=p.style.background;p.style.background='none';p.style.fontSize='22px'}
         document.body.append(p);
         p.animate([{transform:"translateY(0)"},{transform:"translateY(103vh) rotate(620deg)"}],{duration:900+Math.random()*800,delay:Math.random()*300}).onfinish=()=>p.remove()
       }
+    },
+    resultat(issue){
+      if(!conf||adminUsed||conf.essai?.()||stockageJeux.isole)return;
+      try{parent.noterFin?.(conf.id,issue)}catch{}
     },
     terminer() {
       verifier(true);

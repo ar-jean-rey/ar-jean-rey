@@ -208,6 +208,7 @@
         for (var c = 0; c < N; c++)
           if (grid[r][c] && grid[r][c].v >= 2048) {
             won = true;
+            MathV7.resultat?.("Victoire");
             keepGoing = true;
             msgtxt.textContent = "Bravo, tu as atteint 2048 !";
             msg.classList.add("show");
@@ -215,6 +216,7 @@
           }
     }
     if (!canMove()) {
+      if(!won)MathV7.resultat?.("Défaite");
       over = true;
       msgtxt.textContent = "Partie terminée. Score : " + score;
       msg.classList.add("show");

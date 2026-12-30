@@ -1,4 +1,4 @@
-"""Deux onglets Chromium. Transport local BroadcastChannel, sans compte de production."""
+"""Deux joueurs et un spectateur sur trois onglets Chromium. Transport local BroadcastChannel, sans compte de production."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 ROOT=Path(__file__).resolve().parents[1]
@@ -10,11 +10,11 @@ with sync_playwright() as pw:
     <button id="enLigne">Salons</button><small id="presents"></small><span id="invitations"></span>
     <dialog id="multiclub"><div id="salon"></div><p id="statutClub"></p></dialog>"""))
     pages=[]
-    for i in [0,1]:
+    for i in [0,1,-1]:
         p=context.new_page()
         p.set_default_timeout(6500)
         p.on("pageerror",lambda e: errors.append(str(e)))
-        p.goto("https://test.local/")
+        p.goto("https://test.local/?clubSalon=A12345" if i==1 else "https://test.local/")
         p.add_script_tag(content="const seat="+str(i)+";"+"""
         const $=id=>document.getElementById(id),el=(tag,t,c)=>{let b=document.createElement(tag);b.textContent=t;if(c)b.className=c;return b},
         button=(t,f)=>{let b=el('button',t);b.onclick=f;return b};
@@ -27,11 +27,20 @@ with sync_playwright() as pw:
         """)
         for path in ["jeux/commun/club/club.css","portail/club.css"]:p.add_style_tag(path=ROOT/path)
         for path in ["jeux/commun/club/moteur.js","jeux/commun/club/scene.js","jeux/commun/club/partie.js","portail/club.js"]:p.add_script_tag(path=ROOT/path)
-        p.click("#enLigne")
-        p.fill("#salon input","A12345")
-        p.get_by_text("Rejoindre",exact=True).click()
+        if i!=1:
+            p.click("#enLigne")
+            p.fill("#salon input","A12345")
+            p.get_by_text("Rejoindre" if i==0 else "Regarder",exact=True).click()
         p.wait_for_selector("canvas")
         pages.append(p)
+    pages[0].get_by_text('👏',exact=True).click()
+    pages[1].locator('.reactions125 output').filter(has_text='👏').wait_for()
+    assert "Spectateur" in pages[2].inner_text("#match h2")
+    assert pages[2].locator('.reactions125 button').count()==0
+    pages[1].evaluate("window.dispatchEvent(new Event('offline'))")
+    assert "Hors ligne" in pages[1].inner_text('#statutClub')
+    pages[1].evaluate("window.dispatchEvent(new Event('online'))")
+    pages[1].wait_for_function("document.querySelector('#statutClub').textContent===''")
     for k in range(5):
         p=pages[k%2]
         p.bring_to_front()
@@ -41,5 +50,5 @@ with sync_playwright() as pw:
             t.bring_to_front()
             t.locator('.consigne').filter(has_text='Victoire' if k==4 else ('Luc joue' if k%2 else 'Zoé joue')).wait_for()
     assert not errors,errors
-    print('Morpion terminé sur deux onglets : même vainqueur')
+    print('Morpion terminé avec spectateur après reconnexion : même vainqueur')
     browser.close()

@@ -1078,6 +1078,7 @@ function reward(w) {
   P.gold += gold;
   if (win) P.wins++;
   if (loss) P.losses++;
+    MathV7.resultat?.(win?"Victoire":loss?"Défaite":"Nul");
   P.xp += g;
   while (P.xp >= xpNeed(P.level)) {
     P.xp -= xpNeed(P.level);

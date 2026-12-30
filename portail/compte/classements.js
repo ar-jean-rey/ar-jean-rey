@@ -58,9 +58,11 @@
   function ligne(row, jeu, mesure) {
     const li = el("li", "", row.moi ? "monScore" : "");
     li.dataset.place = row.place;
-    const nom = el("span", row.pseudo);
+    const nom = el("button", row.pseudo,"pseudoTop125");
+    nom.onclick=()=>window.public125(row.fiche);
+    if(row.ecart)nom.append(el("small",(row.ecart>0?" ↑ ":" ↓ ")+Math.abs(row.ecart)));
     if (row.moi) nom.append(el("small"," · toi"));
-    li.append(el("b","#"+row.place),nom,el("strong",valeur(row.valeur,jeu,mesure)));
+    li.append(el("b",["","🥇","🥈","🥉"][row.place]||"#"+row.place),nom,el("strong",valeur(row.valeur,jeu,mesure)));
     return li;
   }
   async function afficher(actualiser = false) {
@@ -70,6 +72,8 @@
       b.setAttribute("aria-pressed", String(b.dataset.mode === mode));
     }
     $("champPeriode").hidden=$("periode").hidden=mode!=="trophees";
+    $("semaine125").hidden=mode==="trophees";
+    $("pseudo125").oninput=null;
     record.hidden = mode !== "record";
     for (const b of record.children) b.setAttribute("aria-pressed",String(b.dataset.id === mesure));
     $("mesureTop").textContent = mode === "record" ? titre : mode === "temps" ? "Temps de jeu" : "Trophées";
@@ -93,8 +97,9 @@
       const inscription = await window.inscriptionClassement;
       const aJour = actualiser && uid ? await window.actualiserRecords() : true;
       if (numero !== requete) return;
-      const fn = $("cercle")?.value ? "arcade_classement_amis" : "arcade_classement";
-      const params = {p_jeu:jeu,p_mesure:mode==="trophees" ? $("periode").value||mesure : mesure};
+      const fn="sport_top", hebdo=mode!=="trophees"&&!!$("sept125").checked;
+      if(hebdo)$("palmaresAide").textContent=mode==="temps"?"Temps ajouté depuis 7 jours.":"Records améliorés depuis 7 jours. Les autres restent à zéro.";
+      const params = {proches:!!$("cercle").value,hebdo,p_jeu:jeu,p_mesure:mode==="trophees" ? $("periode").value||mesure : mesure};
       const data = [], taille = 500;
       while (true) {
         const {data:page,error} = await db.rpc(fn,params).range(data.length,data.length+taille-1);
@@ -113,15 +118,31 @@
       etat.textContent = !data.length ? "Aucun résultat pour le moment." : "";
       if (inscription?.error) etat.textContent = "Profil non synchronisé. Enregistre ton profil pour réessayer.";
       else if (!aJour) etat.textContent += " Derniers résultats en ligne.";
-      liste.replaceChildren(...data.map(row=>ligne(row,jeu,mesure)));
+      const cle="rangs125."+JSON.stringify(params);
+      const anciens=read(cle,{}), rangs={};
+      for(const row of data)if(row.fiche){
+        rangs[row.fiche]=row.place;
+        if(anciens[row.fiche])row.ecart=anciens[row.fiche]-row.place;
+      }
+      save(cle,rangs);
+      const filtre=()=>{
+        const q=$("pseudo125").value.trim().toLowerCase();
+        const visibles=data.filter(r=>r.pseudo.toLowerCase().includes(q));
+        liste.replaceChildren(...visibles.map(row=>ligne(row,jeu,mesure)));
+        $("totalClassement").textContent=q?visibles.length+" / "+data.length:nombre.format(data.length)+(data.length===1?" joueur":" joueurs");
+        liste.scrollTop=0;
+      };
+      $("pseudo125").oninput=filtre;filtre();
       liste.scrollTop = 0;
     } catch {
       if (numero === requete) etat.textContent = "Classement indisponible. Réessaie plus tard.";
     }
   }
   if($("cercle")) $("cercle").onchange=()=>afficher();
+  $("sept125").onchange=()=>afficher();
   $("periode").onchange=()=>afficher();
   function ouvrir(jeu) {
+    $("pseudo125").value="";$("sept125").checked=false;
     choix.value = jeu || "tous";
     $("periode").value="trophees";
     mode = jeu ? "record" : $("topDefaut")?.value || "trophees";

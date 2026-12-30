@@ -9,6 +9,7 @@ const SceneClub=(()=>{
   return [400+(x-400)*(1020-v*.8)/660,v]
  }
  function draw(c,s,me){
+  palette[0]=(typeof document!=='undefined'&&typeof MathV7!=='undefined'&&MathV7.color?.('#69d6fc'))||'#69d6fc';
   if(typeof Disciplines!=='undefined'&&Disciplines.ids.includes(s.id))return Disciplines.dessin(c,s,me);
   const {id,players:a}=s;
   const rect=(x,y,w,h,fill,r=0)=>{c.fillStyle=fill;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()};
@@ -24,7 +25,10 @@ const SceneClub=(()=>{
   }
   if(id==='mini-foot'){
    rect(0,0,800,450,'#082e34');
-   for(let i=0;i<12;i++)rect(10+i*65,10,65,430,i%2?'#158265':'#17785f');
+   const sol=[['#158265','#17785f'],['#33739b','#387da4'],['#ad6245','#b86c4d'],['#46466e','#50507d']][s.stade||0];
+   for(let i=0;i<12;i++)rect(10+i*65,10,65,430,sol[i%2]);
+   if(s.stade===2)for(let i=0;i<100;i++)rect((i*311)%780+10,(i*71)%430+10,3,2,'#ffffff25');
+   if(s.stade===3)for(let i=0;i<8;i++)rect(50+100*i,3,35,3,'#fde1a5');
    const chalk='#c7f7dcaa';
    c.strokeStyle=chalk;c.lineWidth=2;
    c.strokeRect(10,10,780,430);
@@ -46,7 +50,7 @@ const SceneClub=(()=>{
     circle(p.x+2,p.y+5,22,'#08243280');
     circle(p.x,p.y,22,side===s.turn%2&&!s.rolling?white:'#12323c');
     circle(p.x,p.y,19,blue?'#1567ce':'#c13342');
-    circle(p.x,p.y,16,blue?'#27a9ff':'#ff6360');
+    circle(p.x,p.y,16,blue?palette[0]:'#ff6360');
     text(p.x,p.y,i%7+1,19)
    });
    const {x,y}=s.ball;

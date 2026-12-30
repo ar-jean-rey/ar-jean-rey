@@ -105,6 +105,7 @@ function play(c) {
     over = true;
     score[w ? turn : 0]++;
     if(w&&(!bot||turn===1))window.MathV7?.celebrer?.();
+    if(bot)MathV7.resultat?.(!w?"Nul":turn===1?"Victoire":"Défaite");
     if (w) w.forEach((i) => cells[i].classList.add("win"));
     $("msg").textContent = w
       ? bot

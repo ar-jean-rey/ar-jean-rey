@@ -114,6 +114,7 @@
     render();
     MathV7.verifier();
     schedule();
+    if(ended&&!local)MathV7.resultat?.(!ended.winner?"Nul":ended.winner==="w"?"Victoire":"Défaite");
   }
   function click(i) {
     if (!active || ended || (!local && s.turn === "b") || pending) return;

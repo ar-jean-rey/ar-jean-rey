@@ -34,6 +34,9 @@
  }
  async function act(action,param=room?.code,ami=''){
   if(busy)return;
+  if(['creer','rapide','public'].includes(action)&&games.some(g=>g.dossier===param&&g.maintenance)){
+   status.textContent='Jeu en maintenance.';return
+  }
   const t=token;busy=true;
   try{
    const data=await call(action,param,ami);
@@ -42,6 +45,7 @@
    status.textContent='';
    if(action==='quitter'){sessionStorage.removeItem(key);modal.close();return}
    if(!games.some(g=>g.dossier===data.jeu&&!g.hidden&&!g.deleted_at))throw Error('Jeu indisponible');
+   if(!room&&games.some(g=>g.dossier===data.jeu&&g.maintenance)&&!data.manche)throw Error('Jeu en maintenance.');
    if(data.moi>=0)sessionStorage.setItem(key,data.code);
    if(room&&room.manche===data.manche&&room.code===data.code&&room.noms.length===data.noms.length)return;
    stop();room=data;
@@ -58,8 +62,12 @@
  function lobby(r){
   const copy=button('Copier',async()=>{try{await navigator.clipboard.writeText(r.code);copy.textContent='Copié'}catch{status.textContent='Code à partager · '+r.code}});
   body.replaceChildren(row(el('h2',title(r.jeu)),button('Quitter',()=>{if(tournoi===r.code){reset();clan()}else act('quitter')})),
-   row(el('strong',r.code,'code'),copy),el('p',(r.ouvert?'Public':'Privé')+' · '+r.noms.length+' / '+r.places),
+   row(el('strong',r.code,'code'),copy,button('Copier le lien',async()=>{
+    const url=new URL(location.pathname,location.origin);url.searchParams.set('clubSalon',r.code);
+    try{await navigator.clipboard.writeText(url.href);status.textContent='Lien copié.'}catch{status.textContent=url.href}
+   })),el('p',(r.ouvert?'Public':'Privé')+' · '+r.noms.length+' / '+r.places),
    ...r.noms.map((n,i)=>el('p',n+(i===r.moi?' · toi':'')+(!i?' · hôte':''))));
+  if(r.moi<0){body.append(el('small','Spectateur · en attente du lancement'));return}
   if(r.moi===0&&r.noms.length>1){
    const b=button('Lancer',()=>act('lancer'));b.className='principal';body.append(b)
   }else body.append(el('small',r.moi?'En attente du lancement':'En attente d’un adversaire'))
@@ -82,7 +90,7 @@
   const seat=r.moi,host=!seat,hidden=['memory','flotte','croquis'].includes(r.jeu);
   const senders=[],buffer=[];
   let last=0,saved=0,sendMove,received=Date.now();
-  function receive({s}){if(room===r&&s?.id===r.jeu&&s.players?.length===r.noms.length){match?.set(s);received=Date.now()}}
+  function receive({s}){if(room===r&&s?.id===r.jeu&&s.players?.length===r.noms.length){match?.set(s);received=Date.now();status.textContent=''}}
   if(host){
    senders.push([-1,channel(r.canal,'vide',()=>{})]);
    r.clefs.forEach((id,i)=>{
@@ -108,6 +116,21 @@
   match=partieClub(root,r.jeu,{net:r,name:title(r.jeu)+(seat<0?' · Spectateur':''),hint:hints[r.jeu],
    send:(x,y,cmd,power)=>{if(buffer.length<64)buffer.push([x,y,cmd,power])},sync,again:()=>act('lancer'),
    leave:()=>{if(tournoi===r.code){reset();clan();return}if(host&&!confirm('Fermer la partie pour tous ?'))return;act('quitter')}});
+  const reactions=['👏','😂','👍','😮','😅'],affiche=el('output','');
+  let dernier=0,nettoyage;
+  const montrer=emoji=>{
+   if(!reactions.includes(emoji)||room!==r)return;
+   affiche.textContent=emoji;clearTimeout(nettoyage);nettoyage=setTimeout(()=>affiche.textContent='',1800)
+  };
+  if(r.canal){
+   const envoyer=channel('reactions-'+r.canal,'reaction',p=>montrer(p.emoji));
+   const barre=row(affiche);barre.classList.add('reactions125');
+   if(seat>=0)for(const e of reactions)barre.append(button(e,()=>{
+    if(Date.now()-dernier<1300)return;
+    dernier=Date.now();montrer(e);envoyer('reaction',{emoji:e})
+   }));
+   root.append(barre)
+  }
   presence();
   if(host){try{match.set(JSON.parse(sessionStorage.getItem(cache)))}catch{}}
   else{
@@ -188,7 +211,7 @@
   const join=()=>act('entrer',code.value.trim().toUpperCase());
   code.onkeydown=e=>{if(e.key==='Enter')join()};
   body.append(row(quick,button('Privé',()=>act('creer',choice.value)),button('Public',()=>act('public',choice.value))),
-   row(code,button('Rejoindre',join)));
+   row(code,button('Rejoindre',join),button('Regarder',()=>act('regarder',code.value.trim().toUpperCase()))));
   const prev=sessionStorage.getItem(key);if(prev)body.append(button('Reprendre · '+prev,()=>act('voir',prev)));
   body.append(button('Clan et tournoi',()=>clan()),row(el('h3','Salons publics'),button('Actualiser',refresh)),list)
  };
@@ -221,14 +244,35 @@
  window.majPresence=presence;
  window.rejoindreAmi=code=>{ouvrirClub();act('entrer',code)};
  document.addEventListener('visibilitychange',presence);
- window.addEventListener('online',()=>{
-   presence();
-   if(room&&modal.open){
-    const code=room.code,watch=room.moi<0;
-    reset();act(watch?'regarder':'voir',code)
-   }
+ let retour=null;
+ window.addEventListener('offline',()=>{
+   if(!room||!modal.open)return;
+   retour={code:room.code,watch:room.moi<0};
+   if(match&&room.moi===0)try{sessionStorage.setItem(key+'.'+room.code+'.'+room.manche,JSON.stringify(match.state))}catch{}
+   stop();token++;busy=false;status.textContent='Hors ligne · reconnexion automatique…'
  });
+ async function reprendre(){
+  if(!retour||!modal.open||room?.code!==retour.code){retour=null;return}
+  if(!navigator.onLine)return;
+  const cible=retour;room=null;
+  await act(cible.watch?'regarder':'voir',cible.code);
+  if(!room&&retour===cible&&modal.open&&status.textContent.includes('Connexion')){
+   room={code:cible.code,moi:cible.watch?-1:1};setTimeout(reprendre,2500)
+  }else retour=null
+ }
+ window.addEventListener('online',()=>{presence();reprendre()});
+ const lien=new URL(location.href).searchParams.get('clubSalon');
+ if(lien&&/^[a-z0-9]{6}$/i.test(lien)){
+  const entrer=()=>{
+   if(document.body.classList.contains('avantProfil')||!games.length)return;
+   clearInterval(attente);
+   if(!uid){status.textContent='Connecte-toi pour rejoindre le salon.';ouvrirClub();return}
+   const url=new URL(location.href);url.searchParams.delete('clubSalon');history.replaceState(null,'',url);
+   rejoindreAmi(lien.toUpperCase())
+  };
+  const attente=setInterval(entrer,400)
+ }
  presence();setInterval(()=>{if(!document.hidden)presence()},10000);
  const game=new URL(location.href).searchParams.get('club');
- if(uid&&capacitesClub[game])ouvrirClub(game)
+ if(!lien&&uid&&capacitesClub[game])ouvrirClub(game)
 })();

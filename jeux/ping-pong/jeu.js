@@ -174,6 +174,7 @@
         go.textContent = fin ? "Rejouer" : "Manche suivante";
         if (fin) manches = null;
       } else go.textContent = "Rejouer";
+    if(!manches&&!mathLocal)MathV7.resultat?.(ps>as?"Victoire":"Défaite");
       if(maximum)t.textContent+=" · "+maximum+(maximum===1?" renvoi":" renvois")+" au mieux";
       msg.classList.remove("hide");
     }

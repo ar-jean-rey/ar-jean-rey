@@ -65,6 +65,11 @@ const ArcadeClub=(()=>{
   {name:'La grande traversée',cup:[728,223],walls:[[230,0,46,450],[523,0,40,450]],tunnel:[166,126,332,125],portal:[442,328,621,333],trees:[[397,189],[676,300]],water:[[295,246,82,56]]},
   {name:'Le delta',cup:[720,65],walls:[[390,0,45,230],[555,226,40,224]],water:[[265,65,56,238]],trees:[[200,182],[452,305],[674,174]]},
   {name:'La passerelle',cup:[704,372],walls:[[328,0,68,450],[539,138,52,312]],tunnel:[223,330,475,88],trees:[[188,136],[650,270]]},
+  {name:'La digue',cup:[711,333],walls:[[330,125,52,325]],water:[[481,0,85,214]],trees:[[212,192],[625,288]]},
+  {name:'Le raccourci',cup:[687,96],walls:[[420,0,45,450]],portal:[262,325,554,116],trees:[[250,90],[534,293]]},
+  {name:'Le canyon',cup:[707,224],walls:[[248,0,54,292],[480,163,58,287]],water:[[319,175,89,80]]},
+  {name:'Le moulin',cup:[722,364],walls:[[253,0,44,450],[560,0,45,244]],tunnel:[184,124,380,125],trees:[[441,222],[642,345]]},
+  {name:'La baie',cup:[699,97],walls:[[545,164,50,286]],water:[[300,0,95,450]],portal:[212,137,469,336],trees:[[460,221],[633,128]]},
   {name:'Retour au phare',cup:[716,235],walls:[[210,0,38,450],[551,0,48,450]],portal:[159,321,312,202],tunnel:[473,116,655,334],water:[[290,312,220,85]],trees:[[475,248],[636,117]]}
  ];
  function signal(s,type,x,y){s.fx={type,x,y,t:s.t,seq:(s.fx?.seq||0)+1}}
@@ -129,6 +134,7 @@ const ArcadeClub=(()=>{
   ['1-4-1',[[49,225],[211,60],[211,390],[123,225],[238,165],[238,285],[342,225]]]
  ];
  function formation(s){
+  s.stade??=rnd(4);
   const previous=tactiques.findIndex(([nom])=>nom===s.disposition);
   const [nom,positions]=tactiques[previous<0?rnd(tactiques.length):(previous+1+rnd(tactiques.length-1))%tactiques.length];
   s.disposition=nom;
@@ -199,7 +205,7 @@ const ArcadeClub=(()=>{
    }
   }
   for(const p of all){
-   const f=p===s.ball?.969:.945;
+   const f=(p===s.ball?.969:.945)+(s.stade===1?.008:s.stade===2?-.009:0);
    p.vx*=f;p.vy*=f;if(Math.hypot(p.vx,p.vy)<.18)p.vx=p.vy=0
   }
   if(all.every(p=>!p.vx&&!p.vy)){s.rolling=false;nextSeat(s,1-s.turn%2)}

@@ -54,8 +54,8 @@
      if(acte==='suspendre'&&!confirm('Suspendre les salons 24 h pour '+t.pseudo+' ?'))return;
      try{await action(acte,t.numero);await charger()}catch(e){etat.textContent=e.message}
     };
-    line.append(el('strong',t.pseudo||'Sans pseudo'),el('p',t.motif),
-     button('Classer',()=>regler('classer')),button('Suspendre 24 h',()=>regler('suspendre')));
+    line.append(el('small','À traiter · '+t.numero),el('strong',t.pseudo||'Sans pseudo'),el('p',t.motif),
+     button('Marquer traité',()=>regler('classer')),button('Suspendre 24 h',()=>regler('suspendre')));
     liste.append(line)
    }
    if(!admin)return;

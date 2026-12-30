@@ -82,6 +82,7 @@ function renderAdminGames() {
       } else {
         actions.append(
           button("Modifier", () => editGame(g)),
+          button(g.maintenance?"Rouvrir":"Maintenance",()=>changeGame(g,{maintenance:!g.maintenance})),
           button(g.hidden ? "Afficher" : "Masquer", () =>
             changeGame(g, { hidden: !g.hidden }),
           ),
