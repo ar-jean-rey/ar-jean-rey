@@ -29,10 +29,12 @@
   function togglePause() {
     if (state === "play") {
       state = "paused";
+      confortJeu.etatPartie?.(state === "paused");
       cancelAnimationFrame(raf);
       pause.textContent = "Reprendre";
     } else if (state === "paused") {
       state = "play";
+      confortJeu.etatPartie?.(state === "paused");
       pause.textContent = "Pause";
       loop();
     }
@@ -65,6 +67,7 @@
     timer = 40;
     frame = 0;
     state = "play";
+    confortJeu.etatPartie?.(state === "paused");
     msg.classList.add("hide");
     cancelAnimationFrame(raf);
     loop();

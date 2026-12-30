@@ -854,6 +854,7 @@ const CARDS = [
 
 function cards() {
   paused = true;
+  confortJeu.etatPartie?.(paused);
   offer = [...CARDS.keys()].sort(() => Math.random() - 0.5).slice(0, 3);
   $("menu").style.display = "block";
   $("menu").innerHTML =
@@ -1251,6 +1252,7 @@ function newGame(m) {
   running = false;
   playing = true;
   paused = false;
+  confortJeu.etatPartie?.(paused);
   speed = 1;
   sel = null;
   cd = [0, 0, 0];
@@ -1271,6 +1273,7 @@ function menu() {
   playing = false;
   running = false;
   paused = false;
+  confortJeu.etatPartie?.(paused);
   $("top").style.display = "none";
   $("bar").style.display = "none";
   $("menu").style.display = "block";
@@ -1468,6 +1471,7 @@ document.addEventListener("click", (e) => {
     ui();
   } else if (act == "pause") {
     paused = !paused;
+    confortJeu.etatPartie?.(paused);
     ui();
   } else if (act == "menu") {
     menu();
@@ -1489,6 +1493,7 @@ document.addEventListener("click", (e) => {
   } else if (act == "card") {
     CARDS[+arg][1]();
     paused = false;
+    confortJeu.etatPartie?.(paused);
     $("menu").style.display = "none";
     ui();
   }

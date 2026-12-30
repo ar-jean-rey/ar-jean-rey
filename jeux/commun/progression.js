@@ -113,7 +113,8 @@
       ],
     };
     window.gameMenu ??= [];
-    const acquis=safeGet('math.v71.progress.'+c.id,{}).ach?.length||0;
+    const acquis=safeGet('math.v71.progress.'+c.id,{})?.ach?.length||0;
+    dernierTemps=confortJeu.temps();
     for(const [seuil,key,label,couleur] of [[1,'menthe','Menthe','#54efb8'],[5,'peche','Pêche','#ffac87'],[10,'lilas','Lilas','#d2a2ff']]){
       if(acquis>=seuil){skins[key]=label;colors[key]=couleur}
     }
@@ -264,6 +265,14 @@
       }
     }
   }
+  let dernierTemps=0;
+  function tempsSession(){
+    const n=Math.floor((confortJeu.temps()-dernierTemps)/1000);
+    if(n>0&&state){
+      dernierTemps+=n*1000;
+      if(!conf.essai?.()&&!stockageJeux.isole&&!adminUsed)state.seconds+=n;
+    }
+  }
   function tick() {
     if (
       !conf ||
@@ -275,7 +284,7 @@
       adminUsed
     )
       return;
-    state.seconds += 5;
+    tempsSession();
     verifier(true);
   }
   function nonce() {
@@ -408,7 +417,9 @@
       if(!conf||adminUsed||conf.essai?.()||stockageJeux.isole)return;
       try{parent.noterFin?.(conf.id,issue)}catch{}
     },
+    tempsSession:()=>confortJeu.temps(),
     terminer() {
+      tempsSession();
       verifier(true);
       return progress();
     },

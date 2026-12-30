@@ -283,7 +283,9 @@ function record() {
   if (!current) return;
   window.dispatchEvent(new Event("jeu:sortie"));
   stats[current.url] ??= { plays: 0, seconds: 0 };
-  stats[current.url].seconds += (Date.now() - started) / 1000;
+  const jeu=$("frame").contentDocument?.defaultView?.MathV7;
+  const temps=jeu?.tempsSession?.()??(current.dossier||!started?0:Date.now()-started);
+  stats[current.url].seconds += Math.max(0,Math.floor(temps/1000));
   save("jeux_stats", stats);
 }
 function sortieConfirmee(){
@@ -307,7 +309,7 @@ function openGame(g) {
   save("reprise.derniere", nouvellesManches.has(g.dossier) ? null : dossierJeu(g.url) || null);
   $("frame").dataset.libre = modeLibre ? "1" : "0";
   $("frame").dataset.profil = stockageJeux.actif;
-  started = Date.now();
+  started = 0;
   stats[g.url] ??= { plays: 0, seconds: 0 };
   stats[g.url].plays++;
   save("jeux_stats", stats);
@@ -367,7 +369,7 @@ function loadFrame() {
     if (current !== lancement || frame.dataset.lancement !== numero) return;
     $("frame").src =
     dossier
-      ? new URL("jeux/" + dossier + "/index.html?v=125", document.baseURI).href
+      ? new URL("jeux/" + dossier + "/index.html?v=126", document.baseURI).href
       : current.url;
   };
   if (local) Promise.allSettled([premierDecor,window.restaurerJeu?.(dossier)]).then(charger);
@@ -406,7 +408,7 @@ $("decouvrir").onclick=allerAuCatalogue;
 $("resetRecherche").onclick=()=>{navigate("Accueil");allerAuCatalogue()};
 let dernierHasard;
 $("random").onclick=()=>{
-  const liste=filtered();
+  const liste=filtered().filter(g=>!g.maintenance);
   const choix=liste.length>1?liste.filter(g=>g.url!==dernierHasard):liste;
   const jeu=choix[Math.floor(Math.random()*choix.length)];
   if(jeu){dernierHasard=jeu.url;presenter(jeu)}
@@ -431,6 +433,7 @@ $("profilHaut").onclick=()=>$("ouvrirProfil").click();
 $("mobileMenu").onclick=()=>$("ouvrirMenu").click();
 $("back").onclick = closeGame;
 function afficherPartie() {
+  if(!started)started=Date.now();
   $("gameLoading").hidden = true;
   $("frame").inert = false;
   $("frame").focus();

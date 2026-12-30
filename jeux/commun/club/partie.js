@@ -30,8 +30,8 @@ function partieClub(root,id,options={}){
  const online=button('En ligne',()=>{if(parent!==window)parent.ouvrirClub?.(id);else location.href='../../?club='+id});
  let guess=-1;
  const pass=button('Faire deviner',()=>{guess=s.turn;pass.hidden=true});
- const pause=button('Pause',()=>{paused=!paused;pause.textContent=paused?'Reprendre':'Pause';save()});
- const again=button(net?'Revanche':'Rejouer',()=>{if(net)return options.again();guess=-1;s=local?engine.start(id,2):fresh();done=paused=false;started=true;pause.textContent='Pause';save();controls()});
+ const pause=button('Pause',()=>{paused=!paused;confortJeu.etatPartie(paused);held.clear();cancel();pause.textContent=paused?'Reprendre':'Pause';save()});
+ const again=button(net?'Revanche':'Rejouer',()=>{if(net)return options.again();guess=-1;const stade=s.stade;s=local?engine.start(id,2):fresh();if(id==='mini-foot')s.stade=stade;done=paused=false;confortJeu.etatPartie(false);cancel();held.clear();started=true;pause.textContent='Pause';save();controls()});
  const leave=button('Retour',()=>options.leave?.());
  function controls(){
   stade.hidden=started||id!=='mini-foot';
@@ -47,7 +47,7 @@ function partieClub(root,id,options={}){
   try{stockageJeux.setItem(key,JSON.stringify({stats,game:local||done||nouvellesManches.has(id)?null:s}))}catch(e){MathV7.storageError(e,'write')}
  }
  function finish(){
-  done=true;
+  done=true;if(!net)confortJeu.etatPartie(true);
   const victory=s.win===-4||s.win===-3&&me>0&&s.players[me]?.hp||s.win>=0&&s.win===(['mini-foot','clash-royal'].includes(id)?me%2:me);
   if(me>=0){
    if(net||(!local&&!MathV7.isTest()))try{
@@ -130,7 +130,7 @@ function partieClub(root,id,options={}){
  }
  function charge(){return Math.max(0,Math.min(1,aim.d/(glisse?241:200)))}
  canvas.onpointerdown=e=>{
-  if(aim||e.button!==0)return;
+  if(aim||e.button!==0||me<0||(!net&&confortJeu.pause))return;
   canvas.setPointerCapture(e.pointerId);lastPoint=null;
   if(charged)aiming(e);else pointer(e)
  };
@@ -305,7 +305,7 @@ function partieClub(root,id,options={}){
   if(msg.textContent!==message)msg.textContent=message;
  }
  const held=new Set(),bindings={z:'up',q:'left',s:'down',d:'right',arrowup:'up',arrowleft:'left',arrowdown:'down',arrowright:'right',' ':'action'};
- const mobile=['snake','slitherio','agario','diepio','survit-au-zombit','2048','jeu-de-voiture','ping-pong','badminton','restaurant','parkour','air-hockey','robots','blindes','cache-cache','obstacles'].includes(id);
+ const mobile=['regate','snake','slitherio','agario','diepio','survit-au-zombit','2048','jeu-de-voiture','ping-pong','badminton','restaurant','parkour','air-hockey','robots','blindes','cache-cache','obstacles'].includes(id);
  const keys=new AbortController();
  let lastMove=0;
  function clavier(e){
@@ -320,12 +320,19 @@ function partieClub(root,id,options={}){
    if(sens>=0)command(me,100+sens*200,225);
    return
   }
-  if(id==='parkour'||id==='obstacles'||id==='jeu-de-voiture'){
-   const lane=id==='parkour'?p.lane:p.y;
-   const n=id==='parkour'?3:5;
-   const pos=Math.max(0,Math.min(n-1,lane+(k==='right'||k==='down'?1:k==='left'||k==='up'&&id!=='parkour'?-1:0)));
-   if(id==='parkour')command(me,(pos+.5)*800/n,240);
-   else command(me,400,(pos+.5)*90);
+  if(id==='regate'||id==='parkour'){
+   const decalage=k==='left'?-1:k==='right'?1:0;
+   if(decalage||id==='parkour'&&(k==='up'||k==='action')){
+    const voie=Math.max(0,Math.min(2,p.lane+decalage));
+    command(me,(voie+.5)*800/3,240,decalage?'voie':'saut')
+   }
+   return
+  }
+  if(id==='obstacles'||id==='jeu-de-voiture'){
+   const lane=p.y;
+   const n=5;
+   const pos=Math.max(0,Math.min(n-1,lane+(k==='right'||k==='down'?1:k==='left'||k==='up'?-1:0)));
+   command(me,400,(pos+.5)*90);
    return
   }
   if(k==='action'){if(id==='restaurant'||id==='badminton'){held.clear();command(me,p.x,p.y,'frappe')}return}
@@ -345,7 +352,7 @@ function partieClub(root,id,options={}){
  }
  function frame(t){
   if(!net&&document.hidden){old=0;raf=requestAnimationFrame(frame);return}
-  if(!net&&confortJeu.pause){held.clear();old=t;raf=requestAnimationFrame(frame);return}
+  if(!net&&confortJeu.pause){held.clear();cancel();old=t;raf=requestAnimationFrame(frame);return}
   marche(t);
   delta+=Math.min(150,t-(old||t));old=t;
   if(started&&!paused&&!done&&me===0){

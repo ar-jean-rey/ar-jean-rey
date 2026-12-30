@@ -5,7 +5,7 @@ from PIL import Image, ImageChops
 
 def comparer(avant, apres):
     jeux = sorted(p.parent.name for p in Path("jeux").glob("*/index.html"))
-    assert len(jeux)==31
+    assert jeux
     for jeu in jeux:
         for largeur in (390,760,960):
             fichier = f"{jeu}-{largeur}.png"

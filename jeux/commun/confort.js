@@ -14,6 +14,7 @@ const confortJeu = (() => {
   }
   const reg = {
     touches: {},
+    taillePad: 48,
     volume: 80,
     ambiance: 60,
     avis: true,
@@ -39,8 +40,30 @@ const confortJeu = (() => {
     enAttente = false,
     reprise,
     cible,
-    entrainement = false,
+    pausePartie = false,
     racine;
+  // Le temps actif est commun au profil, aux chronos et au classement.
+  let origine=performance.now(), cumul=0, suspendu=document.hidden;
+  const attente=new Set();
+  const temps=()=>cumul+(suspendu?0:performance.now()-origine);
+  function horloge(){
+    const stop=pause||pausePartie||document.hidden;
+    if(stop===suspendu)return;
+    cumul=temps();origine=performance.now();suspendu=stop;
+    for(const t of attente)stop?t.arret():t.depart()
+  }
+  function delai(fn,ms){
+    let timer,fin=temps()+ms;
+    const t={
+      arret(){clearTimeout(timer)},
+      depart(){timer=setTimeout(()=>{attente.delete(t);fn()},Math.max(0,fin-temps()))},
+      annuler(){t.arret();attente.delete(t)}
+    };
+    attente.add(t);
+    if(!suspendu)t.depart();
+    return t
+  }
+  document.addEventListener("visibilitychange",horloge);
   const touches = new Set();
   const clavier = (key, type) => {
     const code =
@@ -49,7 +72,7 @@ const confortJeu = (() => {
         : key.length === 1
           ? "Key" + key.toUpperCase()
           : key;
-    (document.activeElement || document.body).dispatchEvent(
+    document.body.dispatchEvent(
       new KeyboardEvent(type, { key, code, bubbles: true, cancelable: true }),
     );
   };
@@ -59,6 +82,7 @@ const confortJeu = (() => {
       (e) => {
         if (
           !e.isTrusted ||
+          id === "pendu" ||
           e.metaKey ||
           e.ctrlKey ||
           e.altKey ||
@@ -91,18 +115,18 @@ const confortJeu = (() => {
   }
   const animer = (fn) =>
     requestAnimationFrame(function attendre(t) {
-      if (pause || (entrainement && Math.floor(t / 16.667) % 4 === 0))
+      if (pause || document.hidden)
         requestAnimationFrame(attendre);
       else fn(t);
     });
   function intervalle(fn, delai, ...args) {
     return setInterval(() => {
-      if (!pause) fn(...args);
+      if (!pause && !document.hidden) fn(...args);
     }, delai);
   }
   function interrompre(manuel=false) {
     if (enAttente || pause || !racine || (manuel!==true && !reg.pauseAuto)) return;
-    pause = true;
+    pause = true;horloge();
     const p=lire("math.v71.progress."+id,{})||{};
     const liste=tropheesJeu(id,p);
     const acquis=liste.filter(t=>t[3]).length;
@@ -141,33 +165,27 @@ const confortJeu = (() => {
     <label>Couleur du jeu<input type="color" data-reg="couleur"></label><p id="contraste"></p></details>
     <label><span><input type="checkbox" data-reg="pauseAuto"> Pause en arrière-plan</span></label>
     <label><span><input type="checkbox" data-reg="instant"> Reprendre sans décompte</span></label>
-    <button id="ralenti">Ralenti sans sauvegarde</button>`;
+`;
     root.append(panneau);
     const commandes = document.createElement("button");
     commandes.textContent = "Réglages";
     commandes.id = "confort";
     q("#launchers").append(commandes);
     const fermer = () => {
-      pause = false;
+      panneau.querySelector("output").textContent="";
+      pause = false;horloge();cible=null;
       q("#launchers").hidden = true;
       q("#ouvrir").setAttribute("aria-expanded", "false");
       q("#ouvrir").focus();
     };
     panneau.onclose = fermer;
     commandes.onclick = () => {
-      pause = true;
+      pause = true;horloge();
       panneau.showModal();
       q("#objectifSuivi").textContent = objectif();
     };
     q("#quitterConfort").onclick = () => panneau.close();
-    q("#ralenti").onclick = () => {
-      entrainement = true;
-      stockageJeux.isoler();
-      panneau.close();
-      MathV7.notice(
-        "Relance le jeu pour quitter le ralenti.",
-      );
-    };
+
     reprise = document.createElement("dialog");
     reprise.innerHTML =
       `<h2>Pause</h2><small></small><strong></strong>
@@ -178,7 +196,7 @@ const confortJeu = (() => {
     root.append(reprise);
     reprise.oncancel = (e) => e.preventDefault();
     reprise.querySelector("button").onclick = (e) => {
-      if(reg.instant){reprise.close();pause=false;return}
+      if(reg.instant){reprise.close();pause=false;horloge();return}
       enAttente = true;
       e.target.disabled = true;
       let reste = 3;
@@ -190,7 +208,7 @@ const confortJeu = (() => {
         }
         clearInterval(minuteur);
         reprise.close();
-        pause = enAttente = false;
+        pause = enAttente = false;horloge();
         e.target.disabled = false;
         e.target.textContent = "Reprendre";
       }, 1000);
@@ -216,7 +234,7 @@ const confortJeu = (() => {
             "origine");
         b.onclick = () => {
           cible = action;
-          q("output").textContent = "Appuie sur une touche";
+          panneau.querySelector("output").textContent = "Appuie sur une touche";
           b.focus();
         };
         div.append(b);
@@ -226,7 +244,7 @@ const confortJeu = (() => {
     panneau.addEventListener("keydown", (e) => {
       if (!cible) return;
       if (e.key === "Escape") {
-        e.preventDefault();e.stopPropagation();q("output").textContent = "Annulé";
+        e.preventDefault();e.stopPropagation();panneau.querySelector("output").textContent = "Annulé";
         cible = null;
         return;
       }
@@ -239,7 +257,7 @@ const confortJeu = (() => {
         e.altKey ||
         (reg.touches[k] && reg.touches[k] !== cible)
       ) {
-        q("output").textContent = "Touche indisponible";
+        panneau.querySelector("output").textContent = "Touche indisponible";
         return;
       }
       for (const nom in reg.touches)
@@ -248,7 +266,7 @@ const confortJeu = (() => {
       cible = null;
       sauver();
       liste();
-      q("output").textContent = "Enregistré";
+      panneau.querySelector("output").textContent = "Enregistré";
     });
     for (const b of panneau.querySelectorAll("[data-clavier]"))
       b.onclick = () => {
@@ -263,14 +281,14 @@ const confortJeu = (() => {
       "position:fixed;touch-action:none;display:flex;gap:3px;align-items:center";
     root.append(pad);
     function placer() {
-      pad.style.display = reg.pad ? "flex" : "none";
+      pad.style.display = reg.pad && pad.childElementCount ? "flex" : "none";
       const taille = Math.min(
-        reg.taillePad || 42,
+        reg.taillePad || 48,
         Math.floor(innerWidth / 2) - 4,
       );
       for (const b of pad.children)
         b.style.cssText =
-          "padding:0;width:" +
+          "padding:0;min-width:50px;width:" +
           taille +
           "px;height:" +
           taille +
@@ -292,7 +310,20 @@ const confortJeu = (() => {
           ),
         ) + "px";
     }
-    const boutons = id === "survit-au-zombit" ? [[" ", "Dash"]] : [[" ", "Action"], ["Shift", "Dash"]];
+    const action = ["agario","badminton","casse-brique","diepio","dino","doodle","fish",
+      "flappy-birth","geometry-dash","invasion","jeu-de-voiture","parkour","restaurant",
+      "slitherio","tetris","traineau-du-pere-noel"].includes(id);
+    const boutons = action ? [[" ", "Action"]] : [];
+    if(id==="slitherio")boutons.push(["Shift","Dash"]);
+    if(id==="survit-au-zombit")boutons.push([" ","Dash"],["e","Pouvoir"]);
+    if(!boutons.length){
+      for(const nom of ["pad","gauche","taillePad"])q('[data-reg="'+nom+'"]').closest("label").hidden=true;
+    }
+    if (id === "pendu") q("#actionsTouches").closest("details").hidden = true;
+    if (id !== "jeu-de-voiture") q('[data-reg="ambiance"]').closest("label").hidden = true;
+    if (!["jeu-de-voiture","fish","tower-defence","survit-au-zombit","traineau-du-pere-noel","gere-ton-village"].includes(id))
+      q('[data-reg="pixels"]').closest("label").hidden = true;
+    pad.id="actionsTactiles";
     boutons.forEach(([key, titre]) => {
       const b = document.createElement("button");
       b.textContent = titre;
@@ -353,7 +384,7 @@ const confortJeu = (() => {
     }
     let nomPad = "";
     setInterval(() => {
-      if (document.hidden) return;
+      if (document.hidden || reprise.open) return;
       let manette;
       try {
         manette = Array.from(navigator.getGamepads?.() || []).find(Boolean);
@@ -413,6 +444,8 @@ const confortJeu = (() => {
     audio,
     installer,
     objectif,
+    temps,delai,
+    etatPartie(arret){pausePartie=!!arret;horloge()},
     suspendre:()=>interrompre(true),
     get pause() {
       return pause;

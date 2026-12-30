@@ -166,7 +166,7 @@ const Disciplines=(()=>{
   }
   if(id==='regate'||id==='parkour'){
    p.lane=clamp(Math.floor(x/266.67),0,2);
-   if(id==='parkour'&&p.alt===0)p.vz=13;
+   if(id==='parkour'&&cmd!=='voie'&&p.alt===0)p.vz=13;
   }
   if(id==='robots'){
    if(!p.hp)return;

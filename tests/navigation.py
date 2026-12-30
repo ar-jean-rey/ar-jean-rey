@@ -168,7 +168,9 @@ async def run():
             await p.close()
             assert not errors,errors
         print("Calendrier, aperçu admin et Carnaval sur sept jeux OK")
-        for path in sorted(ROOT.glob('jeux/*/index.html')):
+        chemins=sorted(ROOT.glob('jeux/*/index.html'))
+        assert len(chemins)==50
+        for path in chemins:
             name=path.parent.name
             p=await page()
             errors=[]
@@ -179,6 +181,16 @@ async def run():
                 await p.goto('https://test.local/jeux/'+name+'/index.html')
                 await p.wait_for_function('id=>document.documentElement.dataset.mathGame===id',arg=name)
                 assert await p.evaluate("""()=>Array.from(document.querySelectorAll('h1,h2,h3,button')).every(n=>getComputedStyle(n).textShadow==='none')""")
+                if name=='memory':
+                    await p.evaluate("""()=>{
+                      const cartes=[...document.querySelectorAll('.card')];
+                      cartes[0].click();cartes.find(b=>b.dataset.e!==cartes[0].dataset.e).click();
+                      confortJeu.reg.instant=true;confortJeu.suspendre()
+                    }""")
+                    await p.wait_for_timeout(900)
+                    assert await p.locator('.card.on').count()==2
+                    await p.locator('#pauseRapide button').click()
+                    await p.wait_for_function("document.querySelectorAll('.card.on').length===0")
                 if name=='flappy-birth':
                     await p.keyboard.press('Space')
                     await p.wait_for_function("document.querySelector('#go').textContent==='Rejouer'",timeout=14000)
@@ -191,9 +203,15 @@ async def run():
                     await p.wait_for_timeout(350)
                     assert await pause.evaluate('b=>b.isConnected')
                     await p.locator('#top [data-a="pause"]').click()
+                    avant=await p.evaluate('confortJeu.temps()')
+                    await p.wait_for_timeout(100)
+                    assert avant==await p.evaluate('confortJeu.temps()')
                     assert await p.locator('#top [data-a="wave"]').is_disabled()
                     await p.locator('#top [data-a="pause"]').click()
                     await p.locator('#top [data-a="wave"]').click()
+                    avant=await p.evaluate('confortJeu.temps()')
+                    await p.wait_for_timeout(100)
+                    assert avant<await p.evaluate('confortJeu.temps()')
                     assert await p.locator('#top [data-a="wave"]').is_disabled()
                     await p.locator('#top [data-a="spd"]').click()
                     assert '2x' in await p.inner_text('#top')
@@ -301,11 +319,14 @@ async def run():
                 # Vérifications des boutons communs sur chaque jeu, avec stockage isolé.
                 await p.locator('#ouvrir').click()
                 await p.locator('#confort').click()
-                for key in ['zqsd','wasd','']:
-                    await p.locator(f'button[data-clavier="{key}"]').click()
-                for b in await p.locator('#actionsTouches button').all():
-                    await b.click()
-                    await p.keyboard.press('Escape')
+                if name=='pendu':
+                    assert await p.locator('#actionsTouches').is_hidden()
+                else:
+                    for key in ['zqsd','wasd','']:
+                        await p.locator(f'button[data-clavier="{key}"]').click()
+                    for b in await p.locator('#actionsTouches button').all():
+                        await b.click()
+                        await p.keyboard.press('Escape')
                 await p.locator('#quitterConfort').click()
                 await p.locator('#launchers').wait_for(state='hidden')
                 await p.locator('#ouvrir').click()
@@ -331,17 +352,41 @@ async def run():
                         except Exception as e:
                             if 'Timeout' not in str(e):raise
                 print('Contrôle',name,essais,'actions propres au jeu',flush=True)
+                if name=='dino':
+                    await p.evaluate("stockageJeux.setItem('confort.dino',JSON.stringify({pad:true}))")
+                    await p.set_viewport_size(dict(width=390,height=780))
                 await p.goto("https://test.local/jeux/"+name+"/index.html")
+                if name=='dino':
+                    await p.evaluate('''()=>{
+                      window.gestes=[];
+                      for (const type of ['keydown','keyup'])
+                        window.addEventListener(type,e=>gestes.push(e.code),true)
+                    }''')
+                    await p.locator('#actionsTactiles button').click()
+                    assert await p.evaluate('gestes')==['Space','Space']
                 await p.locator('#ouvrir').click()
                 if name in ['badminton','restaurant','basket']:
                     await p.locator('#pauseDirecte').click()
                 else:
                     await p.locator('button#open').click()
                     await p.locator('#pausePartie').click()
+                avant=await p.evaluate('MathV7.tempsSession()')
+                await p.wait_for_timeout(90)
+                assert avant==await p.evaluate('MathV7.tempsSession()'), 'Temps ajouté pendant la pause'
                 assert await p.locator('#pauseRapide progress').evaluate('n=>n.max>1 && n.value<=n.max')
-                reprise=p.locator('.commandesJeu dialog[open] button').first
+                reprise=p.locator('#pauseRapide button')
                 await reprise.click()
-                assert await reprise.is_disabled() or not await reprise.is_visible()
+                if await p.evaluate('confortJeu.reg.instant'):
+                    assert not await reprise.is_visible()
+                    assert not await p.evaluate('confortJeu.pause')
+                else:
+                    assert await reprise.is_disabled()
+                actions=await p.locator('#actionsTactiles button').all_text_contents()
+                if name in ['2048','puzzle','morpion','mini-golf','billard','memory','flotte','echecs','regate']:
+                    assert not actions,actions
+                if name in ['badminton','restaurant','parkour','dino','invasion']:
+                    assert actions==['Action'],actions
+                print('Pause stable et commandes',name,actions,flush=True)
             except Exception as e: errors.append(str(e)[:175])
             finally: await p.close()
             print(name,errors or 'OK',flush=True)

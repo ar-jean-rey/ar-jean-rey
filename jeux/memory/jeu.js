@@ -81,7 +81,7 @@
   confortJeu.intervalle(() => {
     if (!done && started)
       document.getElementById("memTime").textContent =
-        Math.floor((Date.now() - started) / 1000) + " s";
+        Math.floor((confortJeu.temps() - started) / 1000) + " s";
   }, 250);
   function shuffle(a) {
     for (var i = a.length - 1; i > 0; i--) {
@@ -136,7 +136,7 @@
   function flip(b) {
     if (lock || b.classList.contains("on") || b.classList.contains("ok"))
       return;
-    if (!started) started = Date.now();
+    if (!started) started = confortJeu.temps();
     b.classList.add("on");
     if (sonMemoire && window.AudioContext) {
       synthe ??= new AudioContext();
@@ -165,7 +165,7 @@
       show();
       if (pairs === total) {
         done = true;
-        var sec = Math.floor((Date.now() - started) / 1000),
+        var sec = Math.floor((confortJeu.temps() - started) / 1000),
           key = "math.v7.memory." + total,
           record = false;
         try {
@@ -184,7 +184,7 @@
       lock = true;
       show();
       var round = epoch;
-      setTimeout(function () {
+      confortJeu.delai(function () {
         if (round !== epoch) return;
         a.classList.remove("on");
         b.classList.remove("on");
@@ -192,6 +192,7 @@
       }, 750);
     }
   }
+  window.recommencerManche=start;
   document.getElementById("n").onclick = start;
   document.getElementById("memLevel").onchange = start;
   document.getElementById("memTheme").onchange = start;
@@ -232,14 +233,14 @@
   );
   function mathPeek() {
     if (done || lock) throw Error("Commence une partie");
-    if (!started) started = Date.now();
+    if (!started) started = confortJeu.temps();
     const epoch0 = epoch,
       cards = [...g.children].filter(
         (c) => !c.classList.contains("on") && !c.classList.contains("ok"),
       );
     lock = true;
     cards.forEach((c) => c.classList.add("on"));
-    setTimeout(() => {
+    confortJeu.delai(() => {
       if (epoch !== epoch0) return;
       cards.forEach((c) => c.classList.remove("on"));
       lock = false;

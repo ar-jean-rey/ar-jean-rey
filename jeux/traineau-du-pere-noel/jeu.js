@@ -1480,6 +1480,7 @@ function panel() {
 function toggleAdmin(on) {
   return; /* Ancien panneau admin désactivé */
   paused = on;
+  confortJeu.etatPartie?.(paused);
   keys = {};
   $("adm").style.display = on ? "block" : "none";
   if (on) {

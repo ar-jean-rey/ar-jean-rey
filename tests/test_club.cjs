@@ -14,6 +14,14 @@ for(const [id,n] of Object.entries(max)){
  b.draw(c,s,0);assert.equal(s.players.length,n);
  if(!a.turns.includes(id)&&id!=='croquis')assert.notEqual(s.win,null,id)
 }
+for(const course of ['parkour','regate']){
+ const etat=a.start(course,2);
+ a.input(etat,0,50,240,'voie');
+ assert.equal(etat.players[0].lane,0);
+ assert.equal(etat.players[0].vz,0);
+ a.input(etat,0,50,240,'saut');
+ assert.equal(etat.players[0].vz,course==='parkour'?13:0)
+}
 let s=a.start('morpion',2);
 for(let i=0;i<5;i++)a.input(s,i%2,270+Math.floor(i/2)*130,90+i%2*130);
 assert.equal(s.win,0);

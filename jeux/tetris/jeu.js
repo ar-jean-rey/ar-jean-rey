@@ -208,10 +208,12 @@
   function togglePause() {
     if (state === "play") {
       state = "paused";
+      confortJeu.etatPartie?.(state === "paused");
       cancelAnimationFrame(raf);
       pauseButton.textContent = "Reprendre";
     } else if (state === "paused") {
       state = "play";
+      confortJeu.etatPartie?.(state === "paused");
       pauseButton.textContent = "Pause";
       last = performance.now();
       raf = confortJeu.animer(loop);
@@ -260,7 +262,7 @@
   function loop(ts) {
     if (state === "play") {
       var d = Math.max(90, 700 - Math.floor(lines / 10) * 60);
-      acc += ts - last;
+      acc += Math.min(120,ts - last);
       last = ts;
       if (acc > d) {
         acc = 0;
@@ -295,6 +297,7 @@
     document.getElementById("s").textContent = 0;
     document.getElementById("l").textContent = 0;
     state = "play";
+    confortJeu.etatPartie?.(state === "paused");
     msg.classList.add("hide");
     spawn();
     last = performance.now();

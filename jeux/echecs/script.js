@@ -97,9 +97,9 @@
     store();
   }
   function schedule() {
-    clearTimeout(timer);
+    timer?.annuler();
     if (active && !local && s.turn === "b" && !ended)
-      timer = setTimeout(() => {
+      timer = confortJeu.delai(() => {
         if (!active || local || s.turn !== "b" || ended) return;
         const m = E.pick(s, Number($("level").value));
         if (m) play(m);
@@ -133,7 +133,7 @@
     render();
   }
   function undo() {
-    clearTimeout(timer);
+    timer?.annuler();
     if (!history.length) return;
     let h = history.pop();
     if (!local && h.s.turn === "b" && history.length) h = history.pop();
@@ -147,7 +147,7 @@
     schedule();
   }
   function start(resume = false) {
-    clearTimeout(timer);
+    timer?.annuler();
     s = E.initial();
     history = [];
     captures = 0;
@@ -182,7 +182,7 @@
   $("chessUndo").onclick = undo;
   $("chessNew").onclick = () => start();
   $("chessMenu").onclick = () => {
-    clearTimeout(timer);
+    timer?.annuler();
     active = false;
     $("game").style.display = "none";
     $("welcome").style.display = "flex";
