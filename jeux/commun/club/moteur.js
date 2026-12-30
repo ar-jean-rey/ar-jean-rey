@@ -182,7 +182,8 @@ const ArcadeClub=(()=>{
    if(s.shooter===i||Math.abs(g.x-(i?800:0))>90||Math.abs(g.y-225)>74||
       b.vx*dir>=-.4||Math.abs(b.x-g.x)>295||g.vx||g.vy)continue;
    const target=clamp(b.y+clamp((g.x-b.x)/b.vx,0,8)*b.vy,179,271);
-   g.y+=clamp(target-g.y,-1.45,1.45);
+   const vitesse=s.penalty ? .68 : 1.45;
+   g.y+=clamp(target-g.y,-vitesse,vitesse);
   }
   for(let tick=0;tick<4;tick++){
    for(const p of all){p.x+=p.vx/4;p.y+=p.vy/4}

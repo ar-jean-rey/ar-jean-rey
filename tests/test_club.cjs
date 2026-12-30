@@ -175,3 +175,9 @@ console.log("Livraison programmée pendant la préparation OK");
  const d=a.start('restaurant',1);
  d.servis=4;a.step(d);assert.equal(d.tables.length,8);assert(d.aide);
 }
+for(const side of [0,1]){
+ const p=a.start('mini-foot',2);p.turn=side;a.penalty(p);
+ a.input(p,side,side?0:800,172,p.receiver,.8);
+ for(let i=0;i<80&&p.rolling;i++)a.step(p);
+ assert.equal(p.players[side].score,1);
+}

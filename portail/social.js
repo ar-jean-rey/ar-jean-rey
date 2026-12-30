@@ -49,7 +49,7 @@
  function filtrer(id){
   const a=amis.filter(a=>norm(a.pseudo).includes(norm($('recherche127').value)));
   choix.replaceChildren(...a.map(v=>new Option(v.pseudo+(nonlus.includes(v.id)?' · nouveau':''),v.id)));
-  if(id)choix.value=id;
+  if(id&&a.some(v=>v.id===id))choix.value=id;
   changer()
  }
  $('recherche127').oninput=()=>filtrer();choix.onchange=changer;

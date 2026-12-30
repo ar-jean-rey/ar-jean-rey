@@ -86,7 +86,7 @@ const Disciplines=(()=>{
    if(p.route.length||p.action==null)continue;
    const k=p.action;p.action=null;
    if(k<6){
-    p.main=null;p.plat=k;p.debut=s.t;p.cuit=s.t+[34,12,16,36,19,15][k];
+    p.main=null;p.plat=k;p.debut=s.t;p.cuit=s.t+(s.phase===3?[31,10,14,24,16,9]:[34,12,16,36,19,15])[k];
    }else{
     const q=s.tables[k-6];
     if(q.ok||s.t<q.arrive+35||q.plat!==p.main){p.erreur=s.t+30;continue}
@@ -486,6 +486,9 @@ const Disciplines=(()=>{
     }else if(k===4){
      for(let i=0;i<5;i++)circle(-14+7*i,-5-i%2*5,8,i%2?vert:'#84ac3c');
      circle(-9,-7,5,rouge);circle(8,-5,4,rouge);box(-21,-1,42,18,'#257d83',[2,2,17,17])
+    }else if(s.phase===3){
+     poly([[-13,0],[13,0],[0,22]],'#c98043');
+     circle(-6,-5,10,'#ffd9a8');circle(6,-6,10,'#ffa1b4');circle(0,-16,9,'#73bcaa')
     }else{
      box(-18,-6,36,22,'#ac5636',4);box(-18,3,36,5,'#f8cb77');box(-19,-8,38,7,'#f18c91',4);circle(0,-12,6,rouge)
     }
@@ -507,7 +510,7 @@ const Disciplines=(()=>{
    const moi=a[me]||a[0],choix=moi.main??(moi.cuit>t?moi.plat:moi.action<6?moi.action:null);
    postes.forEach((q,i)=>{
     box(q.x-45,q.y-37,90,67,choix===i?mint:'#fff0c8',10);plat(i,q.x,q.y-13,.89);
-    txt(['Burger','Soda','Café',s.phase===3?'Tacos':'Pizza','Salade','Gâteau'][i],q.x,q.y+17,15,dark)
+    txt(['Burger','Soda','Café',s.phase===3?'Tacos':'Pizza','Salade',s.phase===3?'Glace':'Gâteau'][i],q.x,q.y+17,15,dark)
    });
    s.tables.forEach((q,i)=>{
     const l=q.x<400?-1:1,age=t-q.arrive;

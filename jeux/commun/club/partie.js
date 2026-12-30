@@ -60,7 +60,7 @@ function partieClub(root,id,options={}){
   const victory=s.win===-4||s.win===-3&&me>0&&s.players[me]?.hp||s.win>=0&&s.win===(['mini-foot','clash-royal'].includes(id)?me%2:me);
   if(me>=0){
    msg.classList.toggle('victoire127',!!victory);
-   if(victory&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&(!net?!confortJeu.reg.repos:true))
+   if(victory&&!document.body.classList.contains('reduce')&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&(!net?!confortJeu.reg.repos:true))
     msg.animate([{transform:'scale(.86)',opacity:.3},{transform:'scale(1.03)'},{transform:'scale(1)',opacity:1}],{duration:540});
    if(net||(!local&&!MathV7.isTest()))try{
     (net?window:parent).noterFin?.(id,s.win===-1?'Nul':victory?'Victoire':'Défaite',net,s.win)
@@ -226,7 +226,8 @@ function partieClub(root,id,options={}){
    const goalie=s.team[0],y=niveau===0?135+Math.random()*180:goalie.y>225?175:275;
    const ecart=(Math.random()-.5)*[98,28,5][niveau];
    const lane=s.ball.x< s.team[k].x;
-   if(s.receiver!=null)engine.input(s,i,0,y,k,.8);
+   if(s.penalty)engine.input(s,i,0,225+(Math.random()<.5?1:-1)*(51+(Math.random()-.5)*[98,48,27][niveau]),k,.8);
+   else if(s.receiver!=null)engine.input(s,i,0,y,k,.8);
    else if(lane)engine.input(s,i,s.ball.x,Math.min(450,Math.max(0,s.ball.y+(y-s.ball.y)*.055+ecart)),k,[.45,.65,.83][niveau]+Math.random()*.17);
    else engine.input(s,i,Math.min(777,s.ball.x+50),s.ball.y<230?s.ball.y+58:s.ball.y-58,k,.36)
   }
@@ -315,7 +316,8 @@ function partieClub(root,id,options={}){
   if(id==='croquis'&&local&&guess===s.turn)info='À '+name(1-s.turn)+' de deviner';
   if(id==='cache-cache'&&me>0&&s.t<90)info='Cache-toi ! '+Math.ceil((90-s.t)/30);
   if(preparing)info=s.ready[me]||me<0?'En attente des flottes':'Touche un navire puis une case libre. Tourne-le si besoin et valide avec Prêt.';
-  if(s.receiver!=null)info='Passe réussie · '+name(s.turn)+' rejoue avec le numéro '+(s.receiver%7+1);
+  if(s.penalty&&!s.rolling)info=name(s.turn)+' · Tire avec le pion entouré';
+  else if(s.receiver!=null)info='Passe réussie · '+name(s.turn)+' rejoue avec le numéro '+(s.receiver%7+1);
   if(extra&&engine.turns.includes(id))info+=' · '+s.round+'/'+s.manches+' · '+Math.max(0,Math.ceil((s.fin-s.t)/30))+' s';
   if(aim)info='Puissance · '+Math.round(charge()*100)+' % · Relâche pour tirer';
   const message=(s.disposition&&!aim&&!done&&!paused?s.disposition+' · ':'')+(!started?guidesJeux[id][0]:paused?'Pause':done?result+' · '+s.players.map(p=>p.score).join(' – ')+' · '+Math.floor(s.t/30)+' s '+(s.info||''):aim||preparing?info:info+' · '+(options.hint||(glisse?'Glisse depuis le bas et relâche.':charged?'Glisse pour viser. Plus loin = plus fort.':id==='flotte'?'Touche une case adverse.':guidesJeux[id][1].split('. ')[0])));
