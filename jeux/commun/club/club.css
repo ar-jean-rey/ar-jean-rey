@@ -20,3 +20,4 @@ body:has(> #match){margin:0;background:#0e1526}
 }
 #match progress{accent-color:#ffd471;width:clamp(72px,23vw,194px);height:15px}
 #match header{min-height:20px}
+#match .victoire127 {color:#b2ffd0;background:#133e31;border-radius:8px;padding:6px}

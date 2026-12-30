@@ -155,6 +155,10 @@
       v.seconds = Math.max(old.seconds, v.seconds);
       v.ach = [...new Set([...old.ach, ...v.ach])];
     }
+    if(v.best>0&&v.best>(old?.best||0)){
+      const liste=read('records127',[]);
+      save('records127',[{game,score:v.best,date:Date.now()},...liste].slice(0,60))
+    }
     history[game] = v;
     save("math.v71.progress", history);
     if (progressDialog.open) showProgress();

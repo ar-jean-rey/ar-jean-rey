@@ -70,7 +70,7 @@
     skin = v;
     document.documentElement.dataset.mathSkin = v;
     habillerJeu(v);
-    if(['menthe','peche','lilas'].includes(v)){
+    if(['menthe','peche','lilas','brique','glace','prune'].includes(v)){
       document.documentElement.style.setProperty('--math-accent',colors[v]);return
     }
     if (!terrainJeu && confortJeu.reg.couleur)
@@ -117,6 +117,10 @@
     dernierTemps=confortJeu.temps();
     for(const [seuil,key,label,couleur] of [[1,'menthe','Menthe','#54efb8'],[5,'peche','Pêche','#ffac87'],[10,'lilas','Lilas','#d2a2ff']]){
       if(acquis>=seuil){skins[key]=label;colors[key]=couleur}
+    }
+    const offres127=[...(safeGet("achats127",[])||[]),...(safeGet("prime127",{})?.skins||[])];
+    for(const [k,n,c] of [["corail","Brique","#db6745"],["glace","Bleu clair","#8ce5ff"],["prune","Violet foncé","#9055c9"]]){
+      if(offres127.includes(k)){const code=k==='corail'?'brique':k;skins[code]=n;colors[code]=c}
     }
     const preference = safeGet("jeux.skin." + c.id, "auto");
     const autoSkin = terrainJeu ? saisonJeu : skin;

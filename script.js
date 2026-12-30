@@ -305,7 +305,7 @@ function openGame(g) {
   current = g;
   window.majPresence?.();
   if(g.dossier&&db&&stockageJeux.uid&&!modeLibre)
-    Promise.resolve(db.rpc("club",{action:"debut",param:g.dossier})).catch(()=>{});
+    Promise.resolve(db.rpc("club",{action:"debut",param:g.dossier})).then(r=>{if(!r?.error)window.bonus127?.(g.dossier)}).catch(()=>{});
   save("reprise.derniere", nouvellesManches.has(g.dossier) ? null : dossierJeu(g.url) || null);
   $("frame").dataset.libre = modeLibre ? "1" : "0";
   $("frame").dataset.profil = stockageJeux.actif;
@@ -369,7 +369,7 @@ function loadFrame() {
     if (current !== lancement || frame.dataset.lancement !== numero) return;
     $("frame").src =
     dossier
-      ? new URL("jeux/" + dossier + "/index.html?v=126", document.baseURI).href
+      ? new URL("jeux/" + dossier + "/index.html?v=127", document.baseURI).href
       : current.url;
   };
   if (local) Promise.allSettled([premierDecor,window.restaurerJeu?.(dossier)]).then(charger);
@@ -567,6 +567,9 @@ $("replier").onclick=()=>{
  barreReduite(active);save("jeux.compact",active);
 };
 
+$("filtreAmis127").oninput=e=>{
+ for(const l of $("amisListe").children)l.hidden=!l.dataset.nom.includes(norm(e.target.value))
+};
 let requeteAmis=0;
 async function amis(action="liste",parametre=""){
  const num=++requeteAmis,etat=$("etatAmis");
@@ -586,10 +589,10 @@ async function amis(action="liste",parametre=""){
    if(a.etat==="ami"){
     const online=window.amisClub?.[a.id];
     const code=window.salonsAmis?.[a.id];
-    ligne.append(button("Nos duels",()=>window.duels125(a)));
+    ligne.append(button("Chat",()=>window.discuter(a.id)),button("Nos duels",()=>window.duels125(a)));
     if(code)ligne.append(button("Rejoindre",()=>{$("amis").close();window.rejoindreAmi(code)}));
     ligne.append(el("small",online===undefined?"Hors ligne":online==="absent"?"Absent":games.find(g=>g.dossier===online)?.name||"En ligne"),button("Inviter",()=>{$("amis").close();ouvrirClub("dames",a)}),
-      button("Bloquer",async()=>{if(confirm("Bloquer les invitations de "+a.pseudo+" ?")){
+      button("Bloquer",async()=>{if(confirm("Bloquer le chat et les invitations de "+a.pseudo+" ?")){
         const {error}=await db.rpc("club",{action:"bloquer",ami:a.id});if(error)toast("Blocage impossible");else amis()
       }}))
    }
@@ -597,9 +600,9 @@ async function amis(action="liste",parametre=""){
     if(a.etat!=="ami"||confirm("Retirer "+a.pseudo+" de tes amis ?"))amis("retirer",a.id)
    }));
    window.actionAmi?.(a,ligne);
-   $("amisListe").append(ligne)
+   ligne.dataset.nom=norm(a.pseudo);$("amisListe").append(ligne)
   }
-  $("club").hidden=false;$("demande").reset();
+  $("filtreAmis127").value="";$("club").hidden=false;$("demande").reset();
   etat.textContent=data.liens.length?"":"Aucune invitation en cours.";
  }catch(e){if(num===requeteAmis){$("club").hidden=false;etat.textContent=action==="inviter"?"Invitation impossible. Vérifie le code ou tes demandes en attente.":"Amis indisponibles. Réessaie."}}
 }

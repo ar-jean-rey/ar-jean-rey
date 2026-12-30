@@ -20,26 +20,35 @@ function partieClub(root,id,options={}){
  canvas.setAttribute('aria-label',title);
  const name=i=>net?.noms[i]||(local?'Joueur '+(i+1):i?'Robot '+i:'Toi');
  const button=(label,fn)=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;get('footer').append(b);return b};
- const debut=button(s.t?'Reprendre':'Jouer',()=>{started=true;canvas.focus();controls()});
+ let penalties=false;
+ const debut=button(s.t?'Reprendre':'Jouer',()=>{if(penalties)engine.penalty(s);started=true;canvas.focus();controls()});
  let niveau=1;
  const stade=button('Terrain',()=>{s.stade=((s.stade||0)+1)%4;controls()});
+ const modeFoot=button('Match',()=>{penalties=!penalties;modeFoot.textContent=penalties?'Tirs au but':'Match'});
+ const effet=button('Effet · droit',()=>{
+  const i=local?s.turn:me;
+  if(s.rolling||s.turn!==i||i<0)return;
+  command(i,0,0,['droit','droite','gauche'][(s.players[i].effet||0)+1])
+ });
  const niveauBtn=button('Niveau · Normal',()=>{
   niveau=(niveau+1)%3;niveauBtn.textContent='Niveau · '+['Facile','Normal','Expert'][niveau];
  });
- const duo=button('Sur cet écran',()=>{local=started=true;const terrain=s.stade;s=engine.start(id,2);if(id==='mini-foot')s.stade=terrain;controls()});
+ const duo=button('Sur cet écran',()=>{local=started=true;const terrain=s.stade;s=engine.start(id,2);if(id==='mini-foot')s.stade=terrain;if(penalties)engine.penalty(s);controls()});
  const online=button('En ligne',()=>{if(parent!==window)parent.ouvrirClub?.(id);else location.href='../../?club='+id});
  let guess=-1;
  const pass=button('Faire deviner',()=>{guess=s.turn;pass.hidden=true});
  const pause=button('Pause',()=>{paused=!paused;confortJeu.etatPartie(paused);held.clear();cancel();pause.textContent=paused?'Reprendre':'Pause';save()});
- const again=button(net?'Revanche':'Rejouer',()=>{if(net)return options.again();guess=-1;const stade=s.stade;s=local?engine.start(id,2):fresh();if(id==='mini-foot')s.stade=stade;done=paused=false;confortJeu.etatPartie(false);cancel();held.clear();started=true;pause.textContent='Pause';save();controls()});
+ const again=button(net?me?'Demander une revanche':'Revanche':'Rejouer',()=>{if(net&&me>0)return root.dispatchEvent(new Event('demande127'));if(net)return options.again();guess=-1;const stade=s.stade;s=local?engine.start(id,2):fresh();if(id==='mini-foot')s.stade=stade;if(penalties)engine.penalty(s);done=paused=false;msg.classList.remove('victoire127');confortJeu.etatPartie(false);cancel();held.clear();started=true;pause.textContent='Pause';save();controls()});
  const leave=button('Retour',()=>options.leave?.());
  function controls(){
+  modeFoot.hidden=started||id!=='mini-foot';
+  effet.hidden=!started||done||me<0||!['mini-foot','billard'].includes(id);
   stade.hidden=started||id!=='mini-foot';
   stade.textContent='Terrain · '+['Pelouse','Glace','Terre','Nuit'][s.stade||0];
   pass.hidden=!local||id!=='croquis'||done||guess===s.turn;
   niveauBtn.hidden=started||id==='croquis'||engine.extension?.coop.includes(id);
   debut.hidden=started||id==='croquis';duo.hidden=started||!['bowling','flechettes','basket','billard','mini-foot','mini-golf','dames','croquis'].includes(id);
-  online.hidden=started;pause.hidden=!!net||!started||done;again.hidden=net?(!done||me!==0):!started;leave.hidden=!net
+  online.hidden=started;pause.hidden=!!net||!started||done;again.hidden=net?(!done||me<0):!started;leave.hidden=!net
  }
  if(net)started=true;
  function save(){
@@ -50,6 +59,9 @@ function partieClub(root,id,options={}){
   done=true;if(!net)confortJeu.etatPartie(true);
   const victory=s.win===-4||s.win===-3&&me>0&&s.players[me]?.hp||s.win>=0&&s.win===(['mini-foot','clash-royal'].includes(id)?me%2:me);
   if(me>=0){
+   msg.classList.toggle('victoire127',!!victory);
+   if(victory&&!document.body.classList.contains('reduce')&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&(!net?!confortJeu.reg.repos:true))
+    msg.animate([{transform:'scale(.86)',opacity:.3},{transform:'scale(1.03)'},{transform:'scale(1)',opacity:1}],{duration:540});
    if(net||(!local&&!MathV7.isTest()))try{
     (net?window:parent).noterFin?.(id,s.win===-1?'Nul':victory?'Victoire':'Défaite',net,s.win)
    }catch{}
@@ -151,10 +163,10 @@ function partieClub(root,id,options={}){
    const angle=Math.atan2(target.y-p.y,target.x-p.x)+Math.ceil(j/2)*(j%2?1:-1)*.157;
    for(const strength of [.18,.43,.72,1,Math.min(1,Math.max(0,(engine.dist(p,target)*.029-2)/17))]){
     const q={...p,vx:Math.cos(angle)*(2+17*strength),vy:Math.sin(angle)*(2+17*strength)};
-    const sim={round:s.round,walls:s.walls};
+    const sim={round:s.round,walls:s.walls,t:s.t};
     let score;
     for(let n=0;n<200;n++){
-     engine.terrain(sim,q);
+     sim.t++;engine.obstacles(sim);engine.terrain(sim,q);
      if(!q.tunnel&&engine.dist(q,s.cup)<19&&Math.hypot(q.vx,q.vy)<10){score=999-n;break}
      if(!q.tunnel&&!q.vx&&!q.vy)break
     }
@@ -211,10 +223,11 @@ function partieClub(root,id,options={}){
   else if(id==='billard')poolBot(i);
   else if(id==='mini-foot'){
    const k=s.receiver??s.team.map((p,j)=>({j,d:engine.dist(p,s.ball)+(p.x<s.ball.x?160:0)})).slice(7).sort((a,b)=>a.d-b.d)[0].j;
-   const goalie=s.team[0],y=niveau===0?135+Math.random()*180:goalie.y>225?168:282;
+   const goalie=s.team[0],y=niveau===0?135+Math.random()*180:goalie.y>225?175:275;
    const ecart=(Math.random()-.5)*[98,28,5][niveau];
    const lane=s.ball.x< s.team[k].x;
-   if(s.receiver!=null)engine.input(s,i,0,y,k,.8);
+   if(s.penalty)engine.input(s,i,0,225+(Math.random()<.5?1:-1)*(51+(Math.random()-.5)*[98,48,27][niveau]),k,.8);
+   else if(s.receiver!=null)engine.input(s,i,0,y,k,.8);
    else if(lane)engine.input(s,i,s.ball.x,Math.min(450,Math.max(0,s.ball.y+(y-s.ball.y)*.055+ecart)),k,[.45,.65,.83][niveau]+Math.random()*.17);
    else engine.input(s,i,Math.min(777,s.ball.x+50),s.ball.y<230?s.ball.y+58:s.ball.y-58,k,.36)
   }
@@ -284,6 +297,11 @@ function partieClub(root,id,options={}){
     if(!glisse&&aim.valid)SceneClub.aim(ctx,id,aim.b,aim.dx,aim.dy,meter.value)
    }
   }
+  if(!effet.hidden){
+   effet.disabled=paused||!!s.rolling||(!local&&me!==s.turn);
+   const label='Effet · '+['gauche','droit','droite'][(s.players[local?s.turn:me].effet||0)+1];
+   if(effet.textContent!==label)effet.textContent=label
+  }
   const preparing=id==='flotte'&&!s.ready.every(Boolean);
   for(const b of shipButtons)b.hidden=!started||!preparing||me<0||s.ready[me]||paused;
   badges.forEach((b,i)=>{
@@ -298,10 +316,11 @@ function partieClub(root,id,options={}){
   if(id==='croquis'&&local&&guess===s.turn)info='À '+name(1-s.turn)+' de deviner';
   if(id==='cache-cache'&&me>0&&s.t<90)info='Cache-toi ! '+Math.ceil((90-s.t)/30);
   if(preparing)info=s.ready[me]||me<0?'En attente des flottes':'Touche un navire puis une case libre. Tourne-le si besoin et valide avec Prêt.';
-  if(s.receiver!=null)info='Passe réussie · '+name(s.turn)+' rejoue avec le numéro '+(s.receiver%7+1);
+  if(s.penalty&&!s.rolling)info=name(s.turn)+' · Tire avec le pion entouré';
+  else if(s.receiver!=null)info='Passe réussie · '+name(s.turn)+' rejoue avec le numéro '+(s.receiver%7+1);
   if(extra&&engine.turns.includes(id))info+=' · '+s.round+'/'+s.manches+' · '+Math.max(0,Math.ceil((s.fin-s.t)/30))+' s';
   if(aim)info='Puissance · '+Math.round(charge()*100)+' % · Relâche pour tirer';
-  const message=(s.disposition&&!aim&&!done&&!paused?s.disposition+' · ':'')+(!started?guidesJeux[id][0]:paused?'Pause':done?result+' '+s.info:aim||preparing?info:info+' · '+(options.hint||(glisse?'Glisse depuis le bas et relâche.':charged?'Glisse pour viser. Plus loin = plus fort.':id==='flotte'?'Touche une case adverse.':guidesJeux[id][1].split('. ')[0])));
+  const message=(s.disposition&&!aim&&!done&&!paused?s.disposition+' · ':'')+(!started?guidesJeux[id][0]:paused?'Pause':done?result+' · '+s.players.map(p=>p.score).join(' – ')+' · '+Math.floor(s.t/30)+' s '+(s.info||''):aim||preparing?info:info+' · '+(options.hint||(glisse?'Glisse depuis le bas et relâche.':charged?'Glisse pour viser. Plus loin = plus fort.':id==='flotte'?'Touche une case adverse.':guidesJeux[id][1].split('. ')[0])));
   if(msg.textContent!==message)msg.textContent=message;
  }
  const held=new Set(),bindings={z:'up',q:'left',s:'down',d:'right',arrowup:'up',arrowleft:'left',arrowdown:'down',arrowright:'right',' ':'action'};

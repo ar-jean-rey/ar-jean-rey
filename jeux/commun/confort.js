@@ -15,6 +15,8 @@ const confortJeu = (() => {
   const reg = {
     touches: {},
     taillePad: 48,
+    hauteurPad: 0,
+    opacitePad: 100,
     volume: 80,
     ambiance: 60,
     avis: true,
@@ -153,6 +155,8 @@ const confortJeu = (() => {
     <label><span><input type="checkbox" data-reg="pad"> Boutons tactiles</span></label>
     <label><span><input type="checkbox" data-reg="gauche"> Mode gaucher</span></label>
     <label>Taille des boutons<input type="range" min="36" max="72" data-reg="taillePad"></label>
+    <label>Hauteur des boutons<input type="range" min="0" max="65" data-reg="hauteurPad"></label>
+    <label>Opacité des boutons<input type="range" min="45" max="100" data-reg="opacitePad"></label>
     <p id="manette"></p></details>
     <details><summary>Affichage et son</summary>
     <label>Effets sonores<input type="range" data-reg="volume"></label>
@@ -293,6 +297,7 @@ const confortJeu = (() => {
           "px;height:" +
           taille +
           "px;font-size:11px";
+      pad.style.opacity=reg.opacitePad/100;
       pad.style.left =
         Math.max(
           0,
@@ -306,7 +311,7 @@ const confortJeu = (() => {
           0,
           Math.min(
             innerHeight - pad.offsetHeight,
-            innerHeight - pad.offsetHeight - 8,
+            innerHeight - pad.offsetHeight - 8 - innerHeight*reg.hauteurPad/100,
           ),
         ) + "px";
     }
@@ -317,7 +322,7 @@ const confortJeu = (() => {
     if(id==="slitherio")boutons.push(["Shift","Dash"]);
     if(id==="survit-au-zombit")boutons.push([" ","Dash"],["e","Pouvoir"]);
     if(!boutons.length){
-      for(const nom of ["pad","gauche","taillePad"])q('[data-reg="'+nom+'"]').closest("label").hidden=true;
+      for(const nom of ["pad","gauche","taillePad","hauteurPad","opacitePad"])q('[data-reg="'+nom+'"]').closest("label").hidden=true;
     }
     if (id === "pendu") q("#actionsTouches").closest("details").hidden = true;
     if (id !== "jeu-de-voiture") q('[data-reg="ambiance"]').closest("label").hidden = true;

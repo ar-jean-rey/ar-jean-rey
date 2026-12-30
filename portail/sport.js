@@ -48,6 +48,10 @@
    const b=button(nom+(n<k?' · '+k:''),()=>{save('sport.cadre',col);cadre()});b.disabled=n<k;boite.append(b)
   }
   zone.replaceChildren(el('h3','Sur cet appareil'),el('small','Résultats depuis la mise à jour. Les jeux sans victoire ni défaite affichent la progression des trophées.'));
+  const log=el('details','');log.append(el('summary','Records sur cet appareil'));
+  for(const r of read('records127',[]))log.append(el('p',date(r.date)+' · '+titre(r.game)+' · '+r.score));
+  if(log.children.length===1)log.append(el('p','Aucun nouveau record.'));
+  zone.append(log);
   for(const id of new Set([...Object.keys(totaux),...jeux.map(([id])=>id)])){
    const t=totaux[id],p=jeux.find(([jeu])=>jeu===id)?.[1];
    const liste=p?tropheesJeu(id,p):[];

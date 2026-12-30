@@ -168,6 +168,31 @@ async def run():
             await p.close()
             assert not errors,errors
         print("Calendrier, aperçu admin et Carnaval sur sept jeux OK")
+        # Chat isolé, sans session de production.
+        t=await browser.new_page(viewport={"width":390,"height":780})
+        t.set_default_timeout(5000)
+        html=(ROOT/'index.html').read_text()
+        chat=html[html.index('<dialog id="chat127"'):].split('</dialog>')[0]+'</dialog>'
+        await t.set_content(chat+'<button id=ouvrirChat></button><dialog id=amis></dialog><div id=frame></div><div id=defi127></div>')
+        await t.add_style_tag(path=ROOT/'style.css')
+        await t.add_script_tag(content="""
+         const $=id=>document.getElementById(id),el=(tag,txt,c)=>{const e=document.createElement(tag);e.textContent=txt;e.className=c||'';return e};
+         const norm=s=>s.normalize('NFD').replace(/[^a-zA-Z]/g,'').toLowerCase();
+         const stockageJeux={uid:'test'},ADMIN_ID='owner',modeLibre=false,save=()=>true,current=null;
+         const db={rpc:async (n,p)=>({data:n==='jeux_amis'?{liens:[{id:'a',pseudo:'Zoé',etat:'ami'},{id:'b',pseudo:'Max',etat:'ami'},{id:'c',pseudo:'Eve',etat:'reçue'}]}:
+          p.act==='dire'?[{id:1,moi:true,instant:Date.now(),message:p.val}]:p.act==='bonus'?{pieces:5,skins:[]}:[]})};
+        """)
+        await t.add_script_tag(path=ROOT/'portail/social.js')
+        await t.click('#ouvrirChat')
+        await t.wait_for_function("document.querySelector('#ami127').length===2")
+        await t.fill('#recherche127','zoe')
+        assert await t.locator('#ami127').input_value()=='a'
+        await t.fill('#texte127','Salut <b>Max</b>')
+        await t.click('#envoi127')
+        await t.locator('#fil127 .mien').wait_for()
+        assert await t.locator('#fil127 b').count()==0
+        await t.close()
+        print('Chat, recherche sans accent et texte brut OK')
         chemins=sorted(ROOT.glob('jeux/*/index.html'))
         assert len(chemins)==50
         for path in chemins:
