@@ -24,7 +24,7 @@
     <script defer src="accueil-jeux.js?v=131"></script>
     <script defer src="script.js?v=131"></script>
     <script defer src="portail/interface/sons.js?v=131"></script>
-    <script defer src="portail/catalogue.js?v=131"></script>
+    <script defer src="portail/catalogue.js?v=132"></script>
     <script defer src="portail/interface/arcade.js?v=131"></script>
     <script defer src="portail/interface/saisons.js?v=131"></script>
     <script defer src="jeux/commun/paliers.js?v=131"></script>
@@ -36,11 +36,11 @@
     <script defer src="portail/admin/cadeaux.js?v=131"></script>
       <link rel="stylesheet" href="jeux/commun/club/club.css?v=131">
     <link rel="stylesheet" href="portail/club.css?v=131">
-    <script defer src="portail/club.js?v=131"></script>
+    <script defer src="portail/club.js?v=132"></script>
     <script defer src="portail/admin/moderation.js?v=131"></script>
     <script defer src="portail/social.js?v=131"></script>
     <script defer src="portail/sport.js?v=131"></script>
-    <script defer src="portail/plus.js?v=131"></script>
+    <script defer src="portail/plus.js?v=132"></script>
   </head>
   <body class="avantProfil">
     <div id="seasonDecor" aria-hidden="true"></div>
@@ -93,7 +93,7 @@
       <dialog id="arbitrage" aria-label="Modération"><div class="enteteMenu"><h2>Modération</h2><button data-close>Fermer</button></div><p role="status" id="avisArbitre"></p><div id="dossiersModeration"></div></dialog>
       <dialog id="chat127" aria-label="Chat entre amis">
         <div class="enteteMenu"><h2>Chat</h2><button data-close>Fermer</button></div>
-        <p>Entre amis. Le propriétaire du site peut lire les messages pour la modération. Historique de 30 jours. Garde tes infos personnelles pour toi.</p>
+        <p>Messages accessibles à l’admin pendant 30 jours. Garde tes infos personnelles pour toi.</p>
         <input id="recherche127" type="search" placeholder="Chercher un ami" aria-label="Chercher un ami">
         <select id="ami127" aria-label="Ami"></select>
         <div class="messages127" id="fil127" role="log"></div>
@@ -204,6 +204,7 @@
       </div>
       <h2 id="titreProfil">Qui joue ?</h2>
       <p id="aideProfil" hidden></p>
+      <small class="info132">Pour la modération, l’admin peut consulter le jeu en cours et les messages des 30 derniers jours.</small>
       <div id="editionProfil">
       <div id="carteProfil"><img id="imageProfil" width="72" height="72" hidden alt="Aperçu de la photo de profil"><strong id="nomProfil"></strong><small id="palierProfil"></small><button id="voirCompte">Compte</button></div>
       <div id="actionsPhoto">

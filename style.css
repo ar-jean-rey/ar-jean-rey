@@ -1513,3 +1513,9 @@ dialog input,dialog select{max-width:100%;min-width:0}
  #fiche #formatPhoto{margin:2px 0}
  .avantProfil #fiche label{margin-top:7px}
 }
+.info132{display:block;color:var(--muted);margin:8px 0;line-height:1.45}
+.revue132{width:min(94vw,560px);max-height:92dvh;overflow:auto;overflow-wrap:anywhere}
+.revue132 .messages127[hidden],.revue132 button[hidden]{display:none!important}
+.boutons132{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.boutons132 button{flex:1 1 auto;min-height:44px}
+.boutons132 button[aria-pressed=true]{background:#a4efd0;color:#09241e}

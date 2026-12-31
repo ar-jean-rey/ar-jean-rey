@@ -307,7 +307,7 @@ async function chargerProfils(){
       });
       const ouvrir=button("Cadeaux et compte",()=>window.ouvrirCadeaux(ligne));
       ouvrir.className="gestionJoueur";
-      carte.append(el("strong",ligne.email||"Sans adresse"),el("small",(ligne.confirme?"E-mail confirmé":"En attente")+" · "+new Date(ligne.creation).toLocaleDateString("fr")),el("small",ligne.joueur),nom,valider,ouvrir);
+      carte.append(el("strong",ligne.email||"Sans adresse"),el("small",(ligne.confirme?"E-mail confirmé":"En attente")+" · "+new Date(ligne.creation).toLocaleDateString("fr")),el("small",ligne.joueur),nom,valider,ouvrir,button("Jeu et messages",()=>ouvrirModeration132(ligne)));
       window.gererSalons?.(ligne,carte);window.gestion127?.(ligne,carte);
       if(ligne.joueur!==ADMIN_ID){
         const del=button("Supprimer le compte",()=>supprimerCompte(ligne,del));
@@ -436,4 +436,81 @@ async function pilotage(acte="bilan",params={}){
   $("anomalies").replaceChildren(...(alertes||[]).map(j=>el("p",(games.find(g=>g.dossier===j.game)?.name||j.game)+" · "+j.total)));
   if(!alertes?.length)$("anomalies").textContent="Aucune anomalie détectée";
   if(acte!=="bilan")lireDecor()
+}
+
+// Consultation ponctuelle, déclenchée depuis la fiche d'un compte.
+function ouvrirModeration132(profil){
+  if (stockageJeux.uid!==ADMIN_ID || !$("admin").open) return;
+  const fenetre=el("dialog","","revue132");
+  const titre=el("h2",profil.pseudo||"Joueur");
+  titre.id="titreRevue132";
+  fenetre.setAttribute("aria-labelledby",titre.id);
+  const jeu=el("p",""),etat=el("p",""),fil=el("div","","messages127");
+  etat.setAttribute("role","status");
+  const fin=button("Fermer",()=>fenetre.close());
+  const entete=el("div","","enteteMenu");
+  entete.append(titre,fin);
+  const nav=el("div","","boutons132");
+  let numero=0,volet="jeu",avant=null;
+  const onglets=new Map();
+  for(const [id,nom] of [["jeu","Jeu en cours"],["amis","Entre amis"],["equipe","Équipe"]]){
+    const b=button(nom,()=>charger(id));
+    onglets.set(id,b);nav.append(b);
+  }
+  const anciens=button("Plus anciens",()=>charger(volet,avant));
+  const actualiser=button("Actualiser",()=>charger(volet));
+  const bas=el("div","","boutons132");
+  bas.append(anciens,actualiser);
+  fenetre.append(entete,el("small","Modération · Chaque consultation est enregistrée."),jeu,nav,etat,fil,bas);
+  document.body.append(fenetre);
+  const quitter=()=>fenetre.close();
+  $("admin").addEventListener("close",quitter);
+  fenetre.onclose=()=>{
+    ++numero;
+    $("admin").removeEventListener("close",quitter);
+    fenetre.remove();
+  };
+  fenetre.showModal();
+  async function charger(type,curseur=null){
+    const appel=++numero;
+    volet=type;
+    for(const [k,b] of onglets)b.setAttribute("aria-pressed",String(k===type));
+    if(!curseur)fil.replaceChildren();
+    fil.hidden=!fil.childElementCount;
+    anciens.hidden=true;
+    actualiser.disabled=true;
+    etat.textContent="Chargement…";
+    jeu.textContent="";
+    try{
+      const {data,error}=await db.rpc("moderation132",{p_compte:profil.joueur,volet:type,avant:curseur});
+      if(appel!==numero||!fenetre.open)return;
+      if(error||!data)throw Error();
+      const actif=games.find(g=>g.dossier&&g.dossier===data.jeu);
+      jeu.textContent=actif?"En jeu · "+actif.name:"Aucun jeu détecté";
+      if(type==="jeu"){
+        etat.textContent="Présence des 75 dernières secondes. Les jeux externes ne sont pas suivis.";
+        return;
+      }
+      const page=data.messages.slice(0,60);
+      for(const m of page){
+        const bloc=el("article","",m.sortant?"mien":"autre");
+        const qui=type==="equipe"?(m.auteur||"Joueur")+" → "+m.equipe:
+          m.sortant?titre.textContent+" → "+m.autre:m.autre+" → "+titre.textContent;
+        bloc.append(el("small",qui+" · "+new Date(m.instant).toLocaleString("fr-BE")),el("div",m.message));
+        fil.append(bloc);
+      }
+      fil.hidden=!fil.childElementCount;
+      if(!curseur)fil.scrollTop=0;
+      avant=page.at(-1)?.curseur;
+      anciens.hidden=data.messages.length<=60;
+      etat.textContent=fil.hidden?"Aucun message sur 30 jours.":"30 derniers jours · Du plus récent au plus ancien";
+    }catch{
+      if(appel!==numero)return;
+      etat.textContent="Consultation indisponible. Réessaie.";
+      anciens.hidden=!curseur;
+    }finally{
+      if(appel===numero)actualiser.disabled=false;
+    }
+  }
+  charger("jeu");
 }
