@@ -222,7 +222,7 @@
    ecouter(data.amis);window.amisClub=data.amis;window.salonsAmis=data.ouverts;
    if(data.populaires&&String(window.topClub)!==String(data.populaires)){window.topClub=data.populaires;render()}
    $('presents').textContent=data.total+' en ligne · '+Object.keys(data.amis).length+(Object.keys(data.amis).length===1?' ami':' amis');
-   for(const v of data.invitations)if(!invitationsVues.has(v.code))window.toast?.((v.nom||'Un ami')+' t’invite · '+title(v.jeu));
+   for(const v of data.invitations)if(!invitationsVues.has(v.code)&&(!window.portail128||read("statut128","")!=="Ne pas déranger"))window.toast?.((v.nom||'Un ami')+' t’invite · '+title(v.jeu));
    invitationsVues=new Set(data.invitations.map(v=>v.code));
    $('invitations').replaceChildren(...data.invitations.map(v=>button((v.nom||'Invitation')+' · '+title(v.jeu)+' · Rejoindre',()=>{ouvrirClub(v.jeu);act('entrer',v.code)})))
   }catch{$('presents').textContent=''}

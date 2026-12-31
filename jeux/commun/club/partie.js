@@ -21,9 +21,15 @@ function partieClub(root,id,options={}){
  const name=i=>net?.noms[i]||(local?'Joueur '+(i+1):i?'Robot '+i:'Toi');
  const button=(label,fn)=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;get('footer').append(b);return b};
  let penalties=false;
- const debut=button(s.t?'Reprendre':'Jouer',()=>{if(penalties)engine.penalty(s);started=true;canvas.focus();controls()});
+ const debut=button(s.t?'Reprendre':'Jouer',()=>{if(id==='mini-foot'&&choix128!==undefined){s.choix128=choix128;engine.formation(s)}if(penalties)engine.penalty(s);started=true;canvas.focus();controls()});
  let niveau=1;
  const stade=button('Terrain',()=>{s.stade=((s.stade||0)+1)%4;controls()});
+ let choix128;
+ const schema=button('Placement · Auto',()=>{
+  choix128=choix128===undefined?0:choix128+1;
+  if(choix128>=engine.tactiques.length)choix128=undefined;
+  s.choix128=choix128;engine.formation(s);schema.textContent='Placement · '+(engine.tactiques[choix128]?.[0]||'Auto')
+ });
  const modeFoot=button('Match',()=>{penalties=!penalties;modeFoot.textContent=penalties?'Tirs au but':'Match'});
  const effet=button('Effet · droit',()=>{
   const i=local?s.turn:me;
@@ -33,14 +39,15 @@ function partieClub(root,id,options={}){
  const niveauBtn=button('Niveau · Normal',()=>{
   niveau=(niveau+1)%3;niveauBtn.textContent='Niveau · '+['Facile','Normal','Expert'][niveau];
  });
- const duo=button('Sur cet écran',()=>{local=started=true;const terrain=s.stade;s=engine.start(id,2);if(id==='mini-foot')s.stade=terrain;if(penalties)engine.penalty(s);controls()});
+ const duo=button('Sur cet écran',()=>{local=started=true;const terrain=s.stade;s=engine.start(id,2);if(id==='mini-foot')s.stade=terrain;if(id==='mini-foot'&&choix128!==undefined){s.choix128=choix128;engine.formation(s)}if(penalties)engine.penalty(s);controls()});
  const online=button('En ligne',()=>{if(parent!==window)parent.ouvrirClub?.(id);else location.href='../../?club='+id});
  let guess=-1;
  const pass=button('Faire deviner',()=>{guess=s.turn;pass.hidden=true});
  const pause=button('Pause',()=>{paused=!paused;confortJeu.etatPartie(paused);held.clear();cancel();pause.textContent=paused?'Reprendre':'Pause';save()});
- const again=button(net?me?'Demander une revanche':'Revanche':'Rejouer',()=>{if(net&&me>0)return root.dispatchEvent(new Event('demande127'));if(net)return options.again();guess=-1;const stade=s.stade;s=local?engine.start(id,2):fresh();if(id==='mini-foot')s.stade=stade;if(penalties)engine.penalty(s);done=paused=false;msg.classList.remove('victoire127');confortJeu.etatPartie(false);cancel();held.clear();started=true;pause.textContent='Pause';save();controls()});
+ const again=button(net?me?'Demander une revanche':'Revanche':'Rejouer',()=>{if(net&&me>0)return root.dispatchEvent(new Event('demande127'));if(net)return options.again();guess=-1;const stade=s.stade;s=local?engine.start(id,2):fresh();if(id==='mini-foot')s.stade=stade;if(id==='mini-foot'&&choix128!==undefined){s.choix128=choix128;engine.formation(s)}if(penalties)engine.penalty(s);done=paused=false;msg.classList.remove('victoire127');confortJeu.etatPartie(false);cancel();held.clear();started=true;pause.textContent='Pause';save();controls()});
  const leave=button('Retour',()=>options.leave?.());
  function controls(){
+  schema.hidden=started||id!=='mini-foot';
   modeFoot.hidden=started||id!=='mini-foot';
   effet.hidden=!started||done||me<0||!['mini-foot','billard'].includes(id);
   stade.hidden=started||id!=='mini-foot';

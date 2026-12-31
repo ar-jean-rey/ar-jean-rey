@@ -15,7 +15,7 @@ const guidesJeux = {
   ],
   "mini-golf": [
     "Mets la balle dans le trou en dix coups maximum par piste.",
-    "Glisse depuis la balle et relâche pour tirer. La distance du geste règle la force. Vise l’entrée du tunnel ou un portail. Les sapins ralentissent, l’eau te renvoie au départ. Il y a 24 pistes. Attends que les barrières se déplacent. Pour annuler, reviens sur la balle avant de relâcher."
+    "Glisse depuis la balle et relâche pour tirer. La distance du geste règle la force. Vise l’entrée du tunnel ou un portail. Les sapins ralentissent, l’eau te renvoie au départ. 50 pistes. Le sable freine, la glace glisse et les flèches jaunes accélèrent la balle. Attends que les barrières se déplacent. Pour annuler, reviens sur la balle avant de relâcher."
   ],
   "mini-foot": [
     "Marque trois buts. Les bleus vont à droite, les rouges à gauche.",

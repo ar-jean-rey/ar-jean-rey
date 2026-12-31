@@ -84,12 +84,13 @@ crayonBtn.onclick = () => {
   crayonBtn.setAttribute("aria-pressed", crayon);
 };
 gridEl.before(crayonBtn);
+let aide128=0;
 function buildLevel(lvl) {
   candidats = Array.from({ length: 81 }, () => new Set());
   level = lvl;
   levelSolved = false;
   solution = generateSolvedBoard();
-  const holes = Math.min(56, 30 + (lvl - 1) * 3);
+  const holes = Math.min(56, 30 + aide128 + (lvl - 1) * 3);
   puzzle = solution.map((row) => row.slice());
   const positions = shuffle(Array.from({ length: 81 }, (_, i) => i));
 
@@ -480,6 +481,7 @@ MathV7.register(
   },
 );
 let mathHintLevel = 0;
+MathV7.choice('Difficulté de la prochaine grille',['Facile','Normal','Difficile'],1,i=>{aide128=[-10,0,9][i]});
 MathV7.option("Indice (1 par niveau)", () => {
   if (!solution.length || levelSolved || mathHintLevel === level)
     throw Error("Indice indisponible");

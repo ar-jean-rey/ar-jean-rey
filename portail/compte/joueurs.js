@@ -142,7 +142,8 @@
       [compte("flechettes")+compte("basket")+compte("bowling"),8,60],
       [m,5,150],[semainesFinies,10,100]];
     const prime=read('prime127',{pieces:0,skins:[]}),acquis127=read('achats127',[]);
-    const solde=apresAchats+prime.pieces-50*acquis127.length+fetes.size*20+primes.reduce((t,[v,but,prix])=>t+(v>=but?prix:0),0);
+    const paliers=10*Math.max(0,niveau-1)+100*Math.floor(niveau/10);
+    const solde=apresAchats+paliers+(read('defis128',{}).prime||0)+prime.pieces-50*acquis127.length+fetes.size*20+primes.reduce((t,[v,but,prix])=>t+(v>=but?prix:0),0);
     const missions=$("missions127");
     missions.replaceChildren(el('h3','Missions'));
     for(const [titre,fini,max,prix] of [['Connexion du jour',prime.pieces?1:0,1,5],['Trophée du jour',+jours.has(today),1,10],['Trophées de la semaine',semaines.get(week)||0,5,50]]){
@@ -153,7 +154,7 @@
     for(const [cle,nom] of Object.entries({corail:'Brique',glace:'Bleu clair',prune:'Violet foncé'})){
       const ok=acquis127.includes(cle)||prime.skins.includes(cle);
       const b=button(nom+' · '+(ok?'Obtenu':'50 pièces'),()=>{
-        if(!ok&&solde>=50&&save('achats127',[...acquis127,cle]))resume()
+        if(!ok&&solde>=50&&save('achats127',[...acquis127,cle])){window.achat128?.(b.textContent.split(' · ')[0],50);resume()}
       });
       b.type='button';b.disabled=ok||solde<50;magasin.append(b)
     }
@@ -165,7 +166,7 @@
     $("boutique").replaceChildren(...offres.map(([k,label,prix,seuil])=>{
       const acquis=achats.includes(k)||niveau>=seuil;
       const b=button(label+" · "+(acquis?"Équiper":seuil?"Niveau "+seuil:prix+" pièces"),()=>{
-        if(!acquis&&!save("couleursProfil",[...achats,k]))return;
+        if(!acquis&&!save("couleursProfil",[...achats,k]))return;if(!acquis)window.achat128?.(label,prix);
         $("banniere").value=k;$("banniere").onchange();modifier();resume()
       });
       b.dataset.fond=k;
@@ -273,9 +274,16 @@
       const ctx = miniature.getContext("2d");
       ctx.fillStyle = "#14162d";
       ctx.fillRect(0,0,256,256);
-      ctx.drawImage(original,(w-cote)/2,(h-cote)/2,cote,cote,0,0,256,256);
-      montrerPhoto(miniature.toDataURL("image/jpeg",0.85));
-      modifier();
+      const z=$('zoom128'),x=$('horizontal128'),y=$('vertical128');
+      z.value=100;x.value=y.value=50;
+      function rogner(){
+        const taille=cote*100/z.value;
+        ctx.fillRect(0,0,256,256);
+        ctx.drawImage(original,(w-taille)*x.value/100,(h-taille)*y.value/100,taille,taille,0,0,256,256);
+        montrerPhoto(miniature.toDataURL("image/jpeg",0.85));modifier()
+      }
+      z.oninput=x.oninput=y.oninput=rogner;
+      $('recadrer128').hidden=false;rogner();
     } catch (e) {
       etat.textContent = e.name === "Error" ? e.message : "Image illisible. Essaie une autre photo.";
     } finally {

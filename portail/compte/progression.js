@@ -223,7 +223,7 @@
           ),
         );
       const vue = el("div", "", "actionsProfil");
-      const suivi = read("suivi." + id, "");
+      const suivi = [read("suivi." + id, "")].flat();
       const titre = el(
         "small",
         acquis === liste.length
@@ -252,10 +252,12 @@
           ligne.children[1].append(el("small", " (" + n + "/" + max + ")"));
         if (!ok) {
           const pin = button(
-            suivi === cle ? "Ne plus suivre" : "Suivre",
+            suivi.includes(cle) ? "Ne plus suivre" : "Suivre",
             () => {
-              save("suivi." + id, suivi === cle ? "" : cle);
-              showProgress();
+              const actifs=suivi.filter(k=>liste.some(t=>t[1]===k&&!t[3]));
+              if(!actifs.includes(cle)&&actifs.length>=3)return toast("Déjà 3 objectifs suivis pour ce jeu.");
+              save("suivi." + id, actifs.includes(cle)?actifs.filter(k=>k!==cle):[...actifs,cle]);
+              window.sync128?.("vitrine");showProgress();
             },
           );
           ligne.lastChild.replaceWith(pin);
@@ -273,7 +275,7 @@
                   ? vitrine.filter((v) => v !== nomCle)
                   : [...vitrine, nomCle],
               );
-              showProgress();
+              window.sync128?.("vitrine");showProgress();
             }),
           );
         }

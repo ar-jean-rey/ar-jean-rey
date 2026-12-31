@@ -14,6 +14,7 @@
   zone.replaceChildren(...liste.map(m=>{
    const bloc=el('article','',m.moi?'mien':'autre');
    bloc.append(el('small',(admin?m.nom+' → '+m.destinataire:m.moi?'Toi':m.nom)+' · '+date(m.instant)),el('div',m.message));
+   if(zone===fil&&window.chat128)window.chat128(bloc,m,choix.value);
    return bloc
   }));
   if(!liste.length)zone.textContent='Aucun message.';
@@ -22,7 +23,7 @@
  async function actualiser(){
   if(!uid||!db||document.hidden)return;
   try{
-   nonlus=await appel('nonlus');
+   nonlus=(await appel('nonlus')).filter(id=>!window.silence128?.(id));
    $('ouvrirChat').textContent='Chat'+(nonlus.length?' · '+nonlus.length:'')
   }catch{}
  }
@@ -37,7 +38,7 @@
    const fin=data.at(-1)?.id||-1;
    if(dernier!==fin){messages(fil,data);dernier=fin}
    etat.textContent='';
-   if(nonlus.includes(id))actualiser()
+   window.lus128?.(id);if(nonlus.includes(id))actualiser()
   }catch(e){if(s===seq){fil.replaceChildren();dernier=0;etat.textContent=e.message}}
   finally{if(envoyer)$('envoi127').disabled=!choix.value}
  }
@@ -95,7 +96,7 @@
   e.preventDefault();const b=e.currentTarget;b.disabled=true;
   try{await fn()}catch(err){$('avis127').textContent=err.message}finally{b.disabled=false}
  });
- window.gestion127=(p,c)=>{
+ window.gestion127=(p,c)=>{window.mod128?.(p,c);
   const skin=el('select','');for(const [v,t] of Object.entries({corail:'Brique',glace:'Bleu clair',prune:'Violet foncé'}))skin.add(new Option(t,v));
   c.append(skin,action('Offrir ce skin',async()=>{await appel('offrir',p.joueur,skin.value);adminStatus('Skin offert à '+p.pseudo)}));
   if(p.joueur===uid)return;

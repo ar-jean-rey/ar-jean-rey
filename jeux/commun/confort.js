@@ -24,7 +24,11 @@ const confortJeu = (() => {
     taille: 100,
     pad: matchMedia("(pointer:coarse)").matches,
     ...lire(cle, {}),
+
   };
+  const eco128=lire("options128",{}).eco;
+  if(eco128){reg.pixels=.75;reg.repos=true}
+  else if(!lire(cle,{}).pixels&&(navigator.hardwareConcurrency<=4||navigator.deviceMemory<=4))reg.pixels=.85;
   const sauver = () => stockageJeux.setItem(cle, JSON.stringify(reg));
   const appliquer = () => {
     const html = document.documentElement;
@@ -433,8 +437,9 @@ const confortJeu = (() => {
     const suivi = lire("suivi." + id, null);
     const p = lire("math.v71.progress." + id, {});
     const liste = tropheesJeu(id, p);
-    const prochain =
-      liste.find((t) => t[1] === suivi && !t[3]) || liste.find((t) => !t[3]);
+    const choisis=liste.filter(t=>[suivi].flat().includes(t[1])&&!t[3]);
+    if(choisis.length)return choisis.map(t=>t[2]+(t[5]?" ("+t[4]+"/"+t[5]+")":"")).join(" · ");
+    const prochain=liste.find(t=>!t[3]);
     return prochain
       ? "Objectif — " +
           prochain[2] +

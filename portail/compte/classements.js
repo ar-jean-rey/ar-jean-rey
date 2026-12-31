@@ -81,7 +81,7 @@
     $("palmaresEntete").hidden = $("colonnesTop").hidden = $("palmaresAide").hidden = !uid;
     $("totalClassement").textContent="Joueurs";
     liste.replaceChildren();
-    $("monRang").hidden = true;
+    $("monRang").hidden = true;$("courbe128").replaceChildren();
     $("colonnesTop").hidden=true;
     if (!uid) {
       etat.textContent = "Connecte-toi pour voir les classements et participer.";
@@ -114,6 +114,18 @@
       if (moi) {
         $("monRang").textContent = "Ton rang · #"+moi.place+" — "+valeur(moi.valeur,jeu,mesure);
         $("monRang").hidden = false;
+        const cleProfil='places128.'+JSON.stringify(params),places=read(cleProfil,[]);
+        if(places.at(-1)!==moi.place)places.push(moi.place);
+        const pic=read(cleProfil+'.pic',moi.place),best=Math.min(pic,...places);
+        save(cleProfil,places.slice(-24));save(cleProfil+'.pic',best);
+        const avant=data[data.indexOf(moi)-1];
+        $("courbe128").append(el("small","Meilleur rang observé · #"+best+(avant?" · Écart avec le précédent · "+valeur(avant.valeur-moi.valeur,jeu,mesure):"")));
+        if(places.length>1){
+          const c=el('canvas','');c.width=440;c.height=62;c.style.width='min(100%,440px)';c.style.display='block';
+          c.setAttribute('aria-label','Rangs successifs '+places.join(', '));
+          const ctx=c.getContext('2d');ctx.strokeStyle=getComputedStyle(document.body).getPropertyValue('--accent');ctx.lineWidth=3;ctx.beginPath();
+          const max=Math.max(...places);places.forEach((v,i)=>ctx.lineTo(5+i*430/(places.length-1),6+50*(v-best)/Math.max(1,max-best)));ctx.stroke();$("courbe128").append(c)
+        }
       }
       etat.textContent = !data.length ? "Aucun résultat pour le moment." : "";
       if (inscription?.error) etat.textContent = "Profil non synchronisé. Enregistre ton profil pour réessayer.";

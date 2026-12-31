@@ -8,13 +8,13 @@ async function preparerMenu(g){
   $("choixPartie").hidden=true;
   $("preparation").hidden=false;
   barre.value=0;
-  texte.textContent="Préparation…";
+  texte.textContent=guidesJeux[g.dossier]?.[0]||"Préparation…";
   const delai=ms=>new Promise(fin=>setTimeout(fin,ms));
-  const minimum=delai(prefs.motion?0:520);
+  const minimum=delai(prefs.motion?0:140);
   const limite=setTimeout(()=>controle.abort(),4500);
   try{
     if(g.dossier){
-      const url=new URL("jeux/"+g.dossier+"/index.html?v=127",document.baseURI);
+      const url=new URL("jeux/"+g.dossier+"/index.html?v=128",document.baseURI);
       async function charger(lien){
         const r=await fetch(lien,{signal:controle.signal});
         if(!r.ok)throw Error();
@@ -23,12 +23,12 @@ async function preparerMenu(g){
       const page=await (await charger(url)).text();
       if(preparationJeu!==controle)return;
       barre.value=22;
-      texte.textContent="Chargement du jeu…";
+      texte.textContent=guidesJeux[g.dossier]?.[1]||"Chargement…";
       // Seuls les scripts et feuilles de style du jeu sont lus. Aucun code n’est exécuté ici.
       const doc=new DOMParser().parseFromString(page,"text/html");
       const fichiers=[...doc.querySelectorAll('script[src],link[rel=stylesheet]')]
         .map(n=>new URL(n.getAttribute('src')||n.getAttribute('href'),url))
-        .filter(l=>l.origin===url.origin&&l.pathname.startsWith(new URL('.',url).pathname));
+        .filter(l=>l.origin===url.origin&&l.pathname.startsWith(new URL('../',url).pathname));
       let finis=0;
       await Promise.all(fichiers.map(async lien=>{
         await (await charger(lien)).arrayBuffer();

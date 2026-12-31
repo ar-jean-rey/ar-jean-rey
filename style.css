@@ -1421,3 +1421,39 @@ body #games .game:focus-within,body #recent .game:focus-within{border-color:var(
  body:not(.reduce) dialog[open] {animation:entre127 .16s ease-out}
  @keyframes entre127 {from{opacity:.45;translate:0 6px}to{opacity:1;translate:0}}
 }
+
+.brand img{vertical-align:middle;margin-right:8px}
+body.compact128 #games {grid-template-columns:repeat(auto-fill,minmax(min(158px,100%),1fr));gap:7px}
+body.compact128 #games .play{min-height:0;padding:9px 36px 9px 10px}
+body.compact128 #games .game{min-height:0}
+#games .priorite128{font-size:.84em;padding:4px 8px;margin:0 6px 6px}
+#recadrer128 label{display:flex;flex-wrap:wrap;justify-content:space-between}
+#recent .ligneClub,.ligne128{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:8px 0}
+#recent .ligneClub button{padding:6px 12px}
+#courbe128{overflow-wrap:anywhere}
+#chat127 article button{font-size:.8rem;color:inherit;background:transparent;padding:3px 6px}
+dialog input,dialog select{max-width:100%;min-width:0}
+#amisListe [hidden]{display:none!important}
+#meilleurs128{padding:8px 0}
+#missions127 progress{display:block}
+#stats128 meter{width:100%;display:block}
+#plus128{width:min(94vw,640px);overflow-wrap:anywhere}
+#plus128 button{margin:4px}
+#plus128 .prix128{padding:12px;border:1px solid var(--line);border-radius:12px}
+#plus128 .prix128>div{border-radius:8px;padding:12px;color:#12131c;font-weight:bold}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+ body:not(.reduce) #games .game{transition:transform .16s ease,background .16s}
+ body:not(.reduce) #games .game:hover{transform:translateY(-3px);border-color:var(--accent)}
+}
+@media(max-width:600px){#amisListe button,.ligneClub button,#chat127 button,#settings button{min-height:44px}
+ #recent .ligneClub strong{flex-basis:100%}}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.reduce) #carteProfil[data-cadre=anime] img{animation:cadre128 3s ease-in-out infinite alternate}
+ @keyframes cadre128{to{box-shadow:0 0 0 4px #fbc778}}
+ body:not(.reduce) .entree128{animation:entre127 .2s ease-out}
+}
+.fil128{max-height:45vh;overflow:auto;overflow-wrap:anywhere}
+#fil127 details summary{font-size:.8rem;cursor:pointer}
+#fil127 details button{font-size:.9rem;padding:.45rem}
+.ligne128 input{min-width:0;max-width:100%}
+#plus128{overflow-wrap:anywhere}

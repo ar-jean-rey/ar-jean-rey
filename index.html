@@ -7,43 +7,45 @@
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
     <meta name="theme-color" content="#101016" />
+    <link rel="icon" href="signe.svg" type="image/svg+xml">
     <title>ar-jean-rey</title>
     <link rel="canonical" href="https://ar-jean-rey.github.io/ar-jean-rey/" />
     <meta name="description" content="Découvre les jeux de sport, de réflexion et d’arcade sur ar-jean-rey. Joue en solo ou entre amis et compare tes records avec les autres joueurs." />
-    <link rel="stylesheet" href="style.css?v=127" />
+    <link rel="stylesheet" href="style.css?v=128" />
     <link rel="manifest" href="manifest.json" />
     <script
       defer
       src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
     ></script>
-    <script defer src="jeux.js?v=127"></script>
-    <script defer src="portail/interface/interface.js?v=127"></script>
-    <script defer src="jeux/commun/calendrier.js?v=127"></script>
-    <script defer src="profils.js?v=127"></script>
-    <script defer src="accueil-jeux.js?v=127"></script>
-    <script defer src="script.js?v=127"></script>
-    <script defer src="portail/interface/sons.js?v=127"></script>
-    <script defer src="portail/admin/administration.js?v=127"></script>
-    <script defer src="portail/interface/arcade.js?v=127"></script>
-    <script defer src="portail/interface/saisons.js?v=127"></script>
-    <script defer src="jeux/commun/paliers.js?v=127"></script>
-    <script defer src="jeux/commun/trophees.js?v=127"></script>
-    <script defer src="portail/compte/compte.js?v=127"></script>
-    <script defer src="portail/compte/progression.js?v=127"></script>
-    <script defer src="portail/compte/classements.js?v=127"></script>
-    <script defer src="portail/compte/joueurs.js?v=127"></script>
-    <script defer src="portail/admin/cadeaux.js?v=127"></script>
-      <link rel="stylesheet" href="jeux/commun/club/club.css?v=127">
-    <link rel="stylesheet" href="portail/club.css?v=127">
-    <script defer src="jeux/echecs/chess-engine.js?v=127"></script>
-    <script defer src="jeux/commun/club/disciplines.js?v=127"></script>
-    <script defer src="jeux/commun/club/moteur.js?v=127"></script>
-    <script defer src="jeux/commun/club/scene.js?v=127"></script>
-    <script defer src="jeux/commun/club/partie.js?v=127"></script>
-    <script defer src="portail/club.js?v=127"></script>
-    <script defer src="portail/admin/moderation.js?v=127"></script>
-    <script defer src="portail/social.js?v=127"></script>
-    <script defer src="portail/sport.js?v=127"></script>
+    <script defer src="jeux.js?v=128"></script>
+    <script defer src="portail/interface/interface.js?v=128"></script>
+    <script defer src="jeux/commun/calendrier.js?v=128"></script>
+    <script defer src="profils.js?v=128"></script>
+    <script defer src="accueil-jeux.js?v=128"></script>
+    <script defer src="script.js?v=128"></script>
+    <script defer src="portail/interface/sons.js?v=128"></script>
+    <script defer src="portail/admin/administration.js?v=128"></script>
+    <script defer src="portail/interface/arcade.js?v=128"></script>
+    <script defer src="portail/interface/saisons.js?v=128"></script>
+    <script defer src="jeux/commun/paliers.js?v=128"></script>
+    <script defer src="jeux/commun/trophees.js?v=128"></script>
+    <script defer src="portail/compte/compte.js?v=128"></script>
+    <script defer src="portail/compte/progression.js?v=128"></script>
+    <script defer src="portail/compte/classements.js?v=128"></script>
+    <script defer src="portail/compte/joueurs.js?v=128"></script>
+    <script defer src="portail/admin/cadeaux.js?v=128"></script>
+      <link rel="stylesheet" href="jeux/commun/club/club.css?v=128">
+    <link rel="stylesheet" href="portail/club.css?v=128">
+    <script defer src="jeux/echecs/chess-engine.js?v=128"></script>
+    <script defer src="jeux/commun/club/disciplines.js?v=128"></script>
+    <script defer src="jeux/commun/club/moteur.js?v=128"></script>
+    <script defer src="jeux/commun/club/scene.js?v=128"></script>
+    <script defer src="jeux/commun/club/partie.js?v=128"></script>
+    <script defer src="portail/club.js?v=128"></script>
+    <script defer src="portail/admin/moderation.js?v=128"></script>
+    <script defer src="portail/social.js?v=128"></script>
+    <script defer src="portail/sport.js?v=128"></script>
+    <script defer src="portail/plus.js?v=128"></script>
   </head>
   <body class="avantProfil">
     <div id="seasonDecor" aria-hidden="true"></div>
@@ -55,7 +57,7 @@
     </div>
     <aside>
       <a class="brand" href="#" id="home"
-        >jeux<span>.</span></a>
+        ><img width="34" height="34" alt="" src="signe.svg">jeux<span>.</span></a>
       <nav id="nav"></nav>
       <div id="raccourcis"></div>
       <div class="bottom">
@@ -100,7 +102,7 @@
         <small id="etat127" role="status"></small>
       </dialog>
       <p id="defi127" hidden></p>
-      <div class="ligneClub"><button id="ouvrirChat">Chat</button><button id="enLigne">Salons en ligne</button><small id="presents"></small><span id="invitations"></span></div>
+      <div class="ligneClub"><button id="ouvrirChat">Chat</button><button id="partager128">Partager</button><button id="enLigne">Salons en ligne</button><small id="presents"></small><span id="invitations"></span></div>
       <dialog id="multiclub" aria-label="Multijoueur"><div id="salon"></div><p role="status" id="statutClub"></p></dialog>
       <datalist id="suggestionsJeux"></datalist><div id="recent"></div>
       <div class="recherche">
@@ -210,6 +212,10 @@
         <input hidden required type="file" id="photoAvatar" accept="image/jpeg,image/png,image/webp">
         <button type="button" id="choisirPhoto" aria-describedby="formatPhoto">Importer une photo</button><small id="formatPhoto">Photo ou dessin obligatoire. JPG, PNG ou WebP, 10 Mo max.</small>
       </div>
+      <details id="recadrer128" hidden><summary>Recadrer ma photo</summary>
+      <label>Zoom<input type="range" min="100" max="300" id="zoom128"></label>
+      <label>Horizontal<input type="range" id="horizontal128"></label>
+      <label>Vertical<input type="range" id="vertical128"></label></details>
       <label id="choixLocal">Profil local<select id="joueurLocal"></select></label><button id="nouveauJoueur">Créer un profil</button>
       <label>Pseudo<input id="monPseudo" autocapitalize="off" spellcheck="false" maxlength="20" autocomplete="nickname" placeholder="Ton pseudo" required></label>
       <div id="inscriptionProfil" hidden>
@@ -217,7 +223,7 @@
         <label>Mot de passe<input id="nouveauSecret" type="password" placeholder="8 caractères minimum" autocomplete="new-password" minlength="8" required></label>
       </div>
       <label>Bannière<select id="banniere"><option value="aurore">Violet</option><option value="ocean">Bleu</option><option value="braise">Rouge</option><option value="noir">Noir</option><option value="turquoise">Turquoise</option><option value="orange">Orange</option><option value="menthe">Vert clair</option><option value="cuivre">Cuivre</option><option value="argent">Argent</option><option value="or">Or</option><option value="vert">Vert</option><option value="rose">Rose</option><option value="jaune">Jaune</option><option value="bleu-nuit">Bleu nuit</option><option value="lilas">Violet clair</option></select></label>
-      <details id="bilan125"><summary>Mes stats et cadres</summary><p id="date125"></p><div id="cadres125"></div><p>Skins par jeu · Menthe à 1 trophée, Pêche à 5 et Lilas à 10. Choisis-les au prochain lancement.</p><div id="historique125"></div></details>
+      <details id="bilan125"><summary>Mes stats et cadres</summary><p id="date125"></p><div id="cadres125"></div><p>Skins par jeu · Menthe à 1 trophée, Pêche à 5 et Lilas à 10. Choisis-les au prochain lancement.</p><div id="meilleurs128"></div><div id="historique125"></div></details>
       <details id="recompenses"><summary>Récompenses</summary><div id="missions127"></div><p id="solde"></p><progress id="xp" max="100"></progress><p id="favoriProfil"></p><p id="palierSuivant"></p><div id="badges"></div><div id="skins127"></div><div id="boutique"></div><small>Les achats restent sur ce profil et cet appareil.</small></details>
       <button type="button" id="creerProfil" hidden>Créer mon compte</button>
       <button type="button" id="profilSauver">Jouer</button>
@@ -246,6 +252,9 @@
       >
 
 
+      <label>Taille du texte<select id="taille128"><option value="100">Normale</option><option value="110">Grande</option><option value="125">Très grande</option></select></label>
+      <label><input id="compact128" type="checkbox"> Catalogue compact</label>
+      <label><input id="eco128" type="checkbox"> Économiser la batterie</label>
       <label>Format de jeu<select id="formatJeu"><option value="auto">Automatique</option><option value="portrait">Téléphone · Portrait</option><option value="paysage">Téléphone · Paysage</option></select></label>
       <h3>Classements</h3>
       <label>Afficher par défaut<select id="topDefaut"><option value="trophees">Trophées</option><option value="temps">Temps de jeu</option><option value="record">Records par jeu</option></select></label>
@@ -453,7 +462,7 @@
       <div id="colonnesTop"><span>Rang</span><span>Pseudo</span><strong id="mesureTop"></strong></div>
       <p role="status" id="palmaresEtat"></p>
       <ol aria-label="Classement des joueurs" id="palmaresListe"></ol>
-      <div id="monRang" hidden></div>
+      <div id="courbe128"></div><div id="monRang" hidden></div>
       <button id="connexionTop" hidden>Se connecter</button>
 
       <p id="palmaresAide"></p>

@@ -71,6 +71,9 @@
   themes.sport = Array.from("⚽🏀🏈⚾🎾🏐🎱🏉🥏🏓🥊🥅");
   themes.voyage = Array.from("🚗🚀🚂🚲🚁🛸🚤🚋🚕🛶🚚🚜");
   const themePicker = document.getElementById("memTheme");
+  for(const [nom,icones] of Object.entries({Cuisine:'🍕🍔🥨🥐🍟🍙🍰🍫🍓🥝🍉🍋',Musique:'🎼🎶🎹🥁🎷🎺🎻🎸🪕🎤🎧📻',Jardin:'🌻🌱🌷🌳🌵🌾🍄🌹🐝🐞🐌🪴',Espace:'🚀🌎🌙⭐🪐👽🛸🌞🌌🔭💫🌑'})){
+   themes[nom]=Array.from(icones);themePicker.add(new Option(nom,nom))
+  }
   themePicker.add(new Option("Sport", "sport"));
   themePicker.add(new Option("Voyage", "voyage"));
   for (const id of saisonsDisponibles) {

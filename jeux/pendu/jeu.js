@@ -35,6 +35,9 @@
     "DAUPHIN",
   ];
   const familles = {
+    Musique:{PIANO:'Touches blanches et noires.',HARPE:'Cordes pincées dans un grand cadre.',BATTERIE:'Fûts et cymbales.',VIOLON:'Quatre cordes et un archet.',TROMPETTE:'Cuivre à trois pistons.'},
+    Cuisine:{FOUET:'Fait monter les blancs.',PASSOIRE:'Égoutte les pâtes.',LOUCHE:'Pour servir la soupe.',SPATULE:'Retourne les crêpes.',MIXEUR:'Transforme les fruits en boisson.'},
+    Sports:{ESCRIME:'On combat au fleuret.',AVIRON:'Des rames sur un lac.',HANDBALL:'Sept joueurs et un ballon à la main.',JUDO:'Un combat sur le tatami.',GOLF:'Un club et un trou.'},
     Animaux: {
       RENARD: "Mammifère roux au museau fin.",
       DAUPHIN: "Cétacé qui respire à la surface.",
