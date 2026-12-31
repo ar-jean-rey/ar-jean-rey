@@ -123,6 +123,10 @@ function filtered() {
 function fresh(g) {
   return !!g.isnew || !!g.fresh;
 }
+function etapesJeu(texte){
+  const phrases=(texte||"").trim().split(/(?<=[.!?])\s+(?=[A-ZÀ-Ü0-9])/);
+  return phrases.length<2 ? phrases[0] : phrases.map((p,i)=>(i+1)+". "+p).join("\n");
+}
 function presenter(g){
   if(!g) return toast("Aucun jeu disponible");
   if(g.dossier && (!objectifsJeux[g.dossier] || !paliersJeux[g.dossier]))
@@ -136,6 +140,7 @@ function presenter(g){
     $("commandesJeu").textContent+=" Choisis Jouer avec des amis pour créer un salon.";
   else if(["agario","slitherio","diepio"].includes(g.dossier))
     $("commandesJeu").textContent+=" Contre des bots en solo.";
+  $("commandesJeu").textContent=etapesJeu($("commandesJeu").textContent||"Les commandes sont indiquées sur le site du jeu.");
   const id=g.dossier, duel=["morpion","puissance-4"].includes(id);
   const rec=read("math.v71.progress",{})[id];
   const appareil={desktop:"Ordinateur",mobile:"Mobile",both:"Ordinateur · Mobile"};

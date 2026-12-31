@@ -1,5 +1,5 @@
 const guidesJeux = {
-  "restaurant": ["Sers le nombre de clients demandé avant la fermeture.", "À midi, deux tables et une aide arrivent. Le soir, prépare aussi des tacos et des glaces. Touche un plat, puis une table verte, même pendant la cuisson. Enchaîne trois services en moins de 8 secondes chacun pour gagner 3 secondes. Au clavier, déplace-toi avec ZQSD ou les flèches et utilise Espace devant le poste ou la table. En solo, dépense 15 pourboires en fin de service pour accélérer la cuisson ou les déplacements."],
+  "restaurant": ["Sers le nombre de clients demandé avant la fermeture.", "Regarde la commande au-dessus de la table. Sur mobile, touche le plat puis la table verte. Au clavier, déplace-toi avec ZQSD ou les flèches et appuie sur Espace devant le poste puis devant la table. À midi, deux tables et une aide arrivent. Le soir, prépare aussi des tacos et des glaces. Sers trois clients de suite en moins de 8 secondes chacun pour gagner 3 secondes. En solo, dépense 15 pourboires en fin de service pour accélérer la cuisson ou les déplacements."],
   "evasion": ["Mémorise les codes pour ouvrir les portes ensemble.", "Observe la suite puis clique ou touche les symboles dans le même ordre. Chacun peut jouer."],
   "robots": ["Survis dans l’arène et touche les autres robots.", "Déplace-toi et tire avec ZQSD, les flèches ou en glissant sur le terrain."],
   "parkour": ["Arrive en tête du parcours.", "Q et D ou les flèches changent de voie. Espace ou Z pour sauter. Sur mobile, touche la voie pour y sauter."],
@@ -8,7 +8,7 @@ const guidesJeux = {
   "badminton": ["Fais tomber le volant dans le camp adverse.", "ZQSD ou flèches pour bouger. Appuie sur Espace quand le cercle jaune apparaît. Sur écran tactile, glisse pour bouger et touche pour frapper."],
   "flechettes": ["Choisis neuf tirs ou un objectif de 301 ou 501 points.", "Prends la fléchette en bas. Glisse vers la cible et relâche sur la zone visée. Le centre vaut 50 points. En 301 ou 501, atteins le total exact. Si tu dépasses, le tir ne compte pas. Après 60 tours, le plus proche gagne."],
   "air-hockey": ["Envoie le palet dans le but adverse.", "Déplace ton palet avec ZQSD, les flèches ou le doigt. Tu peux aussi le faire glisser avec la souris."],
-  "bowling": ["Marque le plus de points en dix manches.", "Un strike ajoute les deux lancers suivants, un spare ajoute le suivant. Prends la boule en bas. Pars du côté pour donner de l’effet. Glisse de côté pour la placer, puis vers les quilles. Relâche pour lancer. Plus tu glisses loin, plus le tir est fort."],
+  "bowling": ["Marque le plus de points en dix manches.", "Prends la boule en bas de la piste. Glisse à gauche ou à droite pour la placer. Glisse vers les quilles puis relâche pour lancer. Plus tu glisses loin, plus le tir est fort. Un strike ajoute les points des deux lancers suivants. Un spare ajoute ceux du lancer suivant."],
   "billard": [
     "Rentre tes sept billes, puis la noire.",
     "Choisis un effet avant de viser. Le premier joueur a les pleines, le second les rayées. Glisse depuis la blanche vers ta cible. Plus tu glisses loin, plus tu tires fort. Relâche pour tirer. Reviens sur la blanche pour annuler."
@@ -19,7 +19,7 @@ const guidesJeux = {
   ],
   "mini-foot": [
     "Marque trois buts. Les bleus vont à droite, les rouges à gauche.",
-    "Clique sur Match pour passer aux tirs au but. Choisis un effet puis glisse depuis un de tes sept pions. Glisse plus loin pour tirer plus fort. Relâche pour jouer. Si un coéquipier reçoit le ballon, fais-le tirer avec le pion entouré en jaune. Sinon, c’est au tour adverse."
+    "Choisis un effet puis glisse depuis un de tes sept pions vers la cible. Glisse plus loin pour tirer plus fort. Relâche pour jouer. Si un coéquipier reçoit le ballon, fais-le tirer avec le pion entouré en jaune. Sinon, ton adversaire joue. Pour essayer les tirs au but, clique sur Match."
   ],
   "flotte": [
     "Coule les trois bateaux adverses.",

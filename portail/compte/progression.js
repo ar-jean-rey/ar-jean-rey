@@ -330,7 +330,7 @@
     info.textContent =
       "Essai local · " +
       current.name +
-      ". Lance une manche. Les essais ne comptent pas dans tes records.";
+      ". Lance une manche. Entre un nombre puis clique sur Appliquer, ou clique directement sur un bouton. Les essais ne comptent pas dans tes records.";
     for (const spec of peer.actions) {
       const row = el("div", "", "adminToolbar");
       let input = null;
@@ -372,7 +372,16 @@
         "defaite":"Termine la manche avec l’écran de défaite.",
         "mesures":"Donne la taille de l’écran et la mesure du record.",
         "god":"Active ou coupe la protection du personnage.",
-        "niveau129":"Choisis le numéro puis applique. Le changement peut relancer la manche."
+        "terrain":"1 pour la pelouse, 2 pour la glace, 3 pour la terre, 4 pour la nuit.",
+        "service":"Indique combien de clients tu veux servir pour gagner.",
+        "delai":"Chaque table en attente a de nouveau 30 secondes.",
+        "score":"Remplace le score actuel par le nombre choisi.",
+        "niveau129":({
+          "sudoku":"Le nombre 6 ouvre la grille 6 avec trois vies.",
+          "tower-defence":"Choisis une carte puis attends la fin de la vague en cours.",
+          "memory":"1 pour 6 paires, 2 pour 8 paires, 3 pour 12 paires. La partie recommence.",
+          "gere-ton-village":"Le village reçoit l’expérience du niveau choisi."
+        })[peer.game] || "Choisis le numéro puis applique. Le changement peut relancer la manche."
       }[spec.id];
       if(note)row.append(el('small',note));
       controls.append(row);

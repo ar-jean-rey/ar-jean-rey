@@ -25,18 +25,19 @@ async def run():
         for w in (320,390,1280):
             await first.set_viewport_size(dict(width=w,height=720))
             assert await first.locator('#fiche').evaluate('d=>d.scrollWidth<=d.clientWidth+1')
-            assert await first.locator('#profilSauver').is_visible()
-            assert await first.locator('#inscriptionProfil').is_hidden()
-        await first.fill('#monPseudo','Essai')
-        await first.click('#profilSauver')
-        assert 'photo' in await first.inner_text('#etatLocal')
+            assert await first.locator('#profilSauver').is_hidden()
+            assert await first.locator('#enLocal,#avecCompte,#joueurLocal').count()==0
+            assert await first.locator('#compteEntree').inner_text()=='Réessayer'
+            assert await first.locator('.marqueEntree img').evaluate('img=>img.naturalWidth>0')
         await first.close()
-        print('Profil local, petite largeur et photo obligatoire OK')
+        print('Accès sans réseau et logo OK')
         p=await page()
         errors=[]
         p.on('pageerror',lambda e: errors.append(str(e)[:180]))
-        await p.add_init_script("""localStorage.profilPublic=JSON.stringify({pseudo:'Test',photo:document.createElement('canvas').toDataURL('image/jpeg')})""")
+        await p.add_init_script("""localStorage['sb-woxljspqzqtzzkkypxdd-auth-token']=JSON.stringify({user:{id:'demo'}});localStorage['arcade.compte.demo.profilPublic']=JSON.stringify({pseudo:'Test',photo:document.createElement('canvas').toDataURL('image/jpeg')})""")
         await p.goto('https://test.local/')
+        await p.click('#profilSauver')
+        await p.locator('#fiche').wait_for(state='hidden')
         await p.evaluate("()=>{retenirDecor('christmas');applySeason()}")
         await p.evaluate('''()=>{
           openGame({...games[0],maintenance:true});
@@ -46,7 +47,8 @@ async def run():
           document.getElementById('bilan125').open=true
         }''')
         await p.locator('#cadres125 button').first.wait_for(state='attached')
-        assert not await p.locator('#historique125,#stats,#clearHistory,#eco128,#compact128,#home img').count()
+        assert not await p.locator('#historique125,#stats,#clearHistory,#eco128,#compact128').count()
+        assert await p.locator('#home img').count()==1
         assert await p.locator('header #profilHaut + #partager128').count()==1
         assert await p.locator('#raccourcis #chatGauche129').count()==1
         assert await p.locator('#recent .jour129 + .choix129 .selection129').count()==2
@@ -157,8 +159,10 @@ async def run():
         await frame.locator('#done').click()
         await frame.locator('#match footer button:visible').first.click()
         await frame.locator('#match canvas').click()
-        await p.wait_for_function("()=>!!JSON.parse(localStorage['jeux.club.dames']||'null')?.game?.t",timeout=9000)
+        await p.wait_for_function("()=>!!JSON.parse(localStorage['arcade.compte.demo.jeux.club.dames']||'null')?.game?.t",timeout=9000)
         await p.reload()
+        await p.click('#profilSauver')
+        await p.locator('#fiche').wait_for(state='hidden')
         await p.evaluate("""()=>{window.maintenanceActive=true;openGame(games[0]);if(current)throw Error('Maintenance inactive');delete window.maintenanceActive}""")
         await p.fill('#search','dames')
         await p.click('#games .play')
