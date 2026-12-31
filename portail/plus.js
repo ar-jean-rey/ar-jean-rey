@@ -147,8 +147,9 @@
  fil.before(ligne(champ131('Rechercher un message',q),muet,action('Chat d’équipe',async()=>{
   const t=el('input',''),log=el('div','','fil128');t.maxLength=300;t.placeholder='Message à ton équipe';
   async function charger(envoyer){
-   const data=await api('groupe','',envoyer?t.value.trim():'');
-   if(envoyer)t.value='';
+   const avant=t.value;
+   const data=await api('groupe','',envoyer?avant.trim():'');
+   if(envoyer&&t.value===avant)t.value='';
    log.replaceChildren(...data.map(x=>message((x.moi?'Toi':x.nom)+' · '+x.message)));log.scrollTop=log.scrollHeight
   }
   await charger(false);

@@ -397,7 +397,13 @@
       $("choisirPhoto").focus();
       return;
     }
-    if(synchro){statut("Envoi en cours. Réessaie dans un instant.");return}
+    if(synchro){
+      if(attente && entree() && read(cleAttente,null)?.id===attente.id &&
+         normaliser(attente.profil)===normaliser(snapshot) && save("profilPublic",snapshot)){
+        entrer();
+      }else statut("Envoi en cours. Réessaie dans un instant.");
+      return
+    }
     ++modification;
     if (!attente && profilDistant && normaliser(profilDistant.snapshot)===normaliser(snapshot)){
       if(entree())entrer();

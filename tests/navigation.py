@@ -1,11 +1,13 @@
 """Contrôle du catalogue local sur trois tailles, sans compte ni accès réseau."""
 from pathlib import Path
 import asyncio
+from mesures import mesurer,SDK
 from playwright.async_api import async_playwright
 ROOT = Path(__file__).resolve().parents[1]
 async def run():
     async with async_playwright() as pw:
         browser = await pw.chromium.launch(args=['--enable-unsafe-swiftshader'])
+        await mesurer(browser,ROOT)
         async def route(r):
             u = r.request.url.split('?')[0]
             if not u.startswith('https://test.local/'):
@@ -40,9 +42,7 @@ async def run():
         await first.close()
         # SDK simulé et validations natives, sans aucune requête de production.
         form=await page()
-        await form.route("**/supabase-js@2",lambda r:r.fulfill(content_type="text/javascript",body="""
-          window.supabase={createClient:()=>({auth:{onAuthStateChange(fn){fn('INITIAL_SESSION',null)},async getUser(){return {data:{user:null}}}},from(){return {select(){return this},eq(){return this},async maybeSingle(){return {data:null}}}},async rpc(){return {data:null}}})}
-        """))
+        await form.route("**/supabase-js@2",lambda r:r.fulfill(content_type="text/javascript",body=SDK))
         await form.goto('https://test.local/')
         await form.locator('#creerProfil').wait_for()
         for w,h in [(320,568),(390,780),(390,350),(1280,720)]:
@@ -61,6 +61,10 @@ async def run():
         await form.keyboard.press('Escape')
         await form.evaluate("()=>chargerModule('portail/admin/administration.js')")
         assert await form.evaluate("typeof afficherAdministration==='function'")
+        await form.evaluate("""async()=>{
+          for(const f of ["jeux/echecs/chess-engine.js","jeux/commun/club/disciplines.js","jeux/commun/club/moteur.js","jeux/commun/club/scene.js","jeux/commun/club/partie.js"])await chargerModule(f)
+        }""")
+        assert await form.evaluate("typeof partieClub==='function'")
         await form.close()
         print('Catalogue public, clavier, formulaire étroit et récupération OK',flush=True)
         print('Accès sans réseau et logo OK')
