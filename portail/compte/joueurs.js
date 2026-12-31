@@ -10,6 +10,8 @@
     document.body.classList.remove("avantProfil");
     panneau.close();
     $("titreProfil").textContent = "Profil";
+    $("choisirBanniere").hidden=false;
+    $("decouverte").hidden=true;
     $("profilSauver").textContent = "Enregistrer";
     $("compteEntree").hidden = !!s.uid || !db;
     const url = new URL(location.href);
@@ -27,7 +29,7 @@
       url.searchParams.delete("salon");
       url.searchParams.delete("jeu");
       history.replaceState(null,"",url);
-      const cible = games.find(g => !g.hidden && !g.deleted_at && dossierJeu(g.url) === id);
+      const cible = games.find(g => !g.hidden && !g.deleted_at && (dossierJeu(g.url) === id || (id==="subway" && g.cls==="subway")));
       if (cible) salon ? openGame(cible) : presenter(cible);
     }
   }
@@ -36,22 +38,23 @@
   $("compteEntree").hidden = !db;
   $("compteEntree").textContent = s.uid ? "Changer de compte" : "Se connecter";
   $("compteEntree").onclick = () => $("compte").showModal();
-  $("monPseudo").addEventListener("keydown", e => {
-    if (e.key === "Enter" && !e.isComposing) {
-      e.preventDefault();
-      if(!$("creerProfil").hidden)$("creerProfil").click();else $("profilSauver").click();
-    }
-  });
+  $("formProfil").onsubmit=e=>{
+    e.preventDefault();
+    const bouton=s.uid ? $("profilSauver") : $("creerProfil");
+    if(!bouton.hidden&&!bouton.disabled)bouton.click();
+  };
   $("ouvrirProfil").onclick=()=>{
     resume();
     $("fiche").showModal();
   };
   $("voirCompte").onclick = () => $("compte").showModal();
-  const profil = s.uid ? read("profilPublic", {}) || {} : {};
+  const cleAttente="profilEnAttente";
+  let attente=s.uid ? read(cleAttente,null) : null;
+  const profil = s.uid ? attente?.profil || read("profilPublic", {}) || {} : {};
 
   function resume(){
     if($("pseudoHaut")){
-      const publicProfile=s.uid ? read("profilPublic",{})||{} : {};
+      const publicProfile=s.uid ? attente?.profil || read("profilPublic",{})||{} : {};
       $("pseudoHaut").textContent=publicProfile.pseudo||"Invité";
       $("avatarHaut").textContent="";
       if(/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(publicProfile.photo||"") && $("avatarHaut").replaceChildren){
@@ -129,7 +132,10 @@
       b.dataset.fond=k;
       b.type="button";b.disabled=!acquis&&(!!seuil||solde<prix);
       const o=$("banniere").querySelector('option[value="'+k+'"]');
-      if(o)o.disabled=!acquis;
+      if(o){
+        o.disabled=!acquis;
+        o.textContent=acquis?label:label+" · "+(seuil?"niveau "+seuil:prix+" pièces");
+      }
       return b
     }));
   }
@@ -160,13 +166,80 @@
     $("confidentialite").hidden=!s.uid;
     resume();
   }
-  let profilDistant;
+  let profilDistant, synchro;
+  const badge=$("syncProfil");
+  function statut(message){
+    etat.textContent=message;
+    badge.hidden=!attente;
+    badge.textContent=attente ? message+" · Réessayer" : "";
+    $("retenterProfil").hidden=!attente;
+  }
+  const normaliser=p=>JSON.stringify([p?.pseudo,p?.banniere||"aurore",p?.photo]);
+  async function lireServeur(){
+    const {data,error}=await db.from("math_v71_saves").select("snapshot,updated_at")
+      .eq("user_id",s.uid).eq("game","profil").maybeSingle();
+    if(error)throw error;
+    return data;
+  }
+  function terminerEnvoi(tache,ligne){
+    if(attente!==tache)return;
+    const copie=read(cleAttente,null);
+    if(copie&&copie.id!==tache.id)throw Error("Autre onglet");
+    profilDistant=ligne;
+    if(save("profilPublic",ligne.snapshot))save(cleAttente,null);
+    attente=null;
+    try{localStorage.removeItem("arcade.inscription."+s.uid)}catch{}
+    statut("Profil synchronisé.");
+    resume();
+  }
+  function envoyer(interactif=false){
+    if(synchro)return synchro;
+    if(!attente||!s.uid)return Promise.resolve({});
+    if(!db){statut("Connexion indisponible. Recharge la page.");return Promise.resolve({})}
+    const tache=attente,version=modification;
+    synchro=(async()=>{
+      try{
+        const ligne=await lireServeur();
+        if(tache!==attente)return {};
+        if(normaliser(ligne?.snapshot)===normaliser(tache.profil)){
+          terminerEnvoi(tache,ligne);return {}
+        }
+        if(ligne && ligne.updated_at!==tache.base){
+          if(!interactif)throw Error("Conflit");
+          if(!confirm("Le profil en ligne a changé. Envoyer ta copie de cet appareil à la place ?")){
+            if(!confirm("Charger la version en ligne et retirer tes changements en attente ? Annuler garde les deux versions."))throw Error("Conflit");
+            terminerEnvoi(tache,ligne);
+            if(version===modification)afficherProfil(ligne.snapshot);
+            return {}
+          }
+        }
+        const table=db.from("math_v71_saves");
+        const values={snapshot:tache.profil,updated_at:new Date().toISOString()};
+        const requete=ligne ? table.update(values).eq("user_id",s.uid).eq("game","profil").eq("updated_at",ligne.updated_at)
+          : table.insert({...values,user_id:s.uid,game:"profil"});
+        const {data,error}=await requete.select("snapshot,updated_at").maybeSingle();
+        if(error||!data)throw error||Error("Conflit");
+        terminerEnvoi(tache,data);
+        return {};
+      }catch(error){
+        if(tache===attente)statut(error.message==="Conflit"?"Deux versions du profil.":"Profil en attente de synchronisation.");
+        return {error};
+      }finally{synchro=null}
+    })();
+    window.inscriptionClassement=synchro;
+    return synchro;
+  }
+  badge.onclick=$("retenterProfil").onclick=()=>envoyer(true);
+  window.addEventListener?.("online",()=>envoyer());
+  window.addEventListener?.("focus",()=>envoyer());
+  if(attente)statut("Profil en attente de synchronisation.");
   async function chargerProfil() {
     if (!db || !s.uid) return;
+    if(attente)return envoyer();
     try {
-      const {data,error} = await db.from("math_v71_saves").select("snapshot")
-        .eq("user_id",s.uid).eq("game","profil").maybeSingle();
-      if (error) throw error;
+      const data=await lireServeur();
+      if(attente||modification)return;
+      profilDistant=data;
       if(!data?.snapshot&&!modification&&typeof localStorage!=="undefined"){
         const key="arcade.inscription."+s.uid;
         const pending=JSON.parse(localStorage.getItem(key)||"null");
@@ -177,7 +250,7 @@
       }
       if (data?.snapshot && !modification) {
         afficherProfil(data.snapshot);
-        profilDistant = JSON.stringify(fiche());
+
         save("profilPublic",fiche());
         resume();
       }
@@ -189,7 +262,8 @@
 
   if (entree()) {
     panneau.showModal();
-    if (profil.pseudo && !photo) $("choisirPhoto").focus({preventScroll:true});
+    if (!s.uid && !db) $("compteEntree").focus();
+    else if (profil.pseudo && !photo) $("choisirPhoto").focus({preventScroll:true});
     else if (profil.pseudo) $("profilSauver").focus({preventScroll:true});
     else $("monPseudo").focus({preventScroll:true});
   }
@@ -257,13 +331,16 @@
   });
   const creation=$("creerProfil"),champs=$("inscriptionProfil");
   function proposerInscription(){
+    $("decouverte").hidden=!!s.uid;
+    $("choisirBanniere").hidden=entree();
+    $("editionProfil").hidden=!db&&!s.uid;
     const inscription = !s.uid && !!db && entree();
     champs.hidden = creation.hidden = !inscription;
     $("profilSauver").hidden = !s.uid;
     $("aideProfil").hidden = !!s.uid;
     if (s.uid) return;
     $("titreProfil").textContent = "Créer un compte";
-    $("aideProfil").textContent = "Ton pseudo et tes résultats sont visibles dans les classements. Tu as déjà un compte ? Clique sur Se connecter.";
+    $("aideProfil").textContent = "51 jeux en solo ou entre amis. Crée ton compte pour jouer. Les autres joueurs voient ton pseudo et tes résultats. Utilise une image que tu peux partager.";
     if (!db) {
       $("titreProfil").textContent = "Connexion indisponible";
       $("aideProfil").textContent = "Vérifie ta connexion Internet puis réessaie.";
@@ -281,11 +358,13 @@
   };
   creation.onclick=async()=>{
     if(creation.disabled||!db||s.uid)return;
+    if(importEnCours){etat.textContent="Attends la fin du chargement de l’image.";return}
     const profile=fiche(),mail=$("nouvelEmail"),secret=$("nouveauSecret");
     if(!profile.pseudo.replace(/[\u200B-\u200F\u2060\uFEFF]/g,"").trim()){
       etat.textContent="Choisis un pseudo.";$("monPseudo").focus();return
     }
-    if(!mail.reportValidity()||!secret.reportValidity())return;
+    if(!mail.reportValidity()){etat.textContent="Indique une adresse e-mail valide.";return}
+    if(!secret.reportValidity()){etat.textContent="Choisis au moins 8 caractères.";return}
     if(!profile.photo||importEnCours){etat.textContent="Choisis une photo ou un dessin.";$("choisirPhoto").focus();return}
     const controls=[...panneau.querySelectorAll("button,input,select")].filter(b=>!b.disabled);
     controls.forEach(b=>b.disabled=true);
@@ -306,7 +385,7 @@
     }
   };
   $("profilSauver").onclick = async () => {
-    if (!s.uid) return;
+    if (!s.uid || importEnCours) return;
     const snapshot = fiche();
     if (!snapshot.pseudo.replace(/[\u200B-\u200F\u2060\uFEFF]/g,"").trim()) {
       etat.textContent = "Choisis un pseudo pour jouer.";
@@ -318,31 +397,32 @@
       $("choisirPhoto").focus();
       return;
     }
-    const version = ++modification;
-    const local = save("profilPublic",snapshot);
-    etat.textContent = local ? "Profil enregistré ici." : "Enregistrement local impossible.";
+    if(synchro){
+      if(attente && entree() && read(cleAttente,null)?.id===attente.id &&
+         normaliser(attente.profil)===normaliser(snapshot) && save("profilPublic",snapshot)){
+        entrer();
+      }else statut("Envoi en cours. Réessaie dans un instant.");
+      return
+    }
+    ++modification;
+    if (!attente && profilDistant && normaliser(profilDistant.snapshot)===normaliser(snapshot)){
+      if(entree())entrer();
+      statut("Profil à jour.");return
+    }
+    const tache={profil:snapshot,base:attente?attente.base:profilDistant?.updated_at,id:Date.now()+"-"+Math.random()};
+    const durable=save(cleAttente,tache);
+    attente=tache;
+    const local=save("profilPublic",snapshot);
     resume();
-    if (local && entree()) entrer();
-    if (!db || !s.uid) return;
-    $("profilSauver").disabled = $("choisirPhoto").disabled = true;
-    try {
-      const base = {user_id:s.uid,updated_at:new Date().toISOString()};
-      const lignes = [{...base,game:"profil",snapshot}];
-      const identique = profilDistant === JSON.stringify(snapshot);
-      window.inscriptionClassement = identique ? Promise.resolve({}) : Promise.resolve(db.from("math_v71_saves")
-        .upsert(lignes,{onConflict:"user_id,game"})).catch(error=>({error}));
-      const {error} = await window.inscriptionClassement;
-      if (error) throw error;
-      profilDistant = JSON.stringify(snapshot);
-      try{localStorage.removeItem("arcade.inscription."+s.uid)}catch{}
-      if (version === modification) {
-        etat.textContent = "Profil enregistré.";
-        if (entree()) entrer();
-      }
-    } catch {
-      if (version === modification) etat.textContent += " Synchronisation impossible. Réessaie une fois connecté.";
-    } finally {
-      $("profilSauver").disabled = $("choisirPhoto").disabled = false;
+    statut("Profil en attente de synchronisation.");
+    if(durable && local && entree())entrer();
+    $("profilSauver").disabled=$("choisirPhoto").disabled=true;
+    try{
+      await envoyer();
+      if(!attente && entree())entrer();
+      if(!durable && attente)statut("Enregistrement impossible. Garde cette page ouverte.");
+    }finally{
+      $("profilSauver").disabled=$("choisirPhoto").disabled=false;
     }
   };
 })();

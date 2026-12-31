@@ -380,6 +380,16 @@ function loadFrame() {
   $("loadingTitle").textContent = current.name;
   const dossier = dossierJeu(current.url);
   const local = dossier;
+  const secours=$("secoursJeu");
+  secours.hidden=true;
+  secours.removeAttribute?.("href");
+  if(!local){
+    try{
+      const url=new URL(current.url);
+      if(url.protocol==="https:"){secours.href=url.href;secours.hidden=false}
+    }catch{}
+    $("gameInfo").textContent="Jeu externe. La sauvegarde et les trophées du portail sont indisponibles.";
+  }
   $("classementJeu").hidden = !local;
   const frame = $("frame");
   frame.title = current.name;const debut128=Date.now();frame.dataset.charge="0";
@@ -420,7 +430,7 @@ function loadFrame() {
     if (current !== lancement || frame.dataset.lancement !== numero) return;
     $("frame").src =
     dossier
-      ? new URL("jeux/" + dossier + "/index.html?v=128", document.baseURI).href
+      ? new URL("jeux/" + dossier + "/index.html?v=131", document.baseURI).href
       : current.url;
   };
   if (local) Promise.allSettled([premierDecor,window.restaurerJeu?.(dossier)]).then(charger);

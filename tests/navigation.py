@@ -1,11 +1,13 @@
 """Contrôle du catalogue local sur trois tailles, sans compte ni accès réseau."""
 from pathlib import Path
 import asyncio
+from mesures import mesurer,SDK
 from playwright.async_api import async_playwright
 ROOT = Path(__file__).resolve().parents[1]
 async def run():
     async with async_playwright() as pw:
         browser = await pw.chromium.launch(args=['--enable-unsafe-swiftshader'])
+        await mesurer(browser,ROOT)
         async def route(r):
             u = r.request.url.split('?')[0]
             if not u.startswith('https://test.local/'):
@@ -29,7 +31,42 @@ async def run():
             assert await first.locator('#enLocal,#avecCompte,#joueurLocal').count()==0
             assert await first.locator('#compteEntree').inner_text()=='Réessayer'
             assert await first.locator('.marqueEntree img').evaluate('img=>img.naturalWidth>0')
+        assert await first.locator('#editionProfil').is_hidden()
+        await first.click('#decouverte')
+        assert await first.locator('main ul a').count()==51
+        await first.locator('main ul a[href="mini-golf/"]').click()
+        assert await first.locator('main .play').get_attribute('href')=='../../?jeu=mini-golf'
+        await first.click('main .play')
+        await first.locator('#fiche').wait_for()
+        assert not await first.locator('main').is_visible()
         await first.close()
+        # SDK simulé et validations natives, sans aucune requête de production.
+        form=await page()
+        await form.route("**/supabase-js@2",lambda r:r.fulfill(content_type="text/javascript",body=SDK))
+        await form.goto('https://test.local/')
+        await form.locator('#creerProfil').wait_for()
+        for w,h in [(320,568),(390,780),(390,350),(1280,720)]:
+            await form.set_viewport_size(dict(width=w,height=h))
+            assert await form.locator('#fiche').evaluate('d=>d.scrollWidth<=d.clientWidth+1')
+            await form.fill('#monPseudo','Pixel')
+            await form.press('#nouveauSecret','Enter')
+            assert await form.evaluate("document.activeElement.id==='nouvelEmail'")
+            await form.fill('#nouvelEmail','pixel@example.invalid')
+            await form.fill('#nouveauSecret','fictif-test')
+            await form.click('#creerProfil')
+            assert 'photo' in await form.inner_text('#etatLocal')
+            await form.fill('#nouvelEmail','')
+        await form.click('#compteEntree')
+        assert await form.locator('#lienDirect').is_visible()
+        await form.keyboard.press('Escape')
+        await form.evaluate("()=>chargerModule('portail/admin/administration.js')")
+        assert await form.evaluate("typeof afficherAdministration==='function'")
+        await form.evaluate("""async()=>{
+          for(const f of ["jeux/echecs/chess-engine.js","jeux/commun/club/disciplines.js","jeux/commun/club/moteur.js","jeux/commun/club/scene.js","jeux/commun/club/partie.js"])await chargerModule(f)
+        }""")
+        assert await form.evaluate("typeof partieClub==='function'")
+        await form.close()
+        print('Catalogue public, clavier, formulaire étroit et récupération OK',flush=True)
         print('Accès sans réseau et logo OK')
         p=await page()
         errors=[]
@@ -63,7 +100,9 @@ async def run():
         assert await p.locator('#theme').is_disabled()
         assert not await p.locator('#titreHaut,#titreEquipe,#styleTitre,#bonusTitre').count()
         assert not await p.locator('#seasonIcon,#voirBande,#film').count()
+        await p.evaluate("()=>chargerModule('portail/admin/administration.js')")
         await p.evaluate("""()=>{
+          if(typeof afficherAdministration==='undefined')throw Error('Module admin absent');
           const date=document.getElementById('essaiDate');
           date.value='2027-02-09';
           date.dispatchEvent(new Event('change'));
@@ -209,11 +248,24 @@ async def run():
         await t.add_script_tag(path=ROOT/'portail/plus.js')
         await t.click('#ouvrirChat')
         await t.wait_for_function("document.querySelector('#ami127').length===2")
+        await t.fill('#texte127','Brouillon de Max')
+        await t.fill('#recherche127','zoe')
+        assert await t.input_value('#texte127')==''
+        await t.fill('#recherche127','max')
+        assert await t.input_value('#texte127')=='Brouillon de Max'
         await t.fill('#recherche127','zoe')
         assert await t.locator('#ami127').input_value()=='a'
         await t.fill('#texte127','Salut <b>Max</b>')
+        await t.evaluate("""()=>{const fn=db.rpc;db.rpc=async(n,p)=>{
+          if(p.act==='dire')await new Promise(r=>window.validerEnvoi=r);
+          return fn(n,p)
+        }}""")
         await t.click('#envoi127')
+        await t.fill('#texte127','Deuxième message')
+        await t.evaluate("validerEnvoi()")
         await t.locator('#fil127 .mien').wait_for()
+        assert await t.input_value('#texte127')=='Deuxième message'
+        await t.fill('#texte127','')
         assert await t.locator('#fil127 b').count()==0
         await t.locator('#fil127 small').filter(has_text='Lu').wait_for()
         await t.click('#fil127 summary')
@@ -338,6 +390,13 @@ async def run():
                         cv=p.locator('#match canvas')
                         await cv.scroll_into_view_if_needed()
                         box=await cv.bounding_box()
+                        if name=='bowling':
+                            await cv.focus()
+                            await cv.press('Enter')
+                            for _ in range(7):await cv.press('ArrowUp')
+                            await p.wait_for_function("document.querySelector('#match progress').value>.42")
+                            await cv.press('Backspace')
+                            assert await p.locator('#match progress').is_hidden()
                         x=box['x']+box['width']/2
                         y=box['y']+box['height']*.86
                         y2=box['y']+box['height']*.47

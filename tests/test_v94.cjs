@@ -56,7 +56,7 @@ const submit=()=>form.onsubmit({preventDefault(){}});
   $("admin").close=()=>{};
   $("mathProgressHome").click=()=>{};
   const scope=vm.createContext({$,db,stockageJeux:{uid:"admin"},ADMIN_ID:"admin",adminStatus(){}});
-  vm.runInContext(code.slice(code.indexOf("let modeLibre"),code.indexOf("async function refreshAdmin")),scope);
+  vm.runInContext("let modeLibre=false;"+code.slice(code.indexOf("function basculerLibre"),code.indexOf("async function afficherAdministration")),scope);
   await $("toutOuvrir").onclick();
   assert.equal(vm.runInContext("modeLibre",scope),false);
   admin=true;

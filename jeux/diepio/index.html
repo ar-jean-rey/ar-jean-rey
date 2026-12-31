@@ -1,5 +1,6 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><title>diep io</title>
+<html lang="fr"><head>
+    <meta name="robots" content="noindex,follow"><meta charset="utf-8"><title>diep io</title>
 
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="jeu.css"><script src="../commun/calendrier.js"></script>
@@ -14,7 +15,7 @@
 <link rel="stylesheet" href="../commun/themes.css">
 </head><body><main>
 <section id="menu"><h1>diep io</h1><p id="stats"></p><button id="play">Jouer</button><div id="home"><div id="shop"></div></div></section>
-<section id="game" hidden><div id="board"><canvas id="cv" width="960" height="540"></canvas><canvas id="hud" width="960" height="540"></canvas></div><button id="pause">❚❚ Pause</button><div id="ups"></div></section>
+<section id="game" hidden><div id="board"><canvas id="cv" width="960" height="540" aria-label="Terrain de Diep.io"></canvas><canvas id="hud" width="960" height="540" aria-label="Informations de jeu"></canvas></div><button id="pause">❚❚ Pause</button><div id="ups"></div></section>
 <div id="pm" hidden><div><h1>Pause</h1><button onclick="paused=false">Reprendre</button><button id="auto" class="off">Tir auto (E)</button><button id="snd" class="off">Son : oui</button><button id="quit" class="off">Quitter la partie</button><p>ZQSD / flèches : bouger – souris : viser – clic : tirer – Échap : pause</p></div></div>
 </main>
 <div id="adm" hidden></div>
