@@ -32,12 +32,8 @@ async def run():
             assert await first.locator('#compteEntree').inner_text()=='Réessayer'
             assert await first.locator('.marqueEntree img').evaluate('img=>img.naturalWidth>0')
         assert await first.locator('#editionProfil').is_hidden()
-        await first.click('#decouverte')
-        assert await first.locator('main ul a').count()==51
-        await first.locator('main ul a[href="mini-golf/"]').click()
-        assert await first.locator('main .play').get_attribute('href')=='../../?jeu=mini-golf'
-        await first.click('main .play')
-        await first.locator('#fiche').wait_for()
+        assert await first.locator('#decouverte,a[href*="catalogue/"]').count()==0
+        assert not (ROOT/'catalogue').exists()
         assert not await first.locator('main').is_visible()
         await first.close()
         # SDK simulé et validations natives, sans aucune requête de production.
@@ -66,7 +62,7 @@ async def run():
         }""")
         assert await form.evaluate("typeof partieClub==='function'")
         await form.close()
-        print('Catalogue public, clavier, formulaire étroit et récupération OK',flush=True)
+        print('Entrée sans catalogue public, clavier, formulaire étroit et récupération OK',flush=True)
         print('Accès sans réseau et logo OK')
         p=await page()
         errors=[]

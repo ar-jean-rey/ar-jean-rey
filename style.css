@@ -1494,8 +1494,7 @@ dialog input,dialog select{max-width:100%;min-width:0}
 .manuel129 p{color:var(--text)}
 .manuel129 summary{padding:4px 0}
 
-#decouverte,#secoursJeu{display:inline-block;color:var(--text);text-decoration:underline;text-underline-offset:4px;padding-block:10px;font-weight:600}
-#decouverte{margin-bottom:6px}
+#secoursJeu{display:inline-block;color:var(--text);text-decoration:underline;text-underline-offset:4px;padding-block:10px;font-weight:600}
 #formProfil{display:block}
 #regleSecret,#choixRecuperation p{color:var(--muted);font-size:14px;line-height:1.45}
 #choixRecuperation{margin-top:20px;border-top:1px solid var(--line);padding-top:12px}
@@ -1505,7 +1504,7 @@ dialog input,dialog select{max-width:100%;min-width:0}
 #fiche,#compte{overscroll-behavior:contain;overflow:auto;max-height:94dvh}
 #compte input{font-size:16px}
 #secoursJeu{flex:none;text-align:center;font-size:14px;background:var(--panel);padding:10px}
-#secoursJeu[hidden],#editionProfil[hidden],#choisirBanniere[hidden],#choixRecuperation[hidden],#decouverte[hidden]{display:none!important}
+#secoursJeu[hidden],#editionProfil[hidden],#choisirBanniere[hidden],#choixRecuperation[hidden]{display:none!important}
 #plus128 label,#chat127 label{min-width:0;max-width:100%;overflow-wrap:anywhere}
 #plus128 label input,#chat127 label input{display:block;width:100%;min-width:0}
 @media(max-width:520px),(max-height:660px){
@@ -1513,5 +1512,4 @@ dialog input,dialog select{max-width:100%;min-width:0}
  #fiche #actionsPhoto{gap:4px}
  #fiche #formatPhoto{margin:2px 0}
  .avantProfil #fiche label{margin-top:7px}
- #fiche #decouverte{font-size:14px;padding-block:6px}
 }

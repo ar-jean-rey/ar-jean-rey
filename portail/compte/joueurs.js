@@ -11,7 +11,6 @@
     panneau.close();
     $("titreProfil").textContent = "Profil";
     $("choisirBanniere").hidden=false;
-    $("decouverte").hidden=true;
     $("profilSauver").textContent = "Enregistrer";
     $("compteEntree").hidden = !!s.uid || !db;
     const url = new URL(location.href);
@@ -331,7 +330,6 @@
   });
   const creation=$("creerProfil"),champs=$("inscriptionProfil");
   function proposerInscription(){
-    $("decouverte").hidden=!!s.uid;
     $("choisirBanniere").hidden=entree();
     $("editionProfil").hidden=!db&&!s.uid;
     const inscription = !s.uid && !!db && entree();
