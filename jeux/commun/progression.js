@@ -92,8 +92,12 @@
     "Acheter ce qui est abordable", "Morpion à neuf grilles",
     "Indice (1 par mot)", "Indice (1 par niveau)", "Slalom"
   ]);
+  const reserve129=[];
   function option(label, run) {
-    if (!raccourcis.has(label)) return;
+    if (!raccourcis.has(label)){
+      if(!/sauveg|enregistr|photo|export|multijoueur|télécharg|partager|par code/i.test(label))reserve129.push({label,run});
+      return
+    }
     window.gameMenu.push({ label, run });
   }
   function choice(label, values, index, run) {
@@ -314,9 +318,24 @@
       if (typeof d.request !== "string" || inFlight) return;
       peer = { source: e.source, origin: e.origin };
       challenge = nonce();
+      // Réutiliser les contrôles du jeu avec le même droit à usage unique.
+      const liste=conf.actions.filter(spec=>!spec.id.startsWith('outil129-'));
+      const bonus=[...window.gameMenu.filter(x=>x.values),...reserve129];
+      for(const [i,item] of bonus.entries()){
+        if(liste.length>=25)break;
+        const id='outil129-'+i,values=item.values?.map(String);
+        if(values&&!values.length)continue;
+        liste.push({id,label:item.label,...(values?{values,min:0,max:values.length-1,default:item.index||0}:{})});
+        actions[id]=async v=>{
+          const result=await item.run(...(values?[v]:[]));
+          if(values)item.index=v;
+          return result
+        }
+      }
+      conf.actions=liste;
       send("math:v71:ready", {
         request: d.request,
-        actions: conf.actions,
+        actions: liste,
         progress: progress(),
       });
       return;
@@ -384,7 +403,7 @@
         throw Error("Autorisation refusée ou expirée");
       stockageJeux.isoler();
       adminUsed = true;
-      const rapport = actions[spec.id](v);
+      const rapport = await actions[spec.id](v);
       notice(
         "Mode test admin : les succès communs sont suspendus pour cette session.",
       );

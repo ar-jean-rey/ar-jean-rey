@@ -1466,6 +1466,7 @@ MathV7.register(
       Object.keys(S.album).length >= 6,
     ],
     actions: [
+      {id:"niveau129",label:"Lac",default:1,min:1,max:LAKES.length},
       { id: "coins", label: "Pièces", default: 10000, min: 0, max: 1000000 },
       { id: "xp", label: "Expérience", default: 1000, min: 0, max: 1000000 },
       { id: "unlock", label: "Débloquer toutes les cannes et lacs" },
@@ -1476,6 +1477,7 @@ MathV7.register(
   },
   () => S.xp,
   {
+    niveau129: (v) => { S.lake=v-1;if(!S.lakes.includes(S.lake))S.lakes.push(S.lake);state="idle";$("game").style.display="none";load();hud();shop();return LAKES[S.lake].n },
     coins: (v) => {
       S.coins = v;
       save();

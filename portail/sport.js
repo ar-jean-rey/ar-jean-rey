@@ -48,31 +48,12 @@
  cadre();
  $('bilan125').ontoggle=async()=>{
   if(!$('bilan125').open)return;
-  const zone=$('historique125'),h=read(historique,[]),totaux=read(cle,{});
   const jeux=Object.entries(read('math.v71.progress',{})).filter(([id])=>Object.hasOwn(objectifsJeux,id));
   const n=jeux.reduce((a,[id,p])=>a+tropheesJeu(id,p).filter(x=>x[3]).length,0);
-  const meilleurs=jeux.map(([id,p])=>[id,tropheesJeu(id,p).filter(x=>x[3]).length]).sort((a,b)=>b[1]-a[1]).slice(0,3);
-  $('meilleurs128').replaceChildren(el('h3','Top personnel'),...meilleurs.map(([id,k])=>el('div',titre(id)+' · '+k+' trophée'+(k===1?'':'s'))),el('p','Meilleure série · '+Math.max(0,...Object.values(totaux).map(t=>t.max||0))+' victoires'));
   const boite=$('cadres125');boite.replaceChildren(el('h3','Cadre · '+n+' trophées'));
   for(const [nom,k,col] of [['Aucun',0,''],['Vert',1,'#67dba2'],['Bleu',5,'#61a9ff'],['Violet',15,'#b295ff'],['Or',30,'#ffcb48']]){
    const b=button(nom+(n<k?' · '+k:''),()=>{save('sport.cadre',col);cadre()});b.disabled=n<k;boite.append(b)
   }
-  zone.replaceChildren(el('h3','Sur cet appareil'),el('small','Résultats depuis la mise à jour. Les jeux sans victoire ni défaite affichent la progression des trophées.'));
-  const log=el('details','');log.append(el('summary','Records sur cet appareil'));
-  for(const r of read('records127',[]))log.append(el('p',date(r.date)+' · '+titre(r.game)+' · '+r.score));
-  if(log.children.length===1)log.append(el('p','Aucun nouveau record.'));
-  zone.append(log);
-  for(const id of new Set([...Object.keys(totaux),...jeux.map(([id])=>id)])){
-   const t=totaux[id],p=jeux.find(([jeu])=>jeu===id)?.[1];
-   const liste=p?tropheesJeu(id,p):[];
-   zone.append(el('p',titre(id)+' · '+(t?Math.round(t.v*100/t.n)+' % de victoires ('+t.v+'/'+t.n+')':Math.round(100*liste.filter(x=>x[3]).length/Math.max(1,liste.length))+' % des trophées')))
-  }
-  zone.append(el('h3','Résultats récents'),...h.map(x=>el('p',date(x.t)+' · '+titre(x.jeu)+' · '+x.issue)));
-  if(uid)try{
-   const d=await info('profil');
-   $('date125').textContent='Compte créé le '+date(d.date);
-   if(d.jeux?.[0]?.temps)$('favoriProfil').textContent='Le plus joué · '+titre(d.jeux[0].game)+' · '+Math.floor(d.jeux[0].temps/60)+' min'
-  }catch{$('date125').textContent='Compte hors ligne.'}
  };
  const touches=$('touches125');
  window.touche125=k=>read('touches125',{})[k.toLowerCase()];

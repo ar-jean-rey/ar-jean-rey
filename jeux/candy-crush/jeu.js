@@ -343,18 +343,7 @@ function renderAdminModal() {
   }
 }
 
-function submitAdminCode() {
-  return; /* Le portail vérifie désormais les droits. */
-  const inp = document.getElementById("adminCodeInput");
-  const code = (inp ? inp.value : "").trim();
-  if (code === "1234") {
-    adminUnlocked = true;
-    setBanner("Mode Admin débloqué.");
-    renderAdminModal();
-  } else {
-    alert("Code incorrect.");
-  }
-}
+function submitAdminCode() { return; }
 
 function adminLock() {
   adminUnlocked = false;
@@ -475,6 +464,7 @@ MathV7.register(
       mathCascade >= 3,
     ],
     actions: [
+      {id:"niveau129",label:"Niveau",default:1,min:1,max:MAX_LEVEL},
       {
         id: "score",
         label: "Fixer le score",
@@ -488,6 +478,7 @@ MathV7.register(
   },
   () => score,
   {
+    niveau129: (v) => { if(isBusy)throw Error("Attends la fin du mouvement");startGame();level=v;score=v===1?0:getTargetForLevel(v-1);updateInfo() },
     score: (v) => {
       score = v;
       updateInfo();

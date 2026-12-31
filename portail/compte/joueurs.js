@@ -97,25 +97,16 @@
     $("nomProfil").textContent=$("monPseudo").value.trim() || (entree()?"Ton pseudo":s.uid?"Joueur connecté":options.selectedOptions[0]?.textContent);
     if (typeof modeLibre !== "undefined" && modeLibre) {
       const ids = Object.keys(objectifsJeux);
-      $("resumeProfil").textContent = "Mode libre · "+ids.reduce((n,id)=>n+tropheesJeu(id).length,0)+" trophées";
       return;
     }
     const records=Object.entries(read("math.v71.progress",{})).filter(([id])=>Object.hasOwn(objectifsJeux,id));
     const listes=records.map(([id,r])=>tropheesJeu(id,r));
     const n=listes.flat().filter(t=>t[3]).length,m=listes.filter(l=>l.every(t=>t[3])).length;
-    $("resumeProfil").textContent=records.length+(records.length===1?" jeu":" jeux")+" · "+n+(n===1?" trophée":" trophées")+"\nSur cet appareil · "+bilanLocal();
-    const identifiant=s.getItem("ra_pseudo");
-    const combats=identifiant && read("ra_p_"+identifiant.toLowerCase().replace(/[^a-z0-9]+/g,"_"),null);
-    $("combatsProfil").hidden=!combats;
-    if(combats){
-      const v=Number(combats.wins)||0,d=Number(combats.losses)||0;
-      $("combatsProfil").textContent="Clash Royale · "+v+(v===1?" victoire":" victoires")+" · "+d+(d===1?" défaite":" défaites");
-    }
     const obtenus=listes.flat().filter(t=>t[3]);
     const niveau=1+Math.floor(n/10);
     const carte=$("carteProfil");
     carte.dataset.cadre=niveau>=75?"anime":niveau>=50?"or":niveau>=30?"argent":niveau>=10?"bronze":"";
-    $("palierProfil").textContent="Niveau "+niveau+" · "+m+(m===1?" jeu maîtrisé":" jeux maîtrisés");
+    $("palierProfil").textContent="Niveau "+niveau;
     const dates=records.flatMap(([id,r],i)=>listes[i].filter(t=>t[3]).map(t=>r.dates?.[t[1]])).filter(x=>x>0&&x<=Date.now());
     const jours=new Set(dates.map(x=>Math.floor(x/86400000))),semaines=new Map();
     for(const x of dates){
@@ -161,8 +152,6 @@
     $("badges").replaceChildren(...badges.map(([nom,v,but])=>el("span",nom+" · "+(v>=but?"Obtenu":v+"/"+but),v>=but?"gagne":"")));
 
     $("solde").textContent=n*10+" XP · "+Math.max(0,solde)+" pièces";
-    const favori=games.filter(g=>stats[g.url]?.seconds>0).sort((a,b)=>stats[b.url].seconds-stats[a.url].seconds)[0];
-    $("favoriProfil").textContent=favori?"Le plus joué · "+favori.name+" · "+Math.floor(stats[favori.url].seconds/60)+" min":"";
     $("boutique").replaceChildren(...offres.map(([k,label,prix,seuil])=>{
       const acquis=achats.includes(k)||niveau>=seuil;
       const b=button(label+" · "+(acquis?"Équiper":seuil?"Niveau "+seuil:prix+" pièces"),()=>{

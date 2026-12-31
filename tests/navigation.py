@@ -45,7 +45,17 @@ async def run():
           noterFin('mini-foot','Défaite');
           document.getElementById('bilan125').open=true
         }''')
-        await p.wait_for_function("document.getElementById('historique125').textContent.includes('50 %')")
+        await p.locator('#cadres125 button').first.wait_for(state='attached')
+        assert not await p.locator('#historique125,#stats,#clearHistory,#eco128,#compact128,#home img').count()
+        assert await p.locator('header #profilHaut + #partager128').count()==1
+        assert await p.locator('#raccourcis #chatGauche129').count()==1
+        assert await p.locator('#recent .jour129 + .choix129 .selection129').count()==2
+        await p.evaluate("document.getElementById('guide129').click()")
+        await p.fill('#plus128 input[type=search]','code cadeau')
+        assert '30 jours' in await p.inner_text('.manuel129')
+        await p.fill('#plus128 input[type=search]','badminton')
+        assert 'volant' in await p.inner_text('.manuel129')
+        await p.evaluate("document.getElementById('plus128').close()")
         await p.evaluate("document.getElementById('bilan125').open=false")
         assert await p.locator('#accent').is_disabled()
         assert await p.locator('#theme').is_disabled()

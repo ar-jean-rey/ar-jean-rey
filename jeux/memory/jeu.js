@@ -219,13 +219,15 @@
         total === 8 && done && moves <= 18,
       ],
       actions: [
+      {id:"niveau129",label:"Niveau · 6, 8 ou 12 paires",default:1,min:1,max:3},
         { id: "peek", label: "Révéler les cartes 2 secondes" },
         { id: "next", label: "Grand plateau" },
       ],
     },
     () => pairs || 0,
     {
-      peek: (v) => {
+      niveau129: (v) => { document.getElementById("memLevel").value=String([6,8,12][v-1]);start() },
+    peek: (v) => {
         mathPeek();
       },
       next: (v) => {

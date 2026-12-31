@@ -1445,7 +1445,6 @@ function boom(o) {
   world.remove(o.m);
 }
 
-/* admin : touche I, code 1234 */
 function panel() {
   $("adm").innerHTML = admin
     ? "<b>Mode admin</b><br>" +
@@ -1473,16 +1472,7 @@ function toggle(on) {
     if (!admin) setTimeout(() => $("code").focus && $("code").focus());
   }
 }
-function login() {
-  return; /* Accès depuis math. uniquement. */
-  if ($("code").value == "1234") {
-    admin = true;
-    panel();
-  } else {
-    $("code").value = "";
-    say("Code incorrect");
-  }
-}
+function login() { return; }
 $("adm").onclick = (e) => {
   return; /* Ancien panneau désactivé. */
   const a = e.target.dataset.a;
@@ -1949,6 +1939,7 @@ MathV7.register(
       S.best.filter((v) => v > 0).length >= 3,
     ],
     actions: [
+      {id:"niveau129",label:"Circuit",default:1,min:1,max:CIRCUITS.length},
       { id: "coins", label: "Pièces", default: 10000, min: 0, max: 1000000 },
       { id: "max", label: "Améliorations maximales" },
       { id: "unlock", label: "Tous les skins" },
@@ -1957,6 +1948,7 @@ MathV7.register(
   },
   () => S.wins.reduce((a, b) => a + b, 0),
   {
+    niveau129: (v) => { if(racing)throw Error("Retourne au garage.");choixCircuit=S.c=v-1;menu();return CIRCUITS[S.c].n },
     coins: (v) => {
       S.coins = v;
       save();

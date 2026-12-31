@@ -514,7 +514,7 @@ const ArcadeClub=(()=>{
    if(id==='survit-au-zombit'){s.items=s.items.filter(p=>p.hp);if(!a.some(p=>p.hp))s.win=-2}
   }
   if(['blindes','diepio','snake','agario','slitherio','cache-cache'].includes(id)&&a.filter(p=>p.hp).length===1)s.win=a.findIndex(p=>p.hp);
-  if(s.t>=1800&&s.win===null){
+  if(s.t>=1800+(s.bonus129||0)&&s.win===null){
    if(id==='cache-cache')s.win=-3;
    else if(['tower-defence','survit-au-zombit','gere-ton-village'].includes(id))s.win=-4;
    else if(['mini-foot','clash-royal'].includes(id)){const d=a.filter((_,i)=>!(i%2)).reduce((n,p)=>n+p.score,0)-a.filter((_,i)=>i%2).reduce((n,p)=>n+p.score,0);s.win=d===0?-1:+(d<0)}

@@ -97,7 +97,7 @@ const SceneClub=(()=>{
     text(700,190,s.ready[me]?'Prêt':'Sélection',20);
     text(700,227,s.ready[me]?'En attente':s.selected[me]+' cases',21,color(2))
    }else{
-    grid(200,25,50,[],s.shots[me]);grid(28,163,19,own,hits);
+    grid(200,25,50,s.radar129?s.fleets[1-me]:[],s.shots[me]);grid(28,163,19,own,hits);
     const tir=s.impact;
     if(tir&&s.t-tir.t<15){
      const q=tir.i===me?50:19,x=(tir.i===me?200:28)+(tir.k%8+.5)*q,y=(tir.i===me?25:163)+((tir.k>>3)+.5)*q;

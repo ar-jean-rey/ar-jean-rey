@@ -1438,31 +1438,7 @@ function panel() {
       '</button><button data-a="coins">+1000 </button><button data-a="lv">+1 niveau</button><button data-a="boss">Boss</button><button data-a="x">Fermer</button>'
     : '<input id="code" type="password" placeholder="Code"><button data-a="ok">Entrer</button><button data-a="x">Fermer</button>';
 }
-$("adm").onclick = (e) => {
-  return;
-  /* Ancien panneau désactivé. */ const a = e.target.dataset.a;
-  if (!a) return;
-  if (a == "ok") {
-    admin = $("code").value == "1234";
-    panel();
-  }
-  if (a == "god") {
-    god = !god;
-    panel();
-  }
-  if (a == "coins") {
-    P.coins += 1000;
-    save();
-    menu();
-  }
-  if (a == "lv" && run) xp(G.lv * 40 - G.xp);
-  if (a == "boss" && run) G.next = 0;
-  if (a == "x") {
-    $("adm").hidden = true;
-    paused = false;
-    confortJeu.etatPartie?.(paused);
-  }
-};
+
 addEventListener("keydown", (e) => {
   if (e.target.tagName == "INPUT") return;
   if (map[e.code]) {

@@ -1431,7 +1431,6 @@ function over() {
   menu(`Tu as tenu ${wave} vague(s) : ${kills} zombies, +${earned} pièces`);
   $("menu").scrollTop = 0;
 }
-/* admin : touche I, code 1234 */
 function adminMenu() {
   return; /* Ancien panneau admin désactivé */
   paused = true;
@@ -1459,13 +1458,7 @@ function closeAdmin() {
   else if (playing) $("menu").style.display = "none";
   else menu();
 }
-function login() {
-  return; /* Accès depuis math. uniquement. */
-  if ($("code").value == "1234") {
-    admin = true;
-    adminMenu();
-  } else say("Code incorrect");
-}
+function login() { return; }
 $("menu").onclick = (e) => {
   const d = e.target.dataset.a;
   if (!d) return;
@@ -1999,6 +1992,7 @@ MathV7.register(
     mesures: (valeur) => [kills, earned, wave, combo],
     defis: () => [kills >= 1, kills >= 10, S.ow.length >= 2, kills >= 100],
     actions: [
+      {id:"niveau129",label:"Vague",default:1,min:1,max:100},
       { id: "coins", label: "Pièces", default: 10000, min: 0, max: 1000000 },
       { id: "god", label: "Basculer l’invincibilité" },
       { id: "next", label: "Vague suivante" },
@@ -2018,6 +2012,7 @@ MathV7.register(
     god: (v) => {
       god = !god;
     },
+    niveau129: (v) => { if(!playing)throw Error("Lance une partie.");clearAll();choosing=false;paused=false;$("menu").style.display="none";wave=v-1;newWave() },
     next: (v) => {
       if (!playing) throw Error("Lance une partie");
       clearAll();
