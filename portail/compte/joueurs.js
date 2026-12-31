@@ -1,10 +1,9 @@
 (() => {
   const s = stockageJeux;
-  const options = $("joueurLocal");
   const entree = () => document.body.classList.contains("avantProfil");
   const panneau = $("fiche");
   function entrer() {
-    $("modeProfil").hidden=$("aideProfil").hidden=true;
+    $("aideProfil").hidden=true;
     $("profilSauver").hidden=false;
     $("inscriptionProfil").hidden=$("creerProfil").hidden=true;
     $("nouveauSecret").value="";
@@ -13,10 +12,6 @@
     $("titreProfil").textContent = "Profil";
     $("profilSauver").textContent = "Enregistrer";
     $("compteEntree").hidden = !!s.uid || !db;
-    if (!s.uid) {
-      $("choixLocal").hidden = false;
-      $("nouveauJoueur").hidden = false;
-    }
     const url = new URL(location.href);
     if (url.searchParams.has("aide") && s.uid===ADMIN_ID) {
       $("admin").showModal();
@@ -47,43 +42,16 @@
       if(!$("creerProfil").hidden)$("creerProfil").click();else $("profilSauver").click();
     }
   });
-  options.add(new Option("Profil principal", ""));
-  for (const p of s.profils) options.add(new Option(p.nom, p.id));
-  options.value = s.actif;
-  options.onchange = () => s.choisir(options.value);
-  $("nouveauJoueur").onclick = () => {
-    const nom = prompt("Nom du profil")?.trim().slice(0, 24);
-    if (!nom) return;
-    if (s.profils.some((p) => p.nom === nom))
-      return toast("Ce nom est déjà utilisé.");
-    const id = crypto.randomUUID();
-    localStorage.setItem(
-      "arcade.profils",
-      JSON.stringify([...s.profils, { id, nom }]),
-    );
-    s.choisir(id);
-  };
-  if(s.uid) {
-    options.closest("label").hidden=true;
-    $("nouveauJoueur").hidden=true;
-  }
   $("ouvrirProfil").onclick=()=>{
     resume();
     $("fiche").showModal();
   };
   $("voirCompte").onclick = () => $("compte").showModal();
-  const profil = read("profilPublic", {}) || {};
-  if (!s.uid) {
-    const local = s.profils.find(p => p.id === s.actif);
-    if (!profil.pseudo && local) profil.pseudo = local.nom;
-    if (profil.pseudo) options.selectedOptions[0].textContent = profil.pseudo;
-    $("choixLocal").hidden = !s.profils.length;
-    $("nouveauJoueur").hidden = !profil.pseudo && !s.profils.length;
-  }
+  const profil = s.uid ? read("profilPublic", {}) || {} : {};
 
   function resume(){
     if($("pseudoHaut")){
-      const publicProfile=read("profilPublic",{})||{};
+      const publicProfile=s.uid ? read("profilPublic",{})||{} : {};
       $("pseudoHaut").textContent=publicProfile.pseudo||"Invité";
       $("avatarHaut").textContent="";
       if(/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(publicProfile.photo||"") && $("avatarHaut").replaceChildren){
@@ -94,7 +62,7 @@
         $("avatarHaut").replaceChildren(vignette);
       }
     }
-    $("nomProfil").textContent=$("monPseudo").value.trim() || (entree()?"Ton pseudo":s.uid?"Joueur connecté":options.selectedOptions[0]?.textContent);
+    $("nomProfil").textContent=$("monPseudo").value.trim() || (entree()?"Ton pseudo":"Joueur connecté");
     if (typeof modeLibre !== "undefined" && modeLibre) {
       const ids = Object.keys(objectifsJeux);
       return;
@@ -218,7 +186,7 @@
     }
   }
   afficherProfil(profil);
-  if (entree() && !s.uid && profil.pseudo && photo) entrer();
+
   if (entree()) {
     panneau.showModal();
     if (profil.pseudo && !photo) $("choisirPhoto").focus({preventScroll:true});
@@ -289,29 +257,26 @@
   });
   const creation=$("creerProfil"),champs=$("inscriptionProfil");
   function proposerInscription(){
-    champs.hidden=creation.hidden=!!s.uid||!db||!entree();
-    $("modeProfil").hidden=champs.hidden;
-    if(!champs.hidden)choisirMode(true);
+    const inscription = !s.uid && !!db && entree();
+    champs.hidden = creation.hidden = !inscription;
+    $("profilSauver").hidden = !s.uid;
+    $("aideProfil").hidden = !!s.uid;
+    if (s.uid) return;
+    $("titreProfil").textContent = "Créer un compte";
+    $("aideProfil").textContent = "Ton pseudo et tes résultats sont visibles dans les classements. Tu as déjà un compte ? Clique sur Se connecter.";
+    if (!db) {
+      $("titreProfil").textContent = "Connexion indisponible";
+      $("aideProfil").textContent = "Vérifie ta connexion Internet puis réessaie.";
+      $("compteEntree").hidden = false;
+      $("compteEntree").textContent = "Réessayer";
+      $("compteEntree").onclick = () => location.reload();
+    }
   }
-  function choisirMode(compte){
-    champs.hidden=creation.hidden=!compte;
-    $("profilSauver").hidden=compte;
-    $("profilSauver").textContent="Jouer sur cet appareil";
-    $("avecCompte").setAttribute?.("aria-pressed",String(compte));
-    $("enLocal").setAttribute?.("aria-pressed",String(!compte));
-    $("aideProfil").hidden=false;
-    $("aideProfil").textContent=compte?"Tes parties sont synchronisées. Tous les joueurs connectés voient ton pseudo et tes résultats dans les classements.":"Tes parties restent dans ce navigateur. Tu ne participes pas aux classements en ligne.";
-    if(!compte)$("nouveauSecret").value="";
-    etat.textContent="";
-  }
-  $("avecCompte").onclick=()=>choisirMode(true);
-  $("enLocal").onclick=()=>choisirMode(false);
   proposerInscription();
   window.ouvrirInscription=()=>{
     if(s.uid||!db)return;
-    if(!$("fiche").open)$("fiche").showModal();
-    if(entree())choisirMode(true);
-    else champs.hidden=creation.hidden=false;
+    if(!panneau.open)panneau.showModal();
+    proposerInscription();
     $("monPseudo").focus();
   };
   creation.onclick=async()=>{
@@ -341,7 +306,7 @@
     }
   };
   $("profilSauver").onclick = async () => {
-    if(!champs.hidden)$("nouveauSecret").value="";
+    if (!s.uid) return;
     const snapshot = fiche();
     if (!snapshot.pseudo.replace(/[\u200B-\u200F\u2060\uFEFF]/g,"").trim()) {
       etat.textContent = "Choisis un pseudo pour jouer.";
@@ -354,15 +319,9 @@
       return;
     }
     const version = ++modification;
-    const precedent = read("profilPublic", {});
-    if (!s.uid && entree() && JSON.stringify(precedent) === JSON.stringify(snapshot)) {
-      entrer();
-      return;
-    }
     const local = save("profilPublic",snapshot);
     etat.textContent = local ? "Profil enregistré ici." : "Enregistrement local impossible.";
     resume();
-    if (local && !s.uid) options.selectedOptions[0].textContent = snapshot.pseudo;
     if (local && entree()) entrer();
     if (!db || !s.uid) return;
     $("profilSauver").disabled = $("choisirPhoto").disabled = true;

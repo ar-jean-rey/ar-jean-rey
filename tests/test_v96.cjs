@@ -75,7 +75,9 @@ portal.window=portal;
 for(const [,file] of html.matchAll(/<script defer src="([^"?]+)\?v=/g)){
  vm.runInContext(read(file),portal,{filename:file});
 }
-assert.equal(gate,false);
+assert.equal(gate,true);
+assert.equal(ids.profilSauver.hidden,true);
+assert.equal(ids.compteEntree.textContent,"Réessayer");
 assert.equal(ids.games.children.length,51);
 ids.search.value="village";ids.search.oninput();
 assert.equal(ids.games.children.length,1);
@@ -83,4 +85,4 @@ ids.games.children[0].children[0].click();
 assert.equal(ids.titreJeu.textContent,"Gère ton village");
 vm.runInContext("navigate('Multijoueur')",portal);
 assert.equal(ids.games.children.length,35);
-console.log("Accueil invité, recherche, fiche et catégorie multijoueur vérifiés.");
+console.log("Accès bloqué sans compte, recherche, fiche et catégorie multijoueur vérifiés.");

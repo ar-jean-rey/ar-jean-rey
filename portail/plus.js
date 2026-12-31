@@ -206,7 +206,8 @@
  ['Favoris et récents','Appuie sur le cœur pour garder un jeu. Dans Favoris, En premier le met en tête. Récents reprend les derniers jeux ouverts.'],
  ['Découvrir, Aléatoire et Partager','Découvrir descend au catalogue. Aléatoire choisit un jeu. Partager envoie le lien du site ou le copie. Pour partager un salon, utilise son propre lien.']]],
  ['Compte et profil',[
- ['Compte ou profil local','Un compte utilise ton e-mail et synchronise les jeux compatibles. Un profil local reste sur ce navigateur. Ton pseudo et tes résultats de compte apparaissent au classement.'],
+ ['Créer un compte','1. Importe une photo ou un dessin.\n2. Entre ton pseudo, ton e-mail et un mot de passe de 8 caractères minimum.\n3. Clique sur Créer mon compte. Si tu reçois un e-mail de confirmation, ouvre le lien.'],
+ ['Se connecter','Clique sur Se connecter. Utilise ton e-mail et ton mot de passe. Ton pseudo et tes résultats sont visibles dans les classements.'],
  ['Photo et cadre','Importe une image JPG, PNG ou WebP, puis règle le zoom et la position. Les cadres se débloquent avec les trophées. Enregistre pour garder ta photo.'],
  ['Bio et disponibilité','Ta bio est publique. Évite les coordonnées personnelles. Ne pas déranger coupe les alertes d’invitation sur cet appareil.'],
  ['Bannière et skins','La bannière colore ta carte de profil. Les skins changent ton apparence dans les jeux compatibles. Pendant une fête, le décor commun est prioritaire.'],
@@ -218,7 +219,7 @@
  ['Niveau et récompenses','Chaque groupe de dix trophées augmente ton niveau de profil. Consulte les récompenses pour voir les conditions et tes pièces.'],
  ['Défis','Joue au moins 30 secondes par jeu et quitte le jeu pour valider. Les défis du jour, de la semaine et du mois sont suivis sur cet appareil.'],
  ['Boutique','Regarde la couleur et le prix avant d’acheter avec tes pièces. Les couleurs débloquées restent disponibles.'],
- ['Code cadeau','L’admin crée un code. Entre-le dans Profil puis Code cadeau pour recevoir des pièces. Chaque compte peut utiliser le code une fois. Le code expire 30 jours après sa création.']]],
+ ['Code cadeau','1. Ouvre Profil puis Code cadeau.\n2. Entre le code reçu de l’admin pour obtenir des pièces.\nUn code fonctionne une fois par compte et expire après 30 jours.']]],
  ['Amis, chat et salons',[
  ['Ajouter un ami','Entre son code ami ou son pseudo exact. En cas de doublon, utilise le code. L’autre joueur doit accepter.'],
  ['Comparer et inviter','Comparer montre vos favoris communs et vos duels. Inviter crée un salon. Pour jouer ensemble, partage le code ou le lien.'],
@@ -239,7 +240,11 @@
  ['Activité','Regroupe les joueurs présents, les salons, la fréquentation, les journaux et la modération. Une session courte dure moins de 15 secondes.'],
  ['Maintenance','Bloque temporairement les lancements. Vérifie si tu agis sur un seul jeu dans Jeux ou sur tout le site dans Activité.'],
  ['Jeux','Gère le nom, la catégorie, la visibilité et la corbeille du catalogue. Tout débloquer ouvre une session libre temporaire.'],
- ['Mode admin en jeu','Lance une partie locale et ouvre Mode admin. Choisis une commande et une valeur dans la plage affichée. Les essais restent séparés des records. Certaines commandes demandent de finir un tir ou de revenir au menu.'],
+ ['Mode admin en jeu','1. Lance un jeu en solo et commence une manche.\n2. Ouvre Mode admin. Tape un mot pour retrouver la commande.\n3. Si un nombre est demandé, entre-le puis clique sur Appliquer. Sinon, clique directement sur le bouton.\nLes essais ne comptent pas pour les records. Quitte le jeu puis relance-le pour jouer normalement.'],
+ ['Mini-golf · changer de piste','Dans Mode admin, cherche Piste. Entre 12 puis clique sur Appliquer. Les balles repartent du début de la piste 12.'],
+ ['Football · changer de formation','Cherche Formation. Entre 4 puis clique sur Appliquer. Tu obtiens quatre défenseurs, un milieu et un attaquant. Le ballon revient au centre.'],
+ ['Sudoku · changer de niveau','Cherche Niveau. Entre 6 puis clique sur Appliquer pour ouvrir la grille 6 avec trois vies.'],
+ ['Cadeau ou essai ?','Pour offrir des pièces, ouvre Administration puis Profils et sélectionne le joueur. Les commandes du Mode admin modifient seulement ta partie de test.'],
  ['Profils','Recherche un pseudo pour gérer le compte. Créer et inviter envoie un lien. Le joueur choisit son mot de passe. Vérifie le compte sélectionné avant toute suppression.'],
  ['Note privée','Mémo réservé au propriétaire sur la fiche du joueur. Par exemple, « Bug de photo à vérifier ». Le joueur ne reçoit rien.'],
  ['Avertir et suspendre','Avertir ajoute un message visible dans le profil du joueur. Suspendre limite temporairement son accès.'],
@@ -250,7 +255,7 @@
  if($('guide129'))$('guide129').onclick=()=>{
   const q=el('input',''),liste=el('div','','manuel129');
   q.type='search';q.placeholder='Ex. code cadeau, foot, salon…';q.setAttribute('aria-label','Rechercher dans le guide');
-  const sections=[...rubriques,['Comment jouer',games.filter(g=>!g.hidden&&!g.deleted_at).map(g=>[g.name,(guidesJeux[g.dossier]||[g.controls||'Ce jeu s’ouvre sur un autre site.']).join(' ')])]];
+  const sections=[...rubriques,['Comment jouer',games.filter(g=>!g.hidden&&!g.deleted_at).map(g=>[g.name,guidesJeux[g.dossier] ? 'But du jeu — '+guidesJeux[g.dossier][0]+'\n'+etapesJeu(guidesJeux[g.dossier][1]) : 'Ce jeu s’ouvre sur un autre site.'])]];
   function afficher(){
    const mot=norm(q.value.trim());liste.replaceChildren();
    for(const [nom,articles] of sections){

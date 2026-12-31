@@ -1,1 +1,15 @@
-{"name":"jeux. — Portail de jeux","short_name":"jeux.","start_url":"./","display":"standalone","background_color":"#101016","theme_color":"#101016"}
+{
+  "name": "jeux. — Portail de jeux",
+  "short_name": "jeux.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#101016",
+  "theme_color": "#101016",
+  "icons": [
+    {
+      "src": "signe.svg?v=130",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
