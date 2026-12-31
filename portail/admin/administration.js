@@ -322,7 +322,7 @@ async function chargerProfils(){
 }
 
 // Tests du catalogue après chargement des trophées.
-document.addEventListener("DOMContentLoaded", () => {
+{
   const liste = GAMES.filter(g => g.dossier).sort((a,b) => a.name.localeCompare(b.name,"fr"));
   for (const g of liste) $("jeuEssai").add(new Option(g.name,g.dossier));
   $("essaiDate").onchange = () => {
@@ -365,7 +365,7 @@ document.addEventListener("DOMContentLoaded", () => {
       $("testsRecents").textContent = "Rapport de tests indisponible.";
     }
   };
-}, {once:true});
+}
 
 async function chargerAide(){
   const zone=$("demandesAide"), statut=$("statutAide");

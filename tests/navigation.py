@@ -100,7 +100,9 @@ async def run():
         assert await p.locator('#theme').is_disabled()
         assert not await p.locator('#titreHaut,#titreEquipe,#styleTitre,#bonusTitre').count()
         assert not await p.locator('#seasonIcon,#voirBande,#film').count()
+        await p.evaluate("()=>chargerModule('portail/admin/administration.js')")
         await p.evaluate("""()=>{
+          if(typeof afficherAdministration==='undefined')throw Error('Module admin absent');
           const date=document.getElementById('essaiDate');
           date.value='2027-02-09';
           date.dispatchEvent(new Event('change'));
