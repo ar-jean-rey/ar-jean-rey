@@ -321,17 +321,7 @@ function renderAdminModal() {
   }
 }
 
-function submitAdminCode() {
-  return; /* Le portail vérifie désormais les droits. */
-  const inp = document.getElementById("adminCodeInput");
-  const code = (inp ? inp.value : "").trim();
-  if (code === "1234") {
-    adminUnlocked = true;
-    renderAdminModal();
-  } else {
-    closeAdminModal();
-  }
-}
+function submitAdminCode() { return; }
 
 function adminLock() {
   adminUnlocked = false;
@@ -446,6 +436,7 @@ MathV7.register(
       levelSolved && lives === 3,
     ],
     actions: [
+      {id:"niveau129",label:"Niveau",default:1,min:1,max:100},
       { id: "lives", label: "Vies", default: 10, min: 1, max: 99 },
       { id: "reveal", label: "Révéler une case sélectionnée" },
       { id: "solve", label: "Résoudre la grille" },
@@ -468,6 +459,7 @@ MathV7.register(
     );
   },
   {
+    niveau129: (v) => { menuEl.classList.add("hidden");gameEl.classList.remove("hidden");lives=3;buildLevel(v) },
     lives: (v) => {
       lives = v;
       updateHud();

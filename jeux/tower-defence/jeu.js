@@ -1422,45 +1422,6 @@ document.addEventListener("click", (e) => {
     S.perk[idx] = (S.perk[idx] || 0) + 1;
     save();
     menu();
-  } else if (act == "adm_auth") {
-    const val = (
-      ($("adminCodeField") && $("adminCodeField").value) ||
-      ""
-    ).trim();
-    if (val === "1234") {
-      adminUnlocked = true;
-      admin = true;
-      say("Admin débloqué !", 1.2);
-      renderAdminModal();
-      if (playing) ui();
-    } else {
-      say("Code incorrect", 1);
-    }
-  } else if (act == "adm_close") {
-    adminOpen = false;
-    renderAdminModal();
-  } else if (act == "adm_lock") {
-    adminUnlocked = false;
-    admin = false;
-    god = false;
-    say("Admin verrouillé", 1.1);
-    renderAdminModal();
-    if (playing) ui();
-  } else if (act == "adm_infgold") {
-    admin = !admin;
-    say(admin ? "Or infini ON" : "Or infini OFF", 1.1);
-    renderAdminModal();
-    if (playing) ui();
-  } else if (act == "adm_god") {
-    god = !god;
-    say(god ? "God Mode ON" : "God Mode OFF", 1.1);
-    renderAdminModal();
-    if (playing) ui();
-  } else if (act == "adm_gems") {
-    S.gems = (S.gems || 0) + 10;
-    save();
-    say("+10 Gemmes !", 1.2);
-    renderAdminModal();
   } else if (act == "wave") {
     startWave();
   } else if (act === "cible" && sel) {
@@ -1851,6 +1812,8 @@ MathV7.register(
       towers.filter((t) => t.lv === 3).length >= 2,
     ],
     actions: [
+      {id:"niveau129",label:"Prochaine vague",default:1,min:1,max:100},
+      {id:"infini",label:"Activer ou couper l’or illimité"},
       { id: "vague-test", label: "Éditer la prochaine vague" },
       {
         id: "gold",
@@ -1872,6 +1835,8 @@ MathV7.register(
   },
   () => Math.max(0, ...S.best, typeof wave === "number" ? wave : 0),
   {
+    niveau129: (v) => { if(!playing||running)throw Error("Choisis une carte puis attends la fin de la vague.");wave=v;vagueTest=null;ui() },
+    infini:()=>{admin=!admin;if(playing)ui();return admin?"Or illimité":"Or normal"},
     "vague-test": () => {
       if (!playing || running)
         throw Error("Entre sur une carte entre deux vagues.");

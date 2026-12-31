@@ -19,7 +19,7 @@ def verifier(page):
         ("[data-dialog=idea]", "#idea")
     ]:
         page.click("#ouvrirMenu")
-        assert page.locator("#liensMenu button").count()==6
+        assert page.locator("#liensMenu button").count()==8
         page.click("#liensMenu " + bouton)
         assert page.is_visible(cible) and not page.is_visible("#menuPrincipal")
         page.keyboard.press("Escape")

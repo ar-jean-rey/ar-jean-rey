@@ -361,6 +361,7 @@
       mesures: (valeur) => [lines, score, held != null ? lines : 0],
       defis: () => [held != null, score >= 300, score >= 1500, score >= 6000],
       actions: [
+      {id:"niveau129",label:"Niveau de vitesse",default:1,min:1,max:11},
         {
           id: "score",
           label: "Fixer le score",
@@ -385,7 +386,8 @@
         document.getElementById("s").textContent = score;
         draw();
       },
-      lines: (v) => {
+      niveau129: (v) => { lines=(v-1)*10;document.getElementById("l").textContent=lines;document.getElementById("lv").textContent=v },
+    lines: (v) => {
         lines = v;
         document.getElementById("l").textContent = lines;
         document.getElementById("lv").textContent = 1 + Math.floor(lines / 10);

@@ -322,13 +322,15 @@ var IMGS = [
         solved && secs <= 120,
       ],
       actions: [
+      {id:"niveau129",label:"Puzzle",default:1,min:1,max:IMGS.length},
         { id: "hint", label: "Placer une pièce correctement" },
         { id: "unlock", label: "Débloquer les puzzles existants" },
       ],
     },
     () => best.filter((x) => x > 0).length,
     {
-      hint: (v) => {
+      niveau129: (v) => { start(v-1) },
+    hint: (v) => {
         mathHint();
       },
       unlock: (v) => {

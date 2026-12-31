@@ -292,21 +292,35 @@ function render() {
     for(const g of dispo)pref.set(g.cat,(pref.get(g.cat)||0)+(stats[g.url]?.plays||0)+(favs.includes(g.url)?3:0));
     const rec=dispo.filter(g=>pref.get(g.cat)&&!recent.slice(0,3).includes(g.url)&&g!==daily)
       .sort((a,b)=>pref.get(b.cat)-pref.get(a.cat)||(stats[a.url]?.plays||0)-(stats[b.url]?.plays||0)).slice(0,3);
+    const bloc=el("div","","choix129");
     if(daily){
-      const section=el("div","","ligneClub");
-      section.append(el("strong","Jeu du jour"),button(daily.name,()=>presenter(daily)));$("recent").append(section)
+      const jour=button("",()=>presenter(daily));jour.className="jour129";
+      jour.append(el("small","Jeu du jour"),el("strong",daily.name),el("span","Découvrir →"));
+      $("recent").append(jour)
     }
-    const top=(window.topClub||[]).map(id=>visible.find(g=>g.dossier===id)).filter(Boolean);
+    const top=(window.topClub||[]).map(id=>dispo.find(g=>g.dossier===id)).filter(Boolean);
+    const suggestions=[...rec,...dispo.filter(g=>g!==daily&&!rec.includes(g))].slice(0,3);
+    for(const [name,list] of [["Pour toi",suggestions],["Populaires cette semaine",top.slice(0,3)]]){
+      const carte=el("section","","selection129");
+      carte.append(el("h2",name));
+      if(!list.length)carte.append(el("small","Les jeux les plus joués apparaîtront ici."));
+      list.forEach((g,i)=>{
+        const b=button("",()=>presenter(g));
+        b.append(el("span",name==="Pour toi"?g.cat:String(i+1).padStart(2,"0")),el("strong",g.name),el("small",duree128(g)+" min"));
+        carte.append(b)
+      });
+      bloc.append(carte)
+    }
+    if(daily)$("recent").append(bloc);
+    if(pins.length){
+      const line=el("div","","ligneClub");
+      line.append(el("strong","Favoris"),...pins.map(g=>button(g.name,()=>presenter(g))));
+      $("recent").append(line)
+    }
     if (r.length) {
       let grid = el("div", "", "grid");
       grid.append(...r.map(g=>card(g,true)));
-      $("recent").append(el("h2", "Jeux récents"), grid);
-    }
-    for(const [name,list] of [["Favoris",pins],["Pour toi",rec],["Populaires cette semaine",top]]){
-      if(!list.length)continue;
-      const line=el("div","","ligneClub");
-      line.append(el("strong",name),...list.map(g=>button(g.name,()=>presenter(g))));
-      $("recent").append(line)
+      $("recent").append(el("h2","Jeux récents"),grid)
     }
   }
 }
@@ -482,6 +496,7 @@ $("full").onclick = async () => {
 };
 [...$("liensMenu").children].forEach(source=>{
   const b=button(source.textContent,()=>source.click());
+  if(source.id==="ouvrirChat")b.id="chatGauche129";
   $("raccourcis").append(b);
 });
 const menuPrincipal = $("menuPrincipal");
@@ -501,7 +516,7 @@ document.querySelectorAll("[data-dialog]").forEach(
   (b) =>
     (b.onclick = () => {
       $(b.dataset.dialog).showModal();
-      if (b.dataset.dialog === "settings") showStats();
+
       if (b.dataset.dialog === "amis") amis();
       if (b.dataset.dialog === "admin") refreshAdmin();
     }),
@@ -546,19 +561,6 @@ function bilanLocal(a=Object.values(stats)) {
   const n=a.reduce((s,x)=>s+x.plays,0), t=Math.floor(a.reduce((s,x)=>s+x.seconds,0));
   return n+(n===1?" lancement":" lancements")+" · "+Math.floor(t/60)+" min "+t%60+" s";
 }
-function showStats(){
-  $("stats").textContent="Sur cet appareil · "+bilanLocal()+" (menus inclus)";
-}
-$("clearHistory").onclick = () => {
-  if (confirm("Effacer les statistiques et l’historique ?")) {
-    recent = [];
-    stats = {};
-    save("jeux_recent", recent);
-    save("jeux_stats", stats);
-    showStats();
-    render();
-  }
-};
 window.addEventListener("pagehide", record);
 $("ideaForm").onsubmit = async (e) => {
   e.preventDefault();

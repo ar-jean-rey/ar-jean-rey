@@ -485,13 +485,15 @@
         level >= LV.length,
       ],
       actions: [
+      {id:"niveau129",label:"Vague",default:1,min:1,max:LV.length},
         { id: "lives", label: "Vies", default: 5, min: 1, max: 99 },
         { id: "clear", label: "Vider la vague" },
       ],
     },
     () => score,
     {
-      lives: (v) => {
+      niveau129: (v) => { if(state!=="play")start();level=v;wave() },
+    lives: (v) => {
         lives = v;
         draw();
       },

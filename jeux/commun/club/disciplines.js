@@ -589,5 +589,5 @@ const Disciplines=(()=>{
    else if(voir)box(80,390,640*clamp((s.fin-t)/(45+suite.length*16),0,1),7,gold,3)
   }
  }
- return {ids,tour,coop,init,entree,bot,step,dessin}
+ return {ids,tour,coop,puzzle,init,entree,bot,step,dessin}
 })();

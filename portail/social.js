@@ -24,7 +24,8 @@
   if(!uid||!db||document.hidden)return;
   try{
    nonlus=(await appel('nonlus')).filter(id=>!window.silence128?.(id));
-   $('ouvrirChat').textContent='Chat'+(nonlus.length?' · '+nonlus.length:'')
+   $('ouvrirChat').textContent='Chat'+(nonlus.length?' · '+nonlus.length:'');
+   if($('chatGauche129'))$('chatGauche129').textContent=$('ouvrirChat').textContent
   }catch{}
  }
  async function lire(envoyer=false){

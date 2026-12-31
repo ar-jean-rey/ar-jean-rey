@@ -320,13 +320,17 @@
   $("rechercheTrophees").oninput = filtrerTrophees;
   $("rarete").onchange=filtrerTrophees;
   $("aGagner").onchange = filtrerTrophees;
+  $("filtrer129").oninput=()=>{
+    for(const row of controls.children)row.hidden=!norm(row.textContent).includes(norm($("filtrer129").value))
+  };
   function renderCommands() {
+    $("filtrer129").value='';
     controls.replaceChildren();
     if (!allowed || !peer) return;
     info.textContent =
-      "Mode test, commandes de " +
+      "Essai local · " +
       current.name +
-      ". Les scores de test ne comptent pas dans la progression commune.";
+      ". Lance une manche. Les essais ne comptent pas dans tes records.";
     for (const spec of peer.actions) {
       const row = el("div", "", "adminToolbar");
       let input = null;
@@ -339,11 +343,17 @@
         spec.max <= 100000000
       ) {
         const label = el("label", spec.label);
+        if(Array.isArray(spec.values)&&spec.values.length===spec.max+1){
+          input=document.createElement("select");
+          spec.values.forEach((v,i)=>input.add(new Option(String(v),i)))
+        }else{
         input = document.createElement("input");
         input.type = "number";
         input.min = spec.min;
         input.max = spec.max;
         input.step = 1;
+        label.append(el("small"," · "+spec.min+" à "+spec.max));
+        }
         input.value = spec.default;
         label.append(input);
         row.append(label);
@@ -352,6 +362,19 @@
         command(spec, input),
       );
       row.append(action);
+      const note={
+        "bot":"1 facile, 2 normal, 3 expert. Concerne les adversaires automatiques.",
+        "disposition":"1 pour 2-2-2, 2 pour 3-2-1, 3 pour 2-3-1, 4 pour 4-1-1, 5 pour 1-4-1.",
+        "piste":"Ramène les balles au départ de la piste choisie.",
+        "manche":"Change la manche. Au bowling, les lancers précédents valent zéro.",
+        "radar":"Montre les bateaux une fois les deux flottes placées.",
+        "victoire":"Termine la manche avec l’écran de victoire.",
+        "defaite":"Termine la manche avec l’écran de défaite.",
+        "mesures":"Donne la taille de l’écran et la mesure du record.",
+        "god":"Active ou coupe la protection du personnage.",
+        "niveau129":"Choisis le numéro puis applique. Le changement peut relancer la manche."
+      }[spec.id];
+      if(note)row.append(el('small',note));
       controls.append(row);
     }
   }

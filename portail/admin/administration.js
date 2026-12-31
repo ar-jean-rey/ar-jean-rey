@@ -210,6 +210,14 @@ async function refreshAdmin() {
 document.querySelectorAll("[data-tab]").forEach(
   (b) =>
     (b.onclick = () => {
+      document.querySelectorAll("[data-tab]").forEach(t=>t.setAttribute("aria-pressed",String(t===b)));
+      $("conseil129").textContent=({
+        direct:"Regarde les connexions, les salons et les signalements. Programme aussi la maintenance et les fêtes.",
+        catalog:"Organise le catalogue ou lance le mode libre pour essayer les jeux.",
+        profilsAdmin:"Trouve un joueur pour gérer son compte, lui offrir un cadeau ou laisser un mémo privé.",
+        messages:"Trie les idées et les bugs envoyés par les joueurs.",
+        options:"Choisis le décor et vérifie le calendrier ou les notifications."
+      })[b.dataset.tab];
       for (let id of ["catalog", "messages", "options", "profilsAdmin","direct"])
         $(id).hidden = id !== b.dataset.tab;
       if(b.dataset.tab==="direct")window.actualiserActifs();

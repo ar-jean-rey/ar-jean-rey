@@ -27,9 +27,7 @@ const confortJeu = (() => {
     ...lire(cle, {}),
 
   };
-  const eco128=lire("options128",{}).eco;
-  if(eco128){reg.pixels=.75;reg.repos=true}
-  else if(!lire(cle,{}).pixels&&(navigator.hardwareConcurrency<=4||navigator.deviceMemory<=4))reg.pixels=.85;
+  if(!lire(cle,{}).pixels&&(navigator.hardwareConcurrency<=4||navigator.deviceMemory<=4))reg.pixels=.85;
   const sauver = () => stockageJeux.setItem(cle, JSON.stringify(reg));
   const appliquer = () => {
     const html = document.documentElement;

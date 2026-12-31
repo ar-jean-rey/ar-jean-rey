@@ -359,17 +359,7 @@ function renderAdminModal() {
   }
 }
 
-function submitAdminCode() {
-  return; /* Le portail vérifie désormais les droits. */
-  const inp = document.getElementById("adminCodeInput");
-  const code = (inp ? inp.value : "").trim();
-  if (code === "1234") {
-    adminUnlocked = true;
-    renderAdminModal();
-  } else {
-    closeAdminModal();
-  }
-}
+function submitAdminCode() { return; }
 
 function adminLock() {
   adminUnlocked = false;

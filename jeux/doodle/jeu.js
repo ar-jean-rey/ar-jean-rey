@@ -998,19 +998,7 @@ function closeAdmin() {
   if (resumeAfterAdmin && state === "paused") pause();
   resumeAfterAdmin = false;
 }
-function adminLogin() {
-  return;
-  /* Accès depuis math. uniquement. */ if (!adminOpen) return;
-  if ($("adminCode").value !== "1234") {
-    $("adminError").textContent = "Code incorrect.";
-    return;
-  }
-  adminUnlocked = true;
-  $("adminLogin").hidden = true;
-  $("adminTools").hidden = false;
-  adminRefresh();
-  adminMessage("Mode admin activé.");
-}
+function adminLogin() { return; }
 function adminProfile(fn, msg) {
   if (!adminUnlocked || !adminOpen) return;
   fn();

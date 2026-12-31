@@ -862,29 +862,6 @@ const views = {
       "mis",
     ),
 };
-/* admin caché : 5 touches sur les pièces, ou touche I ; code 1234 */
-let admin = false,
-  taps = [];
-function adminMenu() {
-  return; /* Ancien panneau admin désactivé */
-  panel(
-    "Mode admin",
-    admin
-      ? [
-          ["money", "+10000 pièces"],
-          ["lvl", "Niveau +3"],
-          ["ripe", "Tout faire pousser"],
-          ["fill", "Remplir la grange"],
-          ["vil", "Village au maximum"],
-          ["grow", "Terrain maximum"],
-          ["mis", "Finir les missions"],
-        ]
-          .map(([a, n]) => `<button data-a="${a}">${n}</button>`)
-          .join("")
-      : '<input id="code" type="password" maxlength="4" inputmode="numeric"> <button data-a="ok">Valider</button>',
-    "admin",
-  );
-}
 function act(d) {
   const [a, v] = d.split(":"),
     i = +v;
@@ -954,33 +931,9 @@ function act(d) {
     S.orders.splice(i, 1);
     views.orders();
   }
-  if (a == "ok") {
-    return; /* Ancien code désactivé. */
-    if ($("code").value == "1234") {
-      admin = true;
-      return adminMenu();
-    }
-    return say("Code incorrect");
-  }
-  if (a == "money") S.coins += 10000;
-  if (a == "lvl") S.xp = 40 * (level() + 2) ** 2;
-  if (a == "ripe") Object.values(S.plots).forEach((p) => (p.t = 0));
-  if (a == "fill") CROPS.forEach((c) => add(c[0], 20));
-  if (a == "vil") {
-    BUILD.forEach((b, i) => (S.b[i] = 3));
-    rebuild();
-  }
-  if (a == "grow") {
-    S.size = N;
-    drawField();
-  }
-  if (a == "mis")
-    daily.forEach(([t, k, g]) => {
-      bump(k, g);
-    });
   save();
   hud();
-  if ($("menu").key == "admin" && admin) say("Fait !", 1);
+
 }
 ["menu", "acts", "seeds"].forEach(
   (id) =>
@@ -992,19 +945,6 @@ function act(d) {
       }
     }),
 );
-$("top").onpointerdown = (e) => {
-  if (!e.target.dataset.secret) return;
-  const n = Date.now();
-  taps = [...taps.filter((t) => n - t < 6000), n];
-  if (taps.length >= 5) {
-    taps = [];
-    adminMenu();
-  }
-};
-onkeydown = (e) => {
-  if (false) return;
-  if (e.key == "Enter" && $("menu").key == "admin" && !admin) act("ok");
-};
 const ray = new T.Raycaster(),
   plane = new T.Plane(new T.Vector3(0, 1, 0), -0.2),
   hit = new T.Vector3();
@@ -1191,6 +1131,9 @@ MathV7.register(
       S.total >= 60,
     ],
     actions: [
+      {id:"niveau129",label:"Niveau du village",min:1,max:150,default:5},
+      {id:"grange",label:"Ajouter de chaque récolte",min:1,max:999,default:20},
+      {id:"village",label:"Améliorer tous les bâtiments",min:1,max:3,default:3},
       { id: "coins", label: "Pièces", default: 10000, min: 0, max: 1000000 },
       { id: "xp", label: "Expérience", default: 1000, min: 0, max: 1000000 },
       { id: "ripe", label: "Récoltes mûres" },
@@ -1199,6 +1142,9 @@ MathV7.register(
   },
   () => S.xp,
   {
+    niveau129:v=>{S.xp=40*(v-1)**2;save();hud()},
+    grange:v=>{CROPS.forEach(c=>add(c[0],v));save();hud()},
+    village:v=>{BUILD.forEach((b,i)=>S.b[i]=Math.max(S.b[i]||0,v));rebuild();save();hud()},
     coins: (v) => {
       S.coins = v;
       save();
