@@ -181,3 +181,27 @@ for(const side of [0,1]){
  for(let i=0;i<80&&p.rolling;i++)a.step(p);
  assert.equal(p.players[side].score,1);
 }
+for(const [x,expected] of [[400,300],[0,0]]){
+ const z=a.start('bowling',2);
+ for(let n=0;n<45&&z.win===null;n++){
+  a.input(z,z.turn,x,162,400,1);
+  for(let t=0;t<45;t++)a.step(z)
+ }
+ assert.equal(z.win,-1);assert.equal(z.players[0].score,expected);
+ assert.equal(z.players[0].tours.length,x?12:20)
+}
+console.log('Bowling · partie parfaite à 300 et vingt lancers manqués vérifiés.');
+assert.deepEqual(max,JSON.parse(read('supabase/salons128.sql').match(/caps constant jsonb:='(.*?)'/)[1]));
+for(let i=0;i<a.tactiques.length;i++){
+ const z=a.start('mini-foot',2);z.choix128=i;a.formation(z);
+ assert.equal(z.team.length,14);assert.equal(z.team[6].x,342);
+ for(const p of z.team)for(const q of z.team)if(p!==q)assert(a.dist(p,q)>=42);
+}
+const cible128=a.start('flechettes',2);
+cible128.cible128=301;cible128.players[0].score=252;
+a.input(cible128,0,400,225);
+for(let t=0;t<45;t++)a.step(cible128);
+assert.equal(cible128.players[0].score,252);
+cible128.players[1].score=251;a.input(cible128,1,400,225);
+for(let t=0;t<45;t++)a.step(cible128);
+assert.equal(cible128.win,1);

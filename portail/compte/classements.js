@@ -97,9 +97,11 @@
       const inscription = await window.inscriptionClassement;
       const aJour = actualiser && uid ? await window.actualiserRecords() : true;
       if (numero !== requete) return;
-      const fn="sport_top", hebdo=mode!=="trophees"&&!!$("sept125").checked;
-      if(hebdo)$("palmaresAide").textContent=mode==="temps"?"Temps ajouté depuis 7 jours.":"Records améliorés depuis 7 jours. Les autres restent à zéro.";
-      const params = {proches:!!$("cercle").value,hebdo,p_jeu:jeu,p_mesure:mode==="trophees" ? $("periode").value||mesure : mesure};
+      const jours=mode==="trophees"?0:Number($("sept125").value)||0;
+      const etendu=jours>7||(mode==="trophees"&&$("periode").value==="annee");
+      const fn=etendu?"sport_periode128":"sport_top", hebdo=mode!=="trophees"&&jours>0;
+      if(hebdo)$("palmaresAide").textContent=mode==="temps"?"Temps ajouté depuis "+jours+" jours.":"Records améliorés depuis "+jours+" jours. Les autres restent à zéro.";
+      const params = {proches:!!$("cercle").value,...(etendu?{jours128:jours}:{hebdo}),p_jeu:jeu,p_mesure:mode==="trophees" ? $("periode").value||mesure : mesure};
       const data = [], taille = 500;
       while (true) {
         const {data:page,error} = await db.rpc(fn,params).range(data.length,data.length+taille-1);
@@ -154,7 +156,7 @@
   $("sept125").onchange=()=>afficher();
   $("periode").onchange=()=>afficher();
   function ouvrir(jeu) {
-    $("pseudo125").value="";$("sept125").checked=false;
+    $("pseudo125").value="";$("sept125").value="0";
     choix.value = jeu || "tous";
     $("periode").value="trophees";
     mode = jeu ? "record" : $("topDefaut")?.value || "trophees";

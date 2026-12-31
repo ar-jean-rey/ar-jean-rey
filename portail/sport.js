@@ -16,7 +16,12 @@
  window.public125=ref=>ouvrir(async()=>{
   const d=await info('profil',ref);
   const extra=await window.portail128?.api('profil',ref).catch(()=>null);
-  return [el('h2',d.nom),...(extra?[el('p',extra.bio||''),el('p',(extra.trophees||0)+' 🏆 · '+extra.duels+' duels'),...(extra.vitrine||[]).map(v=>el('small',titre(v.split('#')[0])+' · '+v.split('#')[1]))]:[]),...((d.jeux||[]).length?d.jeux.map(j=>el('p',titre(j.game)+' · '+Math.floor(j.temps/60)+' min · '+(objectifsJeux[j.game]?.metric||'Record')+' : '+j.record)): [el('p','Aucune partie.')])]
+  return [el('h2',d.nom),...(extra?[el('p',extra.bio||''),el('p',(extra.trophees||0)+' 🏆 · '+extra.duels+' duels'),...(extra.vitrine||[]).flatMap(v=>{
+    const [id,cle]=v.split('#');
+    if(!Object.hasOwn(paliersJeux,id))return [];
+    const t=tropheesJeu(id,{}).find(t=>t[1]===cle);
+    return t?[el('p',titre(id)+' · '+t[2])]:[]
+   })]:[]),...((d.jeux||[]).length?d.jeux.map(j=>el('p',titre(j.game)+' · '+Math.floor(j.temps/60)+' min · '+(objectifsJeux[j.game]?.metric||'Record')+' : '+j.record)): [el('p','Aucune partie.')])]
  });
  window.duels125=a=>ouvrir(async()=>{
   const d=await info('ami',a.id);

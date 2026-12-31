@@ -81,12 +81,12 @@ const Disciplines=(()=>{
    }
    const dest=p.route[0];if(!dest)continue;
    const d=dist(p,dest);
-   if(d>8){p.x+=(dest.x-p.x)*8/d;p.y+=(dest.y-p.y)*8/d;continue}
+   if(d>8){const pas=Math.min(d,8+(s.baskets128||0));p.x+=(dest.x-p.x)*pas/d;p.y+=(dest.y-p.y)*pas/d;continue}
    p.x=dest.x;p.y=dest.y;p.route.shift();
    if(p.route.length||p.action==null)continue;
    const k=p.action;p.action=null;
    if(k<6){
-    p.main=null;p.plat=k;p.debut=s.t;p.cuit=s.t+(s.phase===3?[31,10,14,24,16,9]:[34,12,16,36,19,15])[k];
+    p.main=null;p.plat=k;p.debut=s.t;p.cuit=s.t-2*(s.four128||0)+(s.phase===3?[31,10,14,24,16,9]:[34,12,16,36,19,15])[k];
    }else{
     const q=s.tables[k-6];
     if(q.ok||s.t<q.arrive+35||q.plat!==p.main){p.erreur=s.t+30;continue}
@@ -114,7 +114,7 @@ const Disciplines=(()=>{
    p.x=i?685:115;p.y=225;p.tx=p.x;p.ty=p.y;p.vx=p.vy=p.cd=0;
    p.lane=1;if(id==="regate"||id==="parkour")p.x=1;p.alt=0;p.vz=0;p.z=0;p.next=0;p.combo=0;
   });
-  if(tour.includes(id)){s.fin=360;s.manches=id==='flechettes'?9:5;s.limite=16000}
+  if(tour.includes(id)){s.fin=360;s.manches=id==='flechettes'?9:id==='bowling'?10:5;s.limite=id==='bowling'?38000:16000}
   if(id==='air-hockey')s.ball={x:400,y:225,vx:rand(2)?5:-5,vy:2};
   if(id==='badminton')serve(s,0);
   if(id==='regate'||id==='parkour'){
@@ -136,6 +136,25 @@ const Disciplines=(()=>{
  function cible(s){
   return {x:400+215*Math.sin(s.t*.041+s.round),y:120+35*Math.cos(s.t*.03)}
  }
+ // Les bonus d'un strike ou d'un spare se complètent aux lancers suivants.
+ function quilles(s,p){
+  const n=s.tir.points;
+  p.tours??=[];p.tours.push(n);
+  let i=0,total=0;
+  for(let f=0;f<10&&i<p.tours.length;f++){
+   const a=p.tours[i],b=p.tours[i+1]||0,c=p.tours[i+2]||0;
+   total+=a+b+(a===10||a+b===10?c:0);
+   i+=a===10?1:2
+  }
+  p.score=total;
+  const l=s.lancers??=[];l.push(n);
+  const bonus=l[0]===10||l[0]+l[1]===10;
+  const encore=s.round<10?l.length===1&&n<10:l.length===1||l.length===2&&bonus;
+  const retrait=s.tombe.map((q,i)=>q||!!s.absentes?.[i]);
+  s.absentes=encore&&!retrait.every(Boolean)?retrait:null;
+  if(!encore)s.lancers=[];
+  return encore
+ }
  function lancer(s,x,y,origine=400,force=1){
   if(s.tir||s.attente>s.t)return;
   const p=s.players[s.turn],id=s.id;
@@ -154,9 +173,9 @@ const Disciplines=(()=>{
   }else{
    const offset=(x-400)*.94;
    const courbe=(origine-x)*.0016*force;
-   s.tombe=pins.map(pin=>Math.abs(pin.x-offset-(pin.y-80)*courbe)<(30+(pin.y-76)*.48)*(.55+.55*force));
+   s.tombe=pins.map((pin,i)=>!s.absentes?.[i]&&Math.abs(pin.x-offset-(pin.y-80)*courbe)<(30+(pin.y-76)*.48)*(.55+.55*force));
    points=s.tombe.filter(Boolean).length;
-   txt=points===10?'Strike !':points+' / 10';
+   txt=points===10?'Strike !':s.absentes&&s.tombe.every((v,i)=>v||s.absentes[i])?'Spare !':points+' / 10';
    q.x=400+offset;q.y=90;
   }
   s.tir={...q,origine,force,t:s.t,points,txt};s.attente=s.t+45;
@@ -248,7 +267,16 @@ const Disciplines=(()=>{
    if(!s.tir&&t>=s.fin)lancer(s,0,0);
    if(s.tir&&t>=s.attente){
     fx(s,s.tir.points?'but':'impact',s.tir.x,s.tir.y);
-    a[s.turn].score+=s.tir.points;s.tir=null;s.panier=null;s.tombe=null;
+    const joueur=a[s.turn];
+    let continuer=false;
+    if(id==='bowling')continuer=quilles(s,joueur);
+    else if(id==='flechettes'&&s.cible128){
+     if(joueur.score+s.tir.points<=s.cible128)joueur.score+=s.tir.points;
+     if(joueur.score===s.cible128)s.win=s.turn
+    }else joueur.score+=s.tir.points;
+    s.tir=null;s.panier=null;s.tombe=null;
+    if(continuer){s.fin=t+360;return}
+    if(s.win!==null)return;
     s.turn=(s.turn+1)%s.n;s.fin=t+360;
     if(!s.turn&&++s.round>s.manches)rank(s);
    }
@@ -337,6 +365,7 @@ const Disciplines=(()=>{
    for(let j=-5;j<5;j++)poly([proj(j*40,0),proj(j*40,5200),proj(j*40+40,5200),proj(j*40+40,0)],j%2?'#e1ae77':'#f1c48b');
    for(const side of [-1,1])poly([proj(side*200,0),proj(side*200,5200),proj(side*242,5200),proj(side*242,0)],'#56657c');
    for(let i=0;i<10;i++){
+    if(s.absentes?.[i])continue;
     const p=pins[i],z=1330-(p.y-76)*6;
     const [x,y]=proj(p.x*3,z),k=460/(z+320);
     c.save();c.translate(x,y);c.scale(k,k);

@@ -451,12 +451,12 @@
         <button data-mode="record">Par jeu</button>
       </div>
       <div id="filtresTop">
-        <label id="champPeriode">Période<select id="periode" aria-label="Période des trophées"><option value="trophees">Depuis le début</option><option value="semaine">7 derniers jours</option><option value="mois">30 derniers jours</option></select></label>
+        <label id="champPeriode">Période<select id="periode" aria-label="Période des trophées"><option value="trophees">Depuis le début</option><option value="semaine">7 derniers jours</option><option value="mois">30 derniers jours</option><option value="annee">365 derniers jours</option></select></label>
         <label>Joueurs<select id="cercle" aria-label="Joueurs"><option value="">Monde</option><option value="amis">Mes amis</option></select></label>
         <label>Jeu<select id="palmaresJeu" aria-label="Choisir un jeu"></select></label>
       </div>
       <input type="search" id="pseudo125" placeholder="Chercher un pseudo" aria-label="Chercher un pseudo">
-      <label id="semaine125" hidden><input type="checkbox" id="sept125"> 7 derniers jours</label>
+      <label id="semaine125" hidden>Période<select id="sept125"><option value="0">Depuis le début</option><option value="7">7 derniers jours</option><option value="30">30 derniers jours</option><option value="365">365 derniers jours</option></select></label>
       <div id="palmaresRecord" role="group" aria-label="Type de record" hidden></div>
       <div id="palmaresEntete"><strong id="totalClassement">Joueurs</strong><button id="actualiserTop">Actualiser</button></div>
       <div id="colonnesTop"><span>Rang</span><span>Pseudo</span><strong id="mesureTop"></strong></div>

@@ -257,7 +257,7 @@
               const actifs=suivi.filter(k=>liste.some(t=>t[1]===k&&!t[3]));
               if(!actifs.includes(cle)&&actifs.length>=3)return toast("Déjà 3 objectifs suivis pour ce jeu.");
               save("suivi." + id, actifs.includes(cle)?actifs.filter(k=>k!==cle):[...actifs,cle]);
-              window.sync128?.("vitrine");showProgress();
+              showProgress();
             },
           );
           ligne.lastChild.replaceWith(pin);
@@ -275,7 +275,8 @@
                   ? vitrine.filter((v) => v !== nomCle)
                   : [...vitrine, nomCle],
               );
-              window.sync128?.("vitrine");showProgress();
+              window.sync128?.("vitrine");
+              showProgress();
             }),
           );
         }

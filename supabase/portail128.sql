@@ -96,7 +96,7 @@ begin
    if act='reaction' and split_part(val,':',2) in ('👍','❤️','😂','👏') then
     insert into public.echo128 values(split_part(val,':',1)::bigint,u,split_part(val,':',2)) on conflict(msg,joueur) do update set emoji=excluded.emoji;
    elsif act='signaler' and exists(select from public.chat127 where id=val::bigint and auteur=ami) then
-    return public.arbitrage('signaler',ref,(select 'Chat # '||id::text||' · '||left(message,170) from public.chat127 where id=val::bigint));
+    return public.arbitrage('signaler',ref,(select 'Chat # '||id::text||' · '||'Message à examiner par le propriétaire' from public.chat127 where id=val::bigint));
    else raise insufficient_privilege;end if;
   end if;
  elsif act='groupe' then
@@ -111,7 +111,7 @@ begin
   return (select coalesce(jsonb_agg(t order by id),'[]') from (select m.id,m.instant,m.phrase as message,m.auteur=u as moi,p.snapshot->>'pseudo' as nom from public.groupe128 m left join public.math_v71_saves p on p.user_id=m.auteur and p.game='profil' where m.code=g.code and u=any(m.destinataires) and m.instant>now()-interval '30 days' order by m.id desc limit 60)t);
  elsif act='journal' then
   insert into public.sport_log values(now(),'Consultation du chat','Équipes');
-  return (select coalesce(jsonb_agg(t order by id),'[]') from (select m.id,m.instant,m.phrase as message,p.snapshot->>'pseudo' as nom,g.nom as destinataire from public.groupe128 m join public.club_equipes g on g.code=m.code left join public.math_v71_saves p on p.user_id=m.auteur and p.game='profil' where m.instant>now()-interval '30 days' order by m.id desc limit 60)t);
+  return (select coalesce(jsonb_agg(t order by id),'[]') from (select m.id,m.instant,m.phrase as message,p.snapshot->>'pseudo' as nom,equipe.nom as destinataire from public.groupe128 m join public.club_equipes equipe on equipe.code=m.code left join public.math_v71_saves p on p.user_id=m.auteur and p.game='profil' where m.instant>now()-interval '30 days' order by m.id desc limit 60)t);
  elsif act='bon' then
   if ref !~ '^[A-Z0-9]{5,16}$' then raise exception '5 à 16 lettres ou chiffres.';end if;
   insert into public.bons128 values(ref,val::int,now()+interval '30 days');

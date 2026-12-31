@@ -21,7 +21,7 @@ assert(!$("pseudoTop"));
 let last;
 const db={
   rpc(fn,args) {
-    assert.equal(fn,"sport_top"); last=args;
+    assert.equal(fn,args.jours128===undefined?"sport_top":"sport_periode128"); last=args;
     return {async range(a,b){
       const rows=Array.from({length:501},(_,i)=>({place:i+1,pseudo:"Test"+i,valeur:i===500?0:3661,moi:i===50}));
       return {data:rows.slice(a,b+1)};
@@ -43,7 +43,8 @@ const tick=()=>new Promise(r=>setImmediate(r));
   assert.equal($("palmaresListe").children.length,1);
   $("pseudo125").value="";
   modes[1].onclick();await tick();
-  $("sept125").checked=true;$("sept125").onchange();await tick();assert.equal(last.hebdo,true);
+  $("sept125").value="7";$("sept125").onchange();await tick();assert.equal(last.hebdo,true);
+  for(const n of [30,365]){$("sept125").value=String(n);$("sept125").onchange();await tick();assert.equal(last.jours128,n)}
   assert.match($("monRang").textContent,/1 h 1 min 1 s/);
   $("classementJeu").onclick(); await tick();
   assert.equal(last.p_jeu,"fish");assert.equal(last.p_mesure,"p1");

@@ -1457,3 +1457,4 @@ dialog input,dialog select{max-width:100%;min-width:0}
 #fil127 details button{font-size:.9rem;padding:.45rem}
 .ligne128 input{min-width:0;max-width:100%}
 #plus128{overflow-wrap:anywhere}
+.avantProfil #fiche #recompenses,.avantProfil #fiche #bilan125,.avantProfil #fiche .option128{display:none}

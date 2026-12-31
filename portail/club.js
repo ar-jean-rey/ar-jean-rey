@@ -47,7 +47,10 @@
    if(!games.some(g=>g.dossier===data.jeu&&!g.hidden&&!g.deleted_at))throw Error('Jeu indisponible');
    if(!room&&games.some(g=>g.dossier===data.jeu&&g.maintenance)&&!data.manche)throw Error('Jeu en maintenance.');
    if(data.moi>=0)sessionStorage.setItem(key,data.code);
-   if(room&&room.manche===data.manche&&room.code===data.code&&room.noms.length===data.noms.length)return;
+   if(room&&room.manche===data.manche&&room.code===data.code&&room.noms.length===data.noms.length&&room.jeu===data.jeu&&room.canal===data.canal&&room.places===data.places&&JSON.stringify(room.noms)===JSON.stringify(data.noms)){
+    if(!data.manche)room.rafraichir?.();
+    return
+   }
    stop();room=data;
    if(data.manche)launch(data);else lobby(data);
    timer=setInterval(()=>act(action==='suivre'?'suivre':data.moi<0?'regarder':'voir'),data.manche?5000:2000)
@@ -69,9 +72,73 @@
    })),el('p',(r.ouvert?'Public':'Privé')+' · '+r.noms.length+' / '+r.places),
    ...r.noms.map((n,i)=>el('p',n+(i===r.moi?' · toi':'')+(!i?' · hôte':''))));
   if(r.moi<0){body.append(el('small','Spectateur · en attente du lancement'));return}
+  if(window.portail128&&tournoi!==r.code)optionsSalon(r);
   if(r.moi===0&&r.noms.length>1){
    const b=button('Lancer',()=>act('lancer'));b.className='principal';body.append(b)
   }else body.append(el('small',r.moi?'En attente du lancement':'En attente d’un adversaire'))
+ }
+ function optionsSalon(r){
+  const menu=el('details',''),etat=el('p',''),jeu=el('select','');
+  jeu.setAttribute('aria-label','Prochain jeu');
+  const ok=button('Prêt',()=>agir('pret'));
+  let n=0;
+  async function agir(act,val=''){
+   const k=++n;
+   const {data,error}=await db.rpc('partie128',{act,ref:r.code,val:String(val)});
+   if(room!==r||k!==n)return;
+   if(error){if(act!=='voir')status.textContent=error.code==='P0001'?error.message:'Choix indisponible.';return}
+   const noms=data.prets.map(i=>r.noms[i-1]);
+   ok.textContent=data.prets.includes(r.moi+1)?'Plus prêt':'Prêt';
+   const votes=Object.entries(data.votes||{}).sort((a,b)=>b[1]-a[1]).map(([id,total])=>title(id)+' × '+total);
+   etat.textContent='Prêts · '+(noms.join(', ')||'Personne')+(votes.length?'  /  Votes · '+votes.join(', '):'');
+   if(['hote','changer','limite'].includes(act))await actualiser();
+   if(act==='annuler')status.textContent='Invitation retirée.'
+  }
+  async function actualiser(){if(room===r)await act('voir')}
+  r.rafraichir=()=>agir('voir').catch(()=>{});
+  for(const g of games.filter(g=>!g.hidden&&!g.maintenance&&!g.deleted_at&&capacitesClub[g.dossier]>=r.noms.length))
+   jeu.add(new Option(g.name,g.dossier));
+  jeu.value=r.jeu;
+  menu.append(el('summary',r.moi?'Voter pour un jeu':'Jeu et places'),row(jeu,button('Voter',()=>agir('vote',jeu.value))));
+  if(r.moi===0){
+   const places=el('select','');places.setAttribute('aria-label','Places');
+   for(let i=Math.max(2,r.noms.length);i<=capacitesClub[r.jeu];i++)places.add(new Option(i+' places',i));
+   places.value=String(r.places);
+   menu.append(row(button('Changer de jeu',()=>agir('changer',jeu.value)),places,button('Appliquer',()=>agir('limite',places.value)),button('Annuler l’invitation',()=>agir('annuler'))));
+   r.noms.slice(1).forEach((nom,i)=>menu.append(button('Passer la main à '+nom,()=>{if(confirm('Confier le salon à '+nom+' ?'))agir('hote',i+2)})))
+  }
+  if(r.moi===0&&r.noms.length<r.places){
+   const invites=el('details',''),liste=el('div','');
+   invites.append(el('summary','Inviter des amis par chat'),liste);
+   invites.ontoggle=async()=>{
+    if(!invites.open||liste.childElementCount)return;
+    const {data,error}=await db.rpc('jeux_amis',{action:'liste'});
+    if(error){liste.textContent='Liste indisponible.';return}
+    const amis=(data.liens||[]).filter(a=>a.etat==='ami'),cases=[];
+    if(!amis.length){liste.textContent='Aucun ami disponible.';return}
+    for(const a of amis){
+     const label=el('label',''),c=el('input','');c.type='checkbox';cases.push([c,a]);label.append(c,document.createTextNode(a.pseudo));liste.append(label)
+    }
+    const envoi=button('Envoyer le code',async()=>{
+     const selection=cases.filter(([c])=>c.checked&&!c.disabled);
+     if(!selection.length||selection.length>r.places-r.noms.length){status.textContent='Choisis entre 1 et '+(r.places-r.noms.length)+' amis.';return}
+     envoi.disabled=true;
+     let n=0;
+     try{
+      for(const [c,a] of selection){
+       if(room!==r||!invites.open)break;
+       const {error}=await db.rpc('social127',{act:'dire',ref:a.id,val:'Rejoins-moi sur '+title(r.jeu)+' · Code '+r.code});
+       if(!error){c.disabled=true;c.checked=false;n++}
+       status.textContent=n+' / '+selection.length+' messages envoyés.';
+       if(c!==selection.at(-1)[0])await new Promise(resolve=>setTimeout(resolve,1150))
+      }
+     }finally{envoi.disabled=false}
+    });
+    liste.append(envoi)
+   };
+   menu.append(invites)
+  }
+  body.append(row(ok,etat),menu);r.rafraichir()
  }
  function channel(id,event,fn){
   const ch=db.channel('arcade-'+id);

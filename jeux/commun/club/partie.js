@@ -21,10 +21,24 @@ function partieClub(root,id,options={}){
  const name=i=>net?.noms[i]||(local?'Joueur '+(i+1):i?'Robot '+i:'Toi');
  const button=(label,fn)=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;get('footer').append(b);return b};
  let penalties=false;
- const debut=button(s.t?'Reprendre':'Jouer',()=>{if(id==='mini-foot'&&choix128!==undefined){s.choix128=choix128;engine.formation(s)}if(penalties)engine.penalty(s);started=true;canvas.focus();controls()});
+ const debut=button(s.t?'Reprendre':'Jouer',()=>{regler128();if(id==='mini-foot'&&choix128!==undefined){s.choix128=choix128;engine.formation(s)}if(penalties)engine.penalty(s);started=true;canvas.focus();controls()});
  let niveau=1;
  const stade=button('Terrain',()=>{s.stade=((s.stade||0)+1)%4;controls()});
- let choix128;
+ let choix128,cible128=0;
+ const cible=button('9 tirs',()=>{
+  cible128=cible128===0?301:cible128===301?501:0;
+  cible.textContent=cible128?'Objectif · '+cible128:'9 tirs'
+ });
+ function regler128(){
+  if(id==='flechettes'&&cible128){s.cible128=cible128;s.manches=60;s.limite=100000}
+  if(id==='restaurant'){s.baskets128=stats.baskets||0;s.four128=stats.four||0}
+ }
+ function investir(k){
+  if(net||id!=='restaurant'||(stats.tips||0)<15||(stats[k]||0)>=3)return;
+  stats.tips-=15;stats[k]=(stats[k]||0)+1;regler128();save();controls()
+ }
+ const four=button('',()=>investir('four')),baskets=button('',()=>investir('baskets'));
+
  const schema=button('Placement · Auto',()=>{
   choix128=choix128===undefined?0:choix128+1;
   if(choix128>=engine.tactiques.length)choix128=undefined;
@@ -39,14 +53,20 @@ function partieClub(root,id,options={}){
  const niveauBtn=button('Niveau · Normal',()=>{
   niveau=(niveau+1)%3;niveauBtn.textContent='Niveau · '+['Facile','Normal','Expert'][niveau];
  });
- const duo=button('Sur cet écran',()=>{local=started=true;const terrain=s.stade;s=engine.start(id,2);if(id==='mini-foot')s.stade=terrain;if(id==='mini-foot'&&choix128!==undefined){s.choix128=choix128;engine.formation(s)}if(penalties)engine.penalty(s);controls()});
+ const duo=button('Sur cet écran',()=>{local=started=true;const terrain=s.stade;s=engine.start(id,2);if(id==='mini-foot')s.stade=terrain;regler128();if(id==='mini-foot'&&choix128!==undefined){s.choix128=choix128;engine.formation(s)}if(penalties)engine.penalty(s);controls()});
  const online=button('En ligne',()=>{if(parent!==window)parent.ouvrirClub?.(id);else location.href='../../?club='+id});
  let guess=-1;
  const pass=button('Faire deviner',()=>{guess=s.turn;pass.hidden=true});
  const pause=button('Pause',()=>{paused=!paused;confortJeu.etatPartie(paused);held.clear();cancel();pause.textContent=paused?'Reprendre':'Pause';save()});
- const again=button(net?me?'Demander une revanche':'Revanche':'Rejouer',()=>{if(net&&me>0)return root.dispatchEvent(new Event('demande127'));if(net)return options.again();guess=-1;const stade=s.stade;s=local?engine.start(id,2):fresh();if(id==='mini-foot')s.stade=stade;if(id==='mini-foot'&&choix128!==undefined){s.choix128=choix128;engine.formation(s)}if(penalties)engine.penalty(s);done=paused=false;msg.classList.remove('victoire127');confortJeu.etatPartie(false);cancel();held.clear();started=true;pause.textContent='Pause';save();controls()});
+ const again=button(net?me?'Demander une revanche':'Revanche':'Rejouer',()=>{if(net&&me>0)return root.dispatchEvent(new Event('demande127'));if(net)return options.again();guess=-1;const stade=s.stade;s=local?engine.start(id,2):fresh();if(id==='mini-foot')s.stade=stade;regler128();if(id==='mini-foot'&&choix128!==undefined){s.choix128=choix128;engine.formation(s)}if(penalties)engine.penalty(s);done=paused=false;msg.classList.remove('victoire127');confortJeu.etatPartie(false);cancel();held.clear();started=true;pause.textContent='Pause';save();controls()});
  const leave=button('Retour',()=>options.leave?.());
  function controls(){
+  cible.hidden=started||id!=='flechettes'||!!s.t;
+  for(const [b,k,nom] of [[four,'four','Cuisson'],[baskets,'baskets','Vitesse']]){
+   b.hidden=!!net||id!=='restaurant'||started&&!done;
+   b.disabled=(stats.tips||0)<15||(stats[k]||0)>=3;
+   b.textContent=nom+' '+(stats[k]||0)+'/3 · '+((stats[k]||0)>=3?'Max':(stats.tips||0)+'/15 pourboires')
+  }
   schema.hidden=started||id!=='mini-foot';
   modeFoot.hidden=started||id!=='mini-foot';
   effet.hidden=!started||done||me<0||!['mini-foot','billard'].includes(id);
@@ -78,6 +98,7 @@ function partieClub(root,id,options={}){
    }catch{}
   }
   if(!net&&(!local||id==='croquis')){
+   if(id==='restaurant'&&!MathV7.isTest())stats.tips=(stats.tips||0)+(s.pourboires||0);
    stats.fin++;if(victory){stats.wins++;stats.run++}else stats.run=0;
    stats.best=Math.max(stats.best,stats.run);save();MathV7.terminer()
   }
@@ -327,6 +348,8 @@ function partieClub(root,id,options={}){
   else if(s.receiver!=null)info='Passe réussie · '+name(s.turn)+' rejoue avec le numéro '+(s.receiver%7+1);
   if(extra&&engine.turns.includes(id))info+=' · '+s.round+'/'+s.manches+' · '+Math.max(0,Math.ceil((s.fin-s.t)/30))+' s';
   if(aim)info='Puissance · '+Math.round(charge()*100)+' % · Relâche pour tirer';
+  if(id==='bowling')info+=' · Lancer '+((s.lancers?.length||0)+1);
+  if(s.cible128)info+=' · Reste '+(s.cible128-s.players[s.turn].score);
   const message=(s.disposition&&!aim&&!done&&!paused?s.disposition+' · ':'')+(!started?guidesJeux[id][0]:paused?'Pause':done?result+' · '+s.players.map(p=>p.score).join(' – ')+' · '+Math.floor(s.t/30)+' s '+(s.info||''):aim||preparing?info:info+' · '+(options.hint||(glisse?'Glisse depuis le bas et relâche.':charged?'Glisse pour viser. Plus loin = plus fort.':id==='flotte'?'Touche une case adverse.':guidesJeux[id][1].split('. ')[0])));
   if(msg.textContent!==message)msg.textContent=message;
  }

@@ -30,7 +30,7 @@
  const ligne=(...items)=>{const div=el('div','','ligne128');div.append(...items);return div};
  const jeu=id=>games.find(g=>g.dossier===id)?.name||id;
  const action=(titre,fn)=>button(titre,async e=>{
-  const b=e.currentTarget;b.disabled=true;
+  const b=e.currentTarget;e.preventDefault();b.disabled=true;
   try{await fn()}catch(err){statut.textContent=err.message;toast(err.message)}
   finally{b.disabled=false}
  });
@@ -42,7 +42,8 @@
  }
  window.portail128={action,api,ligne,zone,statut,jeu,pagePlus,panneau};
  const top=$('recompenses');
- top.before(button('Boutique',()=>{
+ const outils=document.createElement("div");outils.className="option128";top.before(outils);window.outilsProfil128=outils;
+ window.outilsProfil128.append(button('Boutique',()=>{
    pagePlus('Boutique',el('p',$('solde').textContent));
    for(const [id,n] of [['skins127','Skins'],['boutique','Bannières']]){
     zone.append(el('h3',n));
@@ -88,7 +89,7 @@
    l.push(id);if(l.length===but){d.prime+=prix;toast('Défi réussi · +'+prix+' pièces')}
   });save('defis128',d)
  };
- top.before(action('Défis',async()=>{
+ window.outilsProfil128.append(action('Défis',async()=>{
   const d=read('defis128',{prime:0});
   pagePlus('Défis',message('Joue au moins 30 secondes par jeu. Les défis se valident en quittant le jeu sur cet appareil.'),
    ...objectifs().map(([periode,but,prix,nom],i)=>{
@@ -99,6 +100,7 @@
  }));
  if(!uid||!db)return;
  api('perso').then(p=>{
+  if(p)save('statut128',p.statut||'');
   if(p?.averti&&read('vu128','')!==p.averti)toast('Avertissement reçu. Ouvre ton profil.');
   if(p?.achats)for(const [k,l] of [['couleursProfil',['vert','rose','jaune']],['achats127',['glace','corail','prune']]]){
    save(k,[...new Set([...read(k,[]),...p.achats.filter(a=>l.includes(a))])])
@@ -107,11 +109,11 @@
   if(favoris().length)sync128('favoris');
   if(read('vitrine',[]).length)sync128('vitrine')
  }).catch(()=>{});
- top.before(action('Bio et disponibilité',async()=>{
+ window.outilsProfil128.append(action('Bio et disponibilité',async()=>{
   const p=await api('perso'),bio=el('input',''),s=el('select','');
   bio.placeholder='Ta bio publique';bio.maxLength=90;bio.value=p?.bio||'';
   for(const v of ['','Occupé','Ne pas déranger'])s.add(new Option(v||'Disponible',v));
-  s.value=p?.statut||'';
+  s.value=p?.statut||'';s.setAttribute('aria-label','Disponibilité');
   pagePlus('Mon profil',message('Ta bio est publique. Garde tes coordonnées pour toi.'),ligne(bio,s,action('Enregistrer',async()=>{
    await api('bio',bio.value.trim());await api('statut',s.value);save('statut128',s.value);statut.textContent='Enregistré.'
   })),action('Avertissements',async()=>{
