@@ -51,6 +51,18 @@
     if(!data.manche)room.rafraichir?.();
     return
    }
+   if(data.manche && typeof partieClub==="undefined"){
+     status.textContent="Chargement du terrain…";
+     try{
+       for(const fichier of ["jeux/echecs/chess-engine.js","jeux/commun/club/disciplines.js","jeux/commun/club/moteur.js","jeux/commun/club/scene.js","jeux/commun/club/partie.js"]){
+         await chargerModule(fichier);
+         if(t!==token||!modal.open)return;
+       }
+     }catch(e){
+       if(modal.open&&t===token)body.replaceChildren(button("Réessayer",()=>act(data.moi<0?"regarder":"voir",data.code)),button("Fermer",()=>modal.close()));
+       throw e
+     }
+   }
    stop();room=data;
    if(data.manche)launch(data);else lobby(data);
    timer=setInterval(()=>act(action==='suivre'?'suivre':data.moi<0?'regarder':'voir'),data.manche?5000:2000)

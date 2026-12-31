@@ -7,57 +7,52 @@
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
     <meta name="theme-color" content="#101016" />
-    <link rel="icon" href="signe.svg?v=130" type="image/svg+xml">
+    <link rel="icon" href="signe.svg?v=131" type="image/svg+xml">
     <title>ar-jean-rey</title>
     <link rel="canonical" href="https://ar-jean-rey.github.io/ar-jean-rey/" />
     <meta name="description" content="Découvre les jeux de sport, de réflexion et d’arcade sur ar-jean-rey. Joue en solo ou entre amis et compare tes records avec les autres joueurs." />
-    <link rel="stylesheet" href="style.css?v=130" />
-    <link rel="manifest" href="manifest.json?v=130" />
+    <link rel="stylesheet" href="style.css?v=131" />
+    <link rel="manifest" href="manifest.json?v=131" />
     <script
       defer
       src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
     ></script>
-    <script defer src="jeux.js?v=130"></script>
-    <script defer src="portail/interface/interface.js?v=130"></script>
-    <script defer src="jeux/commun/calendrier.js?v=130"></script>
-    <script defer src="profils.js?v=130"></script>
-    <script defer src="accueil-jeux.js?v=130"></script>
-    <script defer src="script.js?v=130"></script>
-    <script defer src="portail/interface/sons.js?v=130"></script>
-    <script defer src="portail/admin/administration.js?v=130"></script>
-    <script defer src="portail/interface/arcade.js?v=130"></script>
-    <script defer src="portail/interface/saisons.js?v=130"></script>
-    <script defer src="jeux/commun/paliers.js?v=130"></script>
-    <script defer src="jeux/commun/trophees.js?v=130"></script>
-    <script defer src="portail/compte/compte.js?v=130"></script>
-    <script defer src="portail/compte/progression.js?v=130"></script>
-    <script defer src="portail/compte/classements.js?v=130"></script>
-    <script defer src="portail/compte/joueurs.js?v=130"></script>
-    <script defer src="portail/admin/cadeaux.js?v=130"></script>
-      <link rel="stylesheet" href="jeux/commun/club/club.css?v=130">
-    <link rel="stylesheet" href="portail/club.css?v=130">
-    <script defer src="jeux/echecs/chess-engine.js?v=130"></script>
-    <script defer src="jeux/commun/club/disciplines.js?v=130"></script>
-    <script defer src="jeux/commun/club/moteur.js?v=130"></script>
-    <script defer src="jeux/commun/club/scene.js?v=130"></script>
-    <script defer src="jeux/commun/club/partie.js?v=130"></script>
-    <script defer src="portail/club.js?v=130"></script>
-    <script defer src="portail/admin/moderation.js?v=130"></script>
-    <script defer src="portail/social.js?v=130"></script>
-    <script defer src="portail/sport.js?v=130"></script>
-    <script defer src="portail/plus.js?v=130"></script>
+    <script defer src="jeux.js?v=131"></script>
+    <script defer src="portail/interface/interface.js?v=131"></script>
+    <script defer src="jeux/commun/calendrier.js?v=131"></script>
+    <script defer src="profils.js?v=131"></script>
+    <script defer src="accueil-jeux.js?v=131"></script>
+    <script defer src="script.js?v=131"></script>
+    <script defer src="portail/interface/sons.js?v=131"></script>
+    <script defer src="portail/catalogue.js?v=131"></script>
+    <script defer src="portail/interface/arcade.js?v=131"></script>
+    <script defer src="portail/interface/saisons.js?v=131"></script>
+    <script defer src="jeux/commun/paliers.js?v=131"></script>
+    <script defer src="jeux/commun/trophees.js?v=131"></script>
+    <script defer src="portail/compte/compte.js?v=131"></script>
+    <script defer src="portail/compte/progression.js?v=131"></script>
+    <script defer src="portail/compte/classements.js?v=131"></script>
+    <script defer src="portail/compte/joueurs.js?v=131"></script>
+    <script defer src="portail/admin/cadeaux.js?v=131"></script>
+      <link rel="stylesheet" href="jeux/commun/club/club.css?v=131">
+    <link rel="stylesheet" href="portail/club.css?v=131">
+    <script defer src="portail/club.js?v=131"></script>
+    <script defer src="portail/admin/moderation.js?v=131"></script>
+    <script defer src="portail/social.js?v=131"></script>
+    <script defer src="portail/sport.js?v=131"></script>
+    <script defer src="portail/plus.js?v=131"></script>
   </head>
   <body class="avantProfil">
     <div id="seasonDecor" aria-hidden="true"></div>
     <div id="boot" class="loading" role="status">
-      <h1><img src="signe.svg?v=130" width="68" height="68" alt="ar-jean-rey"></h1>
+      <h1><img src="signe.svg?v=131" width="68" height="68" alt="ar-jean-rey"></h1>
       <div class="season-mark" aria-hidden="true"></div>
       <p id="bootMessage">Chargement…</p>
       <div class="track"></div>
     </div>
     <aside>
       <a class="brand" href="#" id="home" aria-label="Accueil"
-        ><img src="signe.svg?v=130" width="38" height="38" alt="ar-jean-rey"></a>
+        ><img src="signe.svg?v=131" width="38" height="38" alt="ar-jean-rey"></a>
       <nav id="nav"></nav>
       <div id="raccourcis"></div>
       <div class="bottom">
@@ -79,6 +74,7 @@
       </div>
     </dialog>
     <main>
+      <button id="syncProfil" aria-live="polite" hidden></button>
       <button id="alerteCadeaux" hidden></button>
       <button id="quitterLibre" hidden>Mode libre · Revenir à ma partie</button>
       <header>
@@ -94,7 +90,7 @@
         <div><button id="decouvrir">Découvrir les jeux</button><button id="random">Aléatoire</button></div>
       </section>
       <p id="annonce" hidden></p><button id="ouvrirArbitrage" hidden>Modération</button>
-      <dialog id="arbitrage"><div class="enteteMenu"><h2>Modération</h2><button data-close>Fermer</button></div><p role="status" id="avisArbitre"></p><div id="dossiersModeration"></div></dialog>
+      <dialog id="arbitrage" aria-label="Modération"><div class="enteteMenu"><h2>Modération</h2><button data-close>Fermer</button></div><p role="status" id="avisArbitre"></p><div id="dossiersModeration"></div></dialog>
       <dialog id="chat127" aria-label="Chat entre amis">
         <div class="enteteMenu"><h2>Chat</h2><button data-close>Fermer</button></div>
         <p>Entre amis. Le propriétaire du site peut lire les messages pour la modération. Historique de 30 jours. Garde tes infos personnelles pour toi.</p>
@@ -146,7 +142,7 @@
         <div id="games" class="grid"></div>
         <div id="empty" hidden><p id="messageVide">Aucun jeu trouvé.</p><button id="resetRecherche">Voir tous les jeux</button></div>
       </section>
-      <footer>jeux. <button data-dialog="admin">Administration</button></footer>
+      <footer>jeux. <button hidden id="ouvrirAdmin131" data-dialog="admin">Administration</button></footer>
     </main>
     <section id="player" hidden>
       <div class="playerbar">
@@ -172,7 +168,7 @@
           <button id="dismissLoad" hidden>Ouvrir le jeu</button>
         </div>
       </div>
-      <p id="gameInfo"></p>
+      <p id="gameInfo"></p><a id="secoursJeu" hidden target="_blank" rel="noopener noreferrer">Jeu externe bloqué ? Ouvrir dans un nouvel onglet</a>
       <aside id="jeuxDiagnosticPanel" hidden>
         <h3>Commandes admin</h3>
         <p id="jeuxDiagnosticInfo" role="status"></p>
@@ -181,7 +177,7 @@
         <button id="jeuxDiagnosticClose">Fermer</button>
       </aside>
     </section>
-    <dialog id="idea">
+    <dialog id="idea" aria-label="Idées et bugs">
       <form id="ideaForm">
         <h2>Idées et bugs</h2>
         <label>Pseudo (facultatif)<input name="pseudo" maxlength="30" /></label
@@ -203,37 +199,42 @@
       <button data-close>Fermer</button>
     </dialog>
     <dialog id="fiche" aria-labelledby="titreProfil">
-      <div class="enteteProfil"><div class="marqueEntree"><img src="signe.svg?v=130" width="44" height="44" alt="ar-jean-rey"></div>
+      <div class="enteteProfil"><div class="marqueEntree"><img src="signe.svg?v=131" width="44" height="44" alt="ar-jean-rey"></div>
         <button id="compteEntree" type="button">Se connecter</button>
       </div>
       <h2 id="titreProfil">Qui joue ?</h2>
       <p id="aideProfil" hidden></p>
+      <a id="decouverte" href="catalogue/">Découvrir les jeux et leurs commandes</a>
+      <div id="editionProfil">
       <div id="carteProfil"><img id="imageProfil" width="72" height="72" hidden alt="Aperçu de la photo de profil"><strong id="nomProfil"></strong><small id="palierProfil"></small><button id="voirCompte">Compte</button></div>
       <div id="actionsPhoto">
         <input hidden required type="file" id="photoAvatar" accept="image/jpeg,image/png,image/webp">
-        <button type="button" id="choisirPhoto" aria-describedby="formatPhoto">Importer une photo</button><small id="formatPhoto">Photo ou dessin obligatoire. JPG, PNG ou WebP, 10 Mo max.</small>
+        <button type="button" id="choisirPhoto" aria-describedby="formatPhoto etatLocal">Importer une photo</button><small id="formatPhoto">Image obligatoire, un dessin suffit. Visible sur ton profil. JPG, PNG ou WebP, 10 Mo max.</small>
       </div>
       <details id="recadrer128" hidden><summary>Recadrer ma photo</summary>
       <label>Zoom<input type="range" min="100" max="300" id="zoom128"></label>
       <label>Horizontal<input type="range" id="horizontal128"></label>
       <label>Vertical<input type="range" id="vertical128"></label></details>
-      <label>Pseudo<input id="monPseudo" autocapitalize="off" spellcheck="false" maxlength="20" autocomplete="nickname" placeholder="Ton pseudo" required></label>
+      <form id="formProfil" novalidate>
+      <label>Pseudo<input aria-describedby="etatLocal" id="monPseudo" autocapitalize="off" spellcheck="false" maxlength="24" autocomplete="nickname" placeholder="Ton pseudo" required></label>
       <div id="inscriptionProfil" hidden>
-        <label>E-mail<input id="nouvelEmail" type="email" placeholder="Ton adresse e-mail" autocomplete="username" maxlength="254" required></label>
-        <label>Mot de passe<input id="nouveauSecret" type="password" placeholder="8 caractères minimum" autocomplete="new-password" minlength="8" required></label>
+        <label>E-mail<input id="nouvelEmail" aria-describedby="etatLocal" type="email" placeholder="Ton adresse e-mail" autocomplete="username" maxlength="254" required></label>
+        <label>Mot de passe<input id="nouveauSecret" aria-describedby="regleSecret etatLocal" type="password" autocomplete="new-password" minlength="8" required></label><small id="regleSecret">8 caractères minimum</small>
       </div>
-      <label>Bannière<select id="banniere"><option value="aurore">Violet</option><option value="ocean">Bleu</option><option value="braise">Rouge</option><option value="noir">Noir</option><option value="turquoise">Turquoise</option><option value="orange">Orange</option><option value="menthe">Vert clair</option><option value="cuivre">Cuivre</option><option value="argent">Argent</option><option value="or">Or</option><option value="vert">Vert</option><option value="rose">Rose</option><option value="jaune">Jaune</option><option value="bleu-nuit">Bleu nuit</option><option value="lilas">Violet clair</option></select></label>
+      <button type="submit" hidden>Valider</button></form>
+      <label id="choisirBanniere">Bannière<select id="banniere"><option value="aurore">Violet</option><option value="ocean">Bleu</option><option value="braise">Rouge</option><option value="noir">Noir</option><option value="turquoise">Turquoise</option><option value="orange">Orange</option><option value="menthe">Vert clair</option><option value="cuivre">Cuivre</option><option value="argent">Argent</option><option value="or">Or</option><option value="vert">Vert</option><option value="rose">Rose</option><option value="jaune">Jaune</option><option value="bleu-nuit">Bleu nuit</option><option value="lilas">Violet clair</option></select></label>
       <details id="bilan125"><summary>Cadre de la photo</summary><div id="cadres125"></div><p>Les nombres indiquent les trophées nécessaires pour débloquer chaque couleur.</p></details>
       <details id="recompenses"><summary>Récompenses</summary><div id="missions127"></div><p id="solde"></p><progress id="xp" max="100"></progress><p id="palierSuivant"></p><div id="badges"></div><div id="skins127"></div><div id="boutique"></div><small>Les couleurs achetées se retrouvent sur ton compte. L’historique reste ici.</small></details>
       <button type="button" id="creerProfil" hidden>Créer mon compte</button>
       <button type="button" id="profilSauver" hidden>Jouer</button>
+      </div>
       <button id="mesCadeaux" hidden>Mes cadeaux</button>
       <button id="secretProfil" hidden type="button">Changer mon mot de passe</button>
 
-      <p role="status" id="etatLocal"></p>
+      <p role="status" id="etatLocal"></p><button id="retenterProfil" hidden>Réessayer la synchronisation</button>
       <button data-close>Fermer</button>
     </dialog>
-    <dialog id="settings">
+    <dialog id="settings" aria-label="Réglages">
       <h2>Réglages</h2>
       <details><summary>Touches de jeu</summary><div id="touches125"></div></details>
       <label><input id="sfx" type="checkbox" checked> Effets sonores</label>
@@ -291,9 +292,9 @@
       <div id="historiqueCadeaux"></div>
       <button id="suiteCadeaux" hidden>Voir plus</button>
     </dialog>
-    <dialog id="admin">
+    <dialog id="admin" aria-label="Administration">
       <h2>Administration</h2>
-      <form id="login">
+      <form id="login" hidden>
         <label>E-mail<input name="email" type="email" required /></label
         ><label
           >Mot de passe<input name="password" type="password" required /></label
@@ -434,7 +435,7 @@
       <form id="demande"><input required maxlength="12" pattern="[0-9a-fA-F]{12}" placeholder="Code ami" aria-label="Code ami"><button>Inviter</button></form>
       <input type="search" placeholder="Chercher un ami" id="filtreAmis127" aria-label="Filtrer les amis"><div id="amisListe"></div><button id="relireAmis">Actualiser</button></div>
     </dialog>
-    <dialog id="public125"><button data-close>Fermer</button><div id="fiche125"></div></dialog>
+    <dialog id="public125" aria-label="Profil du joueur"><button data-close>Fermer</button><div id="fiche125"></div></dialog>
     <dialog id="classements" aria-labelledby="titreClassements">
       <div class="enteteMenu">
         <h2 id="titreClassements">Classements</h2>
@@ -471,8 +472,10 @@
           <button>Se connecter</button>
           <button type="button" id="versInscription">Créer un compte</button>
         </form>
-        <button id="oubli" type="button">Mot de passe oublié</button>
-        <button id="lienDirect" type="button" hidden>Recevoir directement un lien par e-mail</button>
+        <div id="choixRecuperation"><h3>Mot de passe oublié ?</h3>
+        <p>Indique ton e-mail ci-dessus. Reçois un lien ou demande de l’aide à l’admin.</p>
+        <button id="oubli" type="button">Demander à l’admin</button>
+        <button id="lienDirect" type="button">Recevoir un lien par e-mail</button></div>
         <button id="changerSecret" type="button" hidden>Changer mon mot de passe</button>
         <form id="modifierSecret" hidden>
           <label id="champActuel">Mot de passe actuel<input name="actuel" type="password" autocomplete="current-password" required></label>

@@ -14,13 +14,21 @@ assert(!readSource("jeux/fish/jeu.js").includes("Carnet des lacs"));
 
 let saved={},remote=null,draw;
 const jpg="data:image/jpeg;base64,QUJD";
-let inscrit=null,stock={};
+let panne=false;let inscrit=null,stock={};
 function mount(uid="test"){
   const nodes = {};
   let gate=true;
   const ctx = {beginPath(){},fill(){},clearRect(){},arc(){},moveTo(){},lineTo(){},fillRect(){},drawImage(_, ...args){draw=args}};
   for(const [,id] of html.matchAll(/ id="([^"]+)"/g)) nodes[id]={querySelectorAll(){return []},reportValidity(){return true},querySelector(){},append(...args){(this.children??=[]).push(...args)},replaceChildren(...args){this.children=args},dataset:{},value:"",selectedOptions:[{}],focus(){},showModal(){this.open=true},close(){this.open=false},add(){},addEventListener(){},getContext:()=>ctx,closest(){return this},removeAttribute(k){delete this[k]}};
-  const table = {select(){return this},eq(){return this},maybeSingle:async()=>({data:remote}),upsert:async row=>{assert.equal(row.length,1);assert.equal(row[0].game,"profil");assert(!("prive" in row[0].snapshot));remote=row[0];return {}}};
+  let ecriture;
+  const table = {select(){return this},eq(k,v){if(k==='updated_at')assert.equal(v,remote.updated_at);return this},
+    insert(row){assert.equal(row.game,'profil');assert(!remote);ecriture=row;return this},
+    update(row){assert(remote);ecriture={...remote,...row};return this},
+    async maybeSingle(){
+      if(ecriture){const row=ecriture;ecriture=null;if(panne)return {error:Error("offline")};
+        assert(!("prive" in row.snapshot));remote=row}
+      return {data:remote}
+    }};
   vm.runInNewContext(readSource("portail/compte/joueurs.js"),{
     el:(tag,textContent,className)=>({tag,textContent,className}),$:id=>nodes[id],read:(k,d)=>saved[k]??d,save:(k,v)=>{saved[k]=v;return true},
     window:{},localStorage:{getItem:k=>stock[k],setItem:(k,v)=>stock[k]=v,removeItem:k=>delete stock[k]},db:{from:()=>table,auth:{signUp:async v=>{inscrit=v;return {data:{user:{id:"neuf",identities:[{}]}}}}}},stockageJeux:{uid,profils:[],getItem:()=>null},games:[],stats:{},button:(text,onclick)=>({text,onclick,dataset:{}}),GAMES:[],bilanLocal:()=>"",Option:class {},
@@ -62,6 +70,13 @@ function mount(uid="test"){
   assert(!ui.avatar && !ui.portrait && !ui.retirerPhoto);
   assert(!html.includes("Mises à jour"));
   assert(!html.split('id="mathProgressDialog"')[1].includes('id="compte"'));
+  panne=true;ui.monPseudo.value="Copie";await ui.profilSauver.onclick();
+  assert(saved.profilEnAttente && !ui.syncProfil.hidden);
+  ui=mount();await new Promise(r=>setImmediate(r));assert.equal(ui.monPseudo.value,"Copie");
+  panne=false;await ui.retenterProfil.onclick();assert.equal(remote.snapshot.pseudo,"Copie");assert(!saved.profilEnAttente);
+  panne=true;ui.monPseudo.value="Locale";await ui.profilSauver.onclick();
+  remote={snapshot:{pseudo:"Ailleurs",photo:jpg},updated_at:"autre"};panne=false;ui=mount();
+  await new Promise(r=>setImmediate(r));assert(saved.profilEnAttente);assert.equal(ui.monPseudo.value,"Locale");assert.equal(remote.snapshot.pseudo,"Ailleurs");
   saved={};remote=null;ui=mount("");
   assert(!ui.inscriptionProfil.hidden);
   assert(ui.profilSauver.hidden);

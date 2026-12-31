@@ -114,7 +114,7 @@
   bio.placeholder='Ta bio publique';bio.maxLength=90;bio.value=p?.bio||'';
   for(const v of ['','Occupé','Ne pas déranger'])s.add(new Option(v||'Disponible',v));
   s.value=p?.statut||'';s.setAttribute('aria-label','Disponibilité');
-  pagePlus('Mon profil',message('Ta bio est publique. Garde tes coordonnées pour toi.'),ligne(bio,s,action('Enregistrer',async()=>{
+  pagePlus('Mon profil',message('Ta bio est publique. Garde tes coordonnées pour toi.'),ligne(champ131('Bio publique',bio),s,action('Enregistrer',async()=>{
    await api('bio',bio.value.trim());await api('statut',s.value);save('statut128',s.value);statut.textContent='Enregistré.'
   })),action('Avertissements',async()=>{
    const l=await api('sanctions');pagePlus('Avertissements',...l.map(x=>message(new Date(x.envoi).toLocaleDateString()+' · '+x.motif)),message(l.length?'En cas d’erreur, écris dans Suggestions et bugs.':'Aucun avertissement.'));
@@ -135,15 +135,16 @@
   const d=await api('ami',a.id),communs=(d.favoris||[]).filter(k=>favoris().includes(k));
   pagePlus(a.pseudo,message(d.statut||'Disponible'),message('Favoris communs · '+(communs.map(jeu).join(', ')||'Aucun')),el('h3','Nos duels'),...(d.parties||[]).map(x=>message(x.jour+' · '+jeu(x.jeu)+' · '+x.resultat)),el('h3','Ses trophées'),...Object.entries(d.trophees||{}).map(([k,v])=>message(jeu(k)+' · '+v)))
  }));
+ function champ131(n,c){const l=el('label',n);l.append(c);return l}
  const choix=$('ami127'),fil=$('fil127'),texte=$('texte127'),q=el('input','');
  q.placeholder='Dans les 60 derniers messages';q.type='search';
- q.oninput=()=>{for(const m of fil.children)m.hidden=!norm(m.textContent).includes(norm(q.value))};
- choix.addEventListener('change',()=>{q.value=''});
+ window.filtrerChat=(reset=false)=>{if(reset)q.value='';for(const m of fil.children)m.hidden=!norm(m.textContent).includes(norm(q.value))};
+ q.oninput=()=>window.filtrerChat();
  window.silence128=id=>read('muet128.'+id,false);
  const muet=action('Notifications',async()=>{
   if(!choix.value)return;const v=!silence128(choix.value);save('muet128.'+choix.value,v);$('etat127').textContent=v?'Conversation en sourdine':'Notifications actives'
  });
- fil.before(ligne(q,muet,action('Chat d’équipe',async()=>{
+ fil.before(ligne(champ131('Rechercher un message',q),muet,action('Chat d’équipe',async()=>{
   const t=el('input',''),log=el('div','','fil128');t.maxLength=300;t.placeholder='Message à ton équipe';
   async function charger(envoyer){
    const data=await api('groupe','',envoyer?t.value.trim():'');
@@ -151,7 +152,7 @@
    log.replaceChildren(...data.map(x=>message((x.moi?'Toi':x.nom)+' · '+x.message)));log.scrollTop=log.scrollHeight
   }
   await charger(false);
-  pagePlus('Équipe',message('Visible par ton équipe et par l’administrateur pour la modération. Historique de 30 jours.'),log,ligne(t,action('Envoyer',()=>charger(true)),action('Actualiser',()=>charger(false))));
+  pagePlus('Équipe',message('Visible par ton équipe et par l’administrateur pour la modération. Historique de 30 jours.'),log,ligne(champ131('Message à ton équipe',t),action('Envoyer',()=>charger(true)),action('Actualiser',()=>charger(false))));
   log.scrollTop=log.scrollHeight
  })));
  let dernier=0;

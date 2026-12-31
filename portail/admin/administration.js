@@ -1,36 +1,3 @@
-const ADMIN_ID = "2a5cdc8d-8e86-4b50-9dfc-f3666cb3a95f";
-let catalogReady = false,
-  adminRows = [];
-const jeuDisponible = g => !/\/jeux\/(brise|geode|veille)(?:[/?#]|$)/i.test(g.url);
-async function fetchGames() {
-  if (!db) return;
-  try {
-    let c = await db
-      .from("catalog_config")
-      .select("ready")
-      .eq("id", 1)
-      .maybeSingle();
-    let { data, error } = await db.from("games").select("*");
-    if (error) throw error;
-    if (c.error) throw c.error;
-    data = data.filter(jeuDisponible);
-    if (c.data?.ready) {
-      catalogReady = true;
-      games = data.filter((g) => !g.hidden && !g.deleted_at).map(jeuCatalogue);
-      for (const jeu of GAMES.filter(g=>g.places))
-        if(!data.some(row=>row.url===jeu.url)) games.push({...jeu,device:"both"});
-      render();
-    } else {
-      catalogReady = false;
-      let by = new Map(GAMES.map((g) => [g.url, g]));
-      data.forEach((g) => by.set(g.url, { ...by.get(g.url), ...g }));
-      games = [...by.values()].map(jeuCatalogue);
-      render();
-    }
-  } catch {
-    toast("Catalogue indisponible");
-  }
-}
 function adminStatus(s) {
   $("adminStatus").textContent = s;
 }
@@ -110,7 +77,6 @@ async function changeGame(g, patch) {
   await refreshAdmin();
   adminStatus("Modification enregistrée.");
 }
-let modeLibre = false;
 function basculerLibre(actif) {
   modeLibre = actif;
   $("quitterLibre").hidden = !actif;
@@ -136,7 +102,7 @@ $("toutOuvrir").onclick = async () => {
     adminStatus("Connexion impossible. Réessaie.");
   } finally { b.disabled = false; }
 };
-async function refreshAdmin() {
+async function afficherAdministration() {
   if (!db) return adminStatus("Supabase indisponible");
   let { data } = await db.auth.getUser();
   let allowed = data.user?.id === ADMIN_ID;

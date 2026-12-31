@@ -1493,3 +1493,25 @@ dialog input,dialog select{max-width:100%;min-width:0}
 #commandesJeu,.manuel129 p{white-space:pre-line;line-height:1.55}
 .manuel129 p{color:var(--text)}
 .manuel129 summary{padding:4px 0}
+
+#decouverte,#secoursJeu{display:inline-block;color:var(--text);text-decoration:underline;text-underline-offset:4px;padding-block:10px;font-weight:600}
+#decouverte{margin-bottom:6px}
+#formProfil{display:block}
+#regleSecret,#choixRecuperation p{color:var(--muted);font-size:14px;line-height:1.45}
+#choixRecuperation{margin-top:20px;border-top:1px solid var(--line);padding-top:12px}
+#choixRecuperation button,#syncProfil,#retenterProfil{min-height:44px;margin:4px 0;white-space:normal}
+#fiche #etatLocal{scroll-margin:20px}
+#fiche input,#fiche button,#compte input{scroll-margin-block:32px}
+#fiche,#compte{overscroll-behavior:contain;overflow:auto;max-height:94dvh}
+#compte input{font-size:16px}
+#secoursJeu{flex:none;text-align:center;font-size:14px;background:var(--panel);padding:10px}
+#secoursJeu[hidden],#editionProfil[hidden],#choisirBanniere[hidden],#choixRecuperation[hidden],#decouverte[hidden]{display:none!important}
+#plus128 label,#chat127 label{min-width:0;max-width:100%;overflow-wrap:anywhere}
+#plus128 label input,#chat127 label input{display:block;width:100%;min-width:0}
+@media(max-width:520px),(max-height:660px){
+ .avantProfil #fiche,#compte{padding:14px;max-height:96dvh}
+ #fiche #actionsPhoto{gap:4px}
+ #fiche #formatPhoto{margin:2px 0}
+ .avantProfil #fiche label{margin-top:7px}
+ #fiche #decouverte{font-size:14px;padding-block:6px}
+}

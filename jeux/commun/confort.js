@@ -492,3 +492,19 @@ function fenetreJeu(titre) {
   d.showModal();
   return d;
 }
+
+// Les jeux autonomes créent parfois le terrain après le chargement de la page.
+if(typeof MutationObserver!=="undefined")document.addEventListener("DOMContentLoaded",()=>{
+ const decrire=e=>{
+  if(e.matches("canvas:not([aria-label]):not([aria-hidden])"))e.setAttribute("aria-label","Terrain de "+document.title);
+  if(e.matches("#score,#gameOver,[data-score],#turn,#status,#result")&&!e.hasAttribute("aria-live"))
+    e.setAttribute("aria-live","polite");
+ };
+ const cible="canvas,#score,#gameOver,[data-score],#turn,#status,#result";
+ document.querySelectorAll(cible).forEach(decrire);
+ new MutationObserver(list=>{
+  for(const record of list)for(const e of record.addedNodes)if(e.nodeType===1){
+    decrire(e);if(e.childElementCount)e.querySelectorAll(cible).forEach(decrire)
+  }
+ }).observe(document.body,{childList:true,subtree:true})
+});

@@ -8,6 +8,14 @@
   if(error)throw Error(error.code==='P0001'?error.message:'Accès refusé ou connexion interrompue.');
   return data
  }
+ const brouillons=new Map(),enCours=new Set();
+ let actif="";
+ function retenir(){
+   if(actif){if(texte.value)brouillons.set(actif,texte.value);else brouillons.delete(actif)}
+ }
+ texte.addEventListener("input",retenir);
+ window.addEventListener?.("pagehide",e=>{if(!e.persisted)brouillons.clear()});
+ $("deconnexion")?.addEventListener("click",()=>{brouillons.clear();texte.value=""});
  let amis=[],nonlus=[],seq=0,dernier=0;
  function messages(zone,liste,admin=false){
   const bas=zone.scrollHeight-zone.scrollTop-zone.clientHeight<45;
@@ -29,32 +37,41 @@
   }catch{}
  }
  async function lire(envoyer=false){
-  const id=choix.value,s=++seq,contenu=texte.value.trim();
+  const id=choix.value,brut=texte.value,contenu=brut.trim();
   if(!id||!chat.open||document.hidden)return;
-  if(envoyer){if(!contenu)return;$('envoi127').disabled=true}
+  if(enCours.has(id))return;
+  const s=++seq;
+  if(envoyer){if(!contenu)return;enCours.add(id);$('envoi127').disabled=true}
   try{
    const data=await appel(envoyer?'dire':'lire',id,envoyer?contenu:'');
+   if(envoyer){
+    if(brouillons.get(id)===brut)brouillons.delete(id);
+    if(actif===id&&texte.value===brut)texte.value='';
+   }
    if(s!==seq||!chat.open||id!==choix.value)return;
-   if(envoyer){texte.value='';texte.focus();dernier=0}
+   if(envoyer){texte.focus();dernier=0}
    const fin=data.at(-1)?.id||-1;
-   if(dernier!==fin){messages(fil,data);dernier=fin}
+   if(dernier!==fin){messages(fil,data);window.filtrerChat?.();dernier=fin}
    etat.textContent='';
    window.lus128?.(id);if(nonlus.includes(id))actualiser()
   }catch(e){if(s===seq){fil.replaceChildren();dernier=0;etat.textContent=e.message}}
-  finally{if(envoyer)$('envoi127').disabled=!choix.value}
+  finally{if(envoyer){enCours.delete(id);$('envoi127').disabled=!choix.value||enCours.has(choix.value)}}
  }
  function changer(){
-  seq++;dernier=0;fil.replaceChildren();texte.value='';etat.textContent='';
-  $('composer127').hidden=!choix.value;$('envoi127').disabled=!choix.value;
+  retenir();
+  const ancien=actif;actif=choix.value;
+  if(ancien!==actif)window.filtrerChat?.(true);
+  seq++;dernier=0;fil.replaceChildren();texte.value=brouillons.get(actif)||'';etat.textContent='';
+  $('composer127').hidden=!choix.value;$('envoi127').disabled=!choix.value||enCours.has(choix.value);
   if(choix.value)lire();else etat.textContent=amis.length?'Aucun résultat.':'Ajoute un ami pour discuter.'
  }
  function filtrer(id){
   const a=amis.filter(a=>norm(a.pseudo).includes(norm($('recherche127').value)));
   choix.replaceChildren(...a.map(v=>new Option(v.pseudo+(nonlus.includes(v.id)?' · nouveau':''),v.id)));
   if(id&&a.some(v=>v.id===id))choix.value=id;
-  changer()
+  if(choix.value!==actif||!actif)changer()
  }
- $('recherche127').oninput=()=>filtrer();choix.onchange=changer;
+ $('recherche127').oninput=()=>filtrer(actif);choix.onchange=changer;
  window.discuter=async id=>{
   $('amis').close();chat.showModal();$('recherche127').value='';amis=[];filtrer();
   etat.textContent='Chargement…';
@@ -66,7 +83,7 @@
    if(chat.open)filtrer(id)
   }catch(e){etat.textContent=e.message}
  };
- chat.onclose=()=>{seq++;fil.replaceChildren();texte.value='';choix.replaceChildren();actualiser()};
+ chat.onclose=()=>{retenir();actif="";seq++;fil.replaceChildren();texte.value='';choix.replaceChildren();actualiser()};
  $('ouvrirChat').onclick=()=>discuter();
  $('composer127').onsubmit=e=>{e.preventDefault();if(!$('envoi127').disabled)lire(true)};
  setInterval(()=>{if(chat.open&&!$('envoi127').disabled)lire()},4000);

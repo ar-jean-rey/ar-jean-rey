@@ -31,7 +31,7 @@
     etat.textContent = session ? "Connecté avec " + session.user.email : "";
   }
   if (!db) {
-    $("oubli").hidden = true;
+    $("choixRecuperation").hidden = true;
     formulaire.hidden = true;
     etat.textContent =
       "Hors connexion. Records gardés ici.";
@@ -55,7 +55,8 @@
     }
     afficher(session);
     $("oubli").hidden = !!session;
-    if(session) $("lienDirect").hidden=true;
+    $("choixRecuperation").hidden=!!session;
+    $("lienDirect").hidden=!!session;
     if (event === "PASSWORD_RECOVERY") {
       edition(true, true);
     }
@@ -79,17 +80,19 @@
   $("lienDirect").onclick = async () => {
     const email = formulaire.elements.email;
     if (!email.reportValidity()) return;
+    if($("lienDirect").disabled)return;
+    $("lienDirect").disabled=true;
     try {
       const { error } = await db.auth.resetPasswordForEmail(
         email.value.trim(),
         { redirectTo: new URL("./", location.href).href },
       );
       etat.textContent = error
-        ? error.message
+        ? "Envoi impossible. Vérifie ton adresse et réessaie plus tard."
         : "Si ce compte existe, un lien sera envoyé par e-mail.";
     } catch (e) {
-      etat.textContent = "Envoi impossible. " + e.message;
-    }
+      etat.textContent = "Envoi impossible. Vérifie ta connexion.";
+    } finally { $("lienDirect").disabled=false; }
   };
   secret.onsubmit = async (e) => {
     e.preventDefault();
