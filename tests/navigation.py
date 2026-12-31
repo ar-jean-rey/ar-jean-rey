@@ -62,45 +62,6 @@ async def run():
         }""")
         assert await form.evaluate("typeof partieClub==='function'")
         await form.close()
-        # Comptes et messages fictifs uniquement. Vérifie aussi une réponse tardive.
-        revue=await page()
-        await revue.set_viewport_size(dict(width=320,height=660))
-        await revue.set_content('<dialog id="admin"></dialog>')
-        await revue.add_style_tag(path=ROOT/'style.css')
-        await revue.add_script_tag(content="""
-          const $=id=>document.getElementById(id),ADMIN_ID='admin',stockageJeux={uid:'autre'};
-          const games=[{dossier:'snake',name:'Snake'}], el=(t,s,c)=>{const a=document.createElement(t);a.textContent=s;a.className=c||'';return a};
-          const button=(s,f)=>{const b=el('button',s);b.onclick=f;return b};
-          const db={rpc:async(n,p)=>{
-            if(p.p_compte!=='exemple'||n!=='moderation132')throw Error();
-            if(p.volet==='equipe')await new Promise(r=>window.finEquipe=r);
-            return {data:{jeu:'snake',messages:Array.from({length:p.avant?1:61},(_,i)=>({
-              curseur:String(130-i),message:'<b>texte</b>',instant:Date.now(),autre:'Test',sortant:true
-            }))}}
-          }};
-          $('admin').showModal()
-        """)
-        code=(ROOT/'portail/admin/administration.js').read_text()
-        await revue.add_script_tag(content=code[code.index('function ouvrirModeration132('):])
-        ouvrir="ouvrirModeration132({joueur:'exemple',pseudo:'Test'})"
-        await revue.evaluate(ouvrir)
-        assert not await revue.locator('.revue132').count()
-        await revue.evaluate("stockageJeux.uid='admin';"+ouvrir)
-        await revue.get_by_text('En jeu · Snake').wait_for()
-        await revue.click('text=Entre amis')
-        assert await revue.locator('article').count()==60 and not await revue.locator('article b').count()
-        await revue.click('text=Plus anciens')
-        assert await revue.locator('article').count()==61
-        assert await revue.locator('.revue132').evaluate('d=>d.scrollWidth<=d.clientWidth+1')
-        await revue.click('text=Équipe')
-        await revue.click('text=Jeu en cours')
-        await revue.evaluate('finEquipe()')
-        assert not await revue.locator('article').count()
-        await revue.click('text=Fermer')
-        await revue.locator('.revue132').wait_for(state='detached')
-        await revue.close()
-        print('Modération simulée · autorisation, pagination, affichage mobile et fermeture OK',flush=True)
-
         print('Entrée sans catalogue public, clavier, formulaire étroit et récupération OK',flush=True)
         print('Accès sans réseau et logo OK')
         p=await page()

@@ -153,7 +153,7 @@
    log.replaceChildren(...data.map(x=>message((x.moi?'Toi':x.nom)+' · '+x.message)));log.scrollTop=log.scrollHeight
   }
   await charger(false);
-  pagePlus('Équipe',message('Messages visibles par ton équipe et l’admin pendant 30 jours.'),log,ligne(champ131('Message à ton équipe',t),action('Envoyer',()=>charger(true)),action('Actualiser',()=>charger(false))));
+  pagePlus('Équipe',message('Visible par ton équipe et par l’administrateur pour la modération. Historique de 30 jours.'),log,ligne(champ131('Message à ton équipe',t),action('Envoyer',()=>charger(true)),action('Actualiser',()=>charger(false))));
   log.scrollTop=log.scrollHeight
  })));
  let dernier=0;
@@ -226,7 +226,7 @@
  ['Ajouter un ami','Entre son code ami ou son pseudo exact. En cas de doublon, utilise le code. L’autre joueur doit accepter.'],
  ['Comparer et inviter','Comparer montre vos favoris communs et vos duels. Inviter crée un salon. Pour jouer ensemble, partage le code ou le lien.'],
  ['Chat','Choisis un ami puis écris ton message. Les options permettent de répondre, réagir ou signaler. La sourdine coupe les alertes de cette conversation.'],
- ['Chat d’équipe','Seuls les membres destinataires encore dans l’équipe et l’admin pour la modération peuvent lire ces messages. Actualiser récupère les nouveaux messages. Historique visible sur 30 jours.'],
+ ['Chat d’équipe','Seuls les membres destinataires encore dans l’équipe et le propriétaire pour la modération peuvent lire ces messages. Actualiser récupère les nouveaux messages. Historique visible sur 30 jours.'],
  ['Bloquer ou signaler','Bloquer coupe le chat et les invitations. Signaler prévient la modération. Pour revenir sur un blocage, ouvre Amis puis Joueurs bloqués.'],
  ['Salon public ou privé','Le salon public est visible dans la liste. En privé, transmets le code uniquement aux personnes invitées. Regarder sert à suivre une partie en spectateur.'],
  ['Prêt, vote et lancement','Prêt indique que tu peux commencer. Les votes suggèrent un jeu. L’hôte choisit le jeu, les places et le moment du départ. Passer la main change l’hôte avant la partie.']]],
