@@ -161,6 +161,8 @@ async def run():
         await frame.locator('#match canvas').click()
         await p.wait_for_function("()=>!!JSON.parse(localStorage['arcade.compte.demo.jeux.club.dames']||'null')?.game?.t",timeout=9000)
         await p.reload()
+        await p.click('#profilSauver')
+        await p.locator('#fiche').wait_for(state='hidden')
         await p.evaluate("""()=>{window.maintenanceActive=true;openGame(games[0]);if(current)throw Error('Maintenance inactive');delete window.maintenanceActive}""")
         await p.fill('#search','dames')
         await p.click('#games .play')
