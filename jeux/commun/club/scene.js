@@ -164,6 +164,17 @@ const SceneClub=(()=>{
    for(let i=0;i<8;i+=2)box(i*100,0,100,450,0,'#ffffff0d');
    if(golf){
     const map=ArcadeClub.courses[s.round-1];
+    for(const [type,couleur] of [['sand','#f4c56a'],['ice','#abedff'],['jump','#ffe747']]){
+     for(const [x,y,w,h] of map[type]||[]){
+      box(x,y,w,h,0,couleur);
+      for(let j=12;j<h-9;j+=17){
+       if(type==='jump'){
+        line(...project(x+14,y+j-7),...project(x+35,y+j),'#87501f',3);
+        line(...project(x+14,y+j+7),...project(x+35,y+j),'#87501f',3)
+       }else for(let i=8;i<w-14;i+=19)line(...project(x+i,y+j),...project(x+i+(type==='ice'?14:4),y+j-3),type==='ice'?'#ffffff':'#ab823e',2)
+      }
+     }
+    }
     for(const [x,y,w,h] of map.water||[]){
      box(x,y,w,h,0,'#1ea7db');
      for(let v=y+12;v<y+h;v+=26){

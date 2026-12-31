@@ -17,6 +17,8 @@ const CROPS = [
 ];
 /* produits : nom, prix */
 const EXTRA = {
+  Jus: 116,
+  Confiture: 345,
   Laine: 85,
   Tissu: 225,
   Pomme: 45,
@@ -43,6 +45,8 @@ const BUILD = [
   ["Allées fleuries", 160, 1, "décore les chemins du village", [4, 7]],
   ["Bergerie", 520, 3, "les moutons produisent de la laine", [-7, 7]],
   ["Atelier de tissage", 1350, 4, "2 laines donnent 1 tissu", [7, 7]],
+  ["Pressoir", 850, 3, "2 pommes donnent 1 jus", [-7,-7]],
+  ["Confiturerie", 2400, 7, "1 jus et 1 miel donnent 1 confiture", [7,-7]],
 ];
 const today = new Date().toDateString();
 const nouveauVillage = () => ({
@@ -425,6 +429,13 @@ function rebuild() {
       house(g,0xffe0b3,0x765643);
       for(let j=0;j<l;j++)beasts.push(animal("sheep",x+1.6,z-1+j))
     }
+    if(i===14||i===15){
+      house(g,i===14?0xffcf83:0xffe6dc,i===14?0x487246:0xb02f54);
+      for(let j=-1;j<2;j++){
+        P(g,"y",i===14?0xf9b144:0xde4263,j*.52,.8,1.12,.19,.45,.19);
+        P(g,"y",0xffedc4,j*.52,1.06,1.12,.2,.08,.2)
+      }
+    }
     if(i===13){house(g,0xffead5,0xa65847);for(let a=-1;a<=1;a++)P(g,"b",0x258894,a*.55,1,1.1,.35,1,.1)}
     if(i===10)house(g,0xb77343,0x405e75,1.6);
     if(i===11)for(let k=0;k<32;k++){
@@ -613,6 +624,8 @@ function bump(k, n = 1) {
 function newOrders() {
   const L = level(),
     pool = CROPS.filter((c) => c[6] <= L).map((c) => c[0]);
+  if(S.b[9]&&S.b[14])pool.push("Jus");
+  if(S.b[9]&&S.b[14]&&S.b[6]&&S.b[15])pool.push("Confiture");
   if(S.b[12])pool.push("Laine");
   if(S.b[12]&&S.b[13])pool.push("Tissu");
   if (S.b[9]) pool.push("Pomme");
@@ -687,6 +700,8 @@ function produce() {
       }
     },
     L = (i) => S.b[i] || 0;
+  if(L(14))every("jus",34/L(14),()=>{if(S.inv.Pomme>=2){S.inv.Pomme-=2;add("Jus")}});
+  if(L(15))every("confiture",39/L(15),()=>{if(S.inv.Jus&&S.inv.Miel){S.inv.Jus--;S.inv.Miel--;add("Confiture")}});
   if(L(12))every("laine",55/L(12),()=>add("Laine"));
   if(L(13))every("tissu",45/L(13),()=>{if(S.inv.Laine>=2){S.inv.Laine-=2;add("Tissu")}});
   if (L(0)) every("h", 20, () => (S.coins += 3 * L(0)));
@@ -726,7 +741,8 @@ const set = (id, h) => {
   }
 };
 const stock = () => Object.entries(S.inv).filter((e) => e[1] > 0);
-const vente=(n,q)=>Math.floor(price(n)*q*(1+(S.b[10]||0)/10));
+const demande128=()=>CROPS[Math.floor(Date.now()/86400000)%Math.min(4,CROPS.length)][0];
+const vente=(n,q)=>Math.floor(price(n)*q*(n===demande128()?1.25:1)*(1+(S.b[10]||0)/10));
 const value = () => stock().reduce((a,[n,q])=>a+vente(n,q),0);
 function hud() {
   const l = level(),
@@ -777,6 +793,7 @@ const views = {
   market: () =>
     panel(
       "Marché",
+      "<p>Bonus du jour · "+demande128()+" +25 %</p>"+
       (stock()
         .map(([n, q]) =>
           row(

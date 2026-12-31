@@ -81,7 +81,7 @@
     $("palmaresEntete").hidden = $("colonnesTop").hidden = $("palmaresAide").hidden = !uid;
     $("totalClassement").textContent="Joueurs";
     liste.replaceChildren();
-    $("monRang").hidden = true;
+    $("monRang").hidden = true;$("courbe128").replaceChildren();
     $("colonnesTop").hidden=true;
     if (!uid) {
       etat.textContent = "Connecte-toi pour voir les classements et participer.";
@@ -97,9 +97,11 @@
       const inscription = await window.inscriptionClassement;
       const aJour = actualiser && uid ? await window.actualiserRecords() : true;
       if (numero !== requete) return;
-      const fn="sport_top", hebdo=mode!=="trophees"&&!!$("sept125").checked;
-      if(hebdo)$("palmaresAide").textContent=mode==="temps"?"Temps ajouté depuis 7 jours.":"Records améliorés depuis 7 jours. Les autres restent à zéro.";
-      const params = {proches:!!$("cercle").value,hebdo,p_jeu:jeu,p_mesure:mode==="trophees" ? $("periode").value||mesure : mesure};
+      const jours=mode==="trophees"?0:Number($("sept125").value)||0;
+      const etendu=jours>7||(mode==="trophees"&&$("periode").value==="annee");
+      const fn=etendu?"sport_periode128":"sport_top", hebdo=mode!=="trophees"&&jours>0;
+      if(hebdo)$("palmaresAide").textContent=mode==="temps"?"Temps ajouté depuis "+jours+" jours.":"Records améliorés depuis "+jours+" jours. Les autres restent à zéro.";
+      const params = {proches:!!$("cercle").value,...(etendu?{jours128:jours}:{hebdo}),p_jeu:jeu,p_mesure:mode==="trophees" ? $("periode").value||mesure : mesure};
       const data = [], taille = 500;
       while (true) {
         const {data:page,error} = await db.rpc(fn,params).range(data.length,data.length+taille-1);
@@ -114,6 +116,18 @@
       if (moi) {
         $("monRang").textContent = "Ton rang · #"+moi.place+" — "+valeur(moi.valeur,jeu,mesure);
         $("monRang").hidden = false;
+        const cleProfil='places128.'+JSON.stringify(params),places=read(cleProfil,[]);
+        if(places.at(-1)!==moi.place)places.push(moi.place);
+        const pic=read(cleProfil+'.pic',moi.place),best=Math.min(pic,...places);
+        save(cleProfil,places.slice(-24));save(cleProfil+'.pic',best);
+        const avant=data[data.indexOf(moi)-1];
+        $("courbe128").append(el("small","Meilleur rang observé · #"+best+(avant?" · Écart avec le précédent · "+valeur(avant.valeur-moi.valeur,jeu,mesure):"")));
+        if(places.length>1){
+          const c=el('canvas','');c.width=440;c.height=62;c.style.width='min(100%,440px)';c.style.display='block';
+          c.setAttribute('aria-label','Rangs successifs '+places.join(', '));
+          const ctx=c.getContext('2d');ctx.strokeStyle=getComputedStyle(document.body).getPropertyValue('--accent');ctx.lineWidth=3;ctx.beginPath();
+          const max=Math.max(...places);places.forEach((v,i)=>ctx.lineTo(5+i*430/(places.length-1),6+50*(v-best)/Math.max(1,max-best)));ctx.stroke();$("courbe128").append(c)
+        }
       }
       etat.textContent = !data.length ? "Aucun résultat pour le moment." : "";
       if (inscription?.error) etat.textContent = "Profil non synchronisé. Enregistre ton profil pour réessayer.";
@@ -142,7 +156,7 @@
   $("sept125").onchange=()=>afficher();
   $("periode").onchange=()=>afficher();
   function ouvrir(jeu) {
-    $("pseudo125").value="";$("sept125").checked=false;
+    $("pseudo125").value="";$("sept125").value="0";
     choix.value = jeu || "tous";
     $("periode").value="trophees";
     mode = jeu ? "record" : $("topDefaut")?.value || "trophees";

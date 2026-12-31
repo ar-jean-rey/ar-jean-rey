@@ -57,7 +57,7 @@ console.log("Morpion, village en 3D simulée et en 2D, catalogue et nouveautés 
 const html=read("index.html");
 const element=()=>Object.assign(node(),{
  value:"",selectedOptions:[{}],add(){},focus(){},click(){this.onclick?.()},close(){this.open=false},showModal(){this.open=true},
- replaceChildren(...n){this.children=n},append(...n){this.children.push(...n)},closest(){return this},removeAttribute(){},
+ before(){},after(){},replaceChildren(...n){this.children=n},append(...n){this.children.push(...n)},closest(){return this},removeAttribute(){},
  querySelectorAll(){return []},querySelector(){return node()},style:{setProperty(){},removeProperty(){}},
  getContext(){return {beginPath(){},arc(){},fill(){},clearRect(){},moveTo(){},lineTo(){}}}
 });

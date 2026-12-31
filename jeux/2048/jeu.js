@@ -13,11 +13,15 @@
     bestEl = document.getElementById("best");
   var msg = document.getElementById("msg"),
     msgtxt = document.getElementById("msgtxt");
-  for (var i = 0; i < 16; i++) {
+  function taille(n){
+   N=n;boardEl.replaceChildren();boardEl.style.gridTemplateColumns='repeat('+N+',1fr)';
+   for (var i = 0; i < N*N; i++) {
     var c = document.createElement("div");
     c.className = "cell";
     boardEl.appendChild(c);
+   }
   }
+  taille(4);
   try {
     best = parseInt(stockageJeux.getItem("2048best"), 10) || 0;
   } catch (problem) {
@@ -68,7 +72,7 @@
     mathGoalReached = false;
     grid = [];
     for (var r = 0; r < N; r++) {
-      grid.push([null, null, null, null]);
+      grid.push(Array(N).fill(null));
     }
     score = 0;
     over = false;
@@ -98,8 +102,9 @@
         var d = document.createElement("div");
         d.className = "tile" + (t.fresh ? " new" : "");
         d.textContent = t.v;
-        d.style.left = "calc(" + c + " * (25% + 2.5px))";
-        d.style.top = "calc(" + r + " * (25% + 2.5px))";
+        d.style.width=d.style.height="calc((100% - "+(N-1)*10+"px) / "+N+")";
+        d.style.left = "calc("+c*100/N+"% + "+c*10/N+"px)";
+        d.style.top = "calc("+r*100/N+"% + "+r*10/N+"px)";
         d.style.background = colors[t.v] || "#f59e0b";
         d.style.color = t.v <= 4 ? "#2e1065" : "#fff";
         if (t.v >= 1024) d.style.fontSize = "clamp(1rem,4.5vw,1.5rem)";
@@ -355,6 +360,7 @@
     defi = graine = Number(code);
     start();
   });
+  MathV7.choice("Grille",["3 × 3","4 × 4","5 × 5"],1,i=>{taille(3+Number(i));start()});
   MathV7.choice("Objectif de défi", ["128", "512", "1024", "2048"], 3, (v) => {
     mathGoal = [128, 512, 1024, 2048][v];
     mathGoalReached = false;

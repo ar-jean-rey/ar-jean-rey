@@ -165,6 +165,13 @@ CIRCUITS.push(
   {n:"Le port",sky:0x9fe5fa,g:0x4ea2a7,t:0x245869,p:[[0,0],[0,134],[85,182],[165,144],[188,45],[117,68],[80,11],[89,-74],[22,-93]]},
   {n:"Les dunes",sky:0xffdcc2,g:0xe6b873,t:0x9c6636,p:[[0,0],[0,112],[58,161],[118,104],[203,148],[241,65],[188,0],[145,38],[77,-44]]}
 );
+['Les remparts','La faille','Le cap','L’anse','La vallée','Le col','Les docks','La côte','Le lac','Le cratère'].forEach((n,j)=>{
+ const modele=CIRCUITS[j%5];
+ CIRCUITS.push({n,sky:modele.sky,g:modele.g,t:modele.t,p:Array.from({length:12},(_,i)=>{
+  const a=i*Math.PI/6,r=126+29*Math.sin(a*(2+j%3)+j)+15*Math.cos(a*5+j);
+  return [r*Math.cos(a)*(1+j*.035),r*Math.sin(a)]
+ })})
+});
 /* voitures : nom, vitesse, accélération, volant ; skins : nom, prix, carrosserie, déco, motif */
 const KARTS = [
   { n: "Formule", v: 39, acc: 16, turn: 1.95 },

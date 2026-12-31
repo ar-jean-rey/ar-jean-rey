@@ -83,7 +83,7 @@ assert.equal(s.receiver,4);assert.equal(s.turn,0);assert.equal(s.fx.type,'passe'
 a.input(s,0,420,225,6,.5);assert(!s.rolling);
 a.input(s,0,780,180,4,.65);assert(s.rolling);assert.equal(s.receiver,null);
 s=a.start('mini-golf',2);
-assert.equal(a.courses.length,24);
+assert.equal(a.courses.length,50);
 for(let i=0;i<a.courses.length;i++){
  s.round=i+1;a.course(s);b.draw(c,s,0);
  const m=a.courses[i],p=s.players[0];
@@ -103,7 +103,7 @@ for(let i=0;i<a.courses.length;i++){
   p.x=m.trees[0][0];p.y=m.trees[0][1];p.vx=10;a.terrain(s,p);assert(p.vx<9)
  }
 }
-console.log("Passes, 24 parcours, tunnels, portails, eau et sapins OK");
+console.log("Passes, 50 parcours, tunnels, portails, eau et sapins OK");
 for(const id of a.extension.ids){
  let state=a.start(id,2);
  for(let t=0;t<3800&&state.win===null;t++){
@@ -181,3 +181,27 @@ for(const side of [0,1]){
  for(let i=0;i<80&&p.rolling;i++)a.step(p);
  assert.equal(p.players[side].score,1);
 }
+for(const [x,expected] of [[400,300],[0,0]]){
+ const z=a.start('bowling',2);
+ for(let n=0;n<45&&z.win===null;n++){
+  a.input(z,z.turn,x,162,400,1);
+  for(let t=0;t<45;t++)a.step(z)
+ }
+ assert.equal(z.win,-1);assert.equal(z.players[0].score,expected);
+ assert.equal(z.players[0].tours.length,x?12:20)
+}
+console.log('Bowling · partie parfaite à 300 et vingt lancers manqués vérifiés.');
+assert.deepEqual(max,JSON.parse(read('supabase/salons128.sql').match(/caps constant jsonb:='(.*?)'/)[1]));
+for(let i=0;i<a.tactiques.length;i++){
+ const z=a.start('mini-foot',2);z.choix128=i;a.formation(z);
+ assert.equal(z.team.length,14);assert.equal(z.team[6].x,342);
+ for(const p of z.team)for(const q of z.team)if(p!==q)assert(a.dist(p,q)>=42);
+}
+const cible128=a.start('flechettes',2);
+cible128.cible128=301;cible128.players[0].score=252;
+a.input(cible128,0,400,225);
+for(let t=0;t<45;t++)a.step(cible128);
+assert.equal(cible128.players[0].score,252);
+cible128.players[1].score=251;a.input(cible128,1,400,225);
+for(let t=0;t<45;t++)a.step(cible128);
+assert.equal(cible128.win,1);

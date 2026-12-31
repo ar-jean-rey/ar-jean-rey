@@ -64,6 +64,9 @@ function iconeJeu(game) {
 const tris = {
   default: "Par défaut",
   az: "A – Z",
+  defis:"Difficulté",
+  duree:"Durée estimée",
+  live:"En ce moment",
   popular: "Les plus joués",
   new: "Nouveautés",
 };

@@ -227,6 +227,11 @@
       },
     },
   );
+  if(!terrainJeu)MathV7.choice("Échiquier",["Bois","Vert","Bleu","Gris"],0,i=>{
+    const [clair,fonce]=[["#f0d9b5","#b58863"],["#e2ecd1","#67966d"],["#d8edff","#6189b9"],["#ececec","#898989"]][i];
+    document.documentElement.style.setProperty("--clair128",clair);
+    document.documentElement.style.setProperty("--fonce128",fonce)
+  });
   MathV7.option("Annuler le dernier tour", undo);
   MathV7.option("Enregistrer la partie", () => {
     store();

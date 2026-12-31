@@ -63,10 +63,10 @@ button:hover {
 }
 
 .square.light {
-  background-color: #f0d9b5;
+  background-color: var(--clair128,#f0d9b5);
 }
 .square.dark {
-  background-color: #b58863;
+  background-color: var(--fonce128,#b58863);
 }
 
 .square.highlight {

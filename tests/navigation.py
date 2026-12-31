@@ -183,6 +183,16 @@ async def run():
           p.act==='dire'?[{id:1,moi:true,instant:Date.now(),message:p.val}]:p.act==='bonus'?{pieces:5,skins:[]}:[]})};
         """)
         await t.add_script_tag(path=ROOT/'portail/social.js')
+        await t.add_script_tag(content="""
+         const jeuxSimules={},read=(k,d)=>jeuxSimules[k]??d,toast=()=>{},games=[],favs=[];
+         const button=(l,f)=>{const b=el('button',l);b.onclick=f;return b};
+         for(const id of ['taille128','compact128','eco128','partager128','recompenses','deconnexion','demande']){
+          const e=document.createElement('div');e.id=id;document.body.append(e)
+         }
+         const ancien=db.rpc;
+         db.rpc=async(n,p)=>n!=='portail128'?ancien(n,p):{data:p.act==='reactions'?{messages:{1:{lu:true,emoji:'👍'}}}:p.act==='groupe'?[{nom:'Test',message:'Bonjour équipe'}]:{}}
+        """)
+        await t.add_script_tag(path=ROOT/'portail/plus.js')
         await t.click('#ouvrirChat')
         await t.wait_for_function("document.querySelector('#ami127').length===2")
         await t.fill('#recherche127','zoe')
@@ -191,6 +201,14 @@ async def run():
         await t.click('#envoi127')
         await t.locator('#fil127 .mien').wait_for()
         assert await t.locator('#fil127 b').count()==0
+        await t.locator('#fil127 small').filter(has_text='Lu').wait_for()
+        await t.click('#fil127 summary')
+        await t.get_by_role('button',name='Répondre',exact=True).click()
+        assert 'Salut' in await t.input_value('#texte127')
+        await t.get_by_role('button',name='Chat d’équipe').click()
+        await t.locator('#plus128 .fil128').filter(has_text='Bonjour équipe').wait_for()
+        assert await t.locator('#plus128').evaluate('d=>d.scrollWidth<=d.clientWidth+1')
+        print('Chat sur mobile · texte brut, réponse, lecture et équipe OK')
         await t.close()
         print('Chat, recherche sans accent et texte brut OK')
         chemins=sorted(ROOT.glob('jeux/*/index.html'))

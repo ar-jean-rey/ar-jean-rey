@@ -76,6 +76,23 @@ const ArcadeClub=(()=>{
   {name:'Balancier',cup:[722,88],walls:[[222,0,50,232]],mobiles:[[455,95,36,173]],trees:[[597,210]]},
   {name:'Double passage',cup:[728,230],walls:[[360,0,52,450]],tunnel:[308,300,465,225],mobiles:[[205,86,26,135],[628,100,30,165]]}
  ];
+ // Deux boucles de treize trous. Le retour inverse les ouvertures.
+ const noms128=['La digue','Les cristaux','Le saut','Le barrage','La forêt','Le miroir','La source','Les rapides','La galerie','Le coude','Le pont','Les rails','La corniche'];
+ for(let i=0;i<26;i++){
+  const retour=i>=13,k=i%13,a=retour?0:450,b=retour?450:0;
+  const mur=(x,y,h)=>[x,y===0?0:450-h,32,h];
+  const m={name:noms128[k]+(retour?' · retour':''),cup:[720,80+(i*79)%285],walls:[]};
+  const h=180+k*8;
+  if(k%3===0)m.walls=[mur(263,a,h),mur(510,b,h-20)];
+  if(k%3===1)m.mobiles=[[380,93,30,150]];
+  if(k%3===2){m.walls=[[365,0,42,450]];m[k%2?'portal':'tunnel']=[292,retour?335:115,489,retour?135:315]}
+  if(k%4===0)m.trees=[[188,145],[612,270],[605,135]];
+  if(k%4===3)m.water=[[535,retour?40:319,119,78]];
+  const y=retour?305:56;
+  if(k%3!==2)m[k%2?'ice':'sand']=[[150,y,96,93],[563,357-y,97,88]];
+  else m.jump=[[165,185,51,80]];
+  courses.push(m)
+ }
  function signal(s,type,x,y){s.fx={type,x,y,t:s.t,seq:(s.fx?.seq||0)+1}}
  function course(s){
   const map=courses[s.round-1];
@@ -98,6 +115,9 @@ const ArcadeClub=(()=>{
   if(map.water&&hit(p,map.water,4)){
    signal(s,'eau',p.x,p.y);Object.assign(p,{x:86,y:225,vx:0,vy:0,lock:false});return
   }
+  if(map.sand&&hit(p,map.sand,0)){p.vx*=.93;p.vy*=.93}
+  if(map.ice&&hit(p,map.ice,0)){p.vx*=1.009;p.vy*=1.009}
+  if(map.jump&&hit(p,map.jump,0)&&p.vx>0&&p.x<205){p.x=221;p.vx=Math.min(17,p.vx+4);signal(s,'dash',p.x,p.y)}
   if(map.trees?.some(([x,y])=>Math.hypot(x-p.x,y-p.y)<38)){p.vx*=.87;p.vy*=.87}
   if(map.tunnel&&Math.hypot(p.x-map.tunnel[0],p.y-map.tunnel[1])<26){
    p.tunnel=17;signal(s,'tunnel',p.x,p.y)
@@ -136,6 +156,7 @@ const ArcadeClub=(()=>{
  const turns=[...(extension?.tour||[]),'mini-foot','morpion','puissance-4','echecs','dames','flotte','billard','mini-golf','memory'];
  // Positions miroir, gardien et joueur d'engagement compris.
  const tactiques=[
+  ['2-2-2',[[49,225],[140,120],[140,330],[230,150],[230,300],[315,88],[342,225]]],
   ['3-2-1',[[49,225],[140,99],[140,351],[125,225],[256,154],[256,296],[342,225]]],
   ['2-3-1',[[49,225],[132,170],[132,280],[221,225],[252,72],[252,378],[342,225]]],
   ['4-1-1',[[49,225],[152,66],[152,384],[242,225],[125,177],[125,273],[342,225]]],
@@ -144,7 +165,7 @@ const ArcadeClub=(()=>{
  function formation(s){
   s.stade??=rnd(4);
   const previous=tactiques.findIndex(([nom])=>nom===s.disposition);
-  const [nom,positions]=tactiques[previous<0?rnd(tactiques.length):(previous+1+rnd(tactiques.length-1))%tactiques.length];
+  const [nom,positions]=tactiques[s.choix128??(previous<0?rnd(tactiques.length):(previous+1+rnd(tactiques.length-1))%tactiques.length)];
   s.disposition=nom;
   s.receiver=null;s.kicked=false;
   s.ball={x:400,y:225,vx:0,vy:0,r:11};
@@ -500,5 +521,5 @@ const ArcadeClub=(()=>{
    else rank(s)
   }
  }
- return {extension,penalty,obstacles,start,step,input,moves,turns,holes,rank,dist,courses,course,terrain}
+ return {tactiques,formation,extension,penalty,obstacles,start,step,input,moves,turns,holes,rank,dist,courses,course,terrain}
 })();

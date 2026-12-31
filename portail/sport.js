@@ -15,7 +15,13 @@
  }
  window.public125=ref=>ouvrir(async()=>{
   const d=await info('profil',ref);
-  return [el('h2',d.nom),...((d.jeux||[]).length?d.jeux.map(j=>el('p',titre(j.game)+' · '+Math.floor(j.temps/60)+' min · '+(objectifsJeux[j.game]?.metric||'Record')+' : '+j.record)): [el('p','Aucune partie.')])]
+  const extra=await window.portail128?.api('profil',ref).catch(()=>null);
+  return [el('h2',d.nom),...(extra?[el('p',extra.bio||''),el('p',(extra.trophees||0)+' 🏆 · '+extra.duels+' duels'),...(extra.vitrine||[]).flatMap(v=>{
+    const [id,cle]=v.split('#');
+    if(!Object.hasOwn(paliersJeux,id))return [];
+    const t=tropheesJeu(id,{}).find(t=>t[1]===cle);
+    return t?[el('p',titre(id)+' · '+t[2])]:[]
+   })]:[]),...((d.jeux||[]).length?d.jeux.map(j=>el('p',titre(j.game)+' · '+Math.floor(j.temps/60)+' min · '+(objectifsJeux[j.game]?.metric||'Record')+' : '+j.record)): [el('p','Aucune partie.')])]
  });
  window.duels125=a=>ouvrir(async()=>{
   const d=await info('ami',a.id);
@@ -27,6 +33,8 @@
   const h=read(historique,[]),id=r?r.canal+'.'+r.manche:null;
   if(id&&h.some(x=>x.id===id))return;
   const totaux=read(cle,{}),t=totaux[jeu]??={n:0,v:0};
+  t.serie=issue==='Victoire'?(t.serie||0)+1:0;
+  t.max=Math.max(t.max||0,t.serie);
   t.n++;if(issue==='Victoire')t.v++;
   save(cle,totaux);
   save(historique,[{jeu,issue,id,t:Date.now()},...h].slice(0,60));
@@ -43,6 +51,8 @@
   const zone=$('historique125'),h=read(historique,[]),totaux=read(cle,{});
   const jeux=Object.entries(read('math.v71.progress',{})).filter(([id])=>Object.hasOwn(objectifsJeux,id));
   const n=jeux.reduce((a,[id,p])=>a+tropheesJeu(id,p).filter(x=>x[3]).length,0);
+  const meilleurs=jeux.map(([id,p])=>[id,tropheesJeu(id,p).filter(x=>x[3]).length]).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  $('meilleurs128').replaceChildren(el('h3','Top personnel'),...meilleurs.map(([id,k])=>el('div',titre(id)+' · '+k+' trophée'+(k===1?'':'s'))),el('p','Meilleure série · '+Math.max(0,...Object.values(totaux).map(t=>t.max||0))+' victoires'));
   const boite=$('cadres125');boite.replaceChildren(el('h3','Cadre · '+n+' trophées'));
   for(const [nom,k,col] of [['Aucun',0,''],['Vert',1,'#67dba2'],['Bleu',5,'#61a9ff'],['Violet',15,'#b295ff'],['Or',30,'#ffcb48']]){
    const b=button(nom+(n<k?' · '+k:''),()=>{save('sport.cadre',col);cadre()});b.disabled=n<k;boite.append(b)
