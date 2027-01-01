@@ -1,4 +1,4 @@
-const CACHE = "jeux-v5-132-jeux";
+const CACHE = "jeux-v5-133-jeux";
 self.addEventListener("install", (e) =>
   e.waitUntil(
     caches
@@ -8,7 +8,7 @@ self.addEventListener("install", (e) =>
           "./",
           "./index.html",
           "./signe.svg?v=131",
-          "./portail/plus.js?v=131",
+          "./portail/plus.js?v=133",
           "./style.css?v=132",
           "./jeux.js?v=131",
           "./portail/interface/interface.js?v=131",

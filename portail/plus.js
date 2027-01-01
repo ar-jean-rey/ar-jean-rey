@@ -153,7 +153,7 @@
    log.replaceChildren(...data.map(x=>message((x.moi?'Toi':x.nom)+' · '+x.message)));log.scrollTop=log.scrollHeight
   }
   await charger(false);
-  pagePlus('Équipe',message('Visible par ton équipe et par l’administrateur pour la modération. Historique de 30 jours.'),log,ligne(champ131('Message à ton équipe',t),action('Envoyer',()=>charger(true)),action('Actualiser',()=>charger(false))));
+  pagePlus('Équipe',message('🔒 Données chiffrées en transit. Ton équipe et l’admin peuvent lire les messages pendant 30 jours.'),log,ligne(champ131('Message à ton équipe',t),action('Envoyer',()=>charger(true)),action('Actualiser',()=>charger(false))));
   log.scrollTop=log.scrollHeight
  })));
  let dernier=0;
