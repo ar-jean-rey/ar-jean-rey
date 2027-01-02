@@ -29,6 +29,10 @@ with sync_playwright() as pw:
         for path in ["jeux/commun/club/moteur.js","jeux/commun/club/scene.js","jeux/commun/club/partie.js","portail/club.js"]:p.add_script_tag(path=ROOT/path)
         if i!=1:
             p.click("#enLigne")
+            assert p.locator("#salon .modesSalon button").count()==3
+            assert p.locator("#salon select").first.is_visible()
+            assert "document.createElement" not in p.inner_text("#salon")
+            assert not p.locator('#salon a[href^="mailto:"]').count()
             p.fill("#salon input","A12345")
             p.get_by_text("Rejoindre" if i==0 else "Regarder",exact=True).click()
         p.wait_for_selector("canvas")

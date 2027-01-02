@@ -38,7 +38,7 @@ const scriptsCharges = new Map();
 function chargerModule(fichier){
   if(!scriptsCharges.has(fichier)){
     const script=document.createElement("script");
-    script.src=new URL(fichier+"?v=135",document.baseURI).href;
+    script.src=new URL(fichier+"?v=136",document.baseURI).href;
     scriptsCharges.set(fichier,new Promise((resolve,reject)=>{
       script.onload=resolve;
       script.onerror=()=>{scriptsCharges.delete(fichier);script.remove();reject(Error("Chargement impossible. Réessaie."))};

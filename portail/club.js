@@ -83,10 +83,6 @@
     try{await navigator.clipboard.writeText(url.href);status.textContent='Lien copié.'}catch{status.textContent=url.href}
    })),el('p',(r.ouvert?'Public':'Privé')+' · '+r.noms.length+' / '+r.places),
    ...r.noms.map((n,i)=>el('p',n+(i===r.moi?' · toi':'')+(!i?' · hôte':''),'place135')));
-  const mail=el('a','Inviter par e-mail','mail135');
-  const lien=new URL(location.pathname,location.origin);lien.searchParams.set('clubSalon',r.code);
-  mail.href='mailto:?subject='+encodeURIComponent('Une partie de '+title(r.jeu)+' ?')+'&body='+encodeURIComponent('Code du salon · '+r.code+'\n'+lien.href);
-  if(r.moi>=0 && r.noms.length<r.places)body.append(mail);
   if(r.moi<0){body.append(el('small','Spectateur · en attente du lancement'));return}
   if(window.portail128&&tournoi!==r.code)optionsSalon(r);
   if(r.moi===0&&r.noms.length>1){
@@ -293,7 +289,15 @@
   }
   const join=()=>rejoindre('entrer');
   code.onkeydown=e=>{if(e.key==='Enter')join()};
-  body.append(row(quick,button('Privé',()=>act('creer',choice.value)),button('Public',()=>act('public',choice.value))),
+  const modes=el('div','','modesSalon');
+  function ajouterMode(bouton,description){
+    bouton.append(el('small',description));
+    modes.append(bouton);
+  }
+  ajouterMode(quick,'Rejoins un salon public disponible ou crée le tien.');
+  ajouterMode(button('Créer un salon privé',()=>act('creer',choice.value)),'Sur invitation, par lien ou avec le code.');
+  ajouterMode(button('Créer un salon public',()=>act('public',choice.value)),'Ton salon apparaît dans la liste des parties.');
+  body.append(modes,
    row(code,button('Rejoindre',join),button('Regarder',()=>rejoindre('regarder'))));
   const prev=sessionStorage.getItem(key);if(prev)body.append(button('Reprendre · '+prev,()=>act('voir',prev)));
   list.className='public135';

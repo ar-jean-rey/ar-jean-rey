@@ -5,11 +5,13 @@
   document.documentElement.style.fontSize=(15*(Number(opts.taille)||100)/100)+'px';
   document.body.style.fontSize='1rem';
  }
- for(const k of ['taille']){
-  const b=$(k+'128');
-  if(k==='taille')b.value=opts[k]||'100';else b.checked=!!opts[k];
-  b.onchange=()=>{opts[k]=k==='taille'?b.value:b.checked;save('options128',opts);appliquer()}
- }
+ const taille=$('taille128');
+ taille.value=opts.taille||'100';
+ taille.onchange=()=>{
+  opts.taille=taille.value;
+  save('options128',opts);
+  appliquer();
+ };
  appliquer();
  $('partager128').onclick=()=>{
   const url=new URL('./',location.href).href;

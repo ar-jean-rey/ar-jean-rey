@@ -1478,8 +1478,8 @@ dialog input,dialog select{max-width:100%;min-width:0}
 #onglets129 button{flex:auto;font-weight:650}
 #onglets129 button[aria-pressed=true]{background:#a6f0c4;color:#10271c}
 #admin #logout{margin:18px 0 0}
-#admin #creationCompte,#admin .modeLibre{padding:14px 16px;border:1px solid var(--line);border-radius:14px;margin-bottom:14px}
-#admin #creationCompte small,#admin .modeLibre small{display:block;margin-top:8px;line-height:1.45}
+#admin .modeLibre{padding:14px 16px;border:1px solid var(--line);border-radius:14px;margin-bottom:14px}
+#admin .modeLibre small{display:block;margin-top:8px;line-height:1.45}
 #jeuxDiagnosticPanel{width:min(420px,92vw);max-width:92vw;color:var(--text);background:var(--panel);border-color:var(--line)}
 #mathAdminControls .adminToolbar{padding:10px 0;margin:0;border-bottom:1px solid var(--line)}
 #mathAdminControls small{flex-basis:100%;color:var(--muted)}

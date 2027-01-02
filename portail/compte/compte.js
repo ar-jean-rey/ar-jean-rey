@@ -140,9 +140,6 @@
       if (error) throw error;
       formulaire.reset();
       afficher(data?.session);
-      if (data?.user && !data.session)
-        etat.textContent =
-          "Confirme ton inscription par e-mail.";
     } catch (e) {
       etat.textContent =
         e.code === "invalid_credentials"

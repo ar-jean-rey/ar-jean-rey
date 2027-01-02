@@ -249,18 +249,6 @@ async function gererCompte(body){
   const code=error?.context?.status;
   throw Error(({403:"Accès réservé à l’administrateur.",404:"Compte introuvable.",409:"Ce compte existe déjà.",429:"Trop de demandes. Réessaie plus tard."})[code]||"Opération impossible. Actualise les profils et réessaie.");
 }
-$("creationCompte").onsubmit=async e=>{
-  e.preventDefault();
-  const champ=$("mailInvitation"),email=champ.value.trim(),b=$("inviterCompte");
-  if(b.disabled||!champ.reportValidity()||!confirm("Créer le compte et envoyer une invitation à "+email+" ?"))return;
-  b.disabled=true;
-  try{
-    await gererCompte({action:"inviter",email});
-    champ.value="";$("filtreProfil").value="";
-    adminStatus("Invitation envoyée. Le joueur choisira son mot de passe.");
-    await chargerProfils();
-  }catch(err){adminStatus(err.message)}finally{b.disabled=false}
-};
 async function supprimerCompte(ligne,b){
   const code="SUPPRIMER "+ligne.joueur.slice(-6);
   const confirmation=prompt("Supprimer définitivement "+(ligne.pseudo||"ce compte sans pseudo")+" ?\n"+ligne.joueur+
@@ -279,7 +267,7 @@ $("admin").addEventListener("close",()=>{
   lectureAnnuaire++;
   $("listeProfils").replaceChildren();
   $("filtreProfil").oninput=null;
-  $("filtreProfil").value=$("mailInvitation").value="";
+  $("filtreProfil").value="";
   $("profilsAdmin").hidden=true;
 });
 async function chargerProfils(){
