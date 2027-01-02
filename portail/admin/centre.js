@@ -3,7 +3,30 @@
  if(!uid||!db)return;
  const box=$('centre139'),nav=$('nav139'),body=$('page139'),status=$('etat139'),launch=$('centreBtn'),heading=$('titre139');
  let me,tab='',seq=0,refresh=null,previous=0;
- const can=k=>me?.perms.includes(k);
+ const can=k=>!me?.mfa&&me?.perms.includes(k)&&(k!=='owner'||uid===ADMIN_ID);
+ const staff=()=>!me?.mfa&&me?.perms.some(k=>k!=='test'&&can(k));
+ const admin=$('admin'),archives=$('arbitrage');
+ function resetSections(){
+  if(!admin.hidden){
+   admin.hidden=true;
+   admin.dispatchEvent(new Event('close'));
+   $('inbox').hidden=true
+  }
+  archives.hidden=true;body.hidden=false
+ }
+ const tools={catalog:'Catalogue',profilsAdmin:'Comptes',direct:'Activité',messages:'Suggestions',options:'Décor',archives:'Archives'};
+ async function tool(key){
+  if(!can('owner'))return;
+  open(tools[key],tools[key],()=>tool(key));body.hidden=true;
+  if(key==='archives'){archives.hidden=false;archives.scrollTop=0;return window.archives140()}
+  admin.dataset.page=key;admin.hidden=false;admin.scrollTop=0;
+  await refreshAdmin(key)
+ }
+ window.aideComptes140=async()=>{
+  try{await sync();if(me?.mfa)return await security();
+   if(can('owner')){$('aideAdmin').open=true;await tool('profilsAdmin')}
+  }catch(e){toast(e.message)}
+ };
  const date=d=>d?new Date(d).toLocaleString('fr-BE',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'—';
  const game=g=>games.find(x=>x.dossier===g)?.name||g;
  const active=m=>!m.annule&&!m.attente&&(!m.fin||Date.parse(m.fin)>Date.now());
@@ -29,7 +52,7 @@
   });b.className=cls;b.type='button';return b
  }
  function open(name,key=name,again=null){
-  seq++;tab=key;refresh=again;heading.textContent=name;status.textContent='';body.replaceChildren();body.scrollTop=0;
+  resetSections();seq++;tab=key;refresh=again;heading.textContent=name;status.textContent='';body.replaceChildren();body.scrollTop=0;
   if(!box.open)box.showModal();
   menu();return seq
  }
@@ -62,16 +85,27 @@
   const link=(name,fn,right)=>{if(!right||can(right)){
    const b=action(name,fn);if(name===tab)b.setAttribute('aria-current','page');nav.append(b)
   }};
-  link('Sécurité',security);
-  if(me?.mfa)return;
-  if(me?.perms.length)link('Vue générale',dashboard);
-  link('Joueurs',()=>players(),'players');link('Signalements',()=>tickets('Signalement'),'tickets');
-  link('Sanctions',sanctions,'penalty');link('Messages',messages,'chat');link('Salons',rooms,'rooms');
-  link('Anti-triche',scores,'scores');link('Assistance',()=>tickets('Assistance'),'tickets');
-  link('Recours',()=>tickets('Recours'),'appeals');link('Équipe',team,'staff');link('Journal',logs,'log');
-  link('Réglages',options,'config');link('Notifications',alerts);link('Mes demandes',()=>tickets());link('Règlement',rules);
+  const group=t=>nav.append(el('strong',t,'g140'));
+  $('grade140').textContent=me.role;$('grade140').style.color=me.color||'';
+  if(me.mfa)return link('Sécurité',security);
+  if(staff()){
+   link('Vue générale',dashboard);
+   if(['players','tickets','penalty','chat','rooms','scores'].some(can))group('Modération');
+   link('Joueurs',()=>players(),'players');link('Signalements',()=>tickets('Signalement'),'tickets');
+   link('Assistance',()=>tickets('Assistance'),'tickets');
+   if(can('tickets'))link('Recours',()=>tickets('Recours'),'appeals');
+   link('Sanctions',sanctions,'penalty');link('Messages',messages,'chat');link('Salons',rooms,'rooms');
+   link('Anti-triche',scores,'scores');
+   if(['staff','log','config','owner'].some(can))group('Administration');
+   link('Équipe',team,'staff');link('Journal',logs,'log');link('Réglages',options,'config');
+   if(can('owner'))for(const [k,name] of Object.entries(tools))link(name,()=>tool(k));
+   group('Mon compte')
+  }
+  link('Notifications',alerts);link('Mes demandes',()=>tickets());link('Règlement',rules);
   if(can('test'))link('Tests',()=>form('Assistance','Bug'));
-  if(uid===ADMIN_ID)link('Administration',()=>{box.close();$('ouvrirAdmin131').click()})
+  link('Sécurité',security);
+  const selected=nav.querySelector('[aria-current]');
+  if(selected)selected.scrollIntoView({block:'nearest',inline:'nearest'})
  }
  function dashboard(){return page('Vue générale','dashboard',d=>{
   const stats=wrap('stats139');
@@ -118,7 +152,7 @@
    return
   }
   if(device)body.append(card(title('Double authentification activée'),info('Ton application protège l’accès au centre.')));
-  else if(me.perms.length)body.append(card(title('Protéger le centre de modération'),p('Prévois une application d’authentification et conserve son accès. Le code sera demandé lors des prochaines connexions.'),
+  else if(staff())body.append(card(title('Protéger le centre de modération'),p('Prévois une application d’authentification et conserve son accès. Le code sera demandé lors des prochaines connexions.'),
    action('Configurer la double authentification',async()=>{
     const r=await mfa.enroll({factorType:'totp',friendlyName:'Centre '+Date.now()});
     if(r.error)fail('Configuration impossible. Réessaie depuis une session récente.');
@@ -180,7 +214,7 @@
   const i=open('Dossier #'+id,key,()=>ticket(id,key));
   const d=await api('dossier',{id});if(seq!==i)return;
   body.append(card(row(tag(d.etat),info(date(d.ts))),title(d.categorie),info([d.joueur,d.signale].filter(Boolean).join(' → ')),p(d.contenu),
-   d.extrait&&p('Message signalé · '+d.extrait),photo(d.preuve),d.uid&&action('Fiche joueur',()=>profile(d.uid))));
+   d.extrait&&p('Message signalé · '+d.extrait),photo(d.preuve),d.uid&&can('players')&&action('Fiche joueur',()=>profile(d.uid))));
   for(const x of d.threads)body.append(card(info(x.nom+' · '+date(x.ts)),p(x.text)));
   if(d.etat!=='Résolu'){
    const a=area('Ta réponse');
@@ -304,8 +338,9 @@
   const data=await api('moi');
   if(!data?.role||!Array.isArray(data.measures))return;
   if(me&&(data.open>me.open||data.unread>me.unread))toast(data.open>me.open?'Nouveau dossier à traiter':'Nouvelle notification');
+  const changed=me&&(me.role!==data.role||!!me.mfa!==!!data.mfa||String(me.perms)!==String(data.perms));
   me=data;const nb=me.unread+me.open;
-  launch.hidden=false;launch.textContent=(me.perms.length?'Modération':'Aide et notifications')+(nb?' · '+nb:'');
+  launch.hidden=false;launch.textContent=(staff()?'Gestion':'Aide et notifications')+(nb?' · '+nb:'');
   $('rang139').textContent=me.role;$('rang139').style.color=me.color;
   $('aide139').hidden=false;
   const blocked=me.measures.some(x=>x.genre==='compte')||me.maintenance;
@@ -314,6 +349,7 @@
    if($('multiclub').open)$('multiclub').close()
   }
   if(me.measures.some(x=>x.genre==='profil'))$('etatLocal').textContent='Profil verrouillé par la modération.';
+  if(changed&&box.open){box.close();resetSections();nav.replaceChildren();body.replaceChildren();seq++;refresh=null;return}
   if(box.open&&tab==='Vue générale'&&refresh)await refresh()
  }
  window.pret139=async()=>{
@@ -339,7 +375,7 @@
  launch.onclick=show;$('aide139').onclick=show;
  $('maj139').onclick=()=>Promise.resolve(refresh?refresh():show()).catch(e=>status.textContent=e.message);
  $('fermer139').onclick=()=>box.close();
- box.addEventListener('close',()=>{seq++;body.replaceChildren()});
+ box.addEventListener('close',()=>{if(box.open)return;seq++;refresh=null;resetSections();nav.replaceChildren();body.replaceChildren()});
  sync().catch(()=>{});
  setInterval(()=>{if(!document.hidden)sync().catch(()=>{})},30000)
 })();

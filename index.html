@@ -24,25 +24,25 @@
     <script defer src="accueil-jeux.js?v=135"></script>
     <script defer src="script.js?v=139"></script>
     <script defer src="portail/interface/sons.js?v=135"></script>
-    <script defer src="portail/catalogue.js?v=139"></script>
-    <script defer src="portail/interface/arcade.js?v=135"></script>
+    <script defer src="portail/catalogue.js?v=140"></script>
+    <script defer src="portail/interface/arcade.js?v=140"></script>
     <script defer src="portail/interface/saisons.js?v=135"></script>
     <script defer src="jeux/commun/paliers.js?v=135"></script>
     <script defer src="jeux/commun/trophees.js?v=135"></script>
     <script defer src="portail/compte/compte.js?v=139"></script>
     <script defer src="portail/compte/progression.js?v=135"></script>
     <script defer src="portail/compte/classements.js?v=135"></script>
-    <script defer src="portail/compte/joueurs.js?v=139"></script>
+    <script defer src="portail/compte/joueurs.js?v=140"></script>
     <script defer src="portail/admin/cadeaux.js?v=135"></script>
       <link rel="stylesheet" href="jeux/commun/club/club.css?v=135">
     <link rel="stylesheet" href="portail/club.css?v=137">
     <script defer src="portail/club.js?v=139"></script>
-    <script defer src="portail/admin/moderation.js?v=139"></script>
+    <script defer src="portail/admin/moderation.js?v=140"></script>
     <script defer src="portail/social.js?v=139"></script>
     <script defer src="portail/sport.js?v=135"></script>
     <script defer src="portail/plus.js?v=139"></script>
-    <link rel="stylesheet" href="portail/admin/centre.css?v=139">
-    <script defer src="portail/admin/centre.js?v=139"></script>
+    <link rel="stylesheet" href="portail/admin/centre.css?v=140">
+    <script defer src="portail/admin/centre.js?v=140"></script>
   </head>
   <body class="avantProfil">
     <div id="seasonDecor" aria-hidden="true"></div>
@@ -92,8 +92,8 @@
         <div><button id="decouvrir">Découvrir les jeux</button><button id="random">Aléatoire</button></div>
       </section>
       <button id="centreBtn" hidden>Aide et notifications</button> <span id="rang139" class="tag139"></span>
-      <p id="annonce" hidden></p><button id="ouvrirArbitrage" hidden>Archives de modération</button>
-      <dialog id="arbitrage" aria-label="Modération"><div class="enteteMenu"><h2>Modération</h2><button data-close>Fermer</button></div><p role="status" id="avisArbitre"></p><div id="dossiersModeration"></div></dialog>
+      <p id="annonce" hidden></p>
+      
       <dialog id="chat127" aria-label="Chat entre amis">
         <div class="enteteMenu"><h2>Chat</h2><button data-close>Fermer</button></div>
         <input id="recherche127" type="search" placeholder="Chercher un ami" aria-label="Chercher un ami">
@@ -144,7 +144,7 @@
         <div id="games" class="grid"></div>
         <div id="empty" hidden><p id="messageVide">Aucun jeu trouvé.</p><button id="resetRecherche">Voir tous les jeux</button></div>
       </section>
-      <footer>jeux. <button hidden id="ouvrirAdmin131" data-dialog="admin">Administration</button></footer>
+      <footer>jeux.</footer>
     </main>
     <section id="player" hidden>
       <div class="playerbar">
@@ -294,19 +294,99 @@
       <div id="historiqueCadeaux"></div>
       <button id="suiteCadeaux" hidden>Voir plus</button>
     </dialog>
-    <dialog id="admin" aria-label="Administration">
-      <h2>Administration</h2>
+    
+    <div id="toast" role="status" hidden></div>
+    <dialog id="amis" aria-labelledby="titreAmis">
+      <div class="enteteMenu"><h2 id="titreAmis">Amis</h2><button data-close aria-label="Fermer">×</button></div>
+      <p id="etatAmis" role="status"></p><div id="club" hidden>
+      <strong id="codeAmi"></strong><p>Partage ce code avec un ami. Il verra ton pseudo.</p>
+      <form id="demande"><input required maxlength="12" pattern="[0-9a-fA-F]{12}" placeholder="Code ami" aria-label="Code ami"><button>Inviter</button></form>
+      <input type="search" placeholder="Chercher un ami" id="filtreAmis127" aria-label="Filtrer les amis"><div id="amisListe"></div><button id="relireAmis">Actualiser</button></div>
+    </dialog>
+    <dialog id="public125" aria-label="Profil du joueur"><button data-close>Fermer</button><div id="fiche125"></div></dialog>
+    <dialog id="classements" aria-labelledby="titreClassements">
+      <div class="enteteMenu">
+        <h2 id="titreClassements">Classements</h2>
+        <button data-close aria-label="Fermer">×</button>
+      </div>
+      <div id="palmaresModes" role="group" aria-label="Classer par">
+        <button data-mode="trophees">Trophées</button>
+        <button data-mode="temps">Temps de jeu</button>
+        <button data-mode="record">Par jeu</button>
+      </div>
+      <div id="filtresTop">
+        <label id="champPeriode">Période<select id="periode" aria-label="Période des trophées"><option value="trophees">Depuis le début</option><option value="semaine">7 derniers jours</option><option value="mois">30 derniers jours</option><option value="annee">365 derniers jours</option></select></label>
+        <label>Joueurs<select id="cercle" aria-label="Joueurs"><option value="">Monde</option><option value="amis">Mes amis</option></select></label>
+        <label>Jeu<select id="palmaresJeu" aria-label="Choisir un jeu"></select></label>
+      </div>
+      <input type="search" id="pseudo125" placeholder="Chercher un pseudo" aria-label="Chercher un pseudo">
+      <label id="semaine125" hidden>Période<select id="sept125"><option value="0">Depuis le début</option><option value="7">7 derniers jours</option><option value="30">30 derniers jours</option><option value="365">365 derniers jours</option></select></label>
+      <div id="palmaresRecord" role="group" aria-label="Type de record" hidden></div>
+      <div id="palmaresEntete"><strong id="totalClassement">Joueurs</strong><button id="actualiserTop">Actualiser</button></div>
+      <div id="colonnesTop"><span>Rang</span><span>Pseudo</span><strong id="mesureTop"></strong></div>
+      <p role="status" id="palmaresEtat"></p>
+      <ol aria-label="Classement des joueurs" id="palmaresListe"></ol>
+      <div id="courbe128"></div><div id="monRang" hidden></div>
+      <button id="connexionTop" hidden>Se connecter</button>
+
+      <p id="palmaresAide"></p>
+    </dialog>
+    <dialog id="compte" aria-labelledby="titreCompte">
+      <div class="enteteMenu"><h2 id="titreCompte">Compte</h2><button data-close aria-label="Fermer">×</button></div>
+      <small id="confidentialite" hidden>Ton pseudo et tes résultats sont visibles par tous les joueurs connectés.</small>
+        <form id="connexion">
+          <label>Adresse e-mail <input type="email" name="email" autocomplete="username" required></label>
+          <label>Mot de passe <input type="password" name="password" autocomplete="current-password" minlength="8" required></label>
+          <button>Se connecter</button>
+          <button type="button" id="versInscription">Créer un compte</button>
+        </form>
+        <div id="choixRecuperation">
+          <h3>Tu n’arrives pas à te connecter ?</h3>
+          <p>Indique l’adresse de ton compte ci-dessus pour demander de l’aide.</p>
+          <button id="oubli" type="button">Demander à l’admin</button>
+        </div>
+        <button id="changerSecret" type="button" hidden>Changer mon mot de passe</button>
+        <form id="modifierSecret" hidden>
+          <label id="champActuel">Mot de passe actuel<input name="actuel" type="password" autocomplete="current-password" required></label>
+          <label>Nouveau mot de passe<input name="nouveau" type="password" minlength="8" autocomplete="new-password" placeholder="8 caractères minimum" required></label>
+          <label>Confirme ton mot de passe<input name="confirmation" type="password" minlength="8" autocomplete="new-password" required></label>
+          <button type="submit">Enregistrer</button>
+          <button type="button" id="annulerSecret">Annuler</button>
+        </form>
+        <button id="deconnexion" hidden>Se déconnecter</button>
+        <p id="etatCompte" role="status"></p>
+    </dialog>
+    <dialog id="mathProgressDialog" aria-labelledby="titreTrophees">
+      <div class="enteteMenu"><h2 id="titreTrophees">Mes trophées</h2><button data-close aria-label="Fermer">×</button></div>
+      <section id="resumeTrophees">
+        <div id="medailles"></div>
+        <h3>Progression</h3>
+        <div id="bilan"><span id="obtenus"></span><span id="fraction"></span></div>
+        <progress id="progressionTotale" aria-label="Progression totale"></progress>
+      </section>
+      <ul id="vitrine"></ul>
+      <details open id="tousTrophees"><summary>Tous les trophées par jeu</summary>
+      <div class="rechercheTrophees">
+        <select id="rarete" aria-label="Rareté"><option value="">Tous les trophées</option><option>Bronze</option><option>Argent</option><option>Or</option><option>Platine</option></select><input id="rechercheTrophees" type="search" aria-label="Rechercher un jeu dans les trophées" placeholder="Rechercher un jeu">
+        <label><input id="aGagner" type="checkbox"> Masquer les trophées gagnés</label>
+      </div>
+      <p id="aucunTrophee" hidden>Aucun jeu trouvé.</p>
+      <div id="mathProgressList"></div>
+      </details>
+      <button id="mathProgressClose">Fermer</button>
+    </dialog>
+    <dialog id="centre139" aria-labelledby="titre139">
+      <div class="head139"><h2 id="titre139">Modération</h2><span id="grade140" class="tag139"></span><button id="maj139">Actualiser</button><button id="fermer139" aria-label="Fermer">×</button></div>
+      <div id="nav139" role="navigation" aria-label="Rubriques"></div>
+      <section id="page139"></section>
+      <section id="admin" hidden>
       <form id="login" hidden>
         <label>E-mail<input name="email" type="email" required /></label
         ><label
           >Mot de passe<input name="password" type="password" required /></label
         ><button>Connexion</button>
       </form>
-      <div id="inbox" hidden>        <div class="adminToolbar" id="onglets129">
-          <button data-tab="direct">Activité</button><button aria-pressed="true" data-tab="catalog">Jeux</button
-          ><button data-tab="profilsAdmin">Profils</button><button data-tab="messages">Suggestions</button
-          ><button data-tab="options">Réglages</button>
-        </div>
+      <div id="inbox" hidden>
         <p id="conseil129">Organise le catalogue ou lance le mode libre pour essayer les jeux.</p><section id="profilsAdmin" hidden><h3>Profils</h3>        <details id="aideAdmin">
           <summary id="titreAide">Mots de passe</summary>
           <button id="majAide">Actualiser</button>
@@ -422,92 +502,9 @@
         <button id="logout">Déconnexion</button>
       </div>
       <p id="adminStatus" role="status"></p>
-      <button data-close>Fermer</button>
-    </dialog>
-    <div id="toast" role="status" hidden></div>
-    <dialog id="amis" aria-labelledby="titreAmis">
-      <div class="enteteMenu"><h2 id="titreAmis">Amis</h2><button data-close aria-label="Fermer">×</button></div>
-      <p id="etatAmis" role="status"></p><div id="club" hidden>
-      <strong id="codeAmi"></strong><p>Partage ce code avec un ami. Il verra ton pseudo.</p>
-      <form id="demande"><input required maxlength="12" pattern="[0-9a-fA-F]{12}" placeholder="Code ami" aria-label="Code ami"><button>Inviter</button></form>
-      <input type="search" placeholder="Chercher un ami" id="filtreAmis127" aria-label="Filtrer les amis"><div id="amisListe"></div><button id="relireAmis">Actualiser</button></div>
-    </dialog>
-    <dialog id="public125" aria-label="Profil du joueur"><button data-close>Fermer</button><div id="fiche125"></div></dialog>
-    <dialog id="classements" aria-labelledby="titreClassements">
-      <div class="enteteMenu">
-        <h2 id="titreClassements">Classements</h2>
-        <button data-close aria-label="Fermer">×</button>
-      </div>
-      <div id="palmaresModes" role="group" aria-label="Classer par">
-        <button data-mode="trophees">Trophées</button>
-        <button data-mode="temps">Temps de jeu</button>
-        <button data-mode="record">Par jeu</button>
-      </div>
-      <div id="filtresTop">
-        <label id="champPeriode">Période<select id="periode" aria-label="Période des trophées"><option value="trophees">Depuis le début</option><option value="semaine">7 derniers jours</option><option value="mois">30 derniers jours</option><option value="annee">365 derniers jours</option></select></label>
-        <label>Joueurs<select id="cercle" aria-label="Joueurs"><option value="">Monde</option><option value="amis">Mes amis</option></select></label>
-        <label>Jeu<select id="palmaresJeu" aria-label="Choisir un jeu"></select></label>
-      </div>
-      <input type="search" id="pseudo125" placeholder="Chercher un pseudo" aria-label="Chercher un pseudo">
-      <label id="semaine125" hidden>Période<select id="sept125"><option value="0">Depuis le début</option><option value="7">7 derniers jours</option><option value="30">30 derniers jours</option><option value="365">365 derniers jours</option></select></label>
-      <div id="palmaresRecord" role="group" aria-label="Type de record" hidden></div>
-      <div id="palmaresEntete"><strong id="totalClassement">Joueurs</strong><button id="actualiserTop">Actualiser</button></div>
-      <div id="colonnesTop"><span>Rang</span><span>Pseudo</span><strong id="mesureTop"></strong></div>
-      <p role="status" id="palmaresEtat"></p>
-      <ol aria-label="Classement des joueurs" id="palmaresListe"></ol>
-      <div id="courbe128"></div><div id="monRang" hidden></div>
-      <button id="connexionTop" hidden>Se connecter</button>
-
-      <p id="palmaresAide"></p>
-    </dialog>
-    <dialog id="compte" aria-labelledby="titreCompte">
-      <div class="enteteMenu"><h2 id="titreCompte">Compte</h2><button data-close aria-label="Fermer">×</button></div>
-      <small id="confidentialite" hidden>Ton pseudo et tes résultats sont visibles par tous les joueurs connectés.</small>
-        <form id="connexion">
-          <label>Adresse e-mail <input type="email" name="email" autocomplete="username" required></label>
-          <label>Mot de passe <input type="password" name="password" autocomplete="current-password" minlength="8" required></label>
-          <button>Se connecter</button>
-          <button type="button" id="versInscription">Créer un compte</button>
-        </form>
-        <div id="choixRecuperation">
-          <h3>Tu n’arrives pas à te connecter ?</h3>
-          <p>Indique l’adresse de ton compte ci-dessus pour demander de l’aide.</p>
-          <button id="oubli" type="button">Demander à l’admin</button>
-        </div>
-        <button id="changerSecret" type="button" hidden>Changer mon mot de passe</button>
-        <form id="modifierSecret" hidden>
-          <label id="champActuel">Mot de passe actuel<input name="actuel" type="password" autocomplete="current-password" required></label>
-          <label>Nouveau mot de passe<input name="nouveau" type="password" minlength="8" autocomplete="new-password" placeholder="8 caractères minimum" required></label>
-          <label>Confirme ton mot de passe<input name="confirmation" type="password" minlength="8" autocomplete="new-password" required></label>
-          <button type="submit">Enregistrer</button>
-          <button type="button" id="annulerSecret">Annuler</button>
-        </form>
-        <button id="deconnexion" hidden>Se déconnecter</button>
-        <p id="etatCompte" role="status"></p>
-    </dialog>
-    <dialog id="mathProgressDialog" aria-labelledby="titreTrophees">
-      <div class="enteteMenu"><h2 id="titreTrophees">Mes trophées</h2><button data-close aria-label="Fermer">×</button></div>
-      <section id="resumeTrophees">
-        <div id="medailles"></div>
-        <h3>Progression</h3>
-        <div id="bilan"><span id="obtenus"></span><span id="fraction"></span></div>
-        <progress id="progressionTotale" aria-label="Progression totale"></progress>
       </section>
-      <ul id="vitrine"></ul>
-      <details open id="tousTrophees"><summary>Tous les trophées par jeu</summary>
-      <div class="rechercheTrophees">
-        <select id="rarete" aria-label="Rareté"><option value="">Tous les trophées</option><option>Bronze</option><option>Argent</option><option>Or</option><option>Platine</option></select><input id="rechercheTrophees" type="search" aria-label="Rechercher un jeu dans les trophées" placeholder="Rechercher un jeu">
-        <label><input id="aGagner" type="checkbox"> Masquer les trophées gagnés</label>
-      </div>
-      <p id="aucunTrophee" hidden>Aucun jeu trouvé.</p>
-      <div id="mathProgressList"></div>
-      </details>
-      <button id="mathProgressClose">Fermer</button>
-    </dialog>
-    <dialog id="centre139" aria-labelledby="titre139">
-      <div class="head139"><h2 id="titre139">Modération</h2><button id="maj139">Actualiser</button><button id="fermer139" aria-label="Fermer">×</button></div>
-      <div id="nav139" role="navigation" aria-label="Rubriques"></div>
-      <section id="page139"></section><div id="etat139" role="status"></div>
+      <section id="arbitrage" hidden><p role="status" id="avisArbitre"></p><div id="dossiersModeration"></div></section>
+      <div id="etat139" role="status"></div>
     </dialog>
   </body>
 </html>

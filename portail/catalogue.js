@@ -38,7 +38,7 @@ const scriptsCharges = new Map();
 function chargerModule(fichier){
   if(!scriptsCharges.has(fichier)){
     const script=document.createElement("script");
-    script.src=new URL(fichier+"?v=139",document.baseURI).href;
+    script.src=new URL(fichier+"?v=140",document.baseURI).href;
     scriptsCharges.set(fichier,new Promise((resolve,reject)=>{
       script.onload=resolve;
       script.onerror=()=>{scriptsCharges.delete(fichier);script.remove();reject(Error("Chargement impossible. Réessaie."))};
@@ -47,7 +47,7 @@ function chargerModule(fichier){
   }
   return scriptsCharges.get(fichier);
 }
-async function refreshAdmin(){
+async function refreshAdmin(rubrique){
   if(!db||stockageJeux.uid!==ADMIN_ID){
     $("adminStatus").textContent="Réservé au propriétaire du site.";
     return;
@@ -56,9 +56,9 @@ async function refreshAdmin(){
   $("adminStatus").textContent="Chargement…";
   try{
     await chargerModule("portail/admin/administration.js");
-    if(!$("admin").open)return;
+    if($("admin").hidden||!$("centre139").open||rubrique&&$("admin").dataset.page!==rubrique)return;
+    rubriqueAdmin($("admin").dataset.page);
     $("adminStatus").textContent="";
     await afficherAdministration();
   }catch{ $("adminStatus").textContent="Administration indisponible. Ferme et rouvre le panneau." }
 }
-if($("ouvrirAdmin131"))$("ouvrirAdmin131").hidden=stockageJeux.uid!==ADMIN_ID;

@@ -96,7 +96,7 @@ $("toutOuvrir").onclick = async () => {
         return adminStatus("Connexion admin requise.");
     }
     basculerLibre(!modeLibre);
-    $("admin").close();
+    $("centre139").close();
     if (modeLibre) $("mathProgressHome").click();
   } catch {
     adminStatus("Connexion impossible. Réessaie.");
@@ -173,23 +173,19 @@ async function afficherAdministration() {
       }),
   );
 }
-document.querySelectorAll("[data-tab]").forEach(
-  (b) =>
-    (b.onclick = () => {
-      document.querySelectorAll("[data-tab]").forEach(t=>t.setAttribute("aria-pressed",String(t===b)));
+function rubriqueAdmin(idCible){
       $("conseil129").textContent=({
         direct:"Regarde les connexions, les salons et les signalements. Programme aussi la maintenance et les fêtes.",
         catalog:"Organise le catalogue ou lance le mode libre pour essayer les jeux.",
         profilsAdmin:"Trouve un joueur pour gérer son compte, lui offrir un cadeau ou laisser un mémo privé.",
         messages:"Trie les idées et les bugs envoyés par les joueurs.",
         options:"Choisis le décor et vérifie le calendrier ou les notifications."
-      })[b.dataset.tab];
+      })[idCible];
       for (let id of ["catalog", "messages", "options", "profilsAdmin","direct"])
-        $(id).hidden = id !== b.dataset.tab;
-      if(b.dataset.tab==="direct")window.actualiserActifs();
-      if(b.dataset.tab==="profilsAdmin") chargerProfils();
-    }),
-);
+        $(id).hidden = id !== idCible;
+      if(idCible==="direct")window.actualiserActifs();
+      if(idCible==="profilsAdmin") chargerProfils();
+}
 $("adminSearch").oninput = renderAdminGames;
 $("adminView").onchange = renderAdminGames;
 $("addGame").onclick = () => editGame();
@@ -215,7 +211,7 @@ $("logout").onclick = async () => {
   await fetchGames();
   refreshAdmin();
 };
-$("adminFilter").onchange = refreshAdmin;
+$("adminFilter").onchange = ()=>refreshAdmin();
 $("gameForm").onsubmit = async (e) => {
   e.preventDefault();
   let f = e.target,
@@ -275,7 +271,7 @@ async function chargerProfils(){
   const zone=$("listeProfils");
   zone.textContent="Chargement…";
   const {data,error}=await db.rpc("arcade_annuaire");
-  if(numero!==lectureAnnuaire||!$("admin").open)return;
+  if(numero!==lectureAnnuaire||$("admin").hidden)return;
   if(error) {zone.textContent="Annuaire indisponible. Réessaie.";return;}
   function afficher(){
     const filtre=norm($("filtreProfil").value);

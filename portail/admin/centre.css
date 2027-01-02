@@ -49,3 +49,19 @@
  .stats139{grid-template-columns:repeat(2,1fr)}
  #centre139 .c139{padding:12px}
 }
+#centre139 [hidden]{display:none!important}
+#centre139 :is(#admin,#arbitrage){width:auto;height:auto;max-height:none;overflow:auto;overscroll-behavior:contain;padding:20px}
+#centre139 .g140{flex:none;padding:15px 12px 5px;color:#92b3dc;letter-spacing:.08em;font-size:.73rem;text-transform:uppercase}
+#centre139 #nav139 button[aria-current]{background:#a6f0d7;color:#10271c;font-weight:700}
+#centre139 #admin :is(#conseil129,#adminStatus){margin-bottom:14px;color:#bac9df}
+#centre139 #admin :is(.adminItem,details),#dossiersModeration article{padding:14px;margin:12px 0;background:#141f35;border:1px solid #344360;border-radius:14px}
+#centre139 #admin :is(button,input,select){margin-block:3px}
+#centre139 #admin summary{cursor:pointer;font-weight:650}
+#centre139 #admin :is(#adminGames,.adminToolbar){gap:10px}
+#centre139 #admin input[type=checkbox]{min-height:0}
+@media(max-width:720px){
+ #centre139 .g140{align-self:center;padding:0 6px;border-left:1px solid #405072}
+ #centre139 #nav139 button{white-space:nowrap}
+ #centre139 :is(#admin,#arbitrage){padding:12px}
+ #centre139 #grade140{display:none}
+}

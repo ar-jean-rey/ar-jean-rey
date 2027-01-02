@@ -1,6 +1,6 @@
 (()=>{
  if(!db||!stockageJeux.uid)return;
- const panneau=$('arbitrage'),liste=$('dossiersModeration'),etat=$('avisArbitre');
+ const liste=$('dossiersModeration'),etat=$('avisArbitre');
  let admin=false;
  async function action(acte,ref='',note=''){
   const {data,error}=await db.rpc('arbitrage',{acte,ref:String(ref),note});
@@ -11,9 +11,9 @@
   if(document.hidden)return;
   try{
    const d=await action('info');admin=d.admin;
-   $('ouvrirArbitrage').hidden=!d.staff;
+
    $('annonce').textContent=d.annonce||'';$('annonce').hidden=!d.annonce
-  }catch{$('ouvrirArbitrage').hidden=true}
+  }catch{}
  }
  info();setInterval(info,120000);
  window.actionAmi=(a,ligne)=>{
@@ -37,7 +37,7 @@
  };
  window.gererSalons=(profil,carte)=>{
   const choix=el('select','');choix.setAttribute('aria-label','Gestion des salons');
-  for(const [v,t] of Object.entries({pause:'Suspendre les salons 24 h',retablir:'Rétablir les salons',nommer:'Nommer modérateur',retirer:'Retirer la modération'}))choix.add(new Option(t,v));
+  for(const [v,t] of Object.entries({pause:'Suspendre les salons 24 h',retablir:'Rétablir les salons'}))choix.add(new Option(t,v));
   carte.append(choix,button('Appliquer',async()=>{
    if(!confirm(choix.selectedOptions[0].textContent+' · '+profil.pseudo+' ?'))return;
    try{await action(choix.value,profil.joueur);adminStatus('Action enregistrée.')}
@@ -69,5 +69,5 @@
    for(const j of d.historique||[])liste.append(el('p',new Date(j.envoi).toLocaleString('fr')+' · '+j.action+' · '+(j.auteur||'').slice(0,8)+(j.cible?' → '+j.cible.slice(0,8):'')))
   }catch(e){etat.textContent=e.message}
  }
- $('ouvrirArbitrage').onclick=()=>{panneau.showModal();charger()};
+ window.archives140=charger;
 })();

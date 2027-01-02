@@ -16,9 +16,7 @@
     $("compteEntree").hidden = !!s.uid || !db;
     const url = new URL(location.href);
     if (url.searchParams.has("aide") && s.uid===ADMIN_ID) {
-      $("admin").showModal();
-      $("aideAdmin").open=true;
-      refreshAdmin();
+      window.aideComptes140?.();
       return;
     }
     const id = url.searchParams.get("jeu");

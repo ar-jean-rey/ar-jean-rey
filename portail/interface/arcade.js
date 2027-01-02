@@ -57,7 +57,7 @@ function libelleActifs(id){
   return n+(n===1?" joueur en jeu":" joueurs en jeu");
 }
 function tableauDirect(){
-  if($("direct").hidden||!$("admin").open)return;
+  if($("direct").hidden||$("admin").hidden)return;
   const liste=games.filter(g=>g.dossier&&norm(g.name).includes(norm($("filtreDirect").value)));
   liste.sort((a,b)=>(totauxActifs?.[b.dossier]||0)-(totauxActifs?.[a.dossier]||0)||a.name.localeCompare(b.name,"fr"));
   const total=liste.reduce((n,g)=>n+(totauxActifs?.[g.dossier]||0),0);
