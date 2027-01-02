@@ -261,6 +261,7 @@
   for(const g of games.filter(g=>capacitesClub[g.dossier]&&!g.hidden&&!g.deleted_at).sort((a,b)=>a.name.localeCompare(b.name,'fr')))
    choice.add(new Option(g.name+' · '+capacitesClub[g.dossier]+' max',g.dossier));
   choice.value=id;if(!choice.value)choice.selectedIndex=0;
+  body.append(choice,hint);
   const quick=button(friend?'Inviter '+friend.pseudo:'Partie rapide',()=>act(friend?'creer':'rapide',choice.value,friend?.id));
   quick.className='principal';
   async function refresh(){
