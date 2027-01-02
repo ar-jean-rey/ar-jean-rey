@@ -22,9 +22,9 @@
     <script defer src="jeux/commun/calendrier.js?v=135"></script>
     <script defer src="profils.js?v=135"></script>
     <script defer src="accueil-jeux.js?v=135"></script>
-    <script defer src="script.js?v=135"></script>
+    <script defer src="script.js?v=139"></script>
     <script defer src="portail/interface/sons.js?v=135"></script>
-    <script defer src="portail/catalogue.js?v=136"></script>
+    <script defer src="portail/catalogue.js?v=139"></script>
     <script defer src="portail/interface/arcade.js?v=135"></script>
     <script defer src="portail/interface/saisons.js?v=135"></script>
     <script defer src="jeux/commun/paliers.js?v=135"></script>
@@ -32,15 +32,17 @@
     <script defer src="portail/compte/compte.js?v=138"></script>
     <script defer src="portail/compte/progression.js?v=135"></script>
     <script defer src="portail/compte/classements.js?v=135"></script>
-    <script defer src="portail/compte/joueurs.js?v=138"></script>
+    <script defer src="portail/compte/joueurs.js?v=139"></script>
     <script defer src="portail/admin/cadeaux.js?v=135"></script>
       <link rel="stylesheet" href="jeux/commun/club/club.css?v=135">
     <link rel="stylesheet" href="portail/club.css?v=137">
-    <script defer src="portail/club.js?v=137"></script>
-    <script defer src="portail/admin/moderation.js?v=135"></script>
-    <script defer src="portail/social.js?v=135"></script>
+    <script defer src="portail/club.js?v=139"></script>
+    <script defer src="portail/admin/moderation.js?v=139"></script>
+    <script defer src="portail/social.js?v=139"></script>
     <script defer src="portail/sport.js?v=135"></script>
-    <script defer src="portail/plus.js?v=136"></script>
+    <script defer src="portail/plus.js?v=139"></script>
+    <link rel="stylesheet" href="portail/admin/centre.css?v=139">
+    <script defer src="portail/admin/centre.js?v=139"></script>
   </head>
   <body class="avantProfil">
     <div id="seasonDecor" aria-hidden="true"></div>
@@ -89,7 +91,8 @@
         <p id="seasonSubtitle"></p>
         <div><button id="decouvrir">Découvrir les jeux</button><button id="random">Aléatoire</button></div>
       </section>
-      <p id="annonce" hidden></p><button id="ouvrirArbitrage" hidden>Modération</button>
+      <button id="centreBtn" hidden>Aide et notifications</button> <span id="rang139" class="tag139"></span>
+      <p id="annonce" hidden></p><button id="ouvrirArbitrage" hidden>Archives de modération</button>
       <dialog id="arbitrage" aria-label="Modération"><div class="enteteMenu"><h2>Modération</h2><button data-close>Fermer</button></div><p role="status" id="avisArbitre"></p><div id="dossiersModeration"></div></dialog>
       <dialog id="chat127" aria-label="Chat entre amis">
         <div class="enteteMenu"><h2>Chat</h2><button data-close>Fermer</button></div>
@@ -227,6 +230,7 @@
       <button type="button" id="profilSauver" hidden>Jouer</button>
       </div>
       <button id="mesCadeaux" hidden>Mes cadeaux</button>
+      <button type="button" id="aide139" hidden>Aide, notifications et recours</button>
       <button id="secretProfil" hidden type="button">Changer mon mot de passe</button>
 
       <p role="status" id="etatLocal"></p><button id="retenterProfil" hidden>Réessayer la synchronisation</button>
@@ -499,6 +503,11 @@
       <div id="mathProgressList"></div>
       </details>
       <button id="mathProgressClose">Fermer</button>
+    </dialog>
+    <dialog id="centre139" aria-labelledby="titre139">
+      <div class="head139"><h2 id="titre139">Modération</h2><button id="maj139">Actualiser</button><button id="fermer139" aria-label="Fermer">×</button></div>
+      <div id="nav139" role="navigation" aria-label="Rubriques"></div>
+      <section id="page139"></section><div id="etat139" role="status"></div>
     </dialog>
   </body>
 </html>

@@ -370,6 +370,7 @@ function sortieConfirmee(){
   return confirm("Quitter cette partie ?");
 }
 function openGame(g) {
+  if(window.entree139?.()===false)return;
   if(g?.maintenance)return toast("Jeu en maintenance.");
   if(window.maintenanceActive===true&&stockageJeux.uid!==ADMIN_ID)return toast("Maintenance en cours. Réessaie plus tard.");
   if (!stockageJeux.uid || document.body.classList.contains("avantProfil")) return;
@@ -467,8 +468,8 @@ function loadFrame() {
     $("dismissLoad").hidden = false;
   }, 12000);
 }
-function closeGame() {
-  if (!current || !sortieConfirmee()) return;
+function closeGame(force=false) {
+  if (!current || (force!==true&&!sortieConfirmee())) return;
   record();
   current = null;
   window.majPresence?.();

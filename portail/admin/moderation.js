@@ -19,6 +19,7 @@
  window.actionAmi=(a,ligne)=>{
   const texte=el('small','');
   ligne.append(button('Signaler',async()=>{
+   if(window.signal139)return window.signal139(a.id);
    const raison=prompt('Motif du signalement, sans information personnelle');
    if(!raison?.trim())return;
    try{await action('signaler',a.id,raison);texte.textContent='Signalement transmis.'}

@@ -176,6 +176,7 @@
    await api('reaction',id,m.id+':'+v);menu.open=false;lus128(id)
   })),button('Répondre',()=>{texte.value='« '+m.message.slice(0,45)+' » ';texte.focus();menu.open=false})));
   if(!m.moi)menu.append(action('Signaler',async()=>{
+   if(window.signal139){menu.open=false;return window.signal139(id,m.id)}
    if(confirm('Signaler ce message à l’administrateur ?')){await api('signaler',id,String(m.id));menu.open=false;toast('Message signalé')}
   }));
   bloc.append(resume,menu)
@@ -205,4 +206,3 @@
   const l=await api('journal');pagePlus('Messages des équipes',...l.map(m=>message(m.nom+' → '+m.destinataire+' · '+m.message)))
  })))
 })();
-

@@ -401,6 +401,7 @@
           if(!db) { $("compteEntree").hidden=false; $("compteEntree").textContent="Réessayer"; $("compteEntree").onclick=()=>location.reload(); }
           return;
         }
+        if(window.pret139 && !(await window.pret139())){etat.textContent="Consulte le centre d’aide avant de jouer.";return}
         etat.textContent="";
       } catch {
         etat.textContent="Vérifie ta connexion puis réessaie.";
@@ -418,6 +419,7 @@
       $("choisirPhoto").focus();
       return;
     }
+    if(window.profil139?.(snapshot,profilDistant?.snapshot)===false){etat.textContent="Modifie ton pseudo ou consulte les mesures dans Aide.";return}
     if(synchro){
       if(attente && entree() && read(cleAttente,null)?.id===attente.id &&
          normaliser(attente.profil)===normaliser(snapshot) && save("profilPublic",snapshot)){

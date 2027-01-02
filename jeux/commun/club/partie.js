@@ -541,6 +541,6 @@ function partieClub(root,id,options={}){
   document.addEventListener('visibilitychange',()=>{if(document.hidden){save();old=0}})
  }
  controls();paint();raf=requestAnimationFrame(frame);
- return {stop(){keys.abort();cancelAnimationFrame(raf)},set(v){if(v?.id===id&&v.n===net.noms.length&&v.t>=s.t&&(id!=='mini-foot'||v.team?.length===14)&&(id!=='flotte'||v.ready))s=v},move:(i,x,y,cmd,power)=>engine.input(s,i,x,y,cmd,power),get state(){return s}}
+ return {pauseModo(v){if(net&&paused!==!!v){paused=!!v;held.clear();cancel();controls();paint()}},stop(){keys.abort();cancelAnimationFrame(raf)},set(v){if(v?.id===id&&v.n===net.noms.length&&v.t>=s.t&&(id!=='mini-foot'||v.team?.length===14)&&(id!=='flotte'||v.ready))s=v},move:(i,x,y,cmd,power)=>!paused&&engine.input(s,i,x,y,cmd,power),get state(){return s}}
 }
 if(typeof confortJeu!=="undefined"&&document.getElementById('match'))partieClub(document.getElementById('match'),confortJeu.id);

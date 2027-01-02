@@ -61,4 +61,6 @@ with sync_playwright() as pw:
     pages[0].locator('.reactions125 output').filter(has_text='Revanche ?').wait_for()
     assert not errors,errors
     print('Morpion terminé avec spectateur après reconnexion : même vainqueur')
+    from centre139 import verifier_centre
+    verifier_centre(browser,ROOT)
     browser.close()

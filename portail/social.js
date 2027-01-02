@@ -41,7 +41,7 @@
   if(!id||!chat.open||document.hidden)return;
   if(enCours.has(id))return;
   const s=++seq;
-  if(envoyer){if(!contenu)return;enCours.add(id);$('envoi127').disabled=true}
+  if(envoyer){if(!contenu||window.chatPrive139?.(contenu)===false)return;enCours.add(id);$('envoi127').disabled=true}
   try{
    const data=await appel(envoyer?'dire':'lire',id,envoyer?contenu:'');
    if(envoyer){
@@ -50,7 +50,7 @@
    }
    if(s!==seq||!chat.open||id!==choix.value)return;
    if(envoyer){texte.focus();dernier=0}
-   const fin=data.at(-1)?.id||-1;
+   const fin=JSON.stringify(data.map(m=>[m.id,m.message]));
    if(dernier!==fin){messages(fil,data);window.filtrerChat?.();dernier=fin}
    etat.textContent='';
    window.lus128?.(id);if(nonlus.includes(id))actualiser()

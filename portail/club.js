@@ -47,7 +47,9 @@
    if(!games.some(g=>g.dossier===data.jeu&&!g.hidden&&!g.deleted_at))throw Error('Jeu indisponible');
    if(!room&&games.some(g=>g.dossier===data.jeu&&g.maintenance)&&!data.manche)throw Error('Jeu en maintenance.');
    if(data.moi>=0)sessionStorage.setItem(key,data.code);
+   status.textContent=[data.pauseModo?'Pause de modération':'',data.verrou?'Salon verrouillé':'',data.avisModo].filter(Boolean).join(' · ');
    if(room&&room.manche===data.manche&&room.code===data.code&&room.noms.length===data.noms.length&&room.jeu===data.jeu&&room.canal===data.canal&&room.places===data.places&&JSON.stringify(room.noms)===JSON.stringify(data.noms)){
+    room.pauseModo=data.pauseModo;room.avisModo=data.avisModo;match?.pauseModo?.(data.pauseModo);
     if(!data.manche)room.rafraichir?.();
     return
    }
@@ -64,10 +66,11 @@
      }
    }
    stop();room=data;
-   if(data.manche)launch(data);else lobby(data);
+   if(data.manche){launch(data);match?.pauseModo?.(data.pauseModo)}else lobby(data);
    timer=setInterval(()=>act(action==='suivre'?'suivre':data.moi<0?'regarder':'voir'),data.manche?5000:2000)
   }catch(e){
    if(t!==token)return;
+   if(room&&/introuvable|expiré|suspendu|suspendus/.test(e.message)){sessionStorage.removeItem(key);reset();modal.close();toast(e.message);return}
    if(action==='suivre'&&e.message.includes('expiré')){modal.close();return}
    if(e.message.includes('expiré')||e.message.includes('complet')||e.message.includes('suspendus')||e.message.includes('refusé')){
     sessionStorage.removeItem(key);ouvrirClub(room?.jeu);
@@ -174,7 +177,7 @@
   const seat=r.moi,host=!seat,hidden=['memory','flotte','croquis'].includes(r.jeu);
   const senders=[],buffer=[];
   let last=0,saved=0,sendMove,received=Date.now();
-  function receive({s}){if(room===r&&s?.id===r.jeu&&s.players?.length===r.noms.length){match?.set(s);received=Date.now();status.textContent=''}}
+  function receive({s}){if(room===r&&s?.id===r.jeu&&s.players?.length===r.noms.length){match?.set(s);received=Date.now();if(!r.pauseModo&&!r.avisModo)status.textContent=''}}
   if(host){
    senders.push([-1,channel(r.canal,'vide',()=>{})]);
    r.clefs.forEach((id,i)=>{
@@ -249,6 +252,7 @@
   }catch(e){status.textContent=e.message}
  }
  window.ouvrirClub=(id='dames',friend)=>{
+  if(window.entree139?.()===false)return;
   reset();if(!modal.open)modal.showModal();
   body.append(row(el('h2','Multijoueur'),button('Fermer',()=>modal.close())));
   if(!db||!uid){status.textContent='Connecte-toi à ton compte pour jouer en ligne.';return}
