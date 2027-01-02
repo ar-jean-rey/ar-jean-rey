@@ -29,10 +29,10 @@
     <script defer src="portail/interface/saisons.js?v=135"></script>
     <script defer src="jeux/commun/paliers.js?v=135"></script>
     <script defer src="jeux/commun/trophees.js?v=135"></script>
-    <script defer src="portail/compte/compte.js?v=136"></script>
+    <script defer src="portail/compte/compte.js?v=138"></script>
     <script defer src="portail/compte/progression.js?v=135"></script>
     <script defer src="portail/compte/classements.js?v=135"></script>
-    <script defer src="portail/compte/joueurs.js?v=135"></script>
+    <script defer src="portail/compte/joueurs.js?v=138"></script>
     <script defer src="portail/admin/cadeaux.js?v=135"></script>
       <link rel="stylesheet" href="jeux/commun/club/club.css?v=135">
     <link rel="stylesheet" href="portail/club.css?v=137">
@@ -465,10 +465,11 @@
           <button>Se connecter</button>
           <button type="button" id="versInscription">Créer un compte</button>
         </form>
-        <div id="choixRecuperation"><h3>Mot de passe oublié ?</h3>
-        <p>Indique ton e-mail ci-dessus. Reçois un lien ou demande de l’aide à l’admin.</p>
-        <button id="oubli" type="button">Demander à l’admin</button>
-        <button id="lienDirect" type="button">Recevoir un lien par e-mail</button></div>
+        <div id="choixRecuperation">
+          <h3>Tu n’arrives pas à te connecter ?</h3>
+          <p>Indique l’adresse de ton compte ci-dessus pour demander de l’aide.</p>
+          <button id="oubli" type="button">Demander à l’admin</button>
+        </div>
         <button id="changerSecret" type="button" hidden>Changer mon mot de passe</button>
         <form id="modifierSecret" hidden>
           <label id="champActuel">Mot de passe actuel<input name="actuel" type="password" autocomplete="current-password" required></label>

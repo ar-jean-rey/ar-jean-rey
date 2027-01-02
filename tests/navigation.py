@@ -53,7 +53,9 @@ async def run():
             assert 'photo' in await form.inner_text('#etatLocal')
             await form.fill('#nouvelEmail','')
         await form.click('#compteEntree')
-        assert await form.locator('#lienDirect').is_visible()
+        assert await form.locator('#oubli').is_visible()
+        assert await form.locator('#lienDirect').count()==0
+        assert await form.locator('#connexion button[type=button]').is_visible()
         await form.keyboard.press('Escape')
         await form.evaluate("()=>chargerModule('portail/admin/administration.js')")
         assert await form.evaluate("typeof afficherAdministration==='function'")

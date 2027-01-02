@@ -376,7 +376,10 @@
         try{localStorage.setItem("arcade.inscription."+data.user.id,JSON.stringify({profil:profile,expire:Date.now()+86400000}))}catch{}
       }
       if(data.session){location.reload();return}
-      etat.textContent="Vérifie tes e-mails pour confirmer ton compte. Si tu as déjà un compte, connecte-toi.";
+      $("connexion").elements.email.value=mail.value.trim();
+      $("compte").showModal();
+      $("etatCompte").textContent="Essaie de te connecter ou demande de l’aide à l’admin.";
+      $("connexion").elements.password.focus();
     }catch(e){
       etat.textContent=e.status===429?"Attends un peu avant de réessayer.":e.code==="weak_password"?"Choisis un mot de passe plus fort.":"Création impossible. Vérifie ton adresse ou connecte-toi.";
     }finally{

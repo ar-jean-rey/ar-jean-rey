@@ -56,7 +56,7 @@
     afficher(session);
     $("oubli").hidden = !!session;
     $("choixRecuperation").hidden=!!session;
-    $("lienDirect").hidden=!!session;
+
     if (event === "PASSWORD_RECOVERY") {
       edition(true, true);
     }
@@ -64,35 +64,18 @@
   $("oubli").onclick = async () => {
     const email=formulaire.elements.email;
     if (!email.reportValidity()) return;
-    if (!confirm("Demander à l’admin de réinitialiser ton mot de passe ?")) return;
+    if (!confirm("Envoyer une demande d’aide à l’admin pour ce compte ?")) return;
     $("oubli").disabled=true;
     try {
       const {error}=await db.functions.invoke("arcade-aide",{body:{email:email.value.trim()}});
       if(error) throw error;
-      etat.textContent="Si ce compte est vérifié, l’admin recevra ta demande. Surveille tes e-mails.";
+      etat.textContent="Si ce compte existe, l’admin recevra ta demande.";
     } catch {
-      etat.textContent="Demande impossible. Essaie le lien direct.";
+      etat.textContent="Demande impossible. Réessaie dans quelques instants.";
     } finally {
       $("oubli").disabled=false;
-      $("lienDirect").hidden=false;
+
     }
-  };
-  $("lienDirect").onclick = async () => {
-    const email = formulaire.elements.email;
-    if (!email.reportValidity()) return;
-    if($("lienDirect").disabled)return;
-    $("lienDirect").disabled=true;
-    try {
-      const { error } = await db.auth.resetPasswordForEmail(
-        email.value.trim(),
-        { redirectTo: new URL("./", location.href).href },
-      );
-      etat.textContent = error
-        ? "Envoi impossible. Vérifie ton adresse et réessaie plus tard."
-        : "Si ce compte existe, un lien sera envoyé par e-mail.";
-    } catch (e) {
-      etat.textContent = "Envoi impossible. Vérifie ta connexion.";
-    } finally { $("lienDirect").disabled=false; }
   };
   secret.onsubmit = async (e) => {
     e.preventDefault();
@@ -143,9 +126,9 @@
     } catch (e) {
       etat.textContent =
         e.code === "invalid_credentials"
-          ? "E-mail ou mot de passe incorrect."
+          ? "E-mail ou mot de passe incorrect. Réessaie ou demande de l’aide à l’admin."
           : e.code === "email_not_confirmed"
-            ? "Confirme ton adresse e-mail avant de te connecter."
+            ? "Connexion impossible. Clique sur « Demander à l’admin »."
             : "La demande a échoué. " + e.message;
     } finally {
       boutons.forEach((b) => (b.disabled = false));
