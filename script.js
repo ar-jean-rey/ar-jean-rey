@@ -11,6 +11,8 @@ const db = supabaseReady
   ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
   : null;
 
+async function verifierCompte(){return db?.auth.getUser()}
+
 const $ = (id) => document.getElementById(id),
   read = (k, d) => {
     try {
@@ -127,12 +129,35 @@ function etapesJeu(texte){
   const phrases=(texte||"").trim().split(/(?<=[.!?])\s+(?=[A-ZÀ-Ü0-9])/);
   return phrases.length<2 ? phrases[0] : phrases.map((p,i)=>(i+1)+". "+p).join("\n");
 }
+let populaires135=[],lecture135=0;
+async function tendancesJeux(choix=null){
+  if(!db || !stockageJeux.uid)return;
+  const n=++lecture135;
+  try {
+    const {data,error}=await db.rpc("recherches135",{choix});
+    if(error || n!==lecture135 || !Array.isArray(data))return;
+    populaires135=data;
+    suggestions135(filtered());
+  } catch { /* Le catalogue reste utilisable hors réseau. */ }
+}
+function suggestions135(liste){
+  const rang=g=>{const i=populaires135.indexOf(g.dossier);return i===-1?99:i};
+  const jeux=liste.slice().sort((x,y)=>rang(x)-rang(y)).slice(0,8);
+  $("suggestionsJeux").replaceChildren(...jeux.map(g=>
+    new Option(rang(g)<8?"Tendance n° "+(rang(g)+1)+" · 7 jours":g.name,g.name)));
+}
+$("search").addEventListener("focus",()=>tendancesJeux());
 function presenter(g){
   if(!g) return toast("Aucun jeu disponible");
   if(g.dossier && (!objectifsJeux[g.dossier] || !paliersJeux[g.dossier]))
     return toast("Mise à jour des trophées en cours. Recharge la page dans un instant.");
   const guide=guidesJeux[g.dossier]||[g.controls||"Ouvre le jeu pour découvrir les commandes.",""];
   $("titreJeu").textContent=g.name;
+  const symbole=({"mini-foot":"⚽",doodle:"🚀",fish:"🐟",puzzle:"🧩","tower-defence":"🏰","block-blast":"🟪","candy-crush":"🍬",basket:"🏀",billard:"🎱",echecs:"♟️","jeu-de-voiture":"🏎️",taupe:"🐹",snake:"🐍","clash-royal":"🛡️"})[g.dossier] ||
+    ({Sport:"🏆",Puzzle:"🧩",Arcade:"🕹️",Réflexion:"💡"})[g.cat] || "🎮";
+  $("motifJeu").textContent=[symbole,"✦",symbole,"✧",symbole,"✦",symbole].join("  ");
+  if(g.dossier && $("search").value.trim() && filtered().some(x=>x.url===g.url))
+    tendancesJeux(g.dossier);
   $("typeJeu").textContent=g.cat;
   $("butJeu").textContent=guide[0];
   $("commandesJeu").textContent=guide[1];
@@ -282,7 +307,7 @@ function render() {
       page==="Favoris"?"Utilise le cœur pour ajouter un jeu à tes favoris.":
       page==="Récents"?"Tes dernières parties apparaîtront ici.":"Aucun jeu disponible.";
   }
-  $("suggestionsJeux").replaceChildren(...a.slice(0,8).map(g=>new Option(g.name,g.name)));
+  suggestions135(a);
   $("recent").replaceChildren();
   if (page === "Accueil" && cat === "Tous" && !$("search").value) {
     let r = recent
@@ -347,7 +372,7 @@ function sortieConfirmee(){
 function openGame(g) {
   if(g?.maintenance)return toast("Jeu en maintenance.");
   if(window.maintenanceActive===true&&stockageJeux.uid!==ADMIN_ID)return toast("Maintenance en cours. Réessaie plus tard.");
-  if (document.body.classList.contains("avantProfil")) return;
+  if (!stockageJeux.uid || document.body.classList.contains("avantProfil")) return;
   if (!g) return toast("Aucun jeu disponible");
   if (current) {
     if (!sortieConfirmee()) return;
@@ -654,6 +679,12 @@ async function amis(action="liste",parametre=""){
     if(a.etat!=="ami"||confirm("Retirer "+a.pseudo+" de tes amis ?"))amis("retirer",a.id)
    }));
    window.actionAmi?.(a,ligne);if(a.etat==="ami")window.compare128?.(a,ligne);
+   if(a.etat==="ami"){
+    const plus=el("details"),titre=el("summary","Plus");
+    plus.append(titre);
+    for(const b of ligne.querySelectorAll("button"))if(!["Inviter","Chat","Rejoindre"].includes(b.textContent))plus.append(b);
+    ligne.append(plus);
+   }
    ligne.dataset.nom=norm(a.pseudo);$("amisListe").append(ligne)
   }
   $("filtreAmis127").value="";$("club").hidden=false;$("demande").reset();

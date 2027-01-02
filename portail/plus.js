@@ -11,12 +11,16 @@
   b.onchange=()=>{opts[k]=k==='taille'?b.value:b.checked;save('options128',opts);appliquer()}
  }
  appliquer();
- $('partager128').onclick=async()=>{
+ $('partager128').onclick=()=>{
   const url=new URL('./',location.href).href;
-  try{
-   if(navigator.share)await navigator.share({title:'ar-jean-rey',url});
-   else{await navigator.clipboard.writeText(url);toast('Lien copié')}
-  }catch(e){if(e.name!=='AbortError')prompt('Lien du site',url)}
+  const mail=el('a','Envoyer par e-mail','mail135');
+  mail.href='mailto:?subject='+encodeURIComponent('On joue ensemble ?')+'&body='+encodeURIComponent('Retrouve-moi sur ar-jean-rey !\n'+url);
+  pagePlus('Partager le site',mail,action('Copier le lien',async()=>{
+   try{await navigator.clipboard.writeText(url);statut.textContent='Lien copié.'}catch{statut.textContent=url}
+  }));
+  if(navigator.share)zone.append(action('Autres applications',async()=>{
+   try{await navigator.share({title:'ar-jean-rey',url})}catch(e){if(e.name!=='AbortError')statut.textContent=url}
+  }))
  };
  const panneau=el('dialog','');panneau.id='plus128';document.body.append(panneau);
  const titre=el('h2',''),zone=el('div',''),statut=el('p','');
@@ -94,9 +98,12 @@
   pagePlus('Défis',message('Joue au moins 30 secondes par jeu. Les défis se valident en quittant le jeu sur cet appareil.'),
    ...objectifs().map(([periode,but,prix,nom],i)=>{
     const barre=el('progress','');barre.max=but;barre.value=d[i]?.periode===periode?d[i].jeux.length:0;
-    return ligne(message(nom+' · '+barre.value+'/'+but+' jeux'),barre,message('+'+prix+' pièces'))
+    const carte=el('section','','defi135');
+    barre.setAttribute('aria-label',nom);
+    carte.append(el('strong',nom),el('b','+'+prix+' pièces'),barre,el('small',barre.value>=but?'Terminé ✓':barre.value+' sur '+but+' jeux'));
+    return carte
    }),message('Gains cumulés · '+d.prime+' pièces'),message('Chaque niveau rapporte 10 pièces. Bonus de 100 pièces tous les 10 niveaux.'));
-  if(uid){const c=await api('commun');statut.textContent='Ensemble sur 7 jours · '+c.jeux+' jeux visités · '+c.total+' visites'}
+  if(uid&&db){const c=await api('commun');if(zone.querySelector('.defi135')&&c)statut.textContent='Ensemble sur 7 jours · '+c.jeux+' jeux visités · '+c.total+' visites'}
  }));
  if(!uid||!db)return;
  api('perso').then(p=>{
@@ -197,76 +204,3 @@
  })))
 })();
 
-;(()=>{
- const {pagePlus,zone}=window.portail128;
- const rubriques=[
- ['Accueil',[
- ['Jeu du jour','Une nouvelle suggestion chaque jour. Clique sur son nom pour ouvrir la fiche.'],
- ['Pour toi','Des idées selon tes favoris et les catégories que tu lances souvent. Si tu débutes, tu vois une sélection du catalogue.'],
- ['Populaires','Les jeux les plus visités cette semaine. Le nombre sous un jeu indique combien de personnes jouent maintenant.'],
- ['Rechercher, filtrer, trier','Tape une partie du nom sans accent. Filtrer sert à choisir une catégorie ou un appareil. Trier change l’ordre des jeux. Les durées et difficultés sont indicatives.'],
- ['Favoris et récents','Appuie sur le cœur pour garder un jeu. Dans Favoris, En premier le met en tête. Récents reprend les derniers jeux ouverts.'],
- ['Découvrir, Aléatoire et Partager','Découvrir descend au catalogue. Aléatoire choisit un jeu. Partager envoie le lien du site ou le copie. Pour partager un salon, utilise son propre lien.']]],
- ['Compte et profil',[
- ['Créer un compte','1. Importe une photo ou un dessin.\n2. Entre ton pseudo, ton e-mail et un mot de passe de 8 caractères minimum.\n3. Clique sur Créer mon compte. Si tu reçois un e-mail de confirmation, ouvre le lien.'],
- ['Se connecter','Clique sur Se connecter. Utilise ton e-mail et ton mot de passe. Ton pseudo et tes résultats sont visibles dans les classements.'],
- ['Photo et cadre','Importe une image JPG, PNG ou WebP, puis règle le zoom et la position. Les cadres se débloquent avec les trophées. Enregistre pour garder ta photo.'],
- ['Bio et disponibilité','Ta bio est publique. Évite les coordonnées personnelles. Ne pas déranger coupe les alertes d’invitation sur cet appareil.'],
- ['Bannière et skins','La bannière colore ta carte de profil. Les skins changent ton apparence dans les jeux compatibles. Pendant une fête, le décor commun est prioritaire.'],
- ['Mot de passe oublié','Utilise le lien de la page de connexion. Garde ton mot de passe pour toi, même si on te le demande dans le chat.'],
- ['Déconnexion','Déconnexion ferme ta session ici. Déconnecter les autres appareils ferme les autres sessions du compte.']]],
- ['Trophées et pièces',[
- ['Trophées','Ouvre un jeu dans Trophées pour voir ses objectifs. Filtre par rareté ou cherche un nom. Suivre garde jusqu’à trois objectifs par jeu.'],
- ['Vitrine','Choisis jusqu’à cinq trophées gagnés à montrer sur ton profil. Retirer un trophée de la vitrine ne le supprime pas.'],
- ['Niveau et récompenses','Chaque groupe de dix trophées augmente ton niveau de profil. Consulte les récompenses pour voir les conditions et tes pièces.'],
- ['Défis','Joue au moins 30 secondes par jeu et quitte le jeu pour valider. Les défis du jour, de la semaine et du mois sont suivis sur cet appareil.'],
- ['Boutique','Regarde la couleur et le prix avant d’acheter avec tes pièces. Les couleurs débloquées restent disponibles.'],
- ['Code cadeau','1. Ouvre Profil puis Code cadeau.\n2. Entre le code reçu de l’admin pour obtenir des pièces.\nUn code fonctionne une fois par compte et expire après 30 jours.']]],
- ['Amis, chat et salons',[
- ['Ajouter un ami','Entre son code ami ou son pseudo exact. En cas de doublon, utilise le code. L’autre joueur doit accepter.'],
- ['Comparer et inviter','Comparer montre vos favoris communs et vos duels. Inviter crée un salon. Pour jouer ensemble, partage le code ou le lien.'],
- ['Chat','Choisis un ami puis écris ton message. Les options permettent de répondre, réagir ou signaler. La sourdine coupe les alertes de cette conversation.'],
- ['Chat d’équipe','Seuls les membres destinataires encore dans l’équipe et le propriétaire pour la modération peuvent lire ces messages. Actualiser récupère les nouveaux messages. Historique visible sur 30 jours.'],
- ['Bloquer ou signaler','Bloquer coupe le chat et les invitations. Signaler prévient la modération. Pour revenir sur un blocage, ouvre Amis puis Joueurs bloqués.'],
- ['Salon public ou privé','Le salon public est visible dans la liste. En privé, transmets le code uniquement aux personnes invitées. Regarder sert à suivre une partie en spectateur.'],
- ['Prêt, vote et lancement','Prêt indique que tu peux commencer. Les votes suggèrent un jeu. L’hôte choisit le jeu, les places et le moment du départ. Passer la main change l’hôte avant la partie.']]],
- ['Parties et réglages',[
- ['Jouer et reprendre','Jouer lance la partie. Reprendre apparaît si une partie compatible existe. Certains jeux relancent une manche en gardant les records.'],
- ['Menu en jeu','Ouvre Menu pour la pause, les options, le plein écran ou les commandes. Les choix varient selon le jeu. Retour quitte le jeu.'],
- ['Commandes','Choisis une touche puis appuie sur la lettre voulue. Sur téléphone, ajuste les boutons en portrait et en paysage séparément.'],
- ['Affichage','Thème et couleur changent le site hors fête. Taille du texte agrandit les menus. Réduire les animations limite les mouvements. Format de jeu ajuste la zone de jeu.'],
- ['Classements','Choisis un jeu, une mesure, les joueurs et une période. Recherche un pseudo et clique dessus pour voir les résultats publics. Le graphique suit les rangs observés sur ton appareil.'],
- ['Idées et bugs','Indique le jeu, ce que tu as fait et ce qui bloque. Pour un problème de connexion, choisis Bug de compte. Ne joins aucun mot de passe.']]]
- ];
- if(stockageJeux.uid&&stockageJeux.uid===ADMIN_ID)rubriques.push(['Administration',[
- ['Activité','Regroupe les joueurs présents, les salons, la fréquentation, les journaux et la modération. Une session courte dure moins de 15 secondes.'],
- ['Maintenance','Bloque temporairement les lancements. Vérifie si tu agis sur un seul jeu dans Jeux ou sur tout le site dans Activité.'],
- ['Jeux','Gère le nom, la catégorie, la visibilité et la corbeille du catalogue. Tout débloquer ouvre une session libre temporaire.'],
- ['Mode admin en jeu','1. Lance un jeu en solo et commence une manche.\n2. Ouvre Mode admin. Tape un mot pour retrouver la commande.\n3. Si un nombre est demandé, entre-le puis clique sur Appliquer. Sinon, clique directement sur le bouton.\nLes essais ne comptent pas pour les records. Quitte le jeu puis relance-le pour jouer normalement.'],
- ['Mini-golf · changer de piste','Dans Mode admin, cherche Piste. Entre 12 puis clique sur Appliquer. Les balles repartent du début de la piste 12.'],
- ['Football · changer de formation','Cherche Formation. Entre 4 puis clique sur Appliquer. Tu obtiens quatre défenseurs, un milieu et un attaquant. Le ballon revient au centre.'],
- ['Sudoku · changer de niveau','Cherche Niveau. Entre 6 puis clique sur Appliquer pour ouvrir la grille 6 avec trois vies.'],
- ['Cadeau ou essai ?','Pour offrir des pièces, ouvre Administration puis Profils et sélectionne le joueur. Les commandes du Mode admin modifient seulement ta partie de test.'],
- ['Profils','Recherche un pseudo pour gérer le compte. Créer et inviter envoie un lien. Le joueur choisit son mot de passe. Vérifie le compte sélectionné avant toute suppression.'],
- ['Note privée','Mémo réservé au propriétaire sur la fiche du joueur. Par exemple, « Bug de photo à vérifier ». Le joueur ne reçoit rien.'],
- ['Avertir et suspendre','Avertir ajoute un message visible dans le profil du joueur. Suspendre limite temporairement son accès.'],
- ['Cadeau ou code','Un cadeau cible un joueur. Un code peut être utilisé par plusieurs comptes, une fois chacun. Le montant va de 1 à 500 pièces.'],
- ['Suggestions','Trie les demandes envoyées par les joueurs et les problèmes de compte.'],
- ['Réglages et tests','Choisis un décor commun. Les aperçus servent à vérifier les fêtes et les notifications sans attribuer de trophée.']
- ]]);
- if($('guide129'))$('guide129').onclick=()=>{
-  const q=el('input',''),liste=el('div','','manuel129');
-  q.type='search';q.placeholder='Ex. code cadeau, foot, salon…';q.setAttribute('aria-label','Rechercher dans le guide');
-  const sections=[...rubriques,['Comment jouer',games.filter(g=>!g.hidden&&!g.deleted_at).map(g=>[g.name,guidesJeux[g.dossier] ? 'But du jeu — '+guidesJeux[g.dossier][0]+'\n'+etapesJeu(guidesJeux[g.dossier][1]) : 'Ce jeu s’ouvre sur un autre site.'])]];
-  function afficher(){
-   const mot=norm(q.value.trim());liste.replaceChildren();
-   for(const [nom,articles] of sections){
-    const l=articles.filter(([a,b])=>norm([nom,a,b].join(' ')).includes(mot));if(!l.length)continue;
-    const d=el('details','');d.open=!!mot;d.append(el('summary',nom));
-    for(const [a,b] of l)d.append(el('h3',a),el('p',b));liste.append(d)
-   }
-   if(!liste.childElementCount)liste.append(el('p','Aucun résultat. Essaie un autre mot.'))
-  }
-  q.oninput=afficher;afficher();pagePlus('Guide du site',q,liste)
- };
-})();

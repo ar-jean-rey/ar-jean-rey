@@ -30,7 +30,7 @@ button.on {
   outline: 2px solid #fff;
 }
 button:focus-visible {
-  outline: 3px solid #fbbf24;
+  outline: 3px solid #359bff;
 }
 h1 {
   margin: 8px;
@@ -85,7 +85,7 @@ h1 {
   background: #f43f5e;
 }
 .p2 i {
-  background: #fbbf24;
+  background: #359bff;
 }
 .new i {
   animation: fall 0.4s cubic-bezier(0.5, 0, 0.8, 1);

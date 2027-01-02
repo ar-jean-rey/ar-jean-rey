@@ -647,3 +647,6 @@ body {
     padding: 8px;
   }
 }
+#pane .grid:has([data-a="tog"]){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%}
+#pane .grid [data-a="tog"]{display:flex;flex-direction:column;justify-content:center;align-items:center;width:auto;height:auto;min-height:82px;aspect-ratio:auto;padding:6px 2px;border-radius:10px;overflow-wrap:anywhere;font-size:clamp(10px,2.65vw,13px)}
+#pane [data-a="tog"] small{display:block;color:inherit;font-weight:400;font-size:10px}

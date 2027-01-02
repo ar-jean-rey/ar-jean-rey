@@ -85,7 +85,7 @@ function partieClub(root,id,options={}){
  const name=i=>net?.noms[i]||(local?'Joueur '+(i+1):i?'Robot '+i:'Toi');
  const button=(label,fn)=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;get('footer').append(b);return b};
  let penalties=false;
- const debut=button(s.t?'Reprendre':'Jouer',()=>{regler128();if(id==='mini-foot'&&choix128!==undefined){s.choix128=choix128;engine.formation(s)}if(penalties)engine.penalty(s);started=true;canvas.focus();controls()});
+ const debut=button(s.t?'Reprendre':'Jouer',()=>{regler128();if(id==='mini-foot'&&choix128!==undefined){s.choix128=choix128;engine.formation(s)}if(penalties)engine.penalty(s);started=true;controls();canvas.focus()});
  let niveau=1;
  const stade=button('Terrain',()=>{s.stade=((s.stade||0)+1)%4;controls()});
  let choix128,cible128=0;
@@ -124,7 +124,13 @@ function partieClub(root,id,options={}){
  const pause=button('Pause',()=>{paused=!paused;confortJeu.etatPartie(paused);held.clear();cancel();pause.textContent=paused?'Reprendre':'Pause';save()});
  const again=button(net?me?'Demander une revanche':'Revanche':'Rejouer',()=>{if(net&&me>0)return root.dispatchEvent(new Event('demande127'));if(net)return options.again();guess=-1;const stade=s.stade;s=local?engine.start(id,2):fresh();if(id==='mini-foot')s.stade=stade;regler128();if(id==='mini-foot'&&choix128!==undefined){s.choix128=choix128;engine.formation(s)}if(penalties)engine.penalty(s);done=paused=false;msg.classList.remove('victoire127');confortJeu.etatPartie(false);cancel();held.clear();started=true;pause.textContent='Pause';save();controls()});
  const leave=button('Retour',()=>options.leave?.());
+ const motif=document.createElement('div');
+ motif.className='motif135';motif.setAttribute('aria-hidden','true');
+ const symbole=({'mini-foot':'⚽',basket:'🏀',billard:'🎱',badminton:'🏸','mini-golf':'⛳',bowling:'🎳',flechettes:'🎯',regate:'⛵',restaurant:'🍕',croquis:'🎨',robots:'🤖',dames:'🔴',flotte:'🚢'})[id]||'🎮';
+ motif.textContent=(symbole+'   ✦   ').repeat(9);
+ if(!net)root.prepend(motif);
  function controls(){
+  root.classList.toggle('depart135',!started);
   cible.hidden=started||id!=='flechettes'||!!s.t;
   for(const [b,k,nom] of [[four,'four','Cuisson'],[baskets,'baskets','Vitesse']]){
    b.hidden=!!net||id!=='restaurant'||started&&!done;

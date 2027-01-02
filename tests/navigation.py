@@ -70,6 +70,11 @@ async def run():
         await p.add_init_script("""localStorage['sb-woxljspqzqtzzkkypxdd-auth-token']=JSON.stringify({user:{id:'demo'}});localStorage['arcade.compte.demo.profilPublic']=JSON.stringify({pseudo:'Test',photo:document.createElement('canvas').toDataURL('image/jpeg')})""")
         await p.goto('https://test.local/')
         await p.click('#profilSauver')
+        assert await p.locator('#fiche').is_visible()
+        assert 'Connexion requise' in await p.inner_text('#etatLocal')
+        # Simulation du seul service d'identité pour ce test hors réseau.
+        await p.evaluate("verifierCompte = () => Promise.resolve({data:{user:{id:'demo'}}})")
+        await p.click('#profilSauver')
         await p.locator('#fiche').wait_for(state='hidden')
         await p.evaluate("()=>{retenirDecor('christmas');applySeason()}")
         await p.evaluate('''()=>{
@@ -77,21 +82,13 @@ async def run():
           if(current) throw Error('Maintenance');
           noterFin('mini-foot','Victoire');
           noterFin('mini-foot','Défaite');
-          document.getElementById('bilan125').open=true
         }''')
-        await p.locator('#cadres125 button').first.wait_for(state='attached')
+        assert not await p.locator('#bilan125,#guide129').count()
         assert not await p.locator('#historique125,#stats,#clearHistory,#eco128,#compact128').count()
         assert await p.locator('#home img').count()==1
         assert await p.locator('header #profilHaut + #partager128').count()==1
         assert await p.locator('#raccourcis #chatGauche129').count()==1
         assert await p.locator('#recent .jour129 + .choix129 .selection129').count()==2
-        await p.evaluate("document.getElementById('guide129').click()")
-        await p.fill('#plus128 input[type=search]','code cadeau')
-        assert '30 jours' in await p.inner_text('.manuel129')
-        await p.fill('#plus128 input[type=search]','badminton')
-        assert 'volant' in await p.inner_text('.manuel129')
-        await p.evaluate("document.getElementById('plus128').close()")
-        await p.evaluate("document.getElementById('bilan125').open=false")
         assert await p.locator('#accent').is_disabled()
         assert await p.locator('#theme').is_disabled()
         assert not await p.locator('#titreHaut,#titreEquipe,#styleTitre,#bonusTitre').count()
@@ -196,6 +193,7 @@ async def run():
         await frame.locator('#match canvas').click()
         await p.wait_for_function("()=>!!JSON.parse(localStorage['arcade.compte.demo.jeux.club.dames']||'null')?.game?.t",timeout=9000)
         await p.reload()
+        await p.evaluate("verifierCompte = () => Promise.resolve({data:{user:{id:'demo'}}})")
         await p.click('#profilSauver')
         await p.locator('#fiche').wait_for(state='hidden')
         await p.evaluate("""()=>{window.maintenanceActive=true;openGame(games[0]);if(current)throw Error('Maintenance inactive');delete window.maintenanceActive}""")
@@ -210,7 +208,7 @@ async def run():
         for jeu in ['2048','memory','pendu','invasion','casse-brique','jeu-de-voiture','tower-defence']:
             p=await page()
             p.on('pageerror',lambda e: errors.append(str(e)[:160]))
-            await p.add_init_script("""localStorage.setItem('arcade.decor','carnival');localStorage.profilPublic=JSON.stringify({pseudo:'Test',photo:document.createElement('canvas').toDataURL('image/jpeg')})""")
+            await p.add_init_script("""localStorage.setItem('arcade.decor','carnival');localStorage['sb-woxljspqzqtzzkkypxdd-auth-token']=JSON.stringify({user:{id:'demo'}});localStorage['arcade.compte.demo.profilPublic']=JSON.stringify({pseudo:'Test',photo:document.createElement('canvas').toDataURL('image/jpeg')})""")
             await p.goto('https://test.local/jeux/'+jeu+'/index.html',timeout=20000)
             await p.wait_for_function('id=>document.documentElement.dataset.mathGame===id',arg=jeu,timeout=14000)
             assert await p.evaluate("document.documentElement.dataset.season==='carnival'")
@@ -280,12 +278,25 @@ async def run():
             p=await page()
             errors=[]
             p.on('pageerror',lambda e: errors.append(str(e)[:120]))
-            await p.add_init_script("""localStorage.profilPublic=JSON.stringify({pseudo:'Test',photo:document.createElement('canvas').toDataURL('image/jpeg')})""")
+            await p.add_init_script("""localStorage['sb-woxljspqzqtzzkkypxdd-auth-token']=JSON.stringify({user:{id:'demo'}});localStorage['arcade.compte.demo.profilPublic']=JSON.stringify({pseudo:'Test',photo:document.createElement('canvas').toDataURL('image/jpeg')})""")
             await p.add_init_script("localStorage.setItem('arcade.decor','classic')")
             try:
                 await p.goto('https://test.local/jeux/'+name+'/index.html')
                 await p.wait_for_function('id=>document.documentElement.dataset.mathGame===id',arg=name)
                 assert await p.evaluate("""()=>Array.from(document.querySelectorAll('h1,h2,h3,button')).every(n=>getComputedStyle(n).textShadow==='none')""")
+                if name in ['block-blast','candy-crush','doodle']:
+                    await p.click({'block-blast':'#playBtn','candy-crush':'#welcome .on','doodle':'#play'}[name])
+                    for w,h in [(1280,720),(390,690),(760,390),(320,540)]:
+                        await p.set_viewport_size(dict(width=w,height=h))
+                        await p.wait_for_timeout(120)
+                        ext=await p.evaluate("""()=>[document.documentElement.scrollHeight-innerHeight,document.documentElement.scrollWidth-innerWidth]""")
+                        print("Plateau",name,w,h,ext,flush=True)
+                        if max(ext)>3:errors.append(f'plateau {w} {ext}')
+                    if name=='block-blast':
+                        await p.evaluate("""()=>{board.forEach(r=>r.fill(null));board[0].fill('#359bff');clearCompletedLines();if(board.flat().some(Boolean))throw Error('ligne non effacée')}""")
+                    await p.set_viewport_size(dict(width=1280,height=720))
+                    await p.reload()
+                    await p.wait_for_function('id=>document.documentElement.dataset.mathGame===id',arg=name)
                 if name=='memory':
                     await p.evaluate("""()=>{
                       const cartes=[...document.querySelectorAll('.card')];

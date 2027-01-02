@@ -10,22 +10,8 @@ const PELLET_COUNT = 260;
 const BOT_COUNT = 12;
 
 const DEFAULT_BOT_NAMES = [
-  "Atlas",
-  "Vega",
-  "Orion",
-  "Nova",
-  "Lyre",
-  "Mars",
-  "Neptune",
-  "Pluton",
-  "Triton",
-  "Titan",
-  "Callisto",
-  "Phobos",
-  "Io",
-  "Europe",
-  "Lune",
-  "Cérès",
+  "ShadowFox", "NovaRush", "Ghost", "Lynx", "NinjaMax", "PixelWave",
+  "Astra", "Blaze", "NightWolf", "Zenith", "IceStorm", "Vortex",
 ];
 
 function loadSavedNames() {
@@ -372,7 +358,7 @@ function update(dt) {
       cell.mergeTimer = Math.max(0, cell.mergeTimer - dt);
     }
     const r = massToRadius(cell.mass);
-    const baseSpeed = Math.max(2.1, 6.2 - r * 0.045) * (speedBoost ? 1.55 : 1);
+    const baseSpeed = 5.5 * (speedBoost ? 1.55 : 1);
     const dx = worldMouseX - cell.x;
     const dy = worldMouseY - cell.y;
     const dist = Math.hypot(dx, dy);
@@ -434,7 +420,7 @@ function update(dt) {
     }
 
     const r = massToRadius(bot.mass);
-    const spd = Math.max(1.8, 5.2 - r * 0.04);
+    const spd = 4.4;
     bot.x += Math.cos(bot.angle) * spd * dt * 60;
     bot.y += Math.sin(bot.angle) * spd * dt * 60;
 

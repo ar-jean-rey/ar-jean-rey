@@ -1513,3 +1513,48 @@ dialog input,dialog select{max-width:100%;min-width:0}
  #fiche #formatPhoto{margin:2px 0}
  .avantProfil #fiche label{margin-top:7px}
 }
+
+/* Présentation et espaces de jeu */
+@media(min-width:951px){body.railFerme #mobileMenu{display:none}}
+#mobileMenu{font-size:25px;line-height:1}
+#carteProfil img{box-shadow:none}
+#presentation,#plus128,#amis,#chat127,#multiclub:not(:has(#match)){
+ background:linear-gradient(145deg,#202a42,#111827 56%);color:#f4f7ff;border:1px solid #465574;border-radius:22px;
+ box-shadow:0 24px 90px #0008;line-height:1.45;overflow-wrap:anywhere;letter-spacing:normal
+}
+:is(#presentation,#plus128,#amis,#chat127,#multiclub)::backdrop{background:#070c19d9;backdrop-filter:blur(7px)}
+#presentation{isolation:isolate;overflow-x:hidden}
+#motifJeu{position:absolute;inset:0 0 auto;z-index:-1;opacity:.22;white-space:nowrap;transform:rotate(-12deg) translateX(-8%);font-size:54px;pointer-events:none}
+#presentation #titreJeu{font-size:clamp(25px,5vw,36px);line-height:1.14}
+#presentation #butJeu{color:#c7d6eb;max-width:48ch}
+#presentation :is(#lancerJeu,#ouvrirSalon){width:100%;margin:4px 0;padding:13px;font-weight:750;border-radius:13px}
+#presentation #lancerJeu,.mail135,#composer127 #envoi127{background:#8af1d1;color:#102637;border:none}
+#presentation #ouvrirSalon{background:#2b3e60;color:#f2f7ff}
+.mail135{display:inline-block;font-weight:700;text-decoration:none;padding:10px 15px;border-radius:12px;margin:6px 6px 6px 0}
+.defi135{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;padding:16px;margin:12px 0;background:#ffffff09;border:1px solid #ffffff20;border-radius:16px}
+.defi135 b{color:#ffdc91;font-size:.88rem}
+.defi135 progress,.defi135 small{grid-column:1/-1;width:100%;accent-color:#7feace}
+.defi135 small,#chat127>p,#amis #club>p{color:#bfd0e3}
+#chat127,#amis{width:min(94vw,560px);padding:clamp(14px,3vw,24px)}
+#chat127 #fil127{padding:14px;background:#0a1222;border-radius:15px;min-height:min(27dvh,230px);margin:10px 0}
+#chat127 #fil127 article{padding:10px 14px;line-height:1.5}
+#chat127 .autre{background:#243953;color:#f4f7ff}
+#chat127 #composer127:not([hidden]){display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px}
+#chat127 #envoi127{padding:10px 14px;font-size:.94rem}
+#amisListe>div,.public135>.ligne,.place135{border:1px solid #ffffff1c;background:#ffffff08;padding:12px;border-radius:14px;margin:8px 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#amisListe>div>span{font-size:1.04rem;flex:1 0 100%;font-weight:690}
+#amisListe details{margin-left:auto;color:#bfdbfe;cursor:pointer}
+#amisListe details[open]{width:100%}
+#amisListe details button{margin:4px}
+#amisListe button{padding:7px 10px}
+#amisListe small{color:#b4cadf}
+#multiclub #salon>select{background:#172a44;border:1px solid #496385;color:white;padding:12px;border-radius:12px}
+#multiclub #salon:not(:has(#match)) .ligne>*{max-width:100%;min-width:0}
+#multiclub #salon .ligne input{min-width:7rem}
+#multiclub .place135.pret135{color:#9ffbda;border-color:#76dfbc70;background:#17574850}
+.public135{color:#c8d8ec}
+@media(max-height:550px){#presentation{padding:14px 20px}#presentation #titreJeu{margin-top:0}#presentation summary{padding:7px 0}}
+dialog .enteteMenu button{width:auto;min-width:40px;height:auto;min-height:40px;line-height:1.15;font-size:14px;white-space:nowrap;padding:9px 13px}
+dialog .enteteMenu button[aria-label="Fermer"]{font-size:23px;padding:4px}
+#chat127 .ligne128 label{flex:1 1 11rem}
+#chat127 .ligne128{flex-wrap:wrap}

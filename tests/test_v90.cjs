@@ -6,13 +6,13 @@ const html = read("index.html");
 const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
 assert.equal(new Set(ids).size,ids.length);
 const menu = html.split('<div id="liensMenu">')[1].split('</div>')[0];
-assert.equal((menu.match(/<button/g)||[]).length,8);
+assert.equal((menu.match(/<button/g)||[]).length,7);
 assert(!html.slice(html.indexOf('id="ouvrirMenu"'),html.indexOf('<main>')).includes("<svg"));
 for (const id of ["choixSync","autoSync","syncAttente","mathNativeSave","mathNativeRestore","mathNativeMessage","mathCloudSync","mathCloudInfo","etatSauvegarde"]) {
   assert(!ids.includes(id));
   for (const path of ["portail/compte/progression.js","portail/compte/compte.js"]) assert(!read(path).includes('$("'+id+'")'));
 }
-for(const nom of ["Profil","Trophées","Classements","Réglages","Amis","Chat","Guide du site","Idées et bugs"])
+for(const nom of ["Profil","Trophées","Classements","Réglages","Amis","Chat","Idées et bugs"])
   assert(menu.includes(">"+nom+"</button>"));
 for(const [,file] of html.matchAll(/(?:src|href)="([^"?]+)(?:\?[^"]*)?"/g))
   if (!file.startsWith("https:") && !file.startsWith("#")) assert(fs.existsSync(file),file);
@@ -25,4 +25,4 @@ for(const jeu of jeux){
   assert(fs.existsSync("jeux/"+jeu+"/index.html"),jeu);
   assert.equal(guides[jeu].length,2);
 }
-console.log("8 entrées, 50 jeux, guides et cache vérifiés.");
+console.log("7 entrées, 50 jeux, guides et cache vérifiés.");

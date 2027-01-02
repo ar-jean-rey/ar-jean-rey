@@ -61,7 +61,7 @@
     if (!playing) return;
     var free = [];
     for (var i = 0; i < 9; i++) if (!st[i] || !st[i].up) free.push(i);
-    if (free.length) {
+    if (free.length >= 8) {
       var k = free[Math.floor(Math.random() * free.length)],
         r = Math.random(),
         type = "n";

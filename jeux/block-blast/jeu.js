@@ -181,6 +181,29 @@ function hasAnyValidMove() {
   return false;
 }
 
+function animerLignes(eclats,vide){
+  if(document.documentElement.classList.contains("repos")||matchMedia("(prefers-reduced-motion: reduce)").matches||!document.body.animate)return;
+  const grille=document.getElementById("grid");
+  function effet(style,frames,duration,texte=""){
+    const e=document.createElement("span");
+    e.style.cssText="position:fixed;pointer-events:none;z-index:90;"+style;
+    e.textContent=texte;
+    document.body.append(e);
+    const anim=e.animate(frames,{duration,easing:"ease-out"});
+    anim.onfinish=anim.oncancel=()=>e.remove();
+  }
+  for(const {color,rect:b} of eclats){
+    const dx=Math.round((Math.random()-.5)*(vide?290:150)),dy=Math.round(40+Math.random()*90);
+    effet(`left:${b.left}px;top:${b.top}px;width:${b.width}px;height:${b.height}px;background:${color};border-radius:18%;box-shadow:inset 0 4px #fff6,inset 0 -5px #0003`,
+      [{transform:"scale(1)"},{transform:`translate(${dx*.45}px,-${dy}px) rotate(65deg)`,offset:.52},{transform:`translate(${dx}px,75px) rotate(180deg) scale(.3)`,opacity:0}],vide?920:550);
+  }
+  if(vide){
+    const b=grille.getBoundingClientRect();
+    effet(`left:${b.left}px;top:${b.top+b.height*.4}px;width:${b.width}px;text-align:center;padding:12px 0;background:#94fadc;color:#102537;font:bold 20px system-ui;border-radius:12px`,
+     [{opacity:0,transform:"scale(.6)"},{opacity:1,transform:"scale(1)",offset:.2},{opacity:1,offset:.77},{opacity:0,transform:"translateY(-28px)"}],1300,"Grille parfaite !");
+  }
+}
+
 function clearCompletedLines() {
   const fullRows = [];
   const fullCols = [];
@@ -201,6 +224,13 @@ function clearCompletedLines() {
     if (full) fullCols.push(c);
   }
 
+  const eclats=[];
+  if(fullRows.length || fullCols.length){
+    board.forEach((row,r)=>row.forEach((color,c)=>{
+      if(color && (fullRows.includes(r)||fullCols.includes(c)))
+        eclats.push({color,rect:cellElements[r*SIZE+c].getBoundingClientRect()});
+    }));
+  }
   let clearedCells = 0;
   for (const r of fullRows) {
     for (let c = 0; c < SIZE; c++) {
@@ -217,6 +247,7 @@ function clearCompletedLines() {
 
   const linesCount = fullRows.length + fullCols.length;
   if (linesCount > 0) {
+    animerLignes(eclats,!board.some(row=>row.some(Boolean)));
     mathCombo++;
     MathV7.verifier();
     score +=
@@ -384,7 +415,7 @@ function renderDock() {
 
     const pGrid = document.createElement("div");
     pGrid.className = "piece-grid";
-    pGrid.style.gridTemplateColumns = `repeat(${p.shape[0].length}, 15px)`;
+    pGrid.style.gridTemplateColumns = `repeat(${p.shape[0].length}, min(3vw,13px))`;
 
     for (let r = 0; r < p.shape.length; r++) {
       for (let c = 0; c < p.shape[0].length; c++) {

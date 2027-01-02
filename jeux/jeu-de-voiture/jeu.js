@@ -847,17 +847,17 @@ function menu(res) {
         )}</div>`;
       })
       .join("") +
-    `<h3>Circuit</h3>${CIRCUITS.map((v, i) =>
+    `<h3>Circuit</h3><div class="pistes135">${CIRCUITS.map((v, i) =>
       !pisteDisponible(i)
         ? ""
         : btn("c:" + i, v.n + (S.wins[i] ? " 🏆" : ""), S.c == i),
-    ).join("")}<h3>Mode</h3>${["Course", "Élimination", "Contre-la-montre"]
+    ).join("")}</div><h3>Mode</h3>${["Course", "Élimination", "Contre-la-montre"]
       .map((n, i) => btn("m:" + i, n, S.m == i))
       .join("")}${
       S.m == 2 && S.best[S.c] ? `<p>Record : ${S.best[S.c]} s</p>` : ""
     }<h3>Difficulté</h3>${["Facile", "Normal", "Dur", "Expert"]
       .map((n, i) => btn("d:" + i, n, S.d == i))
-      .join("")}<h3>Entre potes</h3><p>${
+      .join("")}<h3>Multijoueur</h3><p>${
       room
         ? friends().length + " pote(s) sur la page"
         : "Connexion indisponible : partage la page avec tes potes."

@@ -143,7 +143,7 @@ if (typeof document !== "undefined" && window.top === window) {
   if (match) {
     let photo;
     try { photo=JSON.parse(stockageJeux.getItem("profilPublic"))?.photo; } catch {}
-    if (!stockageJeux.pseudo || !/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(photo || "")) {
+    if (!stockageJeux.uid || !stockageJeux.pseudo || !/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(photo || "")) {
       document.documentElement.hidden = true;
       location.replace(new URL("../../?jeu=" + match[1], location.href));
     }
