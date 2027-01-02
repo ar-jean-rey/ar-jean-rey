@@ -182,7 +182,7 @@ function hasAnyValidMove() {
 }
 
 function animerLignes(eclats,vide){
-  if(matchMedia("(prefers-reduced-motion: reduce)").matches||!document.body.animate)return;
+  if(document.documentElement.classList.contains("repos")||matchMedia("(prefers-reduced-motion: reduce)").matches||!document.body.animate)return;
   const grille=document.getElementById("grid");
   function effet(style,frames,duration,texte=""){
     const e=document.createElement("span");

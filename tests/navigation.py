@@ -284,6 +284,19 @@ async def run():
                 await p.goto('https://test.local/jeux/'+name+'/index.html')
                 await p.wait_for_function('id=>document.documentElement.dataset.mathGame===id',arg=name)
                 assert await p.evaluate("""()=>Array.from(document.querySelectorAll('h1,h2,h3,button')).every(n=>getComputedStyle(n).textShadow==='none')""")
+                if name in ['block-blast','candy-crush','doodle']:
+                    await p.click({'block-blast':'#playBtn','candy-crush':'#welcome .on','doodle':'#play'}[name])
+                    for w,h in [(1280,720),(390,690),(760,390),(320,540)]:
+                        await p.set_viewport_size(dict(width=w,height=h))
+                        await p.wait_for_timeout(120)
+                        ext=await p.evaluate("""()=>[document.documentElement.scrollHeight-innerHeight,document.documentElement.scrollWidth-innerWidth]""")
+                        print("Plateau",name,w,h,ext,flush=True)
+                        if max(ext)>3:errors.append(f'plateau {w} {ext}')
+                    if name=='block-blast':
+                        await p.evaluate("""()=>{board.forEach(r=>r.fill(null));board[0].fill('#359bff');clearCompletedLines();if(board.flat().some(Boolean))throw Error('ligne non effacée')}""")
+                    await p.set_viewport_size(dict(width=1280,height=720))
+                    await p.reload()
+                    await p.wait_for_function('id=>document.documentElement.dataset.mathGame===id',arg=name)
                 if name=='memory':
                     await p.evaluate("""()=>{
                       const cartes=[...document.querySelectorAll('.card')];

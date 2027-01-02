@@ -420,7 +420,7 @@ function update(dt) {
     }
 
     const r = massToRadius(bot.mass);
-    const spd = Math.max(1.8, 5.2 - r * 0.04);
+    const spd = 4.4;
     bot.x += Math.cos(bot.angle) * spd * dt * 60;
     bot.y += Math.sin(bot.angle) * spd * dt * 60;
 

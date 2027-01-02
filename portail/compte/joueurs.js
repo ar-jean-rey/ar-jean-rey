@@ -8,6 +8,7 @@
     $("inscriptionProfil").hidden=$("creerProfil").hidden=true;
     $("nouveauSecret").value="";
     document.body.classList.remove("avantProfil");
+    window.tendancesJeux?.();
     panneau.close();
     $("titreProfil").textContent = "Profil";
     $("choisirBanniere").hidden=false;

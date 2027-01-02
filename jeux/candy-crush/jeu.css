@@ -270,3 +270,6 @@ body:has(#game[style*="flex"]){padding:0;height:100dvh;min-height:0;overscroll-b
  #game #game-info,#game .actions{width:100%;display:flex;flex-wrap:wrap;justify-content:center}
  #game .candy{font-size:7dvh}
 }
+#game{padding:0}
+body:has(#game[style*="flex"]){overflow:clip;justify-content:center}
+#game #game-info{margin-top:0}

@@ -621,3 +621,6 @@ body:has(#game:not([hidden])) #header{display:none}
 #game .touch{margin-top:5px}
 #game .touch button{padding:8px}
 @media(max-height:540px){#game .side{display:none}#game .game-layout{grid-template-columns:1fr}#game .hud small{display:none}#game .hud span{padding:3px}#game #gearHud{top:36px!important;font-size:10px!important}}
+#game .game-top button{font-size:14px;line-height:1.15}
+#game .touch button{font-size:16px;line-height:1.15}
+#game .side{max-height:calc(100dvh - 65px);overflow:auto}

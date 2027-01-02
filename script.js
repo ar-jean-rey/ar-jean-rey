@@ -129,6 +129,24 @@ function etapesJeu(texte){
   const phrases=(texte||"").trim().split(/(?<=[.!?])\s+(?=[A-ZÀ-Ü0-9])/);
   return phrases.length<2 ? phrases[0] : phrases.map((p,i)=>(i+1)+". "+p).join("\n");
 }
+let populaires135=[],lecture135=0;
+async function tendancesJeux(choix=null){
+  if(!db || !stockageJeux.uid)return;
+  const n=++lecture135;
+  try {
+    const {data,error}=await db.rpc("recherches135",{choix});
+    if(error || n!==lecture135 || !Array.isArray(data))return;
+    populaires135=data;
+    suggestions135(filtered());
+  } catch { /* Le catalogue reste utilisable hors réseau. */ }
+}
+function suggestions135(liste){
+  const rang=g=>{const i=populaires135.indexOf(g.dossier);return i===-1?99:i};
+  const jeux=liste.slice().sort((x,y)=>rang(x)-rang(y)).slice(0,8);
+  $("suggestionsJeux").replaceChildren(...jeux.map(g=>
+    new Option(rang(g)<8?"Tendance n° "+(rang(g)+1)+" · 7 jours":g.name,g.name)));
+}
+$("search").addEventListener("focus",()=>tendancesJeux());
 function presenter(g){
   if(!g) return toast("Aucun jeu disponible");
   if(g.dossier && (!objectifsJeux[g.dossier] || !paliersJeux[g.dossier]))
@@ -138,11 +156,8 @@ function presenter(g){
   const symbole=({"mini-foot":"⚽",doodle:"🚀",fish:"🐟",puzzle:"🧩","tower-defence":"🏰","block-blast":"🟪","candy-crush":"🍬",basket:"🏀",billard:"🎱",echecs:"♟️","jeu-de-voiture":"🏎️",taupe:"🐹",snake:"🐍","clash-royal":"🛡️"})[g.dossier] ||
     ({Sport:"🏆",Puzzle:"🧩",Arcade:"🕹️",Réflexion:"💡"})[g.cat] || "🎮";
   $("motifJeu").textContent=[symbole,"✦",symbole,"✧",symbole,"✦",symbole].join("  ");
-  if(g.dossier && $("search").value.trim()){
-    const scores=read("recherches135",{});
-    scores[g.dossier]=(scores[g.dossier]||0)+1;
-    save("recherches135",scores);
-  }
+  if(g.dossier && $("search").value.trim() && filtered().some(x=>x.url===g.url))
+    tendancesJeux(g.dossier);
   $("typeJeu").textContent=g.cat;
   $("butJeu").textContent=guide[0];
   $("commandesJeu").textContent=guide[1];
@@ -292,8 +307,7 @@ function render() {
       page==="Favoris"?"Utilise le cœur pour ajouter un jeu à tes favoris.":
       page==="Récents"?"Tes dernières parties apparaîtront ici.":"Aucun jeu disponible.";
   }
-  const recherches=read("recherches135",{});
-  $("suggestionsJeux").replaceChildren(...a.slice().sort((x,y)=>(recherches[y.dossier]||0)-(recherches[x.dossier]||0)).slice(0,8).map(g=>new Option(g.name,g.name)));
+  suggestions135(a);
   $("recent").replaceChildren();
   if (page === "Accueil" && cat === "Tous" && !$("search").value) {
     let r = recent
