@@ -62,6 +62,8 @@
   const link=(name,fn,right)=>{if(!right||can(right)){
    const b=action(name,fn);if(name===tab)b.setAttribute('aria-current','page');nav.append(b)
   }};
+  link('Sécurité',security);
+  if(me?.mfa)return;
   if(me?.perms.length)link('Vue générale',dashboard);
   link('Joueurs',()=>players(),'players');link('Signalements',()=>tickets('Signalement'),'tickets');
   link('Sanctions',sanctions,'penalty');link('Messages',messages,'chat');link('Salons',rooms,'rooms');
@@ -85,13 +87,47 @@
  })}
  function alerts(){return page('Notifications','avis',d=>{
   body.append(row(action('Mes demandes',()=>tickets()),action('Demander de l’aide',()=>form(),'main139')));
-  list(me.measures,measure);list(d,x=>card(info(date(x.ts)),p(x.contenu)));sync()
+  list(me.measures,measure);list(d,x=>card(info(date(x.ts)),p(x.contenu)));sync().catch(()=>{})
  })}
  function rules(){
   open('Règlement');
   body.append(card(title('Pour jouer ensemble'),p(me.rules),me.accept?tag('Accepté'):action('Lire et accepter le règlement',async()=>{
    await api('accepter',{id:me.version});await sync();box.close();toast('Règlement accepté. Tu peux jouer.')
-  },'main139')),action('Déconnecter mes autres sessions',async()=>{
+  },'main139')))
+ }
+ async function security(){
+  const i=open('Sécurité du compte','Sécurité',security);
+  const mfa=db.auth.mfa;
+  if(!mfa)return body.append(info('Service de double authentification indisponible.'));
+  const {data,error}=await mfa.listFactors();
+  if(seq!==i)return;
+  if(error)fail('Impossible de charger les appareils.');
+  const device=data.totp?.find(x=>x.status==='verified');
+  function verify(id){
+   const code=input('Code à six chiffres');code.inputMode='numeric';code.maxLength=6;code.autocomplete='one-time-code';
+   body.append(card(field('Code de ton application',code),action('Vérifier',async()=>{
+    if(!/^\d{6}$/.test(code.value))fail('Entre les six chiffres du code.');
+    const {error}=await mfa.challengeAndVerify({factorId:id,code:code.value});code.value='';
+    if(error)fail('Code refusé ou expiré. Réessaie avec le nouveau code.');
+    location.reload()
+   },'main139')))
+  }
+  if(me.mfa){
+   body.append(p('Vérifie ton identité pour ouvrir les outils de modération.'));
+   if(device)verify(device.id);else body.append(info('Appareil indisponible. Reconnecte-toi.'));
+   return
+  }
+  if(device)body.append(card(title('Double authentification activée'),info('Ton application protège l’accès au centre.')));
+  else if(me.perms.length)body.append(card(title('Protéger le centre de modération'),p('Prévois une application d’authentification et conserve son accès. Le code sera demandé lors des prochaines connexions.'),
+   action('Configurer la double authentification',async()=>{
+    const r=await mfa.enroll({factorType:'totp',friendlyName:'Centre '+Date.now()});
+    if(r.error)fail('Configuration impossible. Réessaie depuis une session récente.');
+    if(i!==seq)return;
+    const qr=el('img','');qr.alt='QR code privé à scanner avec ton application';qr.src=r.data.totp.qr_code;
+    body.replaceChildren(card(title('Scanne ce code sans le partager'),qr));
+    verify(r.data.id)
+   })));
+  body.append(action('Déconnecter mes autres sessions',async()=>{
    if(!confirm('Déconnecter tes autres appareils ?'))return;
    const {error}=await db.auth.signOut({scope:'others'});if(error)fail('Déconnexion impossible');
    status.textContent='Les autres sessions ne seront plus renouvelées.'
@@ -286,6 +322,7 @@
  };
  function gate(){
   if(!me)return true;
+  if(me.mfa){security().catch(e=>status.textContent=e.message);return false}
   if(me.maintenance){toast('Maintenance en cours.');return false}
   if(me.measures.some(x=>x.genre==='compte')){alerts().catch(()=>{});return false}
   if(!me.accept){rules();return false}
@@ -298,7 +335,7 @@
   return true
  };
  window.chatPrive139=text=>!/(?:[\w.+-]+@[\w.-]+\.[a-z]{2,}|(?:\+?\d[ .()-]*){9,})/i.test(text)||confirm('Ce message semble contenir une adresse ou un numéro. Retire tes coordonnées si elles sont privées. Envoyer quand même ?');
- const show=async()=>{try{await sync();if(!me)return;if(me.perms.length)await dashboard();else await alerts()}catch(e){if(box.open)status.textContent=e.message;else toast(e.message)}};
+ const show=async()=>{try{await sync();if(!me)return;if(me.mfa)await security();else if(me.perms.length)await dashboard();else await alerts()}catch(e){if(box.open)status.textContent=e.message;else toast(e.message)}};
  launch.onclick=show;$('aide139').onclick=show;
  $('maj139').onclick=()=>Promise.resolve(refresh?refresh():show()).catch(e=>status.textContent=e.message);
  $('fermer139').onclick=()=>box.close();

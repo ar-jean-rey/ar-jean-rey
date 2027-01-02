@@ -1,3 +1,4 @@
+begin;
 -- Exécuter uniquement dans une transaction annulée.
 do $test$
 declare a uuid:=mod139.patron(); b uuid:=gen_random_uuid(); c uuid:=gen_random_uuid(); x text; j jsonb; tid bigint; sid bigint;
@@ -28,5 +29,26 @@ begin
  perform public.centre139('lever',jsonb_build_object('id',sid,'text','Essai'));
  perform public.centre139('pieces',j||'{"amount":5}');
  perform public.centre139('score',j||'{"game":"@pieces","kind":"Validé"}');
+ perform public.sport_top('tous','temps',false,true);
  perform public.arcade_resultats('tous','temps',false);
+ perform set_config('request.jwt.claim.sub',b::text,true);
+ insert into public.math_v71_saves(user_id,game,snapshot) values(b,'profil','{"pseudo":"Lune"}');
+ update public.math_v71_saves set snapshot='{"pseudo":"Lune2"}' where user_id=b and game='profil';
+ insert into public.jeux_liens(source,cible,accepte) values(b,c,true);
+ insert into public.chat127(lien,auteur,message) select id,b,'Bonjour' from public.jeux_liens where source=b and cible=c returning id into sid;
+ perform set_config('request.jwt.claim.sub',c::text,true);
+ perform public.centre139('ouvrir',jsonb_build_object('id',sid,'kind','Signalement','text','Signal test','category','Spam'));
+ perform set_config('request.jwt.claim.sub',a::text,true);
+ perform public.centre139('message',jsonb_build_object('id',sid,'kind','Masquer','text','Message test'));
+ perform public.centre139('message',jsonb_build_object('id',sid,'kind','Restaurer','text','Message test'));
+ perform set_config('request.jwt.claim.sub',b::text,true);
+ j:=public.club('creer','dames','');
+ perform set_config('request.jwt.claim.sub',a::text,true);
+ perform public.centre139('salon',jsonb_build_object('code',j->>'code','kind','Verrou'));
+ perform public.centre139('salon',jsonb_build_object('code',j->>'code','kind','Pause'));
+ perform set_config('request.jwt.claim.sub',b::text,true);
+ if not (public.club('voir',j->>'code','')->>'pauseModo')::boolean then raise exception 'Pause absente';end if;
+ perform set_config('request.jwt.claim.sub',a::text,true);
+ perform public.centre139('salon',jsonb_build_object('code',j->>'code','kind','Fermer'));
 end $test$;
+rollback;

@@ -367,6 +367,14 @@
     if(!profile.photo||importEnCours){etat.textContent="Choisis une photo ou un dessin.";$("choisirPhoto").focus();return}
     const controls=[...panneau.querySelectorAll("button,input,select")].filter(b=>!b.disabled);
     controls.forEach(b=>b.disabled=true);
+    const compteur='arcade.inscriptions139';
+    try{
+      const essais=JSON.parse(localStorage.getItem(compteur)||'[]').filter(t=>t>Date.now()-600000);
+      if(essais.length>=5){
+        controls.forEach(b=>b.disabled=false);etat.textContent='Trop de tentatives sur cet appareil. Patiente 10 minutes.';return
+      }
+      localStorage.setItem(compteur,JSON.stringify([...essais,Date.now()]));
+    }catch{}
     window.inscriptionEnCours=true;
     etat.textContent="Création du compte…";
     try{

@@ -115,15 +115,27 @@
       etat.textContent = "Connexion impossible. Réessaie.";
     } finally { boutons.forEach(b => b.disabled = false); }
   };
-  async function envoyer(action) {
+  // Limite locale complémentaire aux quotas du service d'authentification.
+  const key='arcade.tentatives139';
+  function tentatives(){
+    try{return JSON.parse(localStorage.getItem(key)||'[]').filter(t=>t>Date.now()-60000)}catch{return []}
+  }
+  async function envoyer(action,connexion=false) {
+    if(connexion&&tentatives().length>=5){
+      etat.textContent="Plusieurs essais ont échoué. Patiente une minute ou demande de l’aide à l’admin.";return
+    }
     const boutons = document.querySelectorAll("#compte button");
     boutons.forEach((b) => (b.disabled = true));
     try {
       const { data, error } = await action();
       if (error) throw error;
+      if(connexion){try{localStorage.removeItem(key)}catch{}}
       formulaire.reset();
       afficher(data?.session);
     } catch (e) {
+      if(connexion&&e.code==='invalid_credentials'){
+        try{localStorage.setItem(key,JSON.stringify([...tentatives(),Date.now()]))}catch{}
+      }
       etat.textContent =
         e.code === "invalid_credentials"
           ? "E-mail ou mot de passe incorrect. Réessaie ou demande de l’aide à l’admin."
@@ -140,7 +152,7 @@
   formulaire.onsubmit = (event) => {
     event.preventDefault();
     const identifiants = Object.fromEntries(new FormData(formulaire));
-    envoyer(()=>db.auth.signInWithPassword(identifiants));
+    envoyer(()=>db.auth.signInWithPassword(identifiants),true);
   };
   quitter.onclick = () => envoyer(() => db.auth.signOut({ scope: "local" }));
 })();

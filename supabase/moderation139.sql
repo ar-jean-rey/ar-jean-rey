@@ -24,6 +24,7 @@ create index on avis(cible,id);
 create table salons(code text primary key references public.club_salons(code) on delete cascade, debut timestamptz default now(), pause boolean default false, verrou boolean default false, annonce text default '');
 insert into salons(code) select code from public.club_salons;
 create table alertes(uid uuid references auth.users on delete cascade,jeu text, motif text, etat text default 'À vérifier', ts timestamptz default now(), primary key(uid,jeu));
+create table photos(joueur uuid references auth.users on delete cascade,empreinte text,primary key(joueur,empreinte));
 create table masques(id bigint primary key references public.chat127(id) on delete cascade, original text);
 create table options(id boolean primary key default true check(id), lent int default 1, urgence boolean default false, publics boolean default true, filtre boolean default true, debut timestamptz, fin timestamptz, version int default 1, regle text default 'Respecte les autres joueurs. Ne partage pas de coordonnées privées. Pas de harcèlement, de spam ni de triche. Signale les problèmes à l’équipe.');
 insert into options default values;
@@ -49,6 +50,7 @@ begin
  if tg_table_name='math_v71_saves' then
   if new.game<>'profil' then return new; end if;
   if new.user_id=u and interdit(u,'profil') then raise exception 'Profil temporairement verrouillé';end if;
+  if new.user_id=u and new.snapshot->>'photo' is not null and exists(select from mod139.photos where joueur=u and empreinte=md5(new.snapshot->>'photo')) then raise exception 'Photo retirée par la modération';end if;
   if old.snapshot->>'pseudo' is distinct from new.snapshot->>'pseudo' and old.snapshot is not null then
    insert into journal(acteur,cible,op,detail) values(u,new.user_id,'Ancien pseudo',left(old.snapshot->>'pseudo',24));
    if new.user_id=u and length(trim(new.snapshot->>'pseudo')) between 1 and 24 then
@@ -117,6 +119,7 @@ AS $function$
 declare cfg mod139.options; r jsonb; s mod139.salons;
 begin
  select * into cfg from mod139.options;
+ if action in ('creer','entrer','lancer','public','regarder') and now() between cfg.debut and cfg.fin and auth.uid()<>mod139.patron() then raise exception 'Maintenance en cours';end if;
  if action='rapide' then raise exception 'Choisis un salon privé ou public.';end if;
  if action<>'quitter' and action<>'bloquer' and action<>'presence' then
   if mod139.interdit(auth.uid(),'salons') then raise exception 'Multijoueur suspendu';end if;
@@ -154,6 +157,10 @@ begin
  if length(txt)>1200 or length(k)>55 or mins not between 0 and 525600 then raise exception 'Paramètres invalides';end if;
  duree:=case when mins>0 then now()+make_interval(mins=>mins) end;
  people:='players'=any(perms);
+ if cardinality(perms)>0 and coalesce(auth.jwt()->>'aal','aal1')<>'aal2' and exists(select from auth.mfa_factors where user_id=u and status='verified' and factor_type='totp') then
+   if op='moi' then return jsonb_build_object('mfa',true,'role','Vérification','perms','[]'::jsonb,'measures','[]'::jsonb,'open',0,'unread',0); end if;
+   raise insufficient_privilege;
+ end if;
  if op='moi' then
   return jsonb_build_object('role',role_name,'perms',perms,'color',(select couleur from roles where nom=role_name),
    'rules',cfg.regle,'version',cfg.version,'accept',coalesce(member.accord,0)=cfg.version,
@@ -229,6 +236,9 @@ begin
  when op='sanction' and k='avertissement' then 'warning' when op='valider' then 'approve'
  when op in ('sanction','lever','sanctions') then 'penalty' else null end;
  if droit is null or not droit=any(perms) then raise insufficient_privilege;end if;
+ if op in ('fiche','messages') then
+  insert into journal(acteur,cible,op,detail) values(u,case when op='fiche' then dest end,'Consultation',op);
+ end if;
  if op='joueurs' then
   return coalesce((select jsonb_agg(a) from (select id as uid,pseudo(id) as nom,grade(id) as grade,last_sign_in_at as connexion,created_at as cree,
     (select couleur from roles where nom=grade(id)) as couleur from auth.users where deleted_at is null and (pseudo(id) ilike '%'||left(txt,40)||'%' or id::text like left(txt,36)||'%') order by last_sign_in_at desc nulls last limit 100)a),'[]');
@@ -295,6 +305,7 @@ begin
   update mesures set annule=true,attente=false where id=num;
   insert into avis(cible,contenu) values(dest,'Mesure #'||num||' levée · '||txt);trace:='#'||num||' · '||trace;
  elsif op='photo' then
+  insert into photos select dest,md5(snapshot->>'photo') from public.math_v71_saves where game='profil' and user_id=dest and snapshot->>'photo' is not null on conflict do nothing;
   update public.math_v71_saves set snapshot=snapshot-'photo',updated_at=now() where game='profil' and user_id=dest;
   insert into avis(cible,contenu) values(dest,'Photo retirée · '||txt);
  elsif op='pseudo' then
