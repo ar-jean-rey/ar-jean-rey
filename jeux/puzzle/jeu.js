@@ -74,15 +74,53 @@ var IMGS = [
     w: 480,
     h: 640,
   },
+  { s: "photo-16.webp", w: 572, h: 800 },
+  { s: "photo-17.webp", w: 800, h: 797 },
+  { s: "photo-18.webp", w: 800, h: 797 },
+  { s: "photo-19.webp", w: 600, h: 800 },
+  { s: "photo-20.webp", w: 613, h: 800 },
+  { s: "photo-21.webp", w: 550, h: 650 },
+  { s: "photo-22.webp", w: 521, h: 800 },
+  { s: "photo-23.webp", w: 581, h: 800 },
+  { s: "photo-24.webp", w: 600, h: 800 },
+  { s: "photo-25.webp", w: 680, h: 605 },
+  { s: "photo-26.webp", w: 800, h: 466 },
+  { s: "photo-27.webp", w: 581, h: 800 },
+  { s: "photo-28.webp", w: 800, h: 800 },
+  { s: "photo-29.webp", w: 600, h: 800 },
+  { s: "photo-30.webp", w: 651, h: 800 },
+  { s: "photo-31.webp", w: 691, h: 800 },
+  { s: "photo-32.webp", w: 579, h: 800 },
+  { s: "photo-33.webp", w: 600, h: 800 },
+  { s: "photo-34.webp", w: 600, h: 800 },
+  { s: "photo-35.webp", w: 800, h: 600 },
+  { s: "photo-36.webp", w: 602, h: 800 },
+  { s: "photo-37.webp", w: 800, h: 529 },
+  { s: "photo-38.webp", w: 497, h: 660 },
+  { s: "photo-39.webp", w: 600, h: 800 },
+  { s: "photo-40.webp", w: 566, h: 800 },
+  { s: "photo-41.webp", w: 600, h: 800 },
+  { s: "photo-42.webp", w: 645, h: 800 },
+  { s: "photo-43.webp", w: 568, h: 800 },
+  { s: "photo-44.webp", w: 431, h: 800 },
+  { s: "photo-45.webp", w: 800, h: 792 },
+  { s: "photo-46.webp", w: 800, h: 797 },
+  { s: "photo-47.webp", w: 600, h: 800 },
+  { s: "photo-48.webp", w: 562, h: 800 },
+  { s: "photo-49.webp", w: 474, h: 759 },
+  { s: "photo-50.webp", w: 681, h: 800 },
+  { s: "photo-51.webp", w: 603, h: 800 },
+  { s: "photo-52.webp", w: 800, h: 756 },
+  { s: "photo-53.webp", w: 800, h: 736 },
+  { s: "photo-54.webp", w: 600, h: 800 },
 ];
 (function () {
   let mathHistory = [];
 
   var N = [3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5];
-  const premierBonus = IMGS.length;
-  if (terrainJeu && saisonJeu !== "christmas") {
-    IMGS.push({ s: illustrationSaison, w: 800, h: 480 });
-    N.push(3);
+  const debutSerie = N.length;
+  for (let i = debutSerie; i < IMGS.length; i++) {
+    N.push(Math.min(5, 3 + Math.floor((i - debutSerie) / 13)));
   }
   var mathAll = false;
   var best = [],
@@ -111,8 +149,12 @@ var IMGS = [
       MathV7.storageError(problem, "write");
     }
   }
+  // Les anciennes sauvegardes réservent les indices 15 et suivants aux fêtes.
+  function cleRecord(i) {
+    return i < debutSerie ? i : 64 + i - debutSerie;
+  }
   function unlocked(i) {
-    return mathAll || i === premierBonus || i === 0 || best[i - 1] > 0;
+    return mathAll || i === 0 || i === debutSerie || best[cleRecord(i - 1)] > 0;
   }
 
   function menu() {
@@ -123,11 +165,16 @@ var IMGS = [
     lv.innerHTML = "";
     var d = 0;
     IMGS.forEach(function (im, i) {
+      if (i === debutSerie) {
+        const titre = document.createElement("h2");
+        titre.textContent = "Nouvelles photos · " + (i + 1) + " à " + IMGS.length;
+        titre.style.cssText = "grid-column:1/-1;font-size:1.1rem;margin:14px 0 4px";
+        lv.appendChild(titre);
+      }
       var b = document.createElement("button");
       b.type = "button";
       b.className = "lvl";
-      const record =
-        best[i === premierBonus ? i + ordreUnivers.indexOf(saisonJeu) : i];
+      const record = best[cleRecord(i)];
       if (record > 0) {
         d++;
         b.classList.add("done");
@@ -138,16 +185,10 @@ var IMGS = [
         b.textContent = "🔒";
         b.disabled = true;
       }
-      if (i === premierBonus) {
-        b.textContent = terrainJeu.lieu;
-        b.style.backgroundImage = "url(" + im.s + ")";
-        b.style.fontSize = "13px";
-      }
       b.onclick = function () {
         start(i);
       };
-      if (i === premierBonus) lv.prepend(b);
-      else lv.appendChild(b);
+      lv.appendChild(b);
     });
     $("prog").textContent = d + " / " + IMGS.length + " puzzles terminés";
   }
@@ -269,20 +310,14 @@ var IMGS = [
     solved = true;
     MathV7.verifier();
     clearInterval(timer);
-    const index =
-      cur === premierBonus
-          ? cur + ordreUnivers.indexOf(saisonJeu)
-          : cur;
-    if (index !== null && (!(best[index] > 0) || moves < best[index]))
+    const index = cleRecord(cur);
+    if (!(best[index] > 0) || moves < best[index])
       best[index] = moves;
     save();
-    var last = cur >= premierBonus - 1;
-    $("wt").textContent =
-      cur === premierBonus
-        ? "Paysage reconstitué en " + moves + " coups."
-        : last
-          ? "Bravo, tu as terminé tous les puzzles !"
-          : "Bravo ! " + moves + " coups en " + fmt(secs);
+    var last = cur === IMGS.length - 1;
+    $("wt").textContent = last
+      ? "Bravo, tu as terminé la série !"
+      : "Bravo ! " + moves + " coups en " + fmt(secs);
     $("wn").classList.toggle("hide", last);
     $("win").classList.remove("hide");
   }
@@ -327,7 +362,7 @@ var IMGS = [
         { id: "unlock", label: "Débloquer les puzzles existants" },
       ],
     },
-    () => best.filter((x) => x > 0).length,
+    () => IMGS.filter((_, i) => best[cleRecord(i)] > 0).length,
     {
       niveau129: (v) => { start(v-1) },
     hint: (v) => {

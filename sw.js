@@ -1,4 +1,4 @@
-const CACHE = "jeux-v5-133-jeux";
+const CACHE = "jeux-v5-134-jeux";
 self.addEventListener("install", (e) =>
   e.waitUntil(
     caches
@@ -61,6 +61,7 @@ self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
   const actualiser = /\/jeux\/(commun\/(univers|outils|progression|confort|paliers|trophees|calendrier)\.js|commun\/club\/(partie|moteur|scene|disciplines)\.js|commun\/club\/club\.css|commun\/themes\.css|[^/]+\/(?:script\.js|jeu\.js|jeu\.css|style\.css))$/.test(url.pathname);
   if (actualiser || /\/(accueil-jeux|profils)\.js$/.test(url.pathname)) url.searchParams.set("v", "131");
+  if (url.pathname.endsWith("/jeux/puzzle/jeu.js")) url.searchParams.set("v", "134");
   e.respondWith(
     fetch(url.href !== e.request.url ? url.href : e.request).catch(() =>
       caches
