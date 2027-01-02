@@ -29,7 +29,11 @@ with sync_playwright() as pw:
         for path in ["jeux/commun/club/moteur.js","jeux/commun/club/scene.js","jeux/commun/club/partie.js","portail/club.js"]:p.add_script_tag(path=ROOT/path)
         if i!=1:
             p.click("#enLigne")
-            assert p.locator("#salon .modesSalon button").count()==3
+            modes=p.locator("#salon .modesSalon button")
+            assert modes.count()==2
+            assert "Créer un salon privé" in modes.first.inner_text()
+            assert "Créer un salon public" in modes.last.inner_text()
+            assert "Partie rapide" not in p.inner_text("#salon")
             assert p.locator("#salon select").first.is_visible()
             assert "document.createElement" not in p.inner_text("#salon")
             assert not p.locator('#salon a[href^="mailto:"]').count()

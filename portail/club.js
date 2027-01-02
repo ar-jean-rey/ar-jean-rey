@@ -34,7 +34,7 @@
  }
  async function act(action,param=room?.code,ami=''){
   if(busy)return;
-  if(['creer','rapide','public'].includes(action)&&games.some(g=>g.dossier===param&&g.maintenance)){
+  if(['creer','public'].includes(action)&&games.some(g=>g.dossier===param&&g.maintenance)){
    status.textContent='Jeu en maintenance.';return
   }
   const t=token;busy=true;
@@ -258,8 +258,6 @@
    choice.add(new Option(g.name+' · '+capacitesClub[g.dossier]+' max',g.dossier));
   choice.value=id;if(!choice.value)choice.selectedIndex=0;
   body.append(choice,hint);
-  const quick=button(friend?'Inviter '+friend.pseudo:'Partie rapide',()=>act(friend?'creer':'rapide',choice.value,friend?.id));
-  quick.className='principal';
   async function refresh(){
    const game=choice.value;
    hint.textContent=(hints[game]?'Variante rapide · '+hints[game]:guidesJeux[game]?.[1]||'')+' Partie amicale hors classement.';
@@ -279,7 +277,12 @@
   if(!friend)timer=setInterval(()=>{
     if(!busy&&!document.hidden&&modal.open&&!room&&list.isConnected&&!list.contains(document.activeElement))refresh()
   },12000);
-  if(friend){body.append(quick);return}
+  if(friend){
+    const inviter=button('Inviter '+friend.pseudo,()=>act('creer',choice.value,friend.id));
+    inviter.className='principal';
+    body.append(inviter);
+    return
+  }
   const code=el('input','');code.maxLength=6;code.placeholder='Code';code.setAttribute('aria-label','Code du salon');
   code.autocomplete='off';
   code.oninput=()=>{code.value=code.value.toUpperCase().replace(/[^A-Z0-9]/g,'')};
@@ -294,7 +297,6 @@
     bouton.append(el('small',description));
     modes.append(bouton);
   }
-  ajouterMode(quick,'Rejoins un salon public disponible ou crée le tien.');
   ajouterMode(button('Créer un salon privé',()=>act('creer',choice.value)),'Sur invitation, par lien ou avec le code.');
   ajouterMode(button('Créer un salon public',()=>act('public',choice.value)),'Ton salon apparaît dans la liste des parties.');
   body.append(modes,
