@@ -261,3 +261,19 @@ button.on,
   letter-spacing: 0.14em;
   margin-bottom: 12px;
 }
+body:has(#game:not(.hidden)){padding:0;margin:0;height:100dvh;min-height:0;overscroll-behavior:none}
+#game:not(.hidden){padding:8px;gap:5px;width:min(98vw,500px)}
+#game .topbar{margin:0;gap:4px;justify-content:center}
+#game :is(.chip,button){padding:6px 8px;font-size:12px}
+#grid{width:min(100%,430px,calc(100dvh - 220px));grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;padding:5px;flex:none}
+#pieces{margin:0;gap:4px;min-height:72px}
+#pieces .piece-slot{min-height:67px;padding:4px}
+#pieces .p-cell{width:min(3vw,13px);height:min(3vw,13px)}
+#gameOverMsg{margin:0;font-size:14px}
+#gameOverMsg:empty{display:none}
+.cell[data-marque]:not([data-marque=""]),.p-cell:not(.empty){box-shadow:inset 0 3px #ffffff50,inset 0 -4px #0003}
+@media(max-height:490px) and (orientation:landscape){
+ #game:not(.hidden){display:grid;grid-template-columns:auto 1fr;width:min(98vw,700px)}
+ #grid{width:min(53vw,94dvh);grid-area:1/1/4/2}
+ #pieces{flex-wrap:wrap}
+}

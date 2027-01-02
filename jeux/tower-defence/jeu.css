@@ -273,3 +273,12 @@ p.sub {
   margin: 4px 0 14px;
   font-size: 14px;
 }
+#menu{padding:14px;background:radial-gradient(ellipse at top,#25294d,#101624 68%)}
+#menu .panel{border-radius:18px;padding:14px;text-align:left;background:#182039;border:1px solid #394665}
+#menu .grid-btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr));gap:8px}
+#menu .grid-btns button{margin:0;width:100%;min-height:50px;line-height:1.35;white-space:normal;text-align:left;padding:10px;border:1px solid #495675;background:#242f4a;color:white}
+#menu .grid-btns button.on{background:#154940;border-color:#78e7c2;color:#b8ffe5}
+#menu button.big{width:100%;margin:0;text-align:center}
+#menu h2,#menu h3{margin:6px 0 12px}
+#top .chip{font-variant-numeric:tabular-nums}
+@media(min-width:840px){#menu:has(.panel+.panel):not([style*="none"]){display:grid!important;grid-template-columns:minmax(0,600px) minmax(0,355px);justify-content:center;align-content:safe center;align-items:start;gap:12px}#menu .panel{width:100%;margin:0}}

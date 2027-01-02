@@ -42,19 +42,6 @@
   if(r?.moi===0&&r.noms.length===2&&[-1,0,1].includes(win)&&!['restaurant','evasion','tower-defence','gere-ton-village','survit-au-zombit'].includes(jeu))
    db.rpc('sport_info',{act:'fin',ref:r.code,num:r.manche,resultat:win}).then(({error})=>{if(error)toast('Duel non synchronisé.')})
  };
- function cadre(){
-  for(const id of ['avatarHaut','imageProfil'])$(id).style.outline=read('sport.cadre','')?'3px solid '+read('sport.cadre',''):'';
- }
- cadre();
- $('bilan125').ontoggle=async()=>{
-  if(!$('bilan125').open)return;
-  const jeux=Object.entries(read('math.v71.progress',{})).filter(([id])=>Object.hasOwn(objectifsJeux,id));
-  const n=jeux.reduce((a,[id,p])=>a+tropheesJeu(id,p).filter(x=>x[3]).length,0);
-  const boite=$('cadres125');boite.replaceChildren(el('h3','Cadre · '+n+' trophées'));
-  for(const [nom,k,col] of [['Aucun',0,''],['Vert',1,'#67dba2'],['Bleu',5,'#61a9ff'],['Violet',15,'#b295ff'],['Or',30,'#ffcb48']]){
-   const b=button(nom+(n<k?' · '+k:''),()=>{save('sport.cadre',col);cadre()});b.disabled=n<k;boite.append(b)
-  }
- };
  const touches=$('touches125');
  window.touche125=k=>read('touches125',{})[k.toLowerCase()];
  function clavier(){

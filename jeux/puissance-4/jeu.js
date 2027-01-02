@@ -88,7 +88,7 @@ function botMove() {
   play(pick[(Math.random() * pick.length) | 0]);
 }
 const name = (p) =>
-  bot ? (p == 1 ? "Toi" : "Bot") : p == 1 ? "Rouge" : "Jaune";
+  bot ? (p == 1 ? "Toi" : "Bot") : p == 1 ? "Rouge" : "Bleu";
 function info() {
   $("score").textContent = `${name(1)} ${score[1]} – ${score[2]} ${name(
     2,
@@ -127,7 +127,7 @@ function next() {
       : " Le bot réfléchit…"
     : turn == 1
       ? " Au tour de Rouge"
-      : " Au tour de Jaune";
+      : " Au tour de Bleu";
   if (bot && turn == 2) timer = confortJeu.delai(botMove, 500);
 }
 function draw(last) {

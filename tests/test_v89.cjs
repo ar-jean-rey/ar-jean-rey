@@ -31,7 +31,7 @@ function mount(uid="test"){
     }};
   vm.runInNewContext(readSource("portail/compte/joueurs.js"),{
     el:(tag,textContent,className)=>({tag,textContent,className}),$:id=>nodes[id],read:(k,d)=>saved[k]??d,save:(k,v)=>{saved[k]=v;return true},
-    window:{},localStorage:{getItem:k=>stock[k],setItem:(k,v)=>stock[k]=v,removeItem:k=>delete stock[k]},db:{from:()=>table,auth:{signUp:async v=>{inscrit=v;return {data:{user:{id:"neuf",identities:[{}]}}}}}},stockageJeux:{uid,profils:[],getItem:()=>null},games:[],stats:{},button:(text,onclick)=>({text,onclick,dataset:{}}),GAMES:[],bilanLocal:()=>"",Option:class {},
+    verifierCompte:async()=>({data:{user:{id:uid}}}),window:{},localStorage:{getItem:k=>stock[k],setItem:(k,v)=>stock[k]=v,removeItem:k=>delete stock[k]},db:{from:()=>table,auth:{signUp:async v=>{inscrit=v;return {data:{user:{id:"neuf",identities:[{}]}}}}}},stockageJeux:{uid,profils:[],getItem:()=>null},games:[],stats:{},button:(text,onclick)=>({text,onclick,dataset:{}}),GAMES:[],bilanLocal:()=>"",Option:class {},
     setTimeout,clearTimeout,location:{href:"https://example.test/"},URL:class extends URL {static createObjectURL(){return "blob:test"} static revokeObjectURL(){}},
     Image:class {naturalWidth=600;naturalHeight=400;async decode(){}},
     document:{body:{classList:{contains:()=>gate,remove:()=>{gate=false}}},createElement:()=>({getContext:()=>ctx,toDataURL:()=>jpg})}

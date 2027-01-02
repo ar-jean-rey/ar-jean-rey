@@ -123,8 +123,9 @@ const CARDS = {
     k: 3,
   },
   prince: {
-    n: "Prince",
-    i: "🤴",
+    n: "Bélier astral",
+    charge: 84,
+    i: "🐏",
     c: 5,
     hp: 1100,
     d: 200,
@@ -144,6 +145,9 @@ const CARDS = {
     sp: 34,
     rg: 1,
   },
+  brume: {n:"Onde polaire",i:"❄️",c:3,spell:1,d:65,rad:57,gel:1.75},
+  comete: {n:"Météoriste",i:"☄️",c:4,hp:470,d:88,s:37,r:104,a:1.4,rg:1,sp:43},
+  essaim: {n:"Lucices",i:"✨",c:3,hp:100,d:38,s:73,r:13,a:.85,k:4,fly:1},
   zap: { n: "Foudre", i: "⚡", c: 3, spell: 1, d: 180, rad: 36 },
 };
 let units,
@@ -400,6 +404,7 @@ function step(dt) {
   el.e = Math.min(10, el.e + dt * rate * Math.min(diff, 1.25));
   for (const u of units) {
     if (u.dead) continue;
+    if(u.gel>0){u.gel-=dt;continue}
     u.cd -= dt;
     if (u.wait > 0) {
       u.wait -= dt;
@@ -421,7 +426,12 @@ function step(dt) {
             t: u.t,
             col: u.def.fly ? "#ff7b2e" : "#ffe066",
           });
-        else hit(tg, u.def.d * u.m);
+        else {
+          const charge=u.def.charge && u.elan>=u.def.charge;
+          hit(tg,u.def.d*u.m*(charge?1.85:1));
+          if(charge)fx.push({x:u.x,y:u.y,ring:36,life:.35,col:"#adf2ff"});
+          u.elan=0;
+        }
       }
     } else {
       let wx = tg.x,
@@ -436,10 +446,12 @@ function step(dt) {
       const dx = wx - u.x,
         dy = wy - u.y,
         l = Math.hypot(dx, dy) || 1,
-        sp = u.def.s * dt;
+        sp = u.def.s * dt * (u.def.charge && u.elan>=u.def.charge ? 1.4 : 1);
+      const ox=u.x;
       u.x += (dx / l) * sp;
       let ny = u.y + (dy / l) * sp;
       if (!u.fly && Math.abs(ny - RY) < 13 && !onBridge(u.x)) ny = u.y;
+      if(u.def.charge)u.elan=(u.elan||0)+Math.hypot(u.x-ox,ny-u.y);
       u.y = ny;
     }
   }
@@ -517,11 +529,14 @@ function step(dt) {
       y: s.y,
       ring: s.D.rad,
       life: 0.45,
-      col: "#ff7a1a",
+      col: s.D.gel?"#7eeaff":"#ff7a1a",
     });
     for (const u of units)
       if (u.t !== s.t && !u.dead && dist(u, s) < s.D.rad + u.rad)
-        hit(u, s.D.d * s.m);
+        {
+          hit(u,s.D.d*s.m);
+          if(s.D.gel){u.gel=s.D.gel;u.elan=0}
+        }
     for (const t of towers)
       if (t.t !== s.t && !t.dead && dist(t, s) < s.D.rad + t.rad)
         hit(t, s.D.d * s.m * 0.4);
@@ -977,6 +992,7 @@ const SHOP = [
   ["prince", 500],
   ["bomber", 350],
   ["zap", 300],
+  ["brume",250], ["comete",350], ["essaim",300],
   ["😂", 80],
   ["😎", 100],
   ["😭", 80],
@@ -1156,7 +1172,7 @@ function tab(t) {
           own ? "" : " lock"
         }" data-a="tog" data-v="${k}"><span class="c">${D.c}</span><i>${
           own ? D.i : "🔒"
-        }</i>${D.n}</div>`;
+        }</i>${D.n}<small>${D.gel?"Gel de zone":D.charge?"Charge":D.sp?"Dégâts de zone":D.spell?"Sort":D.bld?"Bâtiments":D.k?"Groupe × "+D.k:D.rg?"Tir à distance":"Corps à corps"}</small></div>`;
       })
       .join(
         "",

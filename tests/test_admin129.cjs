@@ -13,7 +13,7 @@ for(const id of fs.readdirSync('jeux')){
  const html=read(page);
  if(!html.includes('/club/partie.js'))continue;
  clubs++;
- const nodes={},root={querySelector(q){return nodes[q]??=element()}};
+ const nodes={},root={prepend:nop,classList:element().classList,querySelector(q){return nodes[q]??=element()}};
  let conf,actions;
  const ctx={AbortController,document:{getElementById:nop,title:id,body:element(),createElement:element,addEventListener:nop},cancelAnimationFrame:nop,requestAnimationFrame:nop,addEventListener:nop,performance,
   MathV7:{register(c,m,a){conf=c;actions=a},isTest:()=>true},stockageJeux:{getItem:()=>null},objectifsJeux:{},confortJeu:{reg:{repos:true}},guidesJeux:{[id]:['But','Commande']}};

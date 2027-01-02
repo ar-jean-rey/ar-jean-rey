@@ -1,4 +1,4 @@
-const CACHE = "jeux-v5-134-jeux";
+const CACHE = "jeux-v5-135-jeux";
 self.addEventListener("install", (e) =>
   e.waitUntil(
     caches
@@ -7,33 +7,33 @@ self.addEventListener("install", (e) =>
         c.addAll([
           "./",
           "./index.html",
-          "./signe.svg?v=131",
-          "./portail/plus.js?v=133",
-          "./style.css?v=132",
-          "./jeux.js?v=131",
-          "./portail/interface/interface.js?v=131",
-          "./jeux/commun/calendrier.js?v=131",
-          "./accueil-jeux.js?v=131",
-          "./jeux/commun/club/club.css?v=131",
-          "./portail/club.css?v=131",
-          "./portail/admin/moderation.js?v=131",
-          "./portail/interface/arcade.js?v=131",
-          "./portail/club.js?v=131",
-          "./portail/social.js?v=131",
-          "./portail/sport.js?v=131",
-          "./script.js?v=131",
-          "./portail/interface/sons.js?v=131",
-          "./portail/catalogue.js?v=131",
-          "./portail/interface/saisons.js?v=131",
-          "./jeux/commun/trophees.js?v=131",
-          "./portail/compte/compte.js?v=131",
-          "./portail/compte/progression.js?v=131",
-          "./profils.js?v=131",
-          "./jeux/commun/paliers.js?v=131",
-          "./portail/compte/joueurs.js?v=132",
-          "./portail/admin/cadeaux.js?v=131",
-          "./portail/compte/classements.js?v=131",
-          "./manifest.json?v=131",
+          "./signe.svg?v=135",
+          "./portail/plus.js?v=135",
+          "./style.css?v=135",
+          "./jeux.js?v=135",
+          "./portail/interface/interface.js?v=135",
+          "./jeux/commun/calendrier.js?v=135",
+          "./accueil-jeux.js?v=135",
+          "./jeux/commun/club/club.css?v=135",
+          "./portail/club.css?v=135",
+          "./portail/admin/moderation.js?v=135",
+          "./portail/interface/arcade.js?v=135",
+          "./portail/club.js?v=135",
+          "./portail/social.js?v=135",
+          "./portail/sport.js?v=135",
+          "./script.js?v=135",
+          "./portail/interface/sons.js?v=135",
+          "./portail/catalogue.js?v=135",
+          "./portail/interface/saisons.js?v=135",
+          "./jeux/commun/trophees.js?v=135",
+          "./portail/compte/compte.js?v=135",
+          "./portail/compte/progression.js?v=135",
+          "./profils.js?v=135",
+          "./jeux/commun/paliers.js?v=135",
+          "./portail/compte/joueurs.js?v=135",
+          "./portail/admin/cadeaux.js?v=135",
+          "./portail/compte/classements.js?v=135",
+          "./manifest.json?v=135",
         ]),
       )
       .then(() => self.skipWaiting()),
@@ -60,8 +60,7 @@ self.addEventListener("fetch", (e) => {
     return;
   const url = new URL(e.request.url);
   const actualiser = /\/jeux\/(commun\/(univers|outils|progression|confort|paliers|trophees|calendrier)\.js|commun\/club\/(partie|moteur|scene|disciplines)\.js|commun\/club\/club\.css|commun\/themes\.css|[^/]+\/(?:script\.js|jeu\.js|jeu\.css|style\.css))$/.test(url.pathname);
-  if (actualiser || /\/(accueil-jeux|profils)\.js$/.test(url.pathname)) url.searchParams.set("v", "131");
-  if (url.pathname.endsWith("/jeux/puzzle/jeu.js")) url.searchParams.set("v", "134");
+  if (actualiser || /\/(accueil-jeux|profils)\.js$/.test(url.pathname)) url.searchParams.set("v", "135");
   e.respondWith(
     fetch(url.href !== e.request.url ? url.href : e.request).catch(() =>
       caches

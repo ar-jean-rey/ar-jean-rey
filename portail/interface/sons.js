@@ -28,6 +28,18 @@
       if (t - dernier < .075 && ["clic","action","impact","bille"].includes(type)) return;
       dernier = t;
       const [debut, fin, duree, niveau] = effets[type];
+      if (["Bronze","Argent","Or","Platine"].includes(type)) {
+        // Tintement métallique original, plus brillant pour les trophées rares.
+        for (const [ratio,delay,gain] of [[1,0,1],[2.67,.008,.28],[1.51,.085,.65],[4.12,.09,.13]]) {
+          const o=audio.createOscillator(), g=audio.createGain(), start=t+delay;
+          o.frequency.value=(540+debut*.4)*ratio;
+          g.gain.setValueAtTime(0,start);
+          g.gain.linearRampToValueAtTime(gain*niveau*Math.min(1,volume/100),start+.008);
+          g.gain.exponentialRampToValueAtTime(.0001,start+.72+duree);
+          o.connect(g);g.connect(audio.destination);o.start(start);o.stop(start+.75+duree);
+        }
+        return;
+      }
       const son = audio.createOscillator(), sortie = audio.createGain();
       if(["explosion","impact","eau"].includes(type)){
         const buf=audio.createBuffer(1,Math.ceil(audio.sampleRate*duree),audio.sampleRate);

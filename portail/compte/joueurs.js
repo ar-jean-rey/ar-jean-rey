@@ -75,7 +75,7 @@
     const obtenus=listes.flat().filter(t=>t[3]);
     const niveau=1+Math.floor(n/10);
     const carte=$("carteProfil");
-    carte.dataset.cadre=niveau>=75?"anime":niveau>=50?"or":niveau>=30?"argent":niveau>=10?"bronze":"";
+
     $("palierProfil").textContent="Niveau "+niveau;
     const dates=records.flatMap(([id,r],i)=>listes[i].filter(t=>t[3]).map(t=>r.dates?.[t[1]])).filter(x=>x>0&&x<=Date.now());
     const jours=new Set(dates.map(x=>Math.floor(x/86400000))),semaines=new Map();
@@ -382,8 +382,27 @@
       secret.value="";window.inscriptionEnCours=false;controls.forEach(b=>b.disabled=false)
     }
   };
+  let verification=false;
   $("profilSauver").onclick = async () => {
     if (!s.uid || importEnCours) return;
+    if (entree()) {
+      if (verification) return;
+      verification=true;
+      etat.textContent="Vérification de la connexion…";
+      try {
+        const session = await verifierCompte();
+        if (!session?.data?.user || session.error || session.data.user.id !== s.uid) {
+          etat.textContent="Connexion requise. Reconnecte-toi pour jouer.";
+          if(db && !$("compte").open) $("compte").showModal();
+          if(!db) { $("compteEntree").hidden=false; $("compteEntree").textContent="Réessayer"; $("compteEntree").onclick=()=>location.reload(); }
+          return;
+        }
+        etat.textContent="";
+      } catch {
+        etat.textContent="Vérifie ta connexion puis réessaie.";
+        return;
+      } finally { verification=false; }
+    }
     const snapshot = fiche();
     if (!snapshot.pseudo.replace(/[\u200B-\u200F\u2060\uFEFF]/g,"").trim()) {
       etat.textContent = "Choisis un pseudo pour jouer.";

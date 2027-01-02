@@ -82,7 +82,11 @@
     const url=new URL(location.pathname,location.origin);url.searchParams.set('clubSalon',r.code);
     try{await navigator.clipboard.writeText(url.href);status.textContent='Lien copié.'}catch{status.textContent=url.href}
    })),el('p',(r.ouvert?'Public':'Privé')+' · '+r.noms.length+' / '+r.places),
-   ...r.noms.map((n,i)=>el('p',n+(i===r.moi?' · toi':'')+(!i?' · hôte':''))));
+   ...r.noms.map((n,i)=>el('p',n+(i===r.moi?' · toi':'')+(!i?' · hôte':''),'place135')));
+  const mail=el('a','Inviter par e-mail','mail135');
+  const lien=new URL(location.pathname,location.origin);lien.searchParams.set('clubSalon',r.code);
+  mail.href='mailto:?subject='+encodeURIComponent('Une partie de '+title(r.jeu)+' ?')+'&body='+encodeURIComponent('Code du salon · '+r.code+'\n'+lien.href);
+  if(r.moi>=0 && r.noms.length<r.places)body.append(mail);
   if(r.moi<0){body.append(el('small','Spectateur · en attente du lancement'));return}
   if(window.portail128&&tournoi!==r.code)optionsSalon(r);
   if(r.moi===0&&r.noms.length>1){
@@ -100,7 +104,11 @@
    if(room!==r||k!==n)return;
    if(error){if(act!=='voir')status.textContent=error.code==='P0001'?error.message:'Choix indisponible.';return}
    const noms=data.prets.map(i=>r.noms[i-1]);
-   ok.textContent=data.prets.includes(r.moi+1)?'Plus prêt':'Prêt';
+   ok.textContent=data.prets.includes(r.moi+1)?'Annuler mon choix':'Prêt';
+   body.querySelectorAll('.place135').forEach((p,i)=>{
+    p.textContent=r.noms[i]+(i===r.moi?' · toi':'')+(!i?' · hôte':'')+(data.prets.includes(i+1)?'  ✓ Prêt':'');
+    p.classList.toggle('pret135',data.prets.includes(i+1));
+   });
    const votes=Object.entries(data.votes||{}).sort((a,b)=>b[1]-a[1]).map(([id,total])=>title(id)+' × '+total);
    etat.textContent='Prêts · '+(noms.join(', ')||'Personne')+(votes.length?'  /  Votes · '+votes.join(', '):'');
    if(['hote','changer','limite'].includes(act))await actualiser();
@@ -261,20 +269,34 @@
    hint.textContent=(hints[game]?'Variante rapide · '+hints[game]:guidesJeux[game]?.[1]||'')+' Partie amicale hors classement.';
    if(friend)return;
    try{
+    const cycle=++version;
     const rooms=await call('liste',game);
+    if(cycle!==version||room||!modal.open)return;
+    rooms.sort((a,b)=>Number(!!a.manche)-Number(!!b.manche)||b.inscrits-a.inscrits);
     if(choice.value!==game)return;
-    list.replaceChildren(...rooms.map(r=>row(el('span',r.code+' · '+r.inscrits+' / '+r.places),button(r.manche?'Regarder':'Rejoindre',()=>act(r.manche?'regarder':'entrer',r.code)))));
+    list.replaceChildren(...rooms.map(r=>row(el('span',r.code+' · '+r.inscrits+' / '+r.places+(r.manche?' · En cours':' · Ouvert')),button(r.manche?'Regarder':'Rejoindre',()=>act(r.manche?'regarder':'entrer',r.code)))));
     if(!rooms.length)list.textContent='Aucun salon public pour ce jeu.'
    }catch(e){if(list.isConnected)list.textContent=e.message}
   }
+  let version=0;
   choice.onchange=refresh;refresh();
+  if(!friend)timer=setInterval(()=>{
+    if(!busy&&!document.hidden&&modal.open&&!room&&list.isConnected&&!list.contains(document.activeElement))refresh()
+  },12000);
   if(friend){body.append(quick);return}
   const code=el('input','');code.maxLength=6;code.placeholder='Code';code.setAttribute('aria-label','Code du salon');
-  const join=()=>act('entrer',code.value.trim().toUpperCase());
+  code.autocomplete='off';
+  code.oninput=()=>{code.value=code.value.toUpperCase().replace(/[^A-Z0-9]/g,'')};
+  function rejoindre(action){
+    if(!/^[A-Z0-9]{6}$/.test(code.value)){status.textContent='Saisis les six caractères du salon.';code.focus();return}
+    act(action,code.value)
+  }
+  const join=()=>rejoindre('entrer');
   code.onkeydown=e=>{if(e.key==='Enter')join()};
   body.append(row(quick,button('Privé',()=>act('creer',choice.value)),button('Public',()=>act('public',choice.value))),
-   row(code,button('Rejoindre',join),button('Regarder',()=>act('regarder',code.value.trim().toUpperCase()))));
+   row(code,button('Rejoindre',join),button('Regarder',()=>rejoindre('regarder'))));
   const prev=sessionStorage.getItem(key);if(prev)body.append(button('Reprendre · '+prev,()=>act('voir',prev)));
+  list.className='public135';
   body.append(button('Équipe',()=>clan()),row(el('h3','Salons publics'),button('Actualiser',refresh)),list)
  };
  $('enLigne').onclick=()=>ouvrirClub();
@@ -340,5 +362,5 @@
  }
  presence();setInterval(()=>{if(!document.hidden)presence()},10000);
  const game=new URL(location.href).searchParams.get('club');
- if(!lien&&uid&&capacitesClub[game])ouvrirClub(game)
+ if(!lien&&uid&&capacitesClub[game]){const attenteJeu=setInterval(()=>{if(!document.body.classList.contains("avantProfil")&&games.length){clearInterval(attenteJeu);ouvrirClub(game)}},400)}
 })();

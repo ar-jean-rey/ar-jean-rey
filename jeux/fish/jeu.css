@@ -223,3 +223,10 @@ input {
   width: 100px;
   padding: 8px;
 }
+#menu{background:linear-gradient(#102c42f7,#081a2efc);padding:15px 12px;overscroll-behavior:contain}
+#menu .rubriques{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:7px;max-width:680px;margin:0 auto 14px}
+#menu .rubriques button,#menu .r button{margin:0;border-radius:10px;padding:9px;color:white;background:#12536b;border:1px solid #47bfc8}
+#menu .r{gap:12px;padding:10px 12px;max-width:640px;line-height:1.4;border:1px solid #295375;overflow-wrap:anywhere}
+#menu .r span{min-width:0}
+#top .chip{font-size:clamp(11px,2.4vw,14px);background:#092039ec;border:1px solid #66dbef75;color:white;font-variant-numeric:tabular-nums}
+#game .track{border:2px solid #9feeff;background:#0b2138;border-radius:8px;overflow:hidden}

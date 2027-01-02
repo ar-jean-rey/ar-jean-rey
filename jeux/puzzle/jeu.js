@@ -154,7 +154,7 @@ var IMGS = [
     return i < debutSerie ? i : 64 + i - debutSerie;
   }
   function unlocked(i) {
-    return mathAll || i === 0 || i === debutSerie || best[cleRecord(i - 1)] > 0;
+    return mathAll || i === 0 || best[cleRecord(i - 1)] > 0;
   }
 
   function menu() {
@@ -165,12 +165,6 @@ var IMGS = [
     lv.innerHTML = "";
     var d = 0;
     IMGS.forEach(function (im, i) {
-      if (i === debutSerie) {
-        const titre = document.createElement("h2");
-        titre.textContent = "Nouvelles photos · " + (i + 1) + " à " + IMGS.length;
-        titre.style.cssText = "grid-column:1/-1;font-size:1.1rem;margin:14px 0 4px";
-        lv.appendChild(titre);
-      }
       var b = document.createElement("button");
       b.type = "button";
       b.className = "lvl";
@@ -316,7 +310,7 @@ var IMGS = [
     save();
     var last = cur === IMGS.length - 1;
     $("wt").textContent = last
-      ? "Bravo, tu as terminé la série !"
+      ? "Bravo, tu as terminé les 54 puzzles !"
       : "Bravo ! " + moves + " coups en " + fmt(secs);
     $("wn").classList.toggle("hide", last);
     $("win").classList.remove("hide");

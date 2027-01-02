@@ -154,3 +154,7 @@ input {
   width: 100px;
   padding: 8px;
 }
+html body canvas{filter:brightness(.83) saturate(.88) contrast(1.05)!important}
+body button{background:#72451e;color:#fff7e2;border-color:#b48452}
+body button.on{background:#15523d;color:white;border-color:#7edab0}
+body .chip{background:#24190fed;color:#fff5da}

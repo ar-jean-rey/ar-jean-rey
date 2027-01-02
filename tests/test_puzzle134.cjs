@@ -6,6 +6,7 @@ const dir = path.join(__dirname, "../jeux/puzzle");
 const src = fs.readFileSync(path.join(dir, "jeu.js"), "utf8");
 const records = Array(17).fill(null);
 records[0] = 8;
+records[14] = 9;
 records[16] = 4;
 let save = JSON.stringify(records);
 function element(tag) {
@@ -68,7 +69,7 @@ for (let i=15; i<54; i++) {
 for (const season of ["carnival","christmas","nicolas",""]) {
   const game = launch(season);
   assert.equal(game.buttons().length,54);
-  assert.equal(game.ui.prog.textContent,"40 / 54 puzzles terminés");
+  assert.equal(game.ui.prog.textContent,"41 / 54 puzzles terminés");
   assert.equal(JSON.parse(save)[16],4);
 }
 console.log("Puzzle OK");
