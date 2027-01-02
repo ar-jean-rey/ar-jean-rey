@@ -103,7 +103,7 @@
     carte.append(el('strong',nom),el('b','+'+prix+' pièces'),barre,el('small',barre.value>=but?'Terminé ✓':barre.value+' sur '+but+' jeux'));
     return carte
    }),message('Gains cumulés · '+d.prime+' pièces'),message('Chaque niveau rapporte 10 pièces. Bonus de 100 pièces tous les 10 niveaux.'));
-  if(uid&&db){const c=await api('commun');if(titre.textContent==='Défis'&&c)statut.textContent='Ensemble sur 7 jours · '+c.jeux+' jeux visités · '+c.total+' visites'}
+  if(uid&&db){const c=await api('commun');if(zone.querySelector('.defi135')&&c)statut.textContent='Ensemble sur 7 jours · '+c.jeux+' jeux visités · '+c.total+' visites'}
  }));
  if(!uid||!db)return;
  api('perso').then(p=>{
